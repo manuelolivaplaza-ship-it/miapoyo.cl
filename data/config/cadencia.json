@@ -1,0 +1,7 @@
+[
+  { "sourceId": "ine-ene", "sourceCadence": "Mensual (trimestre móvil)", "update": "El día hábil siguiente a la publicación del INE", "command": "npm run data:ene && npm run data:build" },
+  { "sourceId": "ine-ipc", "sourceCadence": "Mensual", "update": "Al publicarse; recalcula los sueldos en pesos reales", "command": "npm run data:build" },
+  { "sourceId": "ine-esi", "sourceCadence": "Anual", "update": "Al publicarse la nueva versión; la serie anterior se conserva", "command": "npm run data:esi && npm run data:build" },
+  { "sourceId": "sence-sabe", "sourceCadence": "Trimestral (informes)", "update": "En cuanto haya permiso de reutilización y un periodo nuevo", "command": null },
+  { "sourceId": "mifuturo-sies", "sourceCadence": "Anual", "update": "Al publicarse, si hay permiso de reutilización", "command": null }
+]

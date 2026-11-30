@@ -1,0 +1,170 @@
+[
+  {
+    "id": "ine-esi",
+    "name": "Encuesta Suplementaria de Ingresos (ESI)",
+    "publisher": "Instituto Nacional de Estadísticas (INE)",
+    "url": "https://www.ine.gob.cl/estadisticas-por-tema/ingresos-y-gastos/encuesta-suplementaria-de-ingresos",
+    "termsUrl": "https://www.ine.gob.cl/terminos-de-uso-y-licencia-de-datos-abiertos",
+    "license": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "reuseAllowed": true,
+      "attribution": "Fuente: INE, Encuesta Suplementaria de Ingresos",
+      "conditions": "Obras derivadas bajo la misma licencia (CompartirIgual). Indicar cambios. Prohibido intentar identificar personas en los microdatos.",
+      "relicensable": false
+    },
+    "cadence": "Anual",
+    "lastDownload": "2026-11-29",
+    "latestPeriod": "ESI 2025 (oct-dic 2025)",
+    "nextExpectedRelease": null,
+    "status": "activa",
+    "notes": "Microdatos públicos con ocupación solo a 1 dígito CIUO (gran grupo)."
+  },
+  {
+    "id": "ine-ene",
+    "name": "Encuesta Nacional de Empleo (ENE)",
+    "publisher": "Instituto Nacional de Estadísticas (INE)",
+    "url": "https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/ocupacion-y-desocupacion",
+    "termsUrl": "https://www.ine.gob.cl/terminos-de-uso-y-licencia-de-datos-abiertos",
+    "license": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "reuseAllowed": true,
+      "attribution": "Fuente: INE, Encuesta Nacional de Empleo",
+      "conditions": "Obras derivadas bajo la misma licencia (CompartirIgual). Indicar cambios. Prohibido intentar identificar personas en los microdatos.",
+      "relicensable": false
+    },
+    "cadence": "Mensual (trimestre móvil)",
+    "lastDownload": "2026-11-29",
+    "latestPeriod": "2026-08/2026-10",
+    "nextExpectedRelease": null,
+    "status": "activa",
+    "notes": "Microdatos trimestrales en CSV. Ocupación a 1 dígito CIUO."
+  },
+  {
+    "id": "ine-ipc",
+    "name": "Índice de Precios al Consumidor (IPC)",
+    "publisher": "Instituto Nacional de Estadísticas (INE)",
+    "url": "https://www.ine.gob.cl/estadisticas-por-tema/precios-e-inflacion/indice-de-precios-al-consumidor",
+    "termsUrl": "https://www.ine.gob.cl/terminos-de-uso-y-licencia-de-datos-abiertos",
+    "license": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "reuseAllowed": true,
+      "attribution": "Fuente: INE, Índice de Precios al Consumidor",
+      "conditions": "Obras derivadas bajo la misma licencia (CompartirIgual). Indicar cambios.",
+      "relicensable": false
+    },
+    "cadence": "Mensual",
+    "lastDownload": "2026-11-29",
+    "latestPeriod": "2026-10",
+    "nextExpectedRelease": null,
+    "status": "activa",
+    "notes": "Índices tomados de los boletines estadísticos nº 324 y nº 336."
+  },
+  {
+    "id": "bcentral-bde",
+    "name": "Base de Datos Estadísticos (BDE)",
+    "publisher": "Banco Central de Chile",
+    "url": "https://si3.bcentral.cl/Siete/ES/Siete/Cuadro/CAP_PRECIOS/MN_CAP_PRECIOS/IPC_BS_23_VAR_M/638415283647330892",
+    "termsUrl": "https://si3.bcentral.cl/estadisticas/Principal1/Web_Services/terminos_condiciones.html",
+    "license": {
+      "name": "Términos de uso del Banco Central de Chile",
+      "url": null,
+      "reuseAllowed": true,
+      "attribution": "Fuente: Banco Central de Chile, Base de Datos Estadísticos",
+      "conditions": "Declarar que los datos son del Banco e indicar que la adaptación es responsabilidad de quien la hizo. El Banco puede limitar o revocar el permiso. La API exige cuenta y token.",
+      "relicensable": false
+    },
+    "cadence": "Mensual",
+    "lastDownload": null,
+    "latestPeriod": null,
+    "nextExpectedRelease": null,
+    "status": "pendiente",
+    "notes": "Alternativa al archivo de IPC del INE. Requiere que Manu cree la cuenta y entregue el token."
+  },
+  {
+    "id": "sence-sabe",
+    "name": "SABE, análisis de avisos laborales",
+    "publisher": "Servicio Nacional de Capacitación y Empleo (SENCE)",
+    "url": "https://sence.gob.cl/sence/sabe",
+    "termsUrl": "https://sence.gob.cl/sence/sabe",
+    "license": {
+      "name": "Sin licencia publicada",
+      "url": null,
+      "reuseAllowed": false,
+      "attribution": "Fuente: SENCE, SABE",
+      "conditions": "No se encontró licencia ni términos de reutilización. Se publica solo en informes PDF trimestrales.",
+      "relicensable": false
+    },
+    "cadence": "Trimestral (informes)",
+    "lastDownload": null,
+    "latestPeriod": "2026-T3",
+    "nextExpectedRelease": null,
+    "status": "pendiente",
+    "notes": "Pendiente: confirmar licencia con SENCE y si existen datos de habilidades por ocupación fuera de los PDF."
+  },
+  {
+    "id": "mifuturo-sies",
+    "name": "Buscador de Empleabilidad e Ingresos",
+    "publisher": "Servicio de Información de Educación Superior (SIES), Mineduc",
+    "url": "https://www.mifuturo.cl/buscador-de-empleabilidad-e-ingresos/",
+    "termsUrl": "https://www.mifuturo.cl/buscador-de-empleabilidad-e-ingresos/",
+    "license": {
+      "name": "Sin licencia publicada",
+      "url": null,
+      "reuseAllowed": false,
+      "attribution": "Fuente: mifuturo.cl, SIES, Mineduc",
+      "conditions": "La descarga exige registro. No se encontró licencia de reutilización.",
+      "relicensable": false
+    },
+    "cadence": "Anual",
+    "lastDownload": null,
+    "latestPeriod": "2026-2027",
+    "nextExpectedRelease": null,
+    "status": "pendiente",
+    "notes": "Edición 2026-2027: cohortes 2019 a 2024, pesos de septiembre de 2026."
+  },
+  {
+    "id": "empleos-publicos",
+    "name": "Empleos Públicos",
+    "publisher": "Servicio Civil",
+    "url": "https://www.empleospublicos.cl",
+    "termsUrl": "https://www.empleospublicos.cl",
+    "license": {
+      "name": "Términos no verificados",
+      "url": null,
+      "reuseAllowed": false,
+      "attribution": "Fuente: Empleos Públicos, Servicio Civil",
+      "conditions": "No se pudieron leer los términos. Queda fuera hasta confirmar permiso.",
+      "relicensable": false
+    },
+    "cadence": "Continua",
+    "lastDownload": null,
+    "latestPeriod": null,
+    "nextExpectedRelease": null,
+    "status": "excluida",
+    "notes": null
+  },
+  {
+    "id": "bne",
+    "name": "Bolsa Nacional de Empleo",
+    "publisher": "Subsecretaría del Trabajo / SENCE",
+    "url": "https://www.bne.cl",
+    "termsUrl": "https://www.bne.cl",
+    "license": {
+      "name": "Términos no verificados",
+      "url": null,
+      "reuseAllowed": false,
+      "attribution": "Fuente: Bolsa Nacional de Empleo",
+      "conditions": "No se encontraron términos de reutilización ni API. Queda fuera hasta confirmar permiso.",
+      "relicensable": false
+    },
+    "cadence": "Continua",
+    "lastDownload": null,
+    "latestPeriod": null,
+    "nextExpectedRelease": null,
+    "status": "excluida",
+    "notes": null
+  }
+]

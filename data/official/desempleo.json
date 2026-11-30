@@ -1,0 +1,291 @@
+[
+  {
+    "region": "nacional",
+    "period": "2026-08/2026-10",
+    "rate": 10,
+    "se": 0.2008,
+    "n": 45457,
+    "gdl": 5207,
+    "quality": "fiable",
+    "yearChangePp": 1.5,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "tarapaca",
+    "period": "2026-08/2026-10",
+    "rate": 8.2,
+    "se": 0.7355,
+    "n": 1122,
+    "gdl": 96,
+    "quality": "fiable",
+    "yearChangePp": 0,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "antofagasta",
+    "period": "2026-08/2026-10",
+    "rate": 7,
+    "se": 0.697,
+    "n": 1950,
+    "gdl": 156,
+    "quality": "fiable",
+    "yearChangePp": -0.4,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "atacama",
+    "period": "2026-08/2026-10",
+    "rate": 9.1,
+    "se": 0.868,
+    "n": 1656,
+    "gdl": 226,
+    "quality": "fiable",
+    "yearChangePp": 0.1,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "coquimbo",
+    "period": "2026-08/2026-10",
+    "rate": 9,
+    "se": 0.8127,
+    "n": 2757,
+    "gdl": 311,
+    "quality": "fiable",
+    "yearChangePp": 1.1,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "valparaiso",
+    "period": "2026-08/2026-10",
+    "rate": 9.8,
+    "se": 0.4737,
+    "n": 5641,
+    "gdl": 576,
+    "quality": "fiable",
+    "yearChangePp": 1.6,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "ohiggins",
+    "period": "2026-08/2026-10",
+    "rate": 11.3,
+    "se": 0.76,
+    "n": 2736,
+    "gdl": 300,
+    "quality": "fiable",
+    "yearChangePp": 2.4,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "maule",
+    "period": "2026-08/2026-10",
+    "rate": 10.9,
+    "se": 0.6766,
+    "n": 3009,
+    "gdl": 356,
+    "quality": "fiable",
+    "yearChangePp": 3.2,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "biobio",
+    "period": "2026-08/2026-10",
+    "rate": 10.6,
+    "se": 0.4583,
+    "n": 5162,
+    "gdl": 578,
+    "quality": "fiable",
+    "yearChangePp": 0.6,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "araucania",
+    "period": "2026-08/2026-10",
+    "rate": 9.4,
+    "se": 0.6456,
+    "n": 2216,
+    "gdl": 287,
+    "quality": "fiable",
+    "yearChangePp": 0.2,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "los-lagos",
+    "period": "2026-08/2026-10",
+    "rate": 7.8,
+    "se": 0.6609,
+    "n": 2740,
+    "gdl": 385,
+    "quality": "fiable",
+    "yearChangePp": 1.2,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "aysen",
+    "period": "2026-08/2026-10",
+    "rate": 4.5,
+    "se": 0.6321,
+    "n": 1147,
+    "gdl": 152,
+    "quality": "fiable",
+    "yearChangePp": 0.6,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "magallanes",
+    "period": "2026-08/2026-10",
+    "rate": 6.8,
+    "se": 1.0001,
+    "n": 1187,
+    "gdl": 147,
+    "quality": "fiable",
+    "yearChangePp": 0.6,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "metropolitana",
+    "period": "2026-08/2026-10",
+    "rate": 10.5,
+    "se": 0.3815,
+    "n": 9275,
+    "gdl": 1014,
+    "quality": "fiable",
+    "yearChangePp": 1.9,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "los-rios",
+    "period": "2026-08/2026-10",
+    "rate": 9.9,
+    "se": 0.8082,
+    "n": 1868,
+    "gdl": 248,
+    "quality": "fiable",
+    "yearChangePp": 1.6,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "arica-y-parinacota",
+    "period": "2026-08/2026-10",
+    "rate": 6.7,
+    "se": 1.1599,
+    "n": 1303,
+    "gdl": 137,
+    "quality": "fiable",
+    "yearChangePp": -0.2,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  },
+  {
+    "region": "nuble",
+    "period": "2026-08/2026-10",
+    "rate": 11.6,
+    "se": 0.8898,
+    "n": 1688,
+    "gdl": 238,
+    "quality": "fiable",
+    "yearChangePp": 1.7,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "desempleo"
+    }
+  }
+]

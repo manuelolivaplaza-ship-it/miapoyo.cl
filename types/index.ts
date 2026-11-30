@@ -134,7 +134,8 @@ export interface Guide {
 }
 
 export type AlertFrequency = "diaria" | "semanal"
-export type AlertChannel = "correo" | "app"
+/** "app" es el único canal activo. "correo" y "push" llegan en una fase posterior. */
+export type AlertChannel = "app" | "correo" | "push"
 
 export interface JobAlert {
   id: string

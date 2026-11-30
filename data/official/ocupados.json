@@ -1,0 +1,4737 @@
+[
+  {
+    "ciuoCode": "1",
+    "region": "nacional",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 418001,
+      "se": 19368,
+      "cv": 4.6,
+      "quality": "fiable"
+    },
+    "n": 1358,
+    "gdl": 793,
+    "yearChange": -41975,
+    "yearChangePct": -9.1,
+    "informality": {
+      "value": 5.8,
+      "se": 0.8764,
+      "cv": 15.11,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "tarapaca",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 8820,
+      "se": 1603,
+      "cv": 18.2,
+      "quality": "no fiable"
+    },
+    "n": 42,
+    "gdl": 24,
+    "yearChange": 411,
+    "yearChangePct": 4.9,
+    "informality": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "antofagasta",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 23863,
+      "se": 4131,
+      "cv": 17.3,
+      "quality": "poco fiable"
+    },
+    "n": 96,
+    "gdl": 49,
+    "yearChange": 4171,
+    "yearChangePct": 21.2,
+    "informality": {
+      "value": 0.5,
+      "se": 0.4677,
+      "cv": 93.54,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "atacama",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 4328,
+      "se": 873,
+      "cv": 20.2,
+      "quality": "no fiable"
+    },
+    "n": 38,
+    "gdl": 24,
+    "yearChange": -197,
+    "yearChangePct": -4.4,
+    "informality": {
+      "value": 9.8,
+      "se": 5.0699,
+      "cv": 51.73,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "coquimbo",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 12350,
+      "se": 1991,
+      "cv": 16.1,
+      "quality": "poco fiable"
+    },
+    "n": 68,
+    "gdl": 46,
+    "yearChange": -7606,
+    "yearChangePct": -38.1,
+    "informality": {
+      "value": 12.3,
+      "se": 4.0038,
+      "cv": 32.55,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "valparaiso",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 33454,
+      "se": 3391,
+      "cv": 10.1,
+      "quality": "fiable"
+    },
+    "n": 168,
+    "gdl": 102,
+    "yearChange": -3523,
+    "yearChangePct": -9.5,
+    "informality": {
+      "value": 5.2,
+      "se": 1.8187,
+      "cv": 34.98,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "ohiggins",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 11188,
+      "se": 1743,
+      "cv": 15.6,
+      "quality": "no fiable"
+    },
+    "n": 48,
+    "gdl": 34,
+    "yearChange": -5289,
+    "yearChangePct": -32.1,
+    "informality": {
+      "value": 4.2,
+      "se": 3.3527,
+      "cv": 79.83,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "maule",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 10480,
+      "se": 1959,
+      "cv": 18.7,
+      "quality": "no fiable"
+    },
+    "n": 46,
+    "gdl": 22,
+    "yearChange": 507,
+    "yearChangePct": 5.1,
+    "informality": {
+      "value": 6.5,
+      "se": 3.5211,
+      "cv": 54.17,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "biobio",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 21986,
+      "se": 2395,
+      "cv": 10.9,
+      "quality": "fiable"
+    },
+    "n": 126,
+    "gdl": 73,
+    "yearChange": -1650,
+    "yearChangePct": -7,
+    "informality": {
+      "value": 3.3,
+      "se": 1.7112,
+      "cv": 51.85,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "araucania",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 8391,
+      "se": 1514,
+      "cv": 18,
+      "quality": "no fiable"
+    },
+    "n": 41,
+    "gdl": 21,
+    "yearChange": -4092,
+    "yearChangePct": -32.8,
+    "informality": {
+      "value": 5,
+      "se": 4.8152,
+      "cv": 96.3,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "los-lagos",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 10763,
+      "se": 1588,
+      "cv": 14.8,
+      "quality": "fiable"
+    },
+    "n": 60,
+    "gdl": 40,
+    "yearChange": -66,
+    "yearChangePct": -0.6,
+    "informality": {
+      "value": 6.8,
+      "se": 3.2202,
+      "cv": 47.36,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "aysen",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 1862,
+      "se": 339,
+      "cv": 18.2,
+      "quality": "no fiable"
+    },
+    "n": 39,
+    "gdl": 28,
+    "yearChange": -170,
+    "yearChangePct": -8.3,
+    "informality": {
+      "value": 17,
+      "se": 7.2407,
+      "cv": 42.59,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "magallanes",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 5704,
+      "se": 955,
+      "cv": 16.7,
+      "quality": "poco fiable"
+    },
+    "n": 66,
+    "gdl": 41,
+    "yearChange": -1630,
+    "yearChangePct": -22.2,
+    "informality": {
+      "value": 1.3,
+      "se": 1.3297,
+      "cv": 102.28,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "metropolitana",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 250254,
+      "se": 17812,
+      "cv": 7.1,
+      "quality": "fiable"
+    },
+    "n": 422,
+    "gdl": 229,
+    "yearChange": -25170,
+    "yearChangePct": -9.1,
+    "informality": {
+      "value": 6.2,
+      "se": 1.3716,
+      "cv": 22.12,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "los-rios",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 5483,
+      "se": 1045,
+      "cv": 19.1,
+      "quality": "no fiable"
+    },
+    "n": 41,
+    "gdl": 22,
+    "yearChange": -1123,
+    "yearChangePct": -17,
+    "informality": {
+      "value": 12.1,
+      "se": 4.8147,
+      "cv": 39.79,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "arica-y-parinacota",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 3072,
+      "se": 774,
+      "cv": 25.2,
+      "quality": "no fiable"
+    },
+    "n": 25,
+    "gdl": 18,
+    "yearChange": 299,
+    "yearChangePct": 10.8,
+    "informality": {
+      "value": 12.9,
+      "se": 8.448,
+      "cv": 65.49,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "1",
+    "region": "nuble",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 6004,
+      "se": 1357,
+      "cv": 22.6,
+      "quality": "no fiable"
+    },
+    "n": 32,
+    "gdl": 20,
+    "yearChange": 3152,
+    "yearChangePct": 110.5,
+    "informality": {
+      "value": 5.3,
+      "se": 3.935,
+      "cv": 74.25,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "nacional",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 1680147,
+      "se": 40901,
+      "cv": 2.4,
+      "quality": "fiable"
+    },
+    "n": 5949,
+    "gdl": 2652,
+    "yearChange": 11870,
+    "yearChangePct": 0.7,
+    "informality": {
+      "value": 12.2,
+      "se": 0.5951,
+      "cv": 4.88,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "tarapaca",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 26769,
+      "se": 3853,
+      "cv": 14.4,
+      "quality": "fiable"
+    },
+    "n": 132,
+    "gdl": 49,
+    "yearChange": -2432,
+    "yearChangePct": -8.3,
+    "informality": {
+      "value": 19.7,
+      "se": 4.8856,
+      "cv": 24.8,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "antofagasta",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 52345,
+      "se": 4451,
+      "cv": 8.5,
+      "quality": "fiable"
+    },
+    "n": 247,
+    "gdl": 97,
+    "yearChange": -7452,
+    "yearChangePct": -12.5,
+    "informality": {
+      "value": 12.9,
+      "se": 2.4368,
+      "cv": 18.89,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "atacama",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 16197,
+      "se": 1758,
+      "cv": 10.9,
+      "quality": "fiable"
+    },
+    "n": 152,
+    "gdl": 90,
+    "yearChange": 1005,
+    "yearChangePct": 6.6,
+    "informality": {
+      "value": 11.6,
+      "se": 3.0416,
+      "cv": 26.22,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "coquimbo",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 58292,
+      "se": 5105,
+      "cv": 8.8,
+      "quality": "fiable"
+    },
+    "n": 299,
+    "gdl": 140,
+    "yearChange": 766,
+    "yearChangePct": 1.3,
+    "informality": {
+      "value": 12.4,
+      "se": 2.2073,
+      "cv": 17.8,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "valparaiso",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 164326,
+      "se": 8611,
+      "cv": 5.2,
+      "quality": "fiable"
+    },
+    "n": 850,
+    "gdl": 346,
+    "yearChange": 21368,
+    "yearChangePct": 14.9,
+    "informality": {
+      "value": 16.5,
+      "se": 1.598,
+      "cv": 9.68,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "ohiggins",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 57295,
+      "se": 4293,
+      "cv": 7.5,
+      "quality": "fiable"
+    },
+    "n": 288,
+    "gdl": 154,
+    "yearChange": 3716,
+    "yearChangePct": 6.9,
+    "informality": {
+      "value": 12.3,
+      "se": 2.0743,
+      "cv": 16.86,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "maule",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 69642,
+      "se": 6849,
+      "cv": 9.8,
+      "quality": "fiable"
+    },
+    "n": 329,
+    "gdl": 169,
+    "yearChange": -1218,
+    "yearChangePct": -1.7,
+    "informality": {
+      "value": 13.6,
+      "se": 2.287,
+      "cv": 16.82,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "biobio",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 112480,
+      "se": 6244,
+      "cv": 5.6,
+      "quality": "fiable"
+    },
+    "n": 659,
+    "gdl": 286,
+    "yearChange": -6598,
+    "yearChangePct": -5.5,
+    "informality": {
+      "value": 15.1,
+      "se": 1.6561,
+      "cv": 10.97,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "araucania",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 61643,
+      "se": 6030,
+      "cv": 9.8,
+      "quality": "fiable"
+    },
+    "n": 258,
+    "gdl": 119,
+    "yearChange": 7054,
+    "yearChangePct": 12.9,
+    "informality": {
+      "value": 17.3,
+      "se": 2.54,
+      "cv": 14.68,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "los-lagos",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 61613,
+      "se": 5148,
+      "cv": 8.4,
+      "quality": "fiable"
+    },
+    "n": 324,
+    "gdl": 153,
+    "yearChange": 1641,
+    "yearChangePct": 2.7,
+    "informality": {
+      "value": 11.3,
+      "se": 2.1509,
+      "cv": 19.03,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "aysen",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 8355,
+      "se": 1297,
+      "cv": 15.5,
+      "quality": "poco fiable"
+    },
+    "n": 145,
+    "gdl": 76,
+    "yearChange": -941,
+    "yearChangePct": -10.1,
+    "informality": {
+      "value": 19.8,
+      "se": 4.3876,
+      "cv": 22.16,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "magallanes",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 16299,
+      "se": 2108,
+      "cv": 12.9,
+      "quality": "fiable"
+    },
+    "n": 171,
+    "gdl": 86,
+    "yearChange": 1547,
+    "yearChangePct": 10.5,
+    "informality": {
+      "value": 10,
+      "se": 2.323,
+      "cv": 23.23,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "metropolitana",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 892138,
+      "se": 36369,
+      "cv": 4.1,
+      "quality": "fiable"
+    },
+    "n": 1517,
+    "gdl": 602,
+    "yearChange": -5059,
+    "yearChangePct": -0.6,
+    "informality": {
+      "value": 10.1,
+      "se": 0.9588,
+      "cv": 9.49,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "los-rios",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 30302,
+      "se": 2864,
+      "cv": 9.5,
+      "quality": "fiable"
+    },
+    "n": 231,
+    "gdl": 109,
+    "yearChange": -3150,
+    "yearChangePct": -9.4,
+    "informality": {
+      "value": 14.6,
+      "se": 2.4329,
+      "cv": 16.66,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "arica-y-parinacota",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 16204,
+      "se": 1546,
+      "cv": 9.5,
+      "quality": "fiable"
+    },
+    "n": 165,
+    "gdl": 83,
+    "yearChange": 985,
+    "yearChangePct": 6.5,
+    "informality": {
+      "value": 13,
+      "se": 2.4047,
+      "cv": 18.5,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "2",
+    "region": "nuble",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 36247,
+      "se": 5326,
+      "cv": 14.7,
+      "quality": "fiable"
+    },
+    "n": 182,
+    "gdl": 93,
+    "yearChange": 638,
+    "yearChangePct": 1.8,
+    "informality": {
+      "value": 13.5,
+      "se": 2.2822,
+      "cv": 16.91,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "nacional",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 1184302,
+      "se": 25794,
+      "cv": 2.2,
+      "quality": "fiable"
+    },
+    "n": 4903,
+    "gdl": 2738,
+    "yearChange": -24683,
+    "yearChangePct": -2,
+    "informality": {
+      "value": 11.6,
+      "se": 0.5849,
+      "cv": 5.04,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "tarapaca",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 27820,
+      "se": 2641,
+      "cv": 9.5,
+      "quality": "fiable"
+    },
+    "n": 149,
+    "gdl": 67,
+    "yearChange": 5183,
+    "yearChangePct": 22.9,
+    "informality": {
+      "value": 12.8,
+      "se": 2.5385,
+      "cv": 19.83,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "antofagasta",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 52802,
+      "se": 3665,
+      "cv": 6.9,
+      "quality": "fiable"
+    },
+    "n": 261,
+    "gdl": 120,
+    "yearChange": -6693,
+    "yearChangePct": -11.2,
+    "informality": {
+      "value": 6.7,
+      "se": 1.4973,
+      "cv": 22.35,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "atacama",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 20749,
+      "se": 1747,
+      "cv": 8.4,
+      "quality": "fiable"
+    },
+    "n": 202,
+    "gdl": 119,
+    "yearChange": 728,
+    "yearChangePct": 3.6,
+    "informality": {
+      "value": 9.9,
+      "se": 2.1958,
+      "cv": 22.18,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "coquimbo",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 41991,
+      "se": 3827,
+      "cv": 9.1,
+      "quality": "fiable"
+    },
+    "n": 228,
+    "gdl": 119,
+    "yearChange": -350,
+    "yearChangePct": -0.8,
+    "informality": {
+      "value": 16,
+      "se": 3.2811,
+      "cv": 20.51,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "valparaiso",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 127819,
+      "se": 5743,
+      "cv": 4.5,
+      "quality": "fiable"
+    },
+    "n": 690,
+    "gdl": 355,
+    "yearChange": 3240,
+    "yearChangePct": 2.6,
+    "informality": {
+      "value": 10.1,
+      "se": 1.1749,
+      "cv": 11.63,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "ohiggins",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 40841,
+      "se": 3232,
+      "cv": 7.9,
+      "quality": "fiable"
+    },
+    "n": 215,
+    "gdl": 133,
+    "yearChange": -10702,
+    "yearChangePct": -20.8,
+    "informality": {
+      "value": 15.2,
+      "se": 2.9374,
+      "cv": 19.33,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "maule",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 49480,
+      "se": 3969,
+      "cv": 8,
+      "quality": "fiable"
+    },
+    "n": 250,
+    "gdl": 149,
+    "yearChange": 4650,
+    "yearChangePct": 10.4,
+    "informality": {
+      "value": 13.9,
+      "se": 2.1943,
+      "cv": 15.79,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "biobio",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 89724,
+      "se": 4486,
+      "cv": 5,
+      "quality": "fiable"
+    },
+    "n": 549,
+    "gdl": 322,
+    "yearChange": -2272,
+    "yearChangePct": -2.5,
+    "informality": {
+      "value": 13.9,
+      "se": 1.95,
+      "cv": 14.03,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "araucania",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 50415,
+      "se": 4472,
+      "cv": 8.9,
+      "quality": "fiable"
+    },
+    "n": 230,
+    "gdl": 138,
+    "yearChange": 2791,
+    "yearChangePct": 5.9,
+    "informality": {
+      "value": 19.4,
+      "se": 3.3301,
+      "cv": 17.17,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "los-lagos",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 41933,
+      "se": 4075,
+      "cv": 9.7,
+      "quality": "fiable"
+    },
+    "n": 242,
+    "gdl": 151,
+    "yearChange": -1401,
+    "yearChangePct": -3.2,
+    "informality": {
+      "value": 9.6,
+      "se": 1.9456,
+      "cv": 20.27,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "aysen",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 8329,
+      "se": 736,
+      "cv": 8.8,
+      "quality": "fiable"
+    },
+    "n": 163,
+    "gdl": 101,
+    "yearChange": 408,
+    "yearChangePct": 5.2,
+    "informality": {
+      "value": 9.6,
+      "se": 2.2083,
+      "cv": 23,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "magallanes",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 13903,
+      "se": 1750,
+      "cv": 12.6,
+      "quality": "fiable"
+    },
+    "n": 153,
+    "gdl": 89,
+    "yearChange": -838,
+    "yearChangePct": -5.7,
+    "informality": {
+      "value": 11.6,
+      "se": 4.3203,
+      "cv": 37.24,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "metropolitana",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 557583,
+      "se": 22263,
+      "cv": 4,
+      "quality": "fiable"
+    },
+    "n": 1098,
+    "gdl": 593,
+    "yearChange": -26195,
+    "yearChangePct": -4.5,
+    "informality": {
+      "value": 10.4,
+      "se": 0.9927,
+      "cv": 9.55,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "los-rios",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 22409,
+      "se": 2095,
+      "cv": 9.3,
+      "quality": "fiable"
+    },
+    "n": 184,
+    "gdl": 110,
+    "yearChange": 1341,
+    "yearChangePct": 6.4,
+    "informality": {
+      "value": 14.8,
+      "se": 2.5861,
+      "cv": 17.47,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "arica-y-parinacota",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 17395,
+      "se": 1705,
+      "cv": 9.8,
+      "quality": "fiable"
+    },
+    "n": 162,
+    "gdl": 88,
+    "yearChange": 4722,
+    "yearChangePct": 37.3,
+    "informality": {
+      "value": 11,
+      "se": 2.839,
+      "cv": 25.81,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "3",
+    "region": "nuble",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 21109,
+      "se": 2179,
+      "cv": 10.3,
+      "quality": "fiable"
+    },
+    "n": 127,
+    "gdl": 84,
+    "yearChange": 703,
+    "yearChangePct": 3.4,
+    "informality": {
+      "value": 20.2,
+      "se": 4.2821,
+      "cv": 21.2,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "nacional",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 441611,
+      "se": 15025,
+      "cv": 3.4,
+      "quality": "fiable"
+    },
+    "n": 1729,
+    "gdl": 1183,
+    "yearChange": -24697,
+    "yearChangePct": -5.3,
+    "informality": {
+      "value": 8.2,
+      "se": 0.8482,
+      "cv": 10.34,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "tarapaca",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 10313,
+      "se": 1678,
+      "cv": 16.3,
+      "quality": "no fiable"
+    },
+    "n": 53,
+    "gdl": 33,
+    "yearChange": -4997,
+    "yearChangePct": -32.6,
+    "informality": {
+      "value": 10.1,
+      "se": 4.1713,
+      "cv": 41.3,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "antofagasta",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 24138,
+      "se": 3499,
+      "cv": 14.5,
+      "quality": "fiable"
+    },
+    "n": 108,
+    "gdl": 71,
+    "yearChange": 4498,
+    "yearChangePct": 22.9,
+    "informality": {
+      "value": 8.3,
+      "se": 2.8857,
+      "cv": 34.77,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "atacama",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 4727,
+      "se": 768,
+      "cv": 16.2,
+      "quality": "no fiable"
+    },
+    "n": 48,
+    "gdl": 34,
+    "yearChange": -1280,
+    "yearChangePct": -21.3,
+    "informality": {
+      "value": 15.1,
+      "se": 5.0401,
+      "cv": 33.38,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "coquimbo",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 10921,
+      "se": 1487,
+      "cv": 13.6,
+      "quality": "fiable"
+    },
+    "n": 67,
+    "gdl": 47,
+    "yearChange": -1482,
+    "yearChangePct": -12,
+    "informality": {
+      "value": 17.2,
+      "se": 5.1417,
+      "cv": 29.89,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "valparaiso",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 38215,
+      "se": 3157,
+      "cv": 8.3,
+      "quality": "fiable"
+    },
+    "n": 211,
+    "gdl": 145,
+    "yearChange": 2636,
+    "yearChangePct": 7.4,
+    "informality": {
+      "value": 9.5,
+      "se": 2.4006,
+      "cv": 25.27,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "ohiggins",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 15425,
+      "se": 2372,
+      "cv": 15.4,
+      "quality": "poco fiable"
+    },
+    "n": 78,
+    "gdl": 53,
+    "yearChange": 747,
+    "yearChangePct": 5.1,
+    "informality": {
+      "value": 7,
+      "se": 2.9758,
+      "cv": 42.51,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "maule",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 18153,
+      "se": 2163,
+      "cv": 11.9,
+      "quality": "fiable"
+    },
+    "n": 92,
+    "gdl": 58,
+    "yearChange": -925,
+    "yearChangePct": -4.9,
+    "informality": {
+      "value": 11.7,
+      "se": 3.384,
+      "cv": 28.92,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "biobio",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 31122,
+      "se": 2376,
+      "cv": 7.6,
+      "quality": "fiable"
+    },
+    "n": 195,
+    "gdl": 141,
+    "yearChange": 6813,
+    "yearChangePct": 28,
+    "informality": {
+      "value": 11.7,
+      "se": 2.2163,
+      "cv": 18.94,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "araucania",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 10778,
+      "se": 2085,
+      "cv": 19.3,
+      "quality": "no fiable"
+    },
+    "n": 47,
+    "gdl": 31,
+    "yearChange": -3748,
+    "yearChangePct": -25.8,
+    "informality": {
+      "value": 5.5,
+      "se": 3.1504,
+      "cv": 57.28,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "los-lagos",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 17558,
+      "se": 2306,
+      "cv": 13.1,
+      "quality": "fiable"
+    },
+    "n": 101,
+    "gdl": 62,
+    "yearChange": -127,
+    "yearChangePct": -0.7,
+    "informality": {
+      "value": 7,
+      "se": 2.3138,
+      "cv": 33.05,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "aysen",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 2840,
+      "se": 485,
+      "cv": 17.1,
+      "quality": "no fiable"
+    },
+    "n": 50,
+    "gdl": 37,
+    "yearChange": 681,
+    "yearChangePct": 31.6,
+    "informality": {
+      "value": 7.7,
+      "se": 3.3654,
+      "cv": 43.71,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "magallanes",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 6110,
+      "se": 815,
+      "cv": 13.3,
+      "quality": "fiable"
+    },
+    "n": 69,
+    "gdl": 50,
+    "yearChange": -830,
+    "yearChangePct": -12,
+    "informality": {
+      "value": 8.7,
+      "se": 4.5551,
+      "cv": 52.36,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "metropolitana",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 234647,
+      "se": 12998,
+      "cv": 5.5,
+      "quality": "fiable"
+    },
+    "n": 468,
+    "gdl": 321,
+    "yearChange": -21064,
+    "yearChangePct": -8.2,
+    "informality": {
+      "value": 6.8,
+      "se": 1.3753,
+      "cv": 20.23,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "los-rios",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 4878,
+      "se": 874,
+      "cv": 17.9,
+      "quality": "no fiable"
+    },
+    "n": 40,
+    "gdl": 26,
+    "yearChange": -1371,
+    "yearChangePct": -21.9,
+    "informality": {
+      "value": 12,
+      "se": 5.0407,
+      "cv": 42.01,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "arica-y-parinacota",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 6406,
+      "se": 839,
+      "cv": 13.1,
+      "quality": "fiable"
+    },
+    "n": 68,
+    "gdl": 51,
+    "yearChange": -1843,
+    "yearChangePct": -22.3,
+    "informality": {
+      "value": 3.9,
+      "se": 2.2791,
+      "cv": 58.44,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "4",
+    "region": "nuble",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 5381,
+      "se": 993,
+      "cv": 18.4,
+      "quality": "no fiable"
+    },
+    "n": 34,
+    "gdl": 23,
+    "yearChange": -2405,
+    "yearChangePct": -30.9,
+    "informality": {
+      "value": 16.2,
+      "se": 6.6425,
+      "cv": 41,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "nacional",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 1981279,
+      "se": 40763,
+      "cv": 2.1,
+      "quality": "fiable"
+    },
+    "n": 8974,
+    "gdl": 3768,
+    "yearChange": 1109,
+    "yearChangePct": 0.1,
+    "informality": {
+      "value": 35,
+      "se": 0.8483,
+      "cv": 2.42,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "tarapaca",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 48498,
+      "se": 3892,
+      "cv": 8,
+      "quality": "fiable"
+    },
+    "n": 268,
+    "gdl": 83,
+    "yearChange": 4168,
+    "yearChangePct": 9.4,
+    "informality": {
+      "value": 43.5,
+      "se": 3.142,
+      "cv": 7.22,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "antofagasta",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 61962,
+      "se": 3920,
+      "cv": 6.3,
+      "quality": "fiable"
+    },
+    "n": 342,
+    "gdl": 133,
+    "yearChange": -1230,
+    "yearChangePct": -1.9,
+    "informality": {
+      "value": 25,
+      "se": 2.2357,
+      "cv": 8.94,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "atacama",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 31130,
+      "se": 2221,
+      "cv": 7.1,
+      "quality": "fiable"
+    },
+    "n": 336,
+    "gdl": 152,
+    "yearChange": -2429,
+    "yearChangePct": -7.2,
+    "informality": {
+      "value": 44.6,
+      "se": 3.0395,
+      "cv": 6.82,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "coquimbo",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 97846,
+      "se": 6579,
+      "cv": 6.7,
+      "quality": "fiable"
+    },
+    "n": 591,
+    "gdl": 231,
+    "yearChange": 11082,
+    "yearChangePct": 12.8,
+    "informality": {
+      "value": 36,
+      "se": 2.485,
+      "cv": 6.9,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "valparaiso",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 200547,
+      "se": 8262,
+      "cv": 4.1,
+      "quality": "fiable"
+    },
+    "n": 1130,
+    "gdl": 447,
+    "yearChange": -20080,
+    "yearChangePct": -9.1,
+    "informality": {
+      "value": 34.3,
+      "se": 1.6335,
+      "cv": 4.76,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "ohiggins",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 93752,
+      "se": 5535,
+      "cv": 5.9,
+      "quality": "fiable"
+    },
+    "n": 513,
+    "gdl": 219,
+    "yearChange": 7534,
+    "yearChangePct": 8.7,
+    "informality": {
+      "value": 35,
+      "se": 2.3615,
+      "cv": 6.75,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "maule",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 108212,
+      "se": 5870,
+      "cv": 5.4,
+      "quality": "fiable"
+    },
+    "n": 598,
+    "gdl": 257,
+    "yearChange": 2589,
+    "yearChangePct": 2.5,
+    "informality": {
+      "value": 32.9,
+      "se": 2.237,
+      "cv": 6.8,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "biobio",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 152322,
+      "se": 5895,
+      "cv": 3.9,
+      "quality": "fiable"
+    },
+    "n": 1029,
+    "gdl": 437,
+    "yearChange": 5190,
+    "yearChangePct": 3.5,
+    "informality": {
+      "value": 33,
+      "se": 1.6057,
+      "cv": 4.87,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "araucania",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 98561,
+      "se": 6520,
+      "cv": 6.6,
+      "quality": "fiable"
+    },
+    "n": 472,
+    "gdl": 212,
+    "yearChange": 528,
+    "yearChangePct": 0.5,
+    "informality": {
+      "value": 33.6,
+      "se": 2.3088,
+      "cv": 6.87,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "los-lagos",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 79019,
+      "se": 5717,
+      "cv": 7.2,
+      "quality": "fiable"
+    },
+    "n": 468,
+    "gdl": 231,
+    "yearChange": 5019,
+    "yearChangePct": 6.8,
+    "informality": {
+      "value": 32.1,
+      "se": 2.2672,
+      "cv": 7.06,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "aysen",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 11934,
+      "se": 1192,
+      "cv": 10,
+      "quality": "fiable"
+    },
+    "n": 226,
+    "gdl": 115,
+    "yearChange": 703,
+    "yearChangePct": 6.3,
+    "informality": {
+      "value": 29.7,
+      "se": 4.403,
+      "cv": 14.82,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "magallanes",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 16383,
+      "se": 1502,
+      "cv": 9.2,
+      "quality": "fiable"
+    },
+    "n": 195,
+    "gdl": 102,
+    "yearChange": -1219,
+    "yearChangePct": -6.9,
+    "informality": {
+      "value": 25.3,
+      "se": 3.463,
+      "cv": 13.69,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "metropolitana",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 868837,
+      "se": 36204,
+      "cv": 4.2,
+      "quality": "fiable"
+    },
+    "n": 1852,
+    "gdl": 738,
+    "yearChange": -12331,
+    "yearChangePct": -1.4,
+    "informality": {
+      "value": 36,
+      "se": 1.7398,
+      "cv": 4.83,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "los-rios",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 35640,
+      "se": 2440,
+      "cv": 6.8,
+      "quality": "fiable"
+    },
+    "n": 329,
+    "gdl": 154,
+    "yearChange": 811,
+    "yearChangePct": 2.3,
+    "informality": {
+      "value": 38,
+      "se": 2.9661,
+      "cv": 7.81,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "arica-y-parinacota",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 29537,
+      "se": 2418,
+      "cv": 8.2,
+      "quality": "fiable"
+    },
+    "n": 304,
+    "gdl": 106,
+    "yearChange": 70,
+    "yearChangePct": 0.2,
+    "informality": {
+      "value": 37.3,
+      "se": 2.9458,
+      "cv": 7.9,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "5",
+    "region": "nuble",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 47098,
+      "se": 3668,
+      "cv": 7.8,
+      "quality": "fiable"
+    },
+    "n": 321,
+    "gdl": 151,
+    "yearChange": 703,
+    "yearChangePct": 1.5,
+    "informality": {
+      "value": 33.8,
+      "se": 2.8053,
+      "cv": 8.3,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "nacional",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 203822,
+      "se": 7178,
+      "cv": 3.5,
+      "quality": "fiable"
+    },
+    "n": 1513,
+    "gdl": 807,
+    "yearChange": -13363,
+    "yearChangePct": -6.2,
+    "informality": {
+      "value": 53.7,
+      "se": 1.686,
+      "cv": 3.14,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "tarapaca",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 1097,
+      "se": 599,
+      "cv": 54.6,
+      "quality": "no fiable"
+    },
+    "n": 13,
+    "gdl": 2,
+    "yearChange": -2680,
+    "yearChangePct": -71,
+    "informality": {
+      "value": 85.9,
+      "se": 14.2246,
+      "cv": 16.56,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "antofagasta",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 1447,
+      "se": 527,
+      "cv": 36.4,
+      "quality": "no fiable"
+    },
+    "n": 14,
+    "gdl": 6,
+    "yearChange": -596,
+    "yearChangePct": -29.2,
+    "informality": {
+      "value": 96.5,
+      "se": 3.5966,
+      "cv": 3.73,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "atacama",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 2211,
+      "se": 442,
+      "cv": 20,
+      "quality": "no fiable"
+    },
+    "n": 27,
+    "gdl": 14,
+    "yearChange": -239,
+    "yearChangePct": -9.8,
+    "informality": {
+      "value": 54.4,
+      "se": 10.7635,
+      "cv": 19.79,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "coquimbo",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 13951,
+      "se": 1563,
+      "cv": 11.2,
+      "quality": "fiable"
+    },
+    "n": 162,
+    "gdl": 88,
+    "yearChange": -387,
+    "yearChangePct": -2.7,
+    "informality": {
+      "value": 52.8,
+      "se": 5.9166,
+      "cv": 11.21,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "valparaiso",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 21344,
+      "se": 2271,
+      "cv": 10.6,
+      "quality": "fiable"
+    },
+    "n": 162,
+    "gdl": 79,
+    "yearChange": 1303,
+    "yearChangePct": 6.5,
+    "informality": {
+      "value": 50.9,
+      "se": 5.4194,
+      "cv": 10.65,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "ohiggins",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 15842,
+      "se": 1893,
+      "cv": 12,
+      "quality": "fiable"
+    },
+    "n": 106,
+    "gdl": 66,
+    "yearChange": 653,
+    "yearChangePct": 4.3,
+    "informality": {
+      "value": 47.1,
+      "se": 5.9502,
+      "cv": 12.63,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "maule",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 24409,
+      "se": 2314,
+      "cv": 9.5,
+      "quality": "fiable"
+    },
+    "n": 151,
+    "gdl": 88,
+    "yearChange": -2401,
+    "yearChangePct": -9,
+    "informality": {
+      "value": 48.3,
+      "se": 4.5798,
+      "cv": 9.48,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "biobio",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 20392,
+      "se": 1851,
+      "cv": 9.1,
+      "quality": "fiable"
+    },
+    "n": 156,
+    "gdl": 99,
+    "yearChange": -72,
+    "yearChangePct": -0.4,
+    "informality": {
+      "value": 66.5,
+      "se": 4.3618,
+      "cv": 6.56,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "araucania",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 25971,
+      "se": 2636,
+      "cv": 10.1,
+      "quality": "fiable"
+    },
+    "n": 132,
+    "gdl": 65,
+    "yearChange": -384,
+    "yearChangePct": -1.5,
+    "informality": {
+      "value": 76.5,
+      "se": 4.1474,
+      "cv": 5.42,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "los-lagos",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 17686,
+      "se": 1786,
+      "cv": 10.1,
+      "quality": "fiable"
+    },
+    "n": 152,
+    "gdl": 88,
+    "yearChange": -2465,
+    "yearChangePct": -12.2,
+    "informality": {
+      "value": 41.1,
+      "se": 4.7911,
+      "cv": 11.66,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "aysen",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 3076,
+      "se": 808,
+      "cv": 26.3,
+      "quality": "no fiable"
+    },
+    "n": 39,
+    "gdl": 19,
+    "yearChange": 493,
+    "yearChangePct": 19.1,
+    "informality": {
+      "value": 73.6,
+      "se": 8.3249,
+      "cv": 11.31,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "magallanes",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 1886,
+      "se": 441,
+      "cv": 23.4,
+      "quality": "no fiable"
+    },
+    "n": 24,
+    "gdl": 15,
+    "yearChange": 724,
+    "yearChangePct": 62.4,
+    "informality": {
+      "value": 19.3,
+      "se": 9.457,
+      "cv": 49,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "metropolitana",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 32201,
+      "se": 4087,
+      "cv": 12.7,
+      "quality": "fiable"
+    },
+    "n": 106,
+    "gdl": 48,
+    "yearChange": -3616,
+    "yearChangePct": -10.1,
+    "informality": {
+      "value": 45,
+      "se": 5.6122,
+      "cv": 12.47,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "los-rios",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 9301,
+      "se": 1006,
+      "cv": 10.8,
+      "quality": "fiable"
+    },
+    "n": 126,
+    "gdl": 59,
+    "yearChange": -1538,
+    "yearChangePct": -14.2,
+    "informality": {
+      "value": 42.3,
+      "se": 4.1942,
+      "cv": 9.92,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "arica-y-parinacota",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 4538,
+      "se": 928,
+      "cv": 20.4,
+      "quality": "no fiable"
+    },
+    "n": 50,
+    "gdl": 24,
+    "yearChange": 1562,
+    "yearChangePct": 52.5,
+    "informality": {
+      "value": 39.3,
+      "se": 9.9127,
+      "cv": 25.22,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "6",
+    "region": "nuble",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 8470,
+      "se": 1080,
+      "cv": 12.8,
+      "quality": "fiable"
+    },
+    "n": 93,
+    "gdl": 47,
+    "yearChange": -3719,
+    "yearChangePct": -30.5,
+    "informality": {
+      "value": 56.5,
+      "se": 6.1186,
+      "cv": 10.83,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "nacional",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 1142641,
+      "se": 31333,
+      "cv": 2.7,
+      "quality": "fiable"
+    },
+    "n": 5222,
+    "gdl": 2852,
+    "yearChange": 48331,
+    "yearChangePct": 4.4,
+    "informality": {
+      "value": 43.7,
+      "se": 1.364,
+      "cv": 3.12,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "tarapaca",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 24478,
+      "se": 2856,
+      "cv": 11.7,
+      "quality": "fiable"
+    },
+    "n": 127,
+    "gdl": 61,
+    "yearChange": 1735,
+    "yearChangePct": 7.6,
+    "informality": {
+      "value": 41.9,
+      "se": 5.3655,
+      "cv": 12.81,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "antofagasta",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 57142,
+      "se": 4476,
+      "cv": 7.8,
+      "quality": "fiable"
+    },
+    "n": 279,
+    "gdl": 116,
+    "yearChange": 8472,
+    "yearChangePct": 17.4,
+    "informality": {
+      "value": 23.3,
+      "se": 2.8941,
+      "cv": 12.42,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "atacama",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 27158,
+      "se": 2677,
+      "cv": 9.9,
+      "quality": "fiable"
+    },
+    "n": 251,
+    "gdl": 143,
+    "yearChange": 4828,
+    "yearChangePct": 21.6,
+    "informality": {
+      "value": 37.3,
+      "se": 3.183,
+      "cv": 8.53,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "coquimbo",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 52839,
+      "se": 3942,
+      "cv": 7.5,
+      "quality": "fiable"
+    },
+    "n": 326,
+    "gdl": 185,
+    "yearChange": 2586,
+    "yearChangePct": 5.1,
+    "informality": {
+      "value": 48.2,
+      "se": 3.6058,
+      "cv": 7.48,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "valparaiso",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 119399,
+      "se": 7392,
+      "cv": 6.2,
+      "quality": "fiable"
+    },
+    "n": 626,
+    "gdl": 322,
+    "yearChange": 7189,
+    "yearChangePct": 6.4,
+    "informality": {
+      "value": 47.1,
+      "se": 2.962,
+      "cv": 6.29,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "ohiggins",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 60599,
+      "se": 4169,
+      "cv": 6.9,
+      "quality": "fiable"
+    },
+    "n": 311,
+    "gdl": 173,
+    "yearChange": 1943,
+    "yearChangePct": 3.3,
+    "informality": {
+      "value": 47.2,
+      "se": 3.0536,
+      "cv": 6.47,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "maule",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 53827,
+      "se": 3930,
+      "cv": 7.3,
+      "quality": "fiable"
+    },
+    "n": 296,
+    "gdl": 170,
+    "yearChange": -12683,
+    "yearChangePct": -19.1,
+    "informality": {
+      "value": 49.7,
+      "se": 3.2416,
+      "cv": 6.52,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "biobio",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 98131,
+      "se": 4544,
+      "cv": 4.6,
+      "quality": "fiable"
+    },
+    "n": 647,
+    "gdl": 349,
+    "yearChange": -5057,
+    "yearChangePct": -4.9,
+    "informality": {
+      "value": 45.9,
+      "se": 2.3268,
+      "cv": 5.07,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "araucania",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 61168,
+      "se": 4865,
+      "cv": 8,
+      "quality": "fiable"
+    },
+    "n": 281,
+    "gdl": 152,
+    "yearChange": -930,
+    "yearChangePct": -1.5,
+    "informality": {
+      "value": 58.9,
+      "se": 3.224,
+      "cv": 5.47,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "los-lagos",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 49661,
+      "se": 3190,
+      "cv": 6.4,
+      "quality": "fiable"
+    },
+    "n": 315,
+    "gdl": 194,
+    "yearChange": -8567,
+    "yearChangePct": -14.7,
+    "informality": {
+      "value": 48.7,
+      "se": 3.499,
+      "cv": 7.18,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "aysen",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 6283,
+      "se": 631,
+      "cv": 10,
+      "quality": "fiable"
+    },
+    "n": 126,
+    "gdl": 79,
+    "yearChange": -1238,
+    "yearChangePct": -16.5,
+    "informality": {
+      "value": 55.3,
+      "se": 5.3295,
+      "cv": 9.64,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "magallanes",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 12457,
+      "se": 1126,
+      "cv": 9,
+      "quality": "fiable"
+    },
+    "n": 147,
+    "gdl": 89,
+    "yearChange": 1343,
+    "yearChangePct": 12.1,
+    "informality": {
+      "value": 33.7,
+      "se": 4.1705,
+      "cv": 12.38,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "metropolitana",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 446584,
+      "se": 27713,
+      "cv": 6.2,
+      "quality": "fiable"
+    },
+    "n": 903,
+    "gdl": 495,
+    "yearChange": 40367,
+    "yearChangePct": 9.9,
+    "informality": {
+      "value": 40.3,
+      "se": 3.1927,
+      "cv": 7.92,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "los-rios",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 26443,
+      "se": 2190,
+      "cv": 8.3,
+      "quality": "fiable"
+    },
+    "n": 245,
+    "gdl": 133,
+    "yearChange": 3481,
+    "yearChangePct": 15.2,
+    "informality": {
+      "value": 51.1,
+      "se": 3.5485,
+      "cv": 6.94,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "arica-y-parinacota",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 13462,
+      "se": 1623,
+      "cv": 12.1,
+      "quality": "fiable"
+    },
+    "n": 123,
+    "gdl": 71,
+    "yearChange": 1016,
+    "yearChangePct": 8.2,
+    "informality": {
+      "value": 42.2,
+      "se": 4.8648,
+      "cv": 11.53,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "7",
+    "region": "nuble",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 33009,
+      "se": 3429,
+      "cv": 10.4,
+      "quality": "fiable"
+    },
+    "n": 219,
+    "gdl": 120,
+    "yearChange": 3844,
+    "yearChangePct": 13.2,
+    "informality": {
+      "value": 49.2,
+      "se": 3.3858,
+      "cv": 6.88,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "nacional",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 758783,
+      "se": 19957,
+      "cv": 2.6,
+      "quality": "fiable"
+    },
+    "n": 3481,
+    "gdl": 2147,
+    "yearChange": 6281,
+    "yearChangePct": 0.8,
+    "informality": {
+      "value": 27.9,
+      "se": 1.0892,
+      "cv": 3.9,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "tarapaca",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 23118,
+      "se": 2765,
+      "cv": 12,
+      "quality": "fiable"
+    },
+    "n": 115,
+    "gdl": 53,
+    "yearChange": 4545,
+    "yearChangePct": 24.5,
+    "informality": {
+      "value": 29.6,
+      "se": 5.1753,
+      "cv": 17.48,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "antofagasta",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 47983,
+      "se": 4255,
+      "cv": 8.9,
+      "quality": "fiable"
+    },
+    "n": 223,
+    "gdl": 112,
+    "yearChange": 7769,
+    "yearChangePct": 19.3,
+    "informality": {
+      "value": 19.4,
+      "se": 3.0876,
+      "cv": 15.92,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "atacama",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 18317,
+      "se": 1641,
+      "cv": 9,
+      "quality": "fiable"
+    },
+    "n": 182,
+    "gdl": 111,
+    "yearChange": -1983,
+    "yearChangePct": -9.8,
+    "informality": {
+      "value": 24.5,
+      "se": 3.5755,
+      "cv": 14.59,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "coquimbo",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 39961,
+      "se": 3473,
+      "cv": 8.7,
+      "quality": "fiable"
+    },
+    "n": 240,
+    "gdl": 148,
+    "yearChange": -4269,
+    "yearChangePct": -9.7,
+    "informality": {
+      "value": 25,
+      "se": 3.1823,
+      "cv": 12.73,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "valparaiso",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 72607,
+      "se": 4825,
+      "cv": 6.6,
+      "quality": "fiable"
+    },
+    "n": 391,
+    "gdl": 223,
+    "yearChange": 1612,
+    "yearChangePct": 2.3,
+    "informality": {
+      "value": 31,
+      "se": 3.0443,
+      "cv": 9.82,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "ohiggins",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 40506,
+      "se": 3400,
+      "cv": 8.4,
+      "quality": "fiable"
+    },
+    "n": 220,
+    "gdl": 137,
+    "yearChange": 1020,
+    "yearChangePct": 2.6,
+    "informality": {
+      "value": 30.8,
+      "se": 3.9419,
+      "cv": 12.8,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "maule",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 43889,
+      "se": 3804,
+      "cv": 8.7,
+      "quality": "fiable"
+    },
+    "n": 221,
+    "gdl": 133,
+    "yearChange": 469,
+    "yearChangePct": 1.1,
+    "informality": {
+      "value": 30.5,
+      "se": 3.5315,
+      "cv": 11.58,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "biobio",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 64736,
+      "se": 3965,
+      "cv": 6.1,
+      "quality": "fiable"
+    },
+    "n": 395,
+    "gdl": 261,
+    "yearChange": -49,
+    "yearChangePct": -0.1,
+    "informality": {
+      "value": 22.1,
+      "se": 2.1854,
+      "cv": 9.89,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "araucania",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 33725,
+      "se": 3404,
+      "cv": 10.1,
+      "quality": "fiable"
+    },
+    "n": 149,
+    "gdl": 98,
+    "yearChange": -2076,
+    "yearChangePct": -5.8,
+    "informality": {
+      "value": 25.1,
+      "se": 4.3486,
+      "cv": 17.33,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "los-lagos",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 36276,
+      "se": 2920,
+      "cv": 8,
+      "quality": "fiable"
+    },
+    "n": 219,
+    "gdl": 147,
+    "yearChange": 8085,
+    "yearChangePct": 28.7,
+    "informality": {
+      "value": 30,
+      "se": 3.6291,
+      "cv": 12.1,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "aysen",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 5086,
+      "se": 672,
+      "cv": 13.2,
+      "quality": "fiable"
+    },
+    "n": 90,
+    "gdl": 67,
+    "yearChange": 497,
+    "yearChangePct": 10.8,
+    "informality": {
+      "value": 22,
+      "se": 4.7087,
+      "cv": 21.4,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "magallanes",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 7519,
+      "se": 920,
+      "cv": 12.2,
+      "quality": "fiable"
+    },
+    "n": 90,
+    "gdl": 57,
+    "yearChange": -286,
+    "yearChangePct": -3.7,
+    "informality": {
+      "value": 29.7,
+      "se": 4.9401,
+      "cv": 16.63,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "metropolitana",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 284662,
+      "se": 16283,
+      "cv": 5.7,
+      "quality": "fiable"
+    },
+    "n": 588,
+    "gdl": 368,
+    "yearChange": -6259,
+    "yearChangePct": -2.2,
+    "informality": {
+      "value": 29.1,
+      "se": 2.3656,
+      "cv": 8.13,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "los-rios",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 14571,
+      "se": 1345,
+      "cv": 9.2,
+      "quality": "fiable"
+    },
+    "n": 142,
+    "gdl": 94,
+    "yearChange": 295,
+    "yearChangePct": 2.1,
+    "informality": {
+      "value": 31.3,
+      "se": 4.3572,
+      "cv": 13.92,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "arica-y-parinacota",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 11029,
+      "se": 1378,
+      "cv": 12.5,
+      "quality": "fiable"
+    },
+    "n": 108,
+    "gdl": 64,
+    "yearChange": -36,
+    "yearChangePct": -0.3,
+    "informality": {
+      "value": 42.4,
+      "se": 5.5254,
+      "cv": 13.03,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "8",
+    "region": "nuble",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 14797,
+      "se": 1577,
+      "cv": 10.7,
+      "quality": "fiable"
+    },
+    "n": 108,
+    "gdl": 74,
+    "yearChange": -3052,
+    "yearChangePct": -17.1,
+    "informality": {
+      "value": 27.7,
+      "se": 4.7664,
+      "cv": 17.21,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "nacional",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 1502735,
+      "se": 31043,
+      "cv": 2.1,
+      "quality": "fiable"
+    },
+    "n": 7727,
+    "gdl": 3319,
+    "yearChange": -2800,
+    "yearChangePct": -0.2,
+    "informality": {
+      "value": 40.3,
+      "se": 0.8663,
+      "cv": 2.15,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "tarapaca",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 21078,
+      "se": 2853,
+      "cv": 13.5,
+      "quality": "fiable"
+    },
+    "n": 115,
+    "gdl": 53,
+    "yearChange": -248,
+    "yearChangePct": -1.2,
+    "informality": {
+      "value": 43.5,
+      "se": 5.0549,
+      "cv": 11.62,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "antofagasta",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 43016,
+      "se": 3794,
+      "cv": 8.8,
+      "quality": "fiable"
+    },
+    "n": 238,
+    "gdl": 102,
+    "yearChange": 1572,
+    "yearChangePct": 3.8,
+    "informality": {
+      "value": 36.5,
+      "se": 3.847,
+      "cv": 10.54,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "atacama",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 25784,
+      "se": 3257,
+      "cv": 12.6,
+      "quality": "fiable"
+    },
+    "n": 268,
+    "gdl": 126,
+    "yearChange": -627,
+    "yearChangePct": -2.4,
+    "informality": {
+      "value": 39.8,
+      "se": 4.2031,
+      "cv": 10.56,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "coquimbo",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 71206,
+      "se": 4641,
+      "cv": 6.5,
+      "quality": "fiable"
+    },
+    "n": 536,
+    "gdl": 226,
+    "yearChange": 4659,
+    "yearChangePct": 7,
+    "informality": {
+      "value": 44.7,
+      "se": 2.8865,
+      "cv": 6.46,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "valparaiso",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 138785,
+      "se": 7453,
+      "cv": 5.4,
+      "quality": "fiable"
+    },
+    "n": 825,
+    "gdl": 364,
+    "yearChange": -10123,
+    "yearChangePct": -6.8,
+    "informality": {
+      "value": 41.4,
+      "se": 2.4196,
+      "cv": 5.84,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "ohiggins",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 108554,
+      "se": 6121,
+      "cv": 5.6,
+      "quality": "fiable"
+    },
+    "n": 650,
+    "gdl": 221,
+    "yearChange": -1704,
+    "yearChangePct": -1.5,
+    "informality": {
+      "value": 39.4,
+      "se": 2.3174,
+      "cv": 5.88,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "maule",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 115460,
+      "se": 6294,
+      "cv": 5.5,
+      "quality": "fiable"
+    },
+    "n": 689,
+    "gdl": 252,
+    "yearChange": -7352,
+    "yearChangePct": -6,
+    "informality": {
+      "value": 42,
+      "se": 2.3167,
+      "cv": 5.52,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "biobio",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 116088,
+      "se": 5558,
+      "cv": 4.8,
+      "quality": "fiable"
+    },
+    "n": 834,
+    "gdl": 378,
+    "yearChange": -259,
+    "yearChangePct": -0.2,
+    "informality": {
+      "value": 37.2,
+      "se": 1.8144,
+      "cv": 4.88,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "araucania",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 79197,
+      "se": 6092,
+      "cv": 7.7,
+      "quality": "fiable"
+    },
+    "n": 379,
+    "gdl": 179,
+    "yearChange": -3502,
+    "yearChangePct": -4.2,
+    "informality": {
+      "value": 43.4,
+      "se": 3.1769,
+      "cv": 7.32,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "los-lagos",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 87480,
+      "se": 5140,
+      "cv": 5.9,
+      "quality": "fiable"
+    },
+    "n": 641,
+    "gdl": 258,
+    "yearChange": -6620,
+    "yearChangePct": -7,
+    "informality": {
+      "value": 38.2,
+      "se": 2.3971,
+      "cv": 6.28,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "aysen",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 9546,
+      "se": 830,
+      "cv": 8.7,
+      "quality": "fiable"
+    },
+    "n": 198,
+    "gdl": 98,
+    "yearChange": -828,
+    "yearChangePct": -8,
+    "informality": {
+      "value": 36.1,
+      "se": 3.9797,
+      "cv": 11.02,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "magallanes",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 15174,
+      "se": 2341,
+      "cv": 15.4,
+      "quality": "poco fiable"
+    },
+    "n": 167,
+    "gdl": 84,
+    "yearChange": 607,
+    "yearChangePct": 4.2,
+    "informality": {
+      "value": 24.6,
+      "se": 2.989,
+      "cv": 12.15,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "metropolitana",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 575221,
+      "se": 25632,
+      "cv": 4.5,
+      "quality": "fiable"
+    },
+    "n": 1290,
+    "gdl": 576,
+    "yearChange": 24938,
+    "yearChangePct": 4.5,
+    "informality": {
+      "value": 39.2,
+      "se": 1.8707,
+      "cv": 4.77,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "los-rios",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 30634,
+      "se": 2357,
+      "cv": 7.7,
+      "quality": "fiable"
+    },
+    "n": 329,
+    "gdl": 150,
+    "yearChange": -3089,
+    "yearChangePct": -9.2,
+    "informality": {
+      "value": 47.9,
+      "se": 2.9339,
+      "cv": 6.13,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "arica-y-parinacota",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 18407,
+      "se": 1633,
+      "cv": 8.9,
+      "quality": "fiable"
+    },
+    "n": 203,
+    "gdl": 91,
+    "yearChange": -1992,
+    "yearChangePct": -9.8,
+    "informality": {
+      "value": 46.8,
+      "se": 4.4225,
+      "cv": 9.45,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "9",
+    "region": "nuble",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 47105,
+      "se": 3244,
+      "cv": 6.9,
+      "quality": "fiable"
+    },
+    "n": 365,
+    "gdl": 161,
+    "yearChange": 1767,
+    "yearChangePct": 3.9,
+    "informality": {
+      "value": 48.6,
+      "se": 3.413,
+      "cv": 7.02,
+      "quality": "fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "nacional",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 30639,
+      "se": 9076,
+      "cv": 29.6,
+      "quality": "poco fiable"
+    },
+    "n": 138,
+    "gdl": 45,
+    "yearChange": 3897,
+    "yearChangePct": 14.6,
+    "informality": {
+      "value": 0.8,
+      "se": 0.6047,
+      "cv": 75.59,
+      "quality": "poco fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "tarapaca",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 2022,
+      "se": 1050,
+      "cv": 51.9,
+      "quality": "no fiable"
+    },
+    "n": 15,
+    "gdl": 2,
+    "yearChange": 809,
+    "yearChangePct": 66.8,
+    "informality": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "antofagasta",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "n": 0,
+    "gdl": 0,
+    "yearChange": -1628,
+    "yearChangePct": -100,
+    "informality": null,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "atacama",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 114,
+      "se": 114,
+      "cv": 100,
+      "quality": "no fiable"
+    },
+    "n": 1,
+    "gdl": 0,
+    "yearChange": -99,
+    "yearChangePct": -46.4,
+    "informality": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "coquimbo",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "n": 0,
+    "gdl": 0,
+    "yearChange": -172,
+    "yearChangePct": -100,
+    "informality": null,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "valparaiso",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 6443,
+      "se": 2072,
+      "cv": 32.2,
+      "quality": "no fiable"
+    },
+    "n": 35,
+    "gdl": 6,
+    "yearChange": 1220,
+    "yearChangePct": 23.4,
+    "informality": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "ohiggins",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "n": 0,
+    "gdl": 0,
+    "yearChange": -179,
+    "yearChangePct": -100,
+    "informality": null,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "maule",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 390,
+      "se": 276,
+      "cv": 70.8,
+      "quality": "no fiable"
+    },
+    "n": 2,
+    "gdl": 0,
+    "yearChange": -292,
+    "yearChangePct": -42.9,
+    "informality": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "biobio",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 1122,
+      "se": 606,
+      "cv": 54,
+      "quality": "no fiable"
+    },
+    "n": 4,
+    "gdl": 0,
+    "yearChange": -730,
+    "yearChangePct": -39.4,
+    "informality": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "araucania",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "n": 0,
+    "gdl": 0,
+    "yearChange": -1281,
+    "yearChangePct": -100,
+    "informality": null,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "los-lagos",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 768,
+      "se": 544,
+      "cv": 70.8,
+      "quality": "no fiable"
+    },
+    "n": 4,
+    "gdl": 0,
+    "yearChange": -815,
+    "yearChangePct": -51.5,
+    "informality": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "aysen",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 918,
+      "se": 372,
+      "cv": 40.5,
+      "quality": "no fiable"
+    },
+    "n": 14,
+    "gdl": 8,
+    "yearChange": -666,
+    "yearChangePct": -42,
+    "informality": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "magallanes",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 2949,
+      "se": 938,
+      "cv": 31.8,
+      "quality": "no fiable"
+    },
+    "n": 25,
+    "gdl": 16,
+    "yearChange": 589,
+    "yearChangePct": 25,
+    "informality": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "metropolitana",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 13488,
+      "se": 8648,
+      "cv": 64.1,
+      "quality": "no fiable"
+    },
+    "n": 18,
+    "gdl": 0,
+    "yearChange": 7763,
+    "yearChangePct": 135.6,
+    "informality": {
+      "value": 1.1,
+      "se": 1.2645,
+      "cv": 114.95,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "los-rios",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 918,
+      "se": 509,
+      "cv": 55.4,
+      "quality": "no fiable"
+    },
+    "n": 6,
+    "gdl": 3,
+    "yearChange": 793,
+    "yearChangePct": 632.5,
+    "informality": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "arica-y-parinacota",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 1508,
+      "se": 413,
+      "cv": 27.4,
+      "quality": "no fiable"
+    },
+    "n": 14,
+    "gdl": 10,
+    "yearChange": -1268,
+    "yearChangePct": -45.7,
+    "informality": {
+      "value": 6.2,
+      "se": 6.1194,
+      "cv": 98.7,
+      "quality": "no fiable"
+    },
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  },
+  {
+    "ciuoCode": "10",
+    "region": "nuble",
+    "period": "2026-08/2026-10",
+    "employed": {
+      "value": 0,
+      "se": 0,
+      "cv": null,
+      "quality": "no fiable"
+    },
+    "n": 0,
+    "gdl": 0,
+    "yearChange": -148,
+    "yearChangePct": -100,
+    "informality": null,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ocupados"
+    }
+  }
+]

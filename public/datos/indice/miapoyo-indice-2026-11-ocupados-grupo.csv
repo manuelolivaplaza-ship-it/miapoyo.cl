@@ -1,0 +1,10 @@
+grupo_ciuo08cl,grupo_nombre,trimestre_movil,ocupados,variacion_12m_personas,variacion_12m_pct,calidad,fuente,licencia
+1,"Directores, gerentes y administradores",2026-08/2026-10,418001,-41975,-9.1,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+2,"Profesionales, científicos e intelectuales",2026-08/2026-10,1680147,11870,0.7,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+3,Técnicos y profesionales de nivel medio,2026-08/2026-10,1184302,-24683,-2,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+4,Personal de apoyo administrativo,2026-08/2026-10,441611,-24697,-5.3,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+5,Trabajadores de los servicios y vendedores de comercios y mercados,2026-08/2026-10,1981279,1109,0.1,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+6,"Agricultores y trabajadores calificados agropecuarios, forestales y pesqueros",2026-08/2026-10,203822,-13363,-6.2,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+7,Artesanos y operarios de oficios,2026-08/2026-10,1142641,48331,4.4,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+8,"Operadores de instalaciones, máquinas y ensambladores",2026-08/2026-10,758783,6281,0.8,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+9,Ocupaciones elementales,2026-08/2026-10,1502735,-2800,-0.2,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0

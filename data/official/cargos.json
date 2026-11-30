@@ -1,0 +1,931 @@
+[
+  {
+    "slug": "analista-de-datos",
+    "name": "Analista de datos",
+    "synonyms": [
+      "analista de datos",
+      "data analyst",
+      "analista BI",
+      "analista de inteligencia de negocios"
+    ],
+    "ciuo": {
+      "code": "2511",
+      "name": "Analistas de sistemas",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [
+      "ingenieria-en-computacion-e-informatica",
+      "ingenieria-civil-industrial",
+      "ingenieria-comercial"
+    ],
+    "courses": [
+      "excel",
+      "sql",
+      "power-bi",
+      "python",
+      "analisis-de-datos"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "CIUO-08.CL no nombra «analista de datos». Se usa 2511, como ESCO; alternativas: 2120 (estadísticos) o 2529."
+  },
+  {
+    "slug": "medico",
+    "name": "Médico/a",
+    "synonyms": [
+      "médico",
+      "médica",
+      "doctor",
+      "doctora",
+      "médico general"
+    ],
+    "ciuo": {
+      "code": "2211",
+      "name": "Médicos generales",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [
+      "medicina"
+    ],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": "Médicos especialistas: 2212."
+  },
+  {
+    "slug": "enfermero",
+    "name": "Enfermero/a",
+    "synonyms": [
+      "enfermero",
+      "enfermera",
+      "enfermera universitaria"
+    ],
+    "ciuo": {
+      "code": "2221",
+      "name": "Enfermeros profesionales",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [
+      "enfermeria"
+    ],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "psicologo",
+    "name": "Psicólogo/a",
+    "synonyms": [
+      "psicólogo",
+      "psicóloga",
+      "psicólogo clínico",
+      "psicólogo organizacional"
+    ],
+    "ciuo": {
+      "code": "2634",
+      "name": "Psicólogos",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [
+      "psicologia"
+    ],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "abogado",
+    "name": "Abogado/a",
+    "synonyms": [
+      "abogado",
+      "abogada"
+    ],
+    "ciuo": {
+      "code": "2611",
+      "name": "Abogados",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [
+      "derecho"
+    ],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "analista-financiero",
+    "name": "Analista financiero/a",
+    "synonyms": [
+      "analista financiero",
+      "analista financiera",
+      "analista de finanzas"
+    ],
+    "ciuo": {
+      "code": "2413",
+      "name": "Analistas financieros",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [
+      "ingenieria-comercial",
+      "contador-auditor"
+    ],
+    "courses": [
+      "excel",
+      "power-bi",
+      "sql"
+    ],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "analista-de-control-de-gestion",
+    "name": "Analista de control de gestión",
+    "synonyms": [
+      "control de gestión",
+      "analista de gestión"
+    ],
+    "ciuo": {
+      "code": "2421",
+      "name": "Especialistas y asesores de gestión",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [
+      "ingenieria-comercial",
+      "ingenieria-civil-industrial"
+    ],
+    "courses": [
+      "excel",
+      "power-bi",
+      "sql",
+      "analisis-de-datos"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Podría codificarse 2413 si el foco es financiero."
+  },
+  {
+    "slug": "analista-contable",
+    "name": "Analista contable",
+    "synonyms": [
+      "analista contable",
+      "contador",
+      "contadora"
+    ],
+    "ciuo": {
+      "code": "2411",
+      "name": "Contadores",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [
+      "contador-auditor"
+    ],
+    "courses": [
+      "excel",
+      "power-bi"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Si el cargo es técnico: 3313."
+  },
+  {
+    "slug": "asistente-contable",
+    "name": "Asistente contable",
+    "synonyms": [
+      "asistente contable",
+      "ayudante contable",
+      "técnico contable"
+    ],
+    "ciuo": {
+      "code": "3313",
+      "name": "Técnicos y asistentes en contabilidad",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "3",
+      "name": "Técnicos y profesionales de nivel medio",
+      "level": 1
+    },
+    "relatedCareers": [
+      "contador-auditor"
+    ],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Alternativa: 4311 (auxiliares de contabilidad)."
+  },
+  {
+    "slug": "administrativo",
+    "name": "Administrativo/a",
+    "synonyms": [
+      "administrativo",
+      "administrativa",
+      "administrativo contable"
+    ],
+    "ciuo": {
+      "code": "4110",
+      "name": "Trabajadores de tareas administrativas generales",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "4",
+      "name": "Personal de apoyo administrativo",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "asistente-administrativo",
+    "name": "Asistente administrativo/a",
+    "synonyms": [
+      "asistente administrativo",
+      "asistente administrativa",
+      "auxiliar administrativo"
+    ],
+    "ciuo": {
+      "code": "4110",
+      "name": "Trabajadores de tareas administrativas generales",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "4",
+      "name": "Personal de apoyo administrativo",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": "Mismo código que administrativo/a."
+  },
+  {
+    "slug": "secretaria",
+    "name": "Secretario/a",
+    "synonyms": [
+      "secretaria",
+      "secretario",
+      "secretaria administrativa"
+    ],
+    "ciuo": {
+      "code": "4120",
+      "name": "Secretarios generales",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "4",
+      "name": "Personal de apoyo administrativo",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Secretaria ejecutiva o de gerencia: 3343."
+  },
+  {
+    "slug": "recepcionista",
+    "name": "Recepcionista",
+    "synonyms": [
+      "recepcionista",
+      "anfitriona"
+    ],
+    "ciuo": {
+      "code": "4226",
+      "name": "Recepcionistas (funciones generales)",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "4",
+      "name": "Personal de apoyo administrativo",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": "Recepcionista de hotel: 4224."
+  },
+  {
+    "slug": "analista-de-remuneraciones",
+    "name": "Analista de remuneraciones",
+    "synonyms": [
+      "analista de remuneraciones",
+      "encargado de remuneraciones",
+      "analista de nóminas"
+    ],
+    "ciuo": {
+      "code": "4313",
+      "name": "Empleados encargados de las nóminas o registros de remuneraciones",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "4",
+      "name": "Personal de apoyo administrativo",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Si el cargo es profesional: 2423."
+  },
+  {
+    "slug": "asistente-de-recursos-humanos",
+    "name": "Asistente de recursos humanos",
+    "synonyms": [
+      "asistente de RRHH",
+      "asistente de personas"
+    ],
+    "ciuo": {
+      "code": "4416",
+      "name": "Empleados y asistentes de recursos humanos",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "4",
+      "name": "Personal de apoyo administrativo",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "analista-de-recursos-humanos",
+    "name": "Analista de recursos humanos",
+    "synonyms": [
+      "analista de RRHH",
+      "analista de personas",
+      "analista de selección"
+    ],
+    "ciuo": {
+      "code": "2423",
+      "name": "Especialistas en políticas y servicios de personal",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [
+      "psicologia",
+      "ingenieria-comercial"
+    ],
+    "courses": [
+      "excel",
+      "power-bi"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Capacitación: 2424."
+  },
+  {
+    "slug": "analista-de-compras",
+    "name": "Analista de compras",
+    "synonyms": [
+      "analista de compras",
+      "analista de abastecimiento"
+    ],
+    "ciuo": {
+      "code": "3323",
+      "name": "Agentes responsables de adquisiciones",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "3",
+      "name": "Técnicos y profesionales de nivel medio",
+      "level": 1
+    },
+    "relatedCareers": [
+      "ingenieria-comercial"
+    ],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Mismo código que comprador/a."
+  },
+  {
+    "slug": "comprador",
+    "name": "Comprador/a",
+    "synonyms": [
+      "comprador",
+      "compradora",
+      "encargado de compras"
+    ],
+    "ciuo": {
+      "code": "3323",
+      "name": "Agentes responsables de adquisiciones",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "3",
+      "name": "Técnicos y profesionales de nivel medio",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "analista-de-inventario",
+    "name": "Analista de inventario",
+    "synonyms": [
+      "analista de inventario",
+      "controlador de inventario"
+    ],
+    "ciuo": {
+      "code": "4321",
+      "name": "Empleados encargados del control de abastecimiento e inventario",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "4",
+      "name": "Personal de apoyo administrativo",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel",
+      "power-bi"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": null
+  },
+  {
+    "slug": "ejecutivo-comercial",
+    "name": "Ejecutivo/a comercial",
+    "synonyms": [
+      "ejecutivo comercial",
+      "ejecutiva comercial",
+      "ejecutivo de cuentas"
+    ],
+    "ciuo": {
+      "code": "3322",
+      "name": "Representantes comerciales (excepto venta de productos y servicios industriales, farmacéuticos y de TIC)",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "3",
+      "name": "Técnicos y profesionales de nivel medio",
+      "level": 1
+    },
+    "relatedCareers": [
+      "ingenieria-comercial"
+    ],
+    "courses": [
+      "excel",
+      "analisis-de-datos"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Venta técnica o TIC: 2433 o 2434."
+  },
+  {
+    "slug": "ejecutivo-de-ventas",
+    "name": "Ejecutivo/a de ventas",
+    "synonyms": [
+      "ejecutivo de ventas",
+      "ejecutiva de ventas"
+    ],
+    "ciuo": {
+      "code": "3322",
+      "name": "Representantes comerciales (excepto venta de productos y servicios industriales, farmacéuticos y de TIC)",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "3",
+      "name": "Técnicos y profesionales de nivel medio",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel",
+      "analisis-de-datos"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Mismo código que ejecutivo/a comercial."
+  },
+  {
+    "slug": "jefe-de-ventas",
+    "name": "Jefe/a de ventas",
+    "synonyms": [
+      "jefe de ventas",
+      "jefa de ventas",
+      "gerente comercial"
+    ],
+    "ciuo": {
+      "code": "1221",
+      "name": "Directores, gerentes y administradores de comercialización",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "1",
+      "name": "Directores, gerentes y administradores",
+      "level": 1
+    },
+    "relatedCareers": [
+      "ingenieria-comercial"
+    ],
+    "courses": [
+      "excel",
+      "power-bi"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Jefe de tienda: 5222."
+  },
+  {
+    "slug": "vendedor",
+    "name": "Vendedor/a",
+    "synonyms": [
+      "vendedor",
+      "vendedora",
+      "asistente de ventas"
+    ],
+    "ciuo": {
+      "code": "5223",
+      "name": "Vendedores y asistentes de venta de tiendas, almacenes y puestos de mercado",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "5",
+      "name": "Trabajadores de los servicios y vendedores de comercios y mercados",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "cajero",
+    "name": "Cajero/a",
+    "synonyms": [
+      "cajero",
+      "cajera"
+    ],
+    "ciuo": {
+      "code": "5230",
+      "name": "Vendedores de entradas (entretenciones y eventos deportivos) y cajeros de comercio",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "5",
+      "name": "Trabajadores de los servicios y vendedores de comercios y mercados",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": "Cajero de banco: 4211."
+  },
+  {
+    "slug": "reponedor",
+    "name": "Reponedor/a",
+    "synonyms": [
+      "reponedor",
+      "reponedora"
+    ],
+    "ciuo": {
+      "code": "9334",
+      "name": "Reponedores de estanterías",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "9",
+      "name": "Ocupaciones elementales",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "ejecutivo-de-atencion-al-cliente",
+    "name": "Ejecutivo/a de atención al cliente",
+    "synonyms": [
+      "ejecutivo de atención al cliente",
+      "ejecutiva de servicio al cliente",
+      "ejecutivo call center"
+    ],
+    "ciuo": {
+      "code": "4222",
+      "name": "Empleados de centros de llamadas de informaciones",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "4",
+      "name": "Personal de apoyo administrativo",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "baja",
+    "mappingNote": "Atención presencial: 4225."
+  },
+  {
+    "slug": "supervisor-de-operaciones",
+    "name": "Supervisor/a de operaciones",
+    "synonyms": [
+      "supervisor de operaciones",
+      "supervisora de operaciones"
+    ],
+    "ciuo": {
+      "code": "3122",
+      "name": "Supervisores de industrias manufactureras",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "3",
+      "name": "Técnicos y profesionales de nivel medio",
+      "level": 1
+    },
+    "relatedCareers": [
+      "ingenieria-civil-industrial"
+    ],
+    "courses": [
+      "excel",
+      "power-bi"
+    ],
+    "pilot": true,
+    "mappingConfidence": "baja",
+    "mappingNote": "Depende del rubro: 1324, 5222 o 3123."
+  },
+  {
+    "slug": "jefe-de-bodega",
+    "name": "Jefe/a de bodega",
+    "synonyms": [
+      "jefe de bodega",
+      "jefa de bodega",
+      "encargado de bodega"
+    ],
+    "ciuo": {
+      "code": "1324",
+      "name": "Directores, gerentes y administradores de empresas de abastecimiento, almacenamiento y distribución",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "1",
+      "name": "Directores, gerentes y administradores",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel",
+      "power-bi"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Bodega pequeña: 4321."
+  },
+  {
+    "slug": "bodeguero",
+    "name": "Bodeguero/a",
+    "synonyms": [
+      "bodeguero",
+      "bodeguera",
+      "auxiliar de bodega"
+    ],
+    "ciuo": {
+      "code": "4321",
+      "name": "Empleados encargados del control de abastecimiento e inventario",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "4",
+      "name": "Personal de apoyo administrativo",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Solo carga y descarga: 9333."
+  },
+  {
+    "slug": "operador-logistico",
+    "name": "Operador/a logístico",
+    "synonyms": [
+      "operador logístico",
+      "operaria logística"
+    ],
+    "ciuo": {
+      "code": "4321",
+      "name": "Empleados encargados del control de abastecimiento e inventario",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "4",
+      "name": "Personal de apoyo administrativo",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "baja",
+    "mappingNote": "Alternativas: 9333, 8344 o 4323."
+  },
+  {
+    "slug": "conductor",
+    "name": "Conductor/a",
+    "synonyms": [
+      "conductor",
+      "conductora",
+      "chofer"
+    ],
+    "ciuo": {
+      "code": "8322",
+      "name": "Conductores de automóviles, taxis y camionetas",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "8",
+      "name": "Operadores de instalaciones, máquinas y ensambladores",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "baja",
+    "mappingNote": "Buses: 8331. Camiones pesados: 8332."
+  },
+  {
+    "slug": "guardia-de-seguridad",
+    "name": "Guardia de seguridad",
+    "synonyms": [
+      "guardia",
+      "guardia de seguridad",
+      "vigilante"
+    ],
+    "ciuo": {
+      "code": "5414",
+      "name": "Guardias de seguridad",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "5",
+      "name": "Trabajadores de los servicios y vendedores de comercios y mercados",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "auxiliar-de-aseo",
+    "name": "Auxiliar de aseo",
+    "synonyms": [
+      "auxiliar de aseo",
+      "personal de aseo"
+    ],
+    "ciuo": {
+      "code": "9112",
+      "name": "Auxiliares de aseo de oficinas, hoteles y otros establecimientos",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "9",
+      "name": "Ocupaciones elementales",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": "Casa particular: 9111."
+  },
+  {
+    "slug": "digitador",
+    "name": "Digitador/a",
+    "synonyms": [
+      "digitador",
+      "digitadora"
+    ],
+    "ciuo": {
+      "code": "4132",
+      "name": "Digitadores de datos",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "4",
+      "name": "Personal de apoyo administrativo",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "tecnico-en-enfermeria",
+    "name": "Técnico/a en enfermería (TENS)",
+    "synonyms": [
+      "TENS",
+      "técnico en enfermería",
+      "técnica en enfermería"
+    ],
+    "ciuo": {
+      "code": "3221",
+      "name": "Profesionales de nivel medio de enfermería",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "3",
+      "name": "Técnicos y profesionales de nivel medio",
+      "level": 1
+    },
+    "relatedCareers": [
+      "tecnico-en-enfermeria"
+    ],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  }
+]

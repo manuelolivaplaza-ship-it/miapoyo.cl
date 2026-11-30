@@ -1,0 +1,16 @@
+Datos abiertos de MiApoyo.cl
+
+Licencia: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.es).
+Se usa CompartirIgual porque los datos de base del INE se publican bajo CC BY-SA 4.0 y esa licencia exige lo mismo para las obras derivadas.
+
+Cómo citar:
+«Fuente: MiApoyo.cl (https://miapoyo.cl), a partir de INE, Encuesta Suplementaria de Ingresos 2025» o «a partir de INE, Encuesta Nacional de Empleo», según el archivo.
+Enlaza a la página de origen o a https://miapoyo.cl e indica si modificaste los datos. El INE no respalda este análisis.
+
+Archivos:
+- miapoyo-sueldos-grupo-ocupacional-region-esi-2025.csv: Sueldos por gran grupo ocupacional y región (ESI 2025). 791 filas.
+- miapoyo-desempleo-region-ene-2026-ago-oct.csv: Tasa de desocupación por región (ENE, agosto-octubre 2026). 17 filas.
+- miapoyo-ocupados-informalidad-grupo-region-ene-2026-ago-oct.csv: Ocupados e informalidad por gran grupo ocupacional y región (ENE, agosto-octubre 2026). 126 filas.
+
+Método, umbrales de calidad y limitaciones: https://miapoyo.cl/metodologia
+Actualizado: 2026-11-29

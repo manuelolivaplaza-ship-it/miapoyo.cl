@@ -1,0 +1,22 @@
+project_id = "miapoyo"
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = [
+  "http://localhost:3000/auth/confirmar?seguir=asistente",
+  "http://localhost:3000/auth/confirmar?seguir=panel",
+  "http://localhost:3000/auth/google?modo=registro",
+  "http://localhost:3000/auth/google?modo=ingresar",
+]
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[auth.email.template.confirmation]
+subject = "Confirma tu cuenta en MiApoyo"
+content_path = "./supabase/templates/confirmation.html"

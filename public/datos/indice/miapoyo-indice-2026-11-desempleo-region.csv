@@ -1,0 +1,18 @@
+region_codigo_ine,region,trimestre_movil,tasa_desocupacion_pct,variacion_12m_pp,calidad,fuente,licencia
+,Nacional,2026-08/2026-10,10,1.5,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+15,Arica y Parinacota,2026-08/2026-10,6.7,-0.2,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+1,Tarapacá,2026-08/2026-10,8.2,0,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+2,Antofagasta,2026-08/2026-10,7,-0.4,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+3,Atacama,2026-08/2026-10,9.1,0.1,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+4,Coquimbo,2026-08/2026-10,9,1.1,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+5,Valparaíso,2026-08/2026-10,9.8,1.6,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+13,Metropolitana,2026-08/2026-10,10.5,1.9,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+6,O'Higgins,2026-08/2026-10,11.3,2.4,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+7,Maule,2026-08/2026-10,10.9,3.2,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+16,Ñuble,2026-08/2026-10,11.6,1.7,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+8,Biobío,2026-08/2026-10,10.6,0.6,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+9,La Araucanía,2026-08/2026-10,9.4,0.2,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+14,Los Ríos,2026-08/2026-10,9.9,1.6,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+10,Los Lagos,2026-08/2026-10,7.8,1.2,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+11,Aysén,2026-08/2026-10,4.5,0.6,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0
+12,Magallanes,2026-08/2026-10,6.8,0.6,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Nacional de Empleo.",CC BY-SA 4.0

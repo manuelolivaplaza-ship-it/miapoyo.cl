@@ -1,0 +1,50 @@
+[
+  {
+    "sourceId": "ine-esi",
+    "file": "esi_2025_personas.csv",
+    "url": "https://www.ine.gob.cl/docs/default-source/encuesta-suplementaria-de-ingresos/bbdd/csv_esi/2025/esi_2025_personas.csv?sfvrsn=7f734fe_4&download=true",
+    "page": "https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/encuesta-suplementaria-de-ingresos"
+  },
+  {
+    "sourceId": "ine-esi",
+    "file": "manual-usuario-esi-2025.pdf",
+    "url": "https://www.ine.gob.cl/docs/default-source/encuesta-suplementaria-de-ingresos/bbdd/manual-y-gu%C3%ADa-de-variables/2025/manual-usuario-esi-2025.pdf?sfvrsn=efccef56_4",
+    "page": "https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/encuesta-suplementaria-de-ingresos"
+  },
+  {
+    "sourceId": "ine-ene",
+    "file": "ene-2026-09-aso.csv",
+    "url": "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/bbdd/2026/csv/ene-2026-09-aso.csv?sfvrsn=922daa27_4&download=true",
+    "page": "https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/ocupacion-y-desocupacion"
+  },
+  {
+    "sourceId": "ine-ene",
+    "file": "ene-2025-09-aso.csv",
+    "url": "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/bbdd/2025/csv/ene-2025-09-aso.csv?sfvrsn=caf217f7_6&download=true",
+    "page": "https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/ocupacion-y-desocupacion"
+  },
+  {
+    "sourceId": "ine-ene",
+    "file": "codigos-ene-2020.pdf",
+    "url": "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/bbdd/libro-de-codigos/codigos-ene-2020.pdf?sfvrsn=54753851_86",
+    "page": "https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/ocupacion-y-desocupacion"
+  },
+  {
+    "sourceId": "ine-ipc",
+    "file": "ipc-boletin-2026-10.pdf",
+    "url": "http://www.ine.gob.cl/docs/default-source/%C3%ADndice-de-precios-al-consumidor/boletines/espa%C3%B1ol/2026/boletin-%C3%ADndice-de-precios-al-consumidor-octubre-2026.pdf?sfvrsn=ac421cd8_4",
+    "page": "https://www.ine.gob.cl/estadisticas-por-tema/precios-e-inflacion/indice-de-precios-al-consumidor"
+  },
+  {
+    "sourceId": "ine-ipc",
+    "file": "ipc-boletin-2025-10.pdf",
+    "url": "https://www.ine.gob.cl/docs/default-source/%C3%ADndice-de-precios-al-consumidor/boletines/espa%C3%B1ol/2025/boletin-%C3%ADndice-de-precios-al-consumidor-octubre-2025.pdf",
+    "page": "https://www.ine.gob.cl/estadisticas-por-tema/precios-e-inflacion/indice-de-precios-al-consumidor"
+  },
+  {
+    "sourceId": "ine-esi",
+    "file": "ciuo-08-cl.pdf",
+    "url": "https://www.ine.gob.cl/docs/default-source/buenas-practicas/clasificaciones/ciuo/clasificador/ciuo-08-cl.pdf",
+    "page": "https://www.ine.gob.cl/calidad-estadistica/clasificaciones"
+  }
+]

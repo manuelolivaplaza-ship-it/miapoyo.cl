@@ -1,0 +1,93 @@
+[
+  {
+    "slug": "medicina",
+    "name": "Medicina",
+    "cargoSlugs": [
+      "medico"
+    ],
+    "indicators": [],
+    "programbiSlug": "medicina"
+  },
+  {
+    "slug": "enfermeria",
+    "name": "Enfermería",
+    "cargoSlugs": [
+      "enfermero"
+    ],
+    "indicators": [],
+    "programbiSlug": "enfermeria"
+  },
+  {
+    "slug": "psicologia",
+    "name": "Psicología",
+    "cargoSlugs": [
+      "psicologo",
+      "analista-de-recursos-humanos"
+    ],
+    "indicators": [],
+    "programbiSlug": "psicologia"
+  },
+  {
+    "slug": "derecho",
+    "name": "Derecho",
+    "cargoSlugs": [
+      "abogado"
+    ],
+    "indicators": [],
+    "programbiSlug": "derecho"
+  },
+  {
+    "slug": "ingenieria-comercial",
+    "name": "Ingeniería comercial",
+    "cargoSlugs": [
+      "analista-financiero",
+      "analista-de-control-de-gestion",
+      "ejecutivo-comercial",
+      "jefe-de-ventas",
+      "analista-de-compras",
+      "analista-de-datos"
+    ],
+    "indicators": [],
+    "programbiSlug": "ingenieria-comercial"
+  },
+  {
+    "slug": "contador-auditor",
+    "name": "Contador auditor",
+    "cargoSlugs": [
+      "analista-contable",
+      "asistente-contable",
+      "analista-financiero"
+    ],
+    "indicators": [],
+    "programbiSlug": "contador-auditor"
+  },
+  {
+    "slug": "ingenieria-civil-industrial",
+    "name": "Ingeniería civil industrial",
+    "cargoSlugs": [
+      "analista-de-control-de-gestion",
+      "analista-de-datos",
+      "supervisor-de-operaciones"
+    ],
+    "indicators": [],
+    "programbiSlug": "ingenieria-civil-industrial"
+  },
+  {
+    "slug": "ingenieria-en-computacion-e-informatica",
+    "name": "Ingeniería en computación e informática",
+    "cargoSlugs": [
+      "analista-de-datos"
+    ],
+    "indicators": [],
+    "programbiSlug": "ingenieria-en-computacion-e-informatica"
+  },
+  {
+    "slug": "tecnico-en-enfermeria",
+    "name": "Técnico en enfermería",
+    "cargoSlugs": [
+      "tecnico-en-enfermeria"
+    ],
+    "indicators": [],
+    "programbiSlug": null
+  }
+]

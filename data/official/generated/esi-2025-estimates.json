@@ -1,0 +1,8014 @@
+{
+ "source": "INE, ESI 2025, base de personas (esi_2025_personas.csv)",
+ "referencePeriod": "2025-OND",
+ "generatedAt": "2026-11-29T08:09:48.023Z",
+ "method": {
+  "population": "ocup_ref == 1; estimación de dominio sobre el diseño completo",
+  "variable": "ing_t_p, ingreso líquido mensual de la ocupación principal, pesos nominales del mes de referencia",
+  "weights": "fact_cal_esi; estrato; conglomerado_correlativo; lonely.psu = remove",
+  "mean": "media ponderada; SE por linealización de Taylor",
+  "quantiles": "interpolación INE (pk = (cumw - w/2)/sum(w), approx lineal, rule=2), empates por id_mediana",
+  "quantileSE": "subbootstrap Rao-Wu, 1000 réplicas, PRNG mulberry32 semilla 1843 (no reproduce el RNG de R)",
+  "quality": "rnp < 60 o gdl < 9: no fiable; cv <= 15 fiable; <= 30 poco fiable; > 30 no fiable"
+ },
+ "estimates": [
+  {
+   "ciuo1": "total",
+   "region": "nacional",
+   "rnp": 38729,
+   "gdl": 5161,
+   "population": 9022697,
+   "mean": {
+    "value": 962945,
+    "se": 11502.91,
+    "cv": 1.19,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 200084,
+    "se": 1684.56,
+    "cv": 0.84,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 498702,
+    "se": 2286.69,
+    "cv": 0.46,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 680000,
+    "se": 9405.04,
+    "cv": 1.38,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1097145,
+    "se": 11044.76,
+    "cv": 1.01,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1994810,
+    "se": 30143.59,
+    "cv": 1.51,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": "nacional",
+   "rnp": 1483,
+   "gdl": 871,
+   "population": 466127,
+   "mean": {
+    "value": 2558421,
+    "se": 92904.74,
+    "cv": 3.63,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 750000,
+    "se": 41656.69,
+    "cv": 5.55,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 1065952,
+    "se": 52498.64,
+    "cv": 4.93,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1997562,
+    "se": 66043.1,
+    "cv": 3.31,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 3251372,
+    "se": 128804.61,
+    "cv": 3.96,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 4987024,
+    "se": 146023.33,
+    "cv": 2.93,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": "nacional",
+   "rnp": 5681,
+   "gdl": 2542,
+   "population": 1668416,
+   "mean": {
+    "value": 1623299,
+    "se": 26502.21,
+    "cv": 1.63,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 548971,
+    "se": 24745.74,
+    "cv": 4.51,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 850000,
+    "se": 22919.49,
+    "cv": 2.7,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1300549,
+    "se": 34443.01,
+    "cv": 2.65,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 2000844,
+    "se": 14102.88,
+    "cv": 0.7,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 3001266,
+    "se": 46747.48,
+    "cv": 1.56,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": "nacional",
+   "rnp": 4674,
+   "gdl": 2636,
+   "population": 1167668,
+   "mean": {
+    "value": 1061701,
+    "se": 18552.71,
+    "cv": 1.75,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 474736,
+    "se": 17732.16,
+    "cv": 3.74,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 600000,
+    "se": 692.3,
+    "cv": 0.12,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 803389,
+    "se": 17693.19,
+    "cv": 2.2,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1250207,
+    "se": 37693.5,
+    "cv": 3.01,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1967732,
+    "se": 58151.65,
+    "cv": 2.96,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": "nacional",
+   "rnp": 1723,
+   "gdl": 1172,
+   "population": 437325,
+   "mean": {
+    "value": 844969,
+    "se": 17690.6,
+    "cv": 2.09,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 487783,
+    "se": 22046.21,
+    "cv": 4.52,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 587603,
+    "se": 11823.7,
+    "cv": 2.01,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 749812,
+    "se": 13623.88,
+    "cv": 1.82,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 997405,
+    "se": 13388.59,
+    "cv": 1.34,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1399775,
+    "se": 77435.81,
+    "cv": 5.53,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": "nacional",
+   "rnp": 8448,
+   "gdl": 3632,
+   "population": 1926642,
+   "mean": {
+    "value": 583046,
+    "se": 7923.22,
+    "cv": 1.36,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 120051,
+    "se": 9683.1,
+    "cv": 8.07,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 300848,
+    "se": 6265.24,
+    "cv": 2.08,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 529223,
+    "se": 1738.79,
+    "cv": 0.33,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 700000,
+    "se": 2637.5,
+    "cv": 0.38,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 997405,
+    "se": 8374.97,
+    "cv": 0.84,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": "nacional",
+   "rnp": 1581,
+   "gdl": 849,
+   "population": 225243,
+   "mean": {
+    "value": 524201,
+    "se": 16877.06,
+    "cv": 3.22,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 80226,
+    "se": 12098.6,
+    "cv": 15.08,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 207050,
+    "se": 17867.22,
+    "cv": 8.63,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 498702,
+    "se": 11924.57,
+    "cv": 2.39,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 649336,
+    "se": 24031.43,
+    "cv": 3.7,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 998840,
+    "se": 39399.58,
+    "cv": 3.94,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": "nacional",
+   "rnp": 4723,
+   "gdl": 2662,
+   "population": 1036564,
+   "mean": {
+    "value": 636078,
+    "se": 8453.83,
+    "cv": 1.33,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 120432,
+    "se": 14275.09,
+    "cv": 11.85,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 361138,
+    "se": 23005.19,
+    "cv": 6.37,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 598443,
+    "se": 5995.66,
+    "cv": 1,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 800000,
+    "se": 2501.75,
+    "cv": 0.31,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1100464,
+    "se": 31552.84,
+    "cv": 2.87,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": "nacional",
+   "rnp": 3226,
+   "gdl": 2010,
+   "population": 711337,
+   "mean": {
+    "value": 831907,
+    "se": 14265.01,
+    "cv": 1.71,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 359066,
+    "se": 32026.88,
+    "cv": 8.92,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 529000,
+    "se": 5843.54,
+    "cv": 1.1,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 702475,
+    "se": 14304.35,
+    "cv": 2.04,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1000000,
+    "se": 7799.61,
+    "cv": 0.78,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1401134,
+    "se": 56000.36,
+    "cv": 4,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": "nacional",
+   "rnp": 7034,
+   "gdl": 3211,
+   "population": 1350129,
+   "mean": {
+    "value": 474699,
+    "se": 4079.55,
+    "cv": 0.86,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 129846,
+    "se": 10980.1,
+    "cv": 8.46,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 300127,
+    "se": 3171.84,
+    "cv": 1.06,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 500211,
+    "se": 3290.15,
+    "cv": 0.66,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 598878,
+    "se": 853.95,
+    "cv": 0.14,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 740183,
+    "se": 11253.83,
+    "cv": 1.52,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": "nacional",
+   "rnp": 129,
+   "gdl": 45,
+   "population": 25824,
+   "mean": {
+    "value": 1348138,
+    "se": 154486.5,
+    "cv": 11.46,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 586042,
+    "se": 69270.37,
+    "cv": 11.82,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 800000,
+    "se": 101901.56,
+    "cv": 12.74,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1116019,
+    "se": 105314.06,
+    "cv": 9.44,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1499480,
+    "se": 293737.38,
+    "cv": 19.59,
+    "quality": "poco fiable"
+   },
+   "p90": {
+    "value": 2475387,
+    "se": 407001.81,
+    "cv": 16.44,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 1,
+   "rnp": 983,
+   "gdl": 96,
+   "population": 187659,
+   "mean": {
+    "value": 884864,
+    "se": 43863.27,
+    "cv": 4.96,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 150051,
+    "se": 28364.72,
+    "cv": 18.9,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 430000,
+    "se": 30433.16,
+    "cv": 7.08,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 622824,
+    "se": 36921.66,
+    "cv": 5.93,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1031730,
+    "se": 72946.45,
+    "cv": 7.07,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1800143,
+    "se": 114089.42,
+    "cv": 6.34,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 2,
+   "rnp": 1596,
+   "gdl": 157,
+   "population": 349882,
+   "mean": {
+    "value": 1196754,
+    "se": 69810.96,
+    "cv": 5.83,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 300126,
+    "se": 35101.4,
+    "cv": 11.7,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 550000,
+    "se": 16234.25,
+    "cv": 2.95,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 830350,
+    "se": 31517.77,
+    "cv": 3.8,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1396367,
+    "se": 65349.78,
+    "cv": 4.68,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2195162,
+    "se": 178368.79,
+    "cv": 8.13,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 3,
+   "rnp": 1390,
+   "gdl": 222,
+   "population": 141255,
+   "mean": {
+    "value": 882616,
+    "se": 32217.11,
+    "cv": 3.65,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 150063,
+    "se": 18806.29,
+    "cv": 12.53,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 498702,
+    "se": 20699.95,
+    "cv": 4.15,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 689031,
+    "se": 21542.7,
+    "cv": 3.13,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1097145,
+    "se": 56623.29,
+    "cv": 5.16,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1702479,
+    "se": 162498.3,
+    "cv": 9.54,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 4,
+   "rnp": 2147,
+   "gdl": 309,
+   "population": 368876,
+   "mean": {
+    "value": 832035,
+    "se": 25537.08,
+    "cv": 3.07,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 200000,
+    "se": 14339.07,
+    "cv": 7.17,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 428884,
+    "se": 25994.25,
+    "cv": 6.06,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 600253,
+    "se": 17740.37,
+    "cv": 2.96,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 997405,
+    "se": 21360.52,
+    "cv": 2.14,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1681227,
+    "se": 92225.58,
+    "cv": 5.49,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 5,
+   "rnp": 5013,
+   "gdl": 578,
+   "population": 882739,
+   "mean": {
+    "value": 869610,
+    "se": 19619.01,
+    "cv": 2.26,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 200084,
+    "se": 5041.88,
+    "cv": 2.52,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 460000,
+    "se": 16443.22,
+    "cv": 3.57,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 630266,
+    "se": 14075.92,
+    "cv": 2.23,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1000000,
+    "se": 7464.68,
+    "cv": 0.75,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1795329,
+    "se": 86527.33,
+    "cv": 4.82,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 6,
+   "rnp": 2123,
+   "gdl": 296,
+   "population": 430601,
+   "mean": {
+    "value": 789001,
+    "se": 29398.64,
+    "cv": 3.73,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 200000,
+    "se": 15620,
+    "cv": 7.81,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 475200,
+    "se": 19602.93,
+    "cv": 4.13,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 600000,
+    "se": 4788.38,
+    "cv": 0.8,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 900000,
+    "se": 48873.08,
+    "cv": 5.43,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1496107,
+    "se": 97681.17,
+    "cv": 6.53,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 7,
+   "rnp": 2653,
+   "gdl": 353,
+   "population": 478709,
+   "mean": {
+    "value": 731831,
+    "se": 33679.14,
+    "cv": 4.6,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 199481,
+    "se": 5797.18,
+    "cv": 2.91,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 428884,
+    "se": 11136.98,
+    "cv": 2.6,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 587288,
+    "se": 15862.61,
+    "cv": 2.7,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 850000,
+    "se": 40425.52,
+    "cv": 4.76,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1319273,
+    "se": 115664.98,
+    "cv": 8.77,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 8,
+   "rnp": 4103,
+   "gdl": 562,
+   "population": 690562,
+   "mean": {
+    "value": 859155,
+    "se": 34660.28,
+    "cv": 4.03,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 199481,
+    "se": 12175.92,
+    "cv": 6.1,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 430084,
+    "se": 11702.55,
+    "cv": 2.72,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 634866,
+    "se": 15537.74,
+    "cv": 2.45,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1000000,
+    "se": 14800.95,
+    "cv": 1.48,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1600000,
+    "se": 87757.1,
+    "cv": 5.48,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 9,
+   "rnp": 1899,
+   "gdl": 283,
+   "population": 422810,
+   "mean": {
+    "value": 729127,
+    "se": 28719.55,
+    "cv": 3.94,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 100360,
+    "se": 9548.13,
+    "cv": 9.51,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 320000,
+    "se": 25162.28,
+    "cv": 7.86,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 550232,
+    "se": 14483.24,
+    "cv": 2.63,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 847794,
+    "se": 43374.42,
+    "cv": 5.12,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1396367,
+    "se": 94050.9,
+    "cv": 6.74,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 10,
+   "rnp": 2491,
+   "gdl": 380,
+   "population": 391307,
+   "mean": {
+    "value": 803784,
+    "se": 28069.3,
+    "cv": 3.49,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 199481,
+    "se": 13910.46,
+    "cv": 6.97,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 498702,
+    "se": 14839.98,
+    "cv": 2.98,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 602162,
+    "se": 17836.04,
+    "cv": 2.96,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 950401,
+    "se": 39010.6,
+    "cv": 4.1,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1500000,
+    "se": 56731.55,
+    "cv": 3.78,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 11,
+   "rnp": 1075,
+   "gdl": 152,
+   "population": 58491,
+   "mean": {
+    "value": 1046075,
+    "se": 74063.51,
+    "cv": 7.08,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 200567,
+    "se": 30490.44,
+    "cv": 15.2,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 500211,
+    "se": 13077.65,
+    "cv": 2.61,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 713106,
+    "se": 43655.37,
+    "cv": 6.12,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1296626,
+    "se": 106081.69,
+    "cv": 8.18,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2006060,
+    "se": 129192.77,
+    "cv": 6.44,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 12,
+   "rnp": 1092,
+   "gdl": 146,
+   "population": 94833,
+   "mean": {
+    "value": 1074556,
+    "se": 36951.86,
+    "cv": 3.44,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 301063,
+    "se": 27753.78,
+    "cv": 9.22,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 586200,
+    "se": 21778.62,
+    "cv": 3.72,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 800000,
+    "se": 28291.54,
+    "cv": 3.54,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1396367,
+    "se": 72139.5,
+    "cv": 5.17,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2000439,
+    "se": 78695.32,
+    "cv": 3.93,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 13,
+   "rnp": 7824,
+   "gdl": 1003,
+   "population": 4024390,
+   "mean": {
+    "value": 1102043,
+    "se": 22369.04,
+    "cv": 2.03,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 250515,
+    "se": 13875.48,
+    "cv": 5.54,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 500211,
+    "se": 7231.17,
+    "cv": 1.45,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 740312,
+    "se": 15980.96,
+    "cv": 2.16,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1270536,
+    "se": 34249.59,
+    "cv": 2.7,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2294031,
+    "se": 93436.95,
+    "cv": 4.07,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 14,
+   "rnp": 1559,
+   "gdl": 246,
+   "population": 181179,
+   "mean": {
+    "value": 860872,
+    "se": 45520.95,
+    "cv": 5.29,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 200084,
+    "se": 13106.14,
+    "cv": 6.55,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 422523,
+    "se": 20823.11,
+    "cv": 4.93,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 600253,
+    "se": 12301.76,
+    "cv": 2.05,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1000422,
+    "se": 52491.86,
+    "cv": 5.25,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1748655,
+    "se": 134814.03,
+    "cv": 7.71,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 15,
+   "rnp": 1165,
+   "gdl": 140,
+   "population": 115270,
+   "mean": {
+    "value": 764847,
+    "se": 35242.38,
+    "cv": 4.61,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 150059,
+    "se": 26309.54,
+    "cv": 17.53,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 398962,
+    "se": 24925.34,
+    "cv": 6.25,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 599613,
+    "se": 17650.28,
+    "cv": 2.94,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 900000,
+    "se": 47132.38,
+    "cv": 5.24,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1496107,
+    "se": 96763.55,
+    "cv": 6.47,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "total",
+   "region": 16,
+   "rnp": 1616,
+   "gdl": 238,
+   "population": 204135,
+   "mean": {
+    "value": 763668,
+    "se": 29267.45,
+    "cv": 3.83,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 150424,
+    "se": 24498.88,
+    "cv": 16.29,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 429968,
+    "se": 18866.2,
+    "cv": 4.39,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 599151,
+    "se": 12801.44,
+    "cv": 2.14,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 900000,
+    "se": 43936.21,
+    "cv": 4.88,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1500000,
+    "se": 87712.54,
+    "cv": 5.85,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 1,
+   "rnp": 42,
+   "gdl": 22,
+   "population": 8322,
+   "mean": {
+    "value": 2084346,
+    "se": 250604.07,
+    "cv": 12.02,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 708847,
+    "se": 170923.62,
+    "cv": 24.11,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 1000000,
+    "se": 153644.3,
+    "cv": 15.36,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1934583,
+    "se": 338967.32,
+    "cv": 17.52,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 3001159,
+    "se": 462528.52,
+    "cv": 15.41,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 4353574,
+    "se": 660663.53,
+    "cv": 15.18,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 2,
+   "rnp": 89,
+   "gdl": 51,
+   "population": 22467,
+   "mean": {
+    "value": 3255554,
+    "se": 548447.67,
+    "cv": 16.85,
+    "quality": "poco fiable"
+   },
+   "p10": {
+    "value": 1000000,
+    "se": 69517.29,
+    "cv": 6.95,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 1490404,
+    "se": 134104.68,
+    "cv": 9,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 2133537,
+    "se": 304392.95,
+    "cv": 14.27,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 3809923,
+    "se": 407577.53,
+    "cv": 10.7,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 4991069,
+    "se": 3149209.87,
+    "cv": 63.1,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 3,
+   "rnp": 42,
+   "gdl": 27,
+   "population": 4349,
+   "mean": {
+    "value": 2281400,
+    "se": 439052.04,
+    "cv": 19.24,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 505982,
+    "se": 172205.27,
+    "cv": 34.03,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 868376,
+    "se": 126678.05,
+    "cv": 14.59,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1210293,
+    "se": 445871.56,
+    "cv": 36.84,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 2992215,
+    "se": 809332.69,
+    "cv": 27.05,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 4932024,
+    "se": 1791514.17,
+    "cv": 36.32,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 4,
+   "rnp": 69,
+   "gdl": 46,
+   "population": 14822,
+   "mean": {
+    "value": 1826052,
+    "se": 176972.44,
+    "cv": 9.69,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 698877,
+    "se": 100472.84,
+    "cv": 14.38,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 997405,
+    "se": 98301.92,
+    "cv": 9.86,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1494196,
+    "se": 159293.2,
+    "cv": 10.66,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 2368736,
+    "se": 309556.32,
+    "cv": 13.07,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2992215,
+    "se": 314589.26,
+    "cv": 10.51,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 5,
+   "rnp": 199,
+   "gdl": 126,
+   "population": 35543,
+   "mean": {
+    "value": 1994230,
+    "se": 114779.09,
+    "cv": 5.76,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 599716,
+    "se": 38623.36,
+    "cv": 6.44,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 997405,
+    "se": 88443.81,
+    "cv": 8.87,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1500000,
+    "se": 156372.15,
+    "cv": 10.42,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 2695606,
+    "se": 197082.47,
+    "cv": 7.31,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 4001688,
+    "se": 307474.45,
+    "cv": 7.68,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 6,
+   "rnp": 59,
+   "gdl": 31,
+   "population": 14965,
+   "mean": {
+    "value": 2309865,
+    "se": 351151.56,
+    "cv": 15.2,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 699459,
+    "se": 119697.51,
+    "cv": 17.11,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 1200000,
+    "se": 117324.84,
+    "cv": 9.78,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1554443,
+    "se": 312982.88,
+    "cv": 20.13,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 3214235,
+    "se": 768305.25,
+    "cv": 23.9,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 5027736,
+    "se": 929815.72,
+    "cv": 18.49,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 7,
+   "rnp": 56,
+   "gdl": 34,
+   "population": 11522,
+   "mean": {
+    "value": 1816289,
+    "se": 170633.13,
+    "cv": 9.39,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 673695,
+    "se": 149920.88,
+    "cv": 22.25,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 1057407,
+    "se": 93063.78,
+    "cv": 8.8,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1707292,
+    "se": 247439.48,
+    "cv": 14.49,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 2393513,
+    "se": 288013.37,
+    "cv": 12.03,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 3212035,
+    "se": 388801.68,
+    "cv": 12.1,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 8,
+   "rnp": 115,
+   "gdl": 62,
+   "population": 23876,
+   "mean": {
+    "value": 2527804,
+    "se": 329979.77,
+    "cv": 13.05,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 698183,
+    "se": 58604.05,
+    "cv": 8.39,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 997405,
+    "se": 98994.46,
+    "cv": 9.93,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1700240,
+    "se": 253689.77,
+    "cv": 14.92,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 3221036,
+    "se": 523600.63,
+    "cv": 16.26,
+    "quality": "poco fiable"
+   },
+   "p90": {
+    "value": 5075656,
+    "se": 756746.53,
+    "cv": 14.91,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 9,
+   "rnp": 50,
+   "gdl": 28,
+   "population": 11939,
+   "mean": {
+    "value": 1765660,
+    "se": 225774.21,
+    "cv": 12.79,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 501143,
+    "se": 63552.97,
+    "cv": 12.68,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 738377,
+    "se": 148580.12,
+    "cv": 20.12,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1242330,
+    "se": 351123.28,
+    "cv": 28.26,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 2443107,
+    "se": 405524.66,
+    "cv": 16.6,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 3500000,
+    "se": 530032.24,
+    "cv": 15.14,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 10,
+   "rnp": 66,
+   "gdl": 39,
+   "population": 13597,
+   "mean": {
+    "value": 1804638,
+    "se": 204626.03,
+    "cv": 11.34,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 697139,
+    "se": 71333.2,
+    "cv": 10.23,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 843557,
+    "se": 89154.34,
+    "cv": 10.57,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1431613,
+    "se": 289001.73,
+    "cv": 20.19,
+    "quality": "poco fiable"
+   },
+   "p75": {
+    "value": 2806706,
+    "se": 490606.62,
+    "cv": 17.48,
+    "quality": "poco fiable"
+   },
+   "p90": {
+    "value": 3544475,
+    "se": 312459.27,
+    "cv": 8.82,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 11,
+   "rnp": 46,
+   "gdl": 36,
+   "population": 2202,
+   "mean": {
+    "value": 1900586,
+    "se": 239710.57,
+    "cv": 12.61,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 599638,
+    "se": 112622.95,
+    "cv": 18.78,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 1000087,
+    "se": 187816.34,
+    "cv": 18.78,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1500633,
+    "se": 184376.66,
+    "cv": 12.29,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 2301162,
+    "se": 361945.31,
+    "cv": 15.73,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 3497543,
+    "se": 758140.26,
+    "cv": 21.68,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 12,
+   "rnp": 83,
+   "gdl": 48,
+   "population": 6536,
+   "mean": {
+    "value": 2290864,
+    "se": 209423.97,
+    "cv": 9.14,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 797924,
+    "se": 78819.43,
+    "cv": 9.88,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 997405,
+    "se": 196248.83,
+    "cv": 19.68,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 1994810,
+    "se": 176390.76,
+    "cv": 8.84,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 3000000,
+    "se": 417463.02,
+    "cv": 13.92,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 4754699,
+    "se": 566783.02,
+    "cv": 11.92,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 13,
+   "rnp": 481,
+   "gdl": 269,
+   "population": 284330,
+   "mean": {
+    "value": 2792507,
+    "se": 136995.81,
+    "cv": 4.91,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 797924,
+    "se": 45871.68,
+    "cv": 5.75,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 1196886,
+    "se": 79513.04,
+    "cv": 6.64,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 2200128,
+    "se": 176614.25,
+    "cv": 8.03,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 3500000,
+    "se": 153296.68,
+    "cv": 4.38,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 5132236,
+    "se": 470489.1,
+    "cv": 9.17,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 14,
+   "rnp": 37,
+   "gdl": 19,
+   "population": 5512,
+   "mean": {
+    "value": 1736583,
+    "se": 200741.85,
+    "cv": 11.56,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 600253,
+    "se": 138437.89,
+    "cv": 23.06,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 1064039,
+    "se": 142747.16,
+    "cv": 13.42,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1580468,
+    "se": 185953.08,
+    "cv": 11.77,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 2012865,
+    "se": 214950.95,
+    "cv": 10.68,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 2608317,
+    "se": 556423.78,
+    "cv": 21.33,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 15,
+   "rnp": 27,
+   "gdl": 19,
+   "population": 2989,
+   "mean": {
+    "value": 1555564,
+    "se": 370136.31,
+    "cv": 23.79,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 552356,
+    "se": 164483.99,
+    "cv": 29.78,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 700295,
+    "se": 148104.54,
+    "cv": 21.15,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1101318,
+    "se": 371048.11,
+    "cv": 33.69,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1998424,
+    "se": 685659.1,
+    "cv": 34.31,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 3738750,
+    "se": 919373.23,
+    "cv": 24.59,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "1",
+   "region": 16,
+   "rnp": 22,
+   "gdl": 14,
+   "population": 3156,
+   "mean": {
+    "value": 1695877,
+    "se": 351917.5,
+    "cv": 20.75,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 773967,
+    "se": 171128,
+    "cv": 22.11,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 998533,
+    "se": 61125.89,
+    "cv": 6.12,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1118564,
+    "se": 288804,
+    "cv": 25.82,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 2000844,
+    "se": 525704.11,
+    "cv": 26.27,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 3435278,
+    "se": 989037.84,
+    "cv": 28.79,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 1,
+   "rnp": 138,
+   "gdl": 54,
+   "population": 25838,
+   "mean": {
+    "value": 1479398,
+    "se": 124717.16,
+    "cv": 8.43,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 500045,
+    "se": 85580.38,
+    "cv": 17.11,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 809386,
+    "se": 63015.32,
+    "cv": 7.79,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1183010,
+    "se": 73171.31,
+    "cv": 6.19,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1795329,
+    "se": 128786.73,
+    "cv": 7.17,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2810411,
+    "se": 516289.39,
+    "cv": 18.37,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 2,
+   "rnp": 251,
+   "gdl": 107,
+   "population": 57772,
+   "mean": {
+    "value": 1749882,
+    "se": 194350.97,
+    "cv": 11.11,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 641582,
+    "se": 61138.62,
+    "cv": 9.53,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 900260,
+    "se": 55498.8,
+    "cv": 6.16,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1287671,
+    "se": 92877.26,
+    "cv": 7.21,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1900310,
+    "se": 128945.48,
+    "cv": 6.79,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 3490917,
+    "se": 679656.49,
+    "cv": 19.47,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 3,
+   "rnp": 141,
+   "gdl": 89,
+   "population": 16535,
+   "mean": {
+    "value": 1286378,
+    "se": 73058.83,
+    "cv": 5.68,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 484881,
+    "se": 125525.09,
+    "cv": 25.89,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 797924,
+    "se": 70487.29,
+    "cv": 8.83,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1145232,
+    "se": 81054.44,
+    "cv": 7.08,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1596943,
+    "se": 192014.6,
+    "cv": 12.02,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2365973,
+    "se": 239825.51,
+    "cv": 10.14,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 4,
+   "rnp": 266,
+   "gdl": 130,
+   "population": 57855,
+   "mean": {
+    "value": 1389169,
+    "se": 73110.68,
+    "cv": 5.26,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 500000,
+    "se": 35228.1,
+    "cv": 7.05,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 747790,
+    "se": 59273.8,
+    "cv": 7.93,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1191140,
+    "se": 152290.12,
+    "cv": 12.79,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1814787,
+    "se": 129465.1,
+    "cv": 7.13,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2493512,
+    "se": 168978.48,
+    "cv": 6.78,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 5,
+   "rnp": 834,
+   "gdl": 339,
+   "population": 162467,
+   "mean": {
+    "value": 1468465,
+    "se": 56946.97,
+    "cv": 3.88,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 409794,
+    "se": 70905.55,
+    "cv": 17.3,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 800000,
+    "se": 33313.37,
+    "cv": 4.16,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1196886,
+    "se": 45361.13,
+    "cv": 3.79,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1800000,
+    "se": 87239.35,
+    "cv": 4.85,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2992215,
+    "se": 175452.6,
+    "cv": 5.86,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 6,
+   "rnp": 225,
+   "gdl": 128,
+   "population": 54279,
+   "mean": {
+    "value": 1326607,
+    "se": 72216.18,
+    "cv": 5.44,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 549090,
+    "se": 37134.08,
+    "cv": 6.76,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 800000,
+    "se": 65954.04,
+    "cv": 8.24,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1100464,
+    "se": 66934.8,
+    "cv": 6.08,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1600645,
+    "se": 121755.74,
+    "cv": 7.61,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2503485,
+    "se": 297406.6,
+    "cv": 11.88,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 7,
+   "rnp": 300,
+   "gdl": 145,
+   "population": 66440,
+   "mean": {
+    "value": 1307170,
+    "se": 103816.22,
+    "cv": 7.94,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 527675,
+    "se": 47243.4,
+    "cv": 8.95,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 797924,
+    "se": 41381.32,
+    "cv": 5.19,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1094505,
+    "se": 78966.73,
+    "cv": 7.21,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1600675,
+    "se": 197024.05,
+    "cv": 12.31,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2456205,
+    "se": 244769.03,
+    "cv": 9.97,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 8,
+   "rnp": 617,
+   "gdl": 262,
+   "population": 118568,
+   "mean": {
+    "value": 1473912,
+    "se": 80567.78,
+    "cv": 5.47,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 554125,
+    "se": 45051.17,
+    "cv": 8.13,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 800000,
+    "se": 24559.09,
+    "cv": 3.07,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1199926,
+    "se": 45885.09,
+    "cv": 3.82,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1836047,
+    "se": 115474.82,
+    "cv": 6.29,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2638888,
+    "se": 243327.17,
+    "cv": 9.22,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 9,
+   "rnp": 228,
+   "gdl": 121,
+   "population": 63460,
+   "mean": {
+    "value": 1332020,
+    "se": 85271.07,
+    "cv": 6.4,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 417096,
+    "se": 84289.75,
+    "cv": 20.21,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 800000,
+    "se": 59646.05,
+    "cv": 7.46,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1160049,
+    "se": 64291.08,
+    "cv": 5.54,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1562368,
+    "se": 104884.59,
+    "cv": 6.71,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2313154,
+    "se": 191226.85,
+    "cv": 8.27,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 10,
+   "rnp": 288,
+   "gdl": 136,
+   "population": 54352,
+   "mean": {
+    "value": 1478804,
+    "se": 85675.69,
+    "cv": 5.79,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 592636,
+    "se": 68875.33,
+    "cv": 11.62,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 843868,
+    "se": 71607.94,
+    "cv": 8.49,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1203290,
+    "se": 98836.89,
+    "cv": 8.21,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1909352,
+    "se": 122249.77,
+    "cv": 6.4,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2552166,
+    "se": 226740.39,
+    "cv": 8.88,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 11,
+   "rnp": 144,
+   "gdl": 75,
+   "population": 8898,
+   "mean": {
+    "value": 1888720,
+    "se": 120589.66,
+    "cv": 6.38,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 612663,
+    "se": 79938.97,
+    "cv": 13.05,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 914524,
+    "se": 110841.32,
+    "cv": 12.12,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1496107,
+    "se": 76826.09,
+    "cv": 5.14,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 2194062,
+    "se": 194896.62,
+    "cv": 8.88,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 4324633,
+    "se": 727090.56,
+    "cv": 16.81,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 12,
+   "rnp": 171,
+   "gdl": 81,
+   "population": 15159,
+   "mean": {
+    "value": 1559852,
+    "se": 72631.02,
+    "cv": 4.66,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 598443,
+    "se": 76785.03,
+    "cv": 12.83,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 997405,
+    "se": 73469.85,
+    "cv": 7.37,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1499329,
+    "se": 72662.28,
+    "cv": 4.85,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1998365,
+    "se": 65837.73,
+    "cv": 3.29,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2501055,
+    "se": 224709.7,
+    "cv": 8.98,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 13,
+   "rnp": 1457,
+   "gdl": 580,
+   "population": 881296,
+   "mean": {
+    "value": 1773306,
+    "se": 42453.39,
+    "cv": 2.39,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 600000,
+    "se": 32961.33,
+    "cv": 5.49,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 900000,
+    "se": 34640.57,
+    "cv": 3.85,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1500000,
+    "se": 33320.07,
+    "cv": 2.22,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 2194291,
+    "se": 69469.77,
+    "cv": 3.17,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 3200000,
+    "se": 100438.71,
+    "cv": 3.14,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 14,
+   "rnp": 259,
+   "gdl": 113,
+   "population": 36313,
+   "mean": {
+    "value": 1649690,
+    "se": 140290.01,
+    "cv": 8.5,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 405923,
+    "se": 51429.07,
+    "cv": 12.67,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 897664,
+    "se": 82327.83,
+    "cv": 9.17,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1496107,
+    "se": 108691.81,
+    "cv": 7.26,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 2000000,
+    "se": 96749.36,
+    "cv": 4.84,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2746135,
+    "se": 753494.5,
+    "cv": 27.44,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 15,
+   "rnp": 142,
+   "gdl": 74,
+   "population": 13795,
+   "mean": {
+    "value": 1459774,
+    "se": 120074.72,
+    "cv": 8.23,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 520086,
+    "se": 45637.43,
+    "cv": 8.77,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 800000,
+    "se": 42947.7,
+    "cv": 5.37,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1100464,
+    "se": 82255.48,
+    "cv": 7.47,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1695192,
+    "se": 226359.42,
+    "cv": 13.35,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2712482,
+    "se": 613743.45,
+    "cv": 22.63,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "2",
+   "region": 16,
+   "rnp": 220,
+   "gdl": 108,
+   "population": 35389,
+   "mean": {
+    "value": 1327523,
+    "se": 90797.37,
+    "cv": 6.84,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 500667,
+    "se": 72233.74,
+    "cv": 14.43,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 808360,
+    "se": 50235.41,
+    "cv": 6.21,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1140060,
+    "se": 52828.53,
+    "cv": 4.63,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1689018,
+    "se": 126192.53,
+    "cv": 7.47,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2400972,
+    "se": 219445.53,
+    "cv": 9.14,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 1,
+   "rnp": 131,
+   "gdl": 66,
+   "population": 24537,
+   "mean": {
+    "value": 1167933,
+    "se": 107772.39,
+    "cv": 9.23,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 430124,
+    "se": 63228,
+    "cv": 14.7,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 613532,
+    "se": 49495.12,
+    "cv": 8.07,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 800338,
+    "se": 96381.77,
+    "cv": 12.04,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1496431,
+    "se": 165936.52,
+    "cv": 11.09,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2231268,
+    "se": 263509.33,
+    "cv": 11.81,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 2,
+   "rnp": 277,
+   "gdl": 120,
+   "population": 62007,
+   "mean": {
+    "value": 1251353,
+    "se": 86605.29,
+    "cv": 6.92,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 516246,
+    "se": 47248.98,
+    "cv": 9.15,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 682621,
+    "se": 34849.12,
+    "cv": 5.11,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 949365,
+    "se": 46255.6,
+    "cv": 4.87,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1500000,
+    "se": 106239.03,
+    "cv": 7.08,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2158268,
+    "se": 288675.33,
+    "cv": 13.38,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 3,
+   "rnp": 174,
+   "gdl": 107,
+   "population": 18046,
+   "mean": {
+    "value": 1176156,
+    "se": 73639.52,
+    "cv": 6.26,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 400158,
+    "se": 72491.66,
+    "cv": 18.12,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 628389,
+    "se": 39498.27,
+    "cv": 6.29,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 902813,
+    "se": 76614.06,
+    "cv": 8.49,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1507550,
+    "se": 126391.43,
+    "cv": 8.38,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2489203,
+    "se": 198890.86,
+    "cv": 7.99,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 4,
+   "rnp": 234,
+   "gdl": 135,
+   "population": 47604,
+   "mean": {
+    "value": 1046419,
+    "se": 62018.33,
+    "cv": 5.93,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 498702,
+    "se": 40495.03,
+    "cv": 8.12,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 600000,
+    "se": 11481.69,
+    "cv": 1.91,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 797924,
+    "se": 51088.04,
+    "cv": 6.4,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1232953,
+    "se": 122827.35,
+    "cv": 9.96,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1883913,
+    "se": 190747.69,
+    "cv": 10.13,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 5,
+   "rnp": 661,
+   "gdl": 353,
+   "population": 121314,
+   "mean": {
+    "value": 993944,
+    "se": 31706.21,
+    "cv": 3.19,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 428693,
+    "se": 30564.15,
+    "cv": 7.13,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 570241,
+    "se": 22075.8,
+    "cv": 3.87,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 797924,
+    "se": 21552.49,
+    "cv": 2.7,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1196886,
+    "se": 63927.28,
+    "cv": 5.34,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2000000,
+    "se": 139216.16,
+    "cv": 6.96,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 6,
+   "rnp": 220,
+   "gdl": 136,
+   "population": 47711,
+   "mean": {
+    "value": 893843,
+    "se": 47550.31,
+    "cv": 5.32,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 316039,
+    "se": 108579.01,
+    "cv": 34.36,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 550232,
+    "se": 30540.61,
+    "cv": 5.55,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 748373,
+    "se": 45273.77,
+    "cv": 6.05,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1096466,
+    "se": 68954.67,
+    "cv": 6.29,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1554786,
+    "se": 217589.67,
+    "cv": 13.99,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 7,
+   "rnp": 249,
+   "gdl": 143,
+   "population": 46716,
+   "mean": {
+    "value": 976814,
+    "se": 108770.09,
+    "cv": 11.14,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 498702,
+    "se": 25052.02,
+    "cv": 5.02,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 591948,
+    "se": 28007.81,
+    "cv": 4.73,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 735206,
+    "se": 35310.28,
+    "cv": 4.8,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1031260,
+    "se": 50082.42,
+    "cv": 4.86,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1497719,
+    "se": 214578.46,
+    "cv": 14.33,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 8,
+   "rnp": 499,
+   "gdl": 292,
+   "population": 87691,
+   "mean": {
+    "value": 983998,
+    "se": 35565.18,
+    "cv": 3.61,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 430084,
+    "se": 29035.08,
+    "cv": 6.75,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 598443,
+    "se": 17835.2,
+    "cv": 2.98,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 800000,
+    "se": 24159.32,
+    "cv": 3.02,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1237777,
+    "se": 63736.36,
+    "cv": 5.15,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1733109,
+    "se": 126936.5,
+    "cv": 7.32,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 9,
+   "rnp": 205,
+   "gdl": 129,
+   "population": 48373,
+   "mean": {
+    "value": 926274,
+    "se": 50930.1,
+    "cv": 5.5,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 453263,
+    "se": 36689.14,
+    "cv": 8.09,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 581608,
+    "se": 24815.6,
+    "cv": 4.27,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 708861,
+    "se": 34872.29,
+    "cv": 4.92,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1162245,
+    "se": 110784.18,
+    "cv": 9.53,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1767265,
+    "se": 159738.9,
+    "cv": 9.04,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 10,
+   "rnp": 223,
+   "gdl": 136,
+   "population": 38729,
+   "mean": {
+    "value": 1039187,
+    "se": 73953.3,
+    "cv": 7.12,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 498702,
+    "se": 64110.79,
+    "cv": 12.86,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 598443,
+    "se": 19323.71,
+    "cv": 3.23,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 840041,
+    "se": 42948.86,
+    "cv": 5.11,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1200506,
+    "se": 103493.45,
+    "cv": 8.62,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1800000,
+    "se": 235711.71,
+    "cv": 13.1,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 11,
+   "rnp": 162,
+   "gdl": 91,
+   "population": 8633,
+   "mean": {
+    "value": 1317148,
+    "se": 77739.96,
+    "cv": 5.9,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 534230,
+    "se": 48204.12,
+    "cv": 9.02,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 800000,
+    "se": 54482.09,
+    "cv": 6.81,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 1097145,
+    "se": 65182.4,
+    "cv": 5.94,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1796644,
+    "se": 217462.87,
+    "cv": 12.1,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2185337,
+    "se": 98570.63,
+    "cv": 4.51,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 12,
+   "rnp": 156,
+   "gdl": 83,
+   "population": 13130,
+   "mean": {
+    "value": 1218766,
+    "se": 73121.61,
+    "cv": 6,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 600000,
+    "se": 27581.95,
+    "cv": 4.6,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 700000,
+    "se": 33934.18,
+    "cv": 4.85,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 997405,
+    "se": 37716.75,
+    "cv": 3.78,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1396590,
+    "se": 94321.85,
+    "cv": 6.75,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 2171868,
+    "se": 285518.82,
+    "cv": 13.15,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 13,
+   "rnp": 1037,
+   "gdl": 570,
+   "population": 546826,
+   "mean": {
+    "value": 1097255,
+    "se": 33970.71,
+    "cv": 3.1,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 498702,
+    "se": 19218,
+    "cv": 3.85,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 600253,
+    "se": 19385.71,
+    "cv": 3.23,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 850359,
+    "se": 32844.81,
+    "cv": 3.86,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1296626,
+    "se": 52366.14,
+    "cv": 4.04,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1994810,
+    "se": 82276.34,
+    "cv": 4.12,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 14,
+   "rnp": 164,
+   "gdl": 100,
+   "population": 20274,
+   "mean": {
+    "value": 873893,
+    "se": 48791.86,
+    "cv": 5.58,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 398962,
+    "se": 64553.02,
+    "cv": 16.18,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 560236,
+    "se": 33256.23,
+    "cv": 5.94,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 770894,
+    "se": 37908.99,
+    "cv": 4.92,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 997405,
+    "se": 57459.86,
+    "cv": 5.76,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1454674,
+    "se": 242986.09,
+    "cv": 16.7,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 15,
+   "rnp": 132,
+   "gdl": 74,
+   "population": 14041,
+   "mean": {
+    "value": 1002137,
+    "se": 69798.17,
+    "cv": 6.96,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 405690,
+    "se": 56440.39,
+    "cv": 13.91,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 580065,
+    "se": 34793.32,
+    "cv": 6,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 752077,
+    "se": 66362.17,
+    "cv": 8.82,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1196886,
+    "se": 222689.04,
+    "cv": 18.61,
+    "quality": "poco fiable"
+   },
+   "p90": {
+    "value": 2023620,
+    "se": 120904.94,
+    "cv": 5.97,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "3",
+   "region": 16,
+   "rnp": 150,
+   "gdl": 101,
+   "population": 22035,
+   "mean": {
+    "value": 1046303,
+    "se": 69097.59,
+    "cv": 6.6,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 453047,
+    "se": 59204.02,
+    "cv": 13.07,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 532685,
+    "se": 24699.36,
+    "cv": 4.64,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 797924,
+    "se": 49734.74,
+    "cv": 6.23,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1306347,
+    "se": 132534.21,
+    "cv": 10.15,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1994810,
+    "se": 216890.64,
+    "cv": 10.87,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 1,
+   "rnp": 61,
+   "gdl": 39,
+   "population": 11747,
+   "mean": {
+    "value": 833224,
+    "se": 74408.63,
+    "cv": 8.93,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 429243,
+    "se": 35930.08,
+    "cv": 8.37,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 532635,
+    "se": 35430.37,
+    "cv": 6.65,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 650538,
+    "se": 77486.87,
+    "cv": 11.91,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 935574,
+    "se": 183881.73,
+    "cv": 19.65,
+    "quality": "poco fiable"
+   },
+   "p90": {
+    "value": 1533354,
+    "se": 218583.54,
+    "cv": 14.26,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 2,
+   "rnp": 91,
+   "gdl": 56,
+   "population": 19291,
+   "mean": {
+    "value": 976798,
+    "se": 50651.73,
+    "cv": 5.19,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 500000,
+    "se": 54021.4,
+    "cv": 10.8,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 651726,
+    "se": 44130.89,
+    "cv": 6.77,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 850229,
+    "se": 51188.08,
+    "cv": 6.02,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1212676,
+    "se": 94671.14,
+    "cv": 7.81,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1513948,
+    "se": 169961.84,
+    "cv": 11.23,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 3,
+   "rnp": 60,
+   "gdl": 46,
+   "population": 6567,
+   "mean": {
+    "value": 881604,
+    "se": 71862.84,
+    "cv": 8.15,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 498722,
+    "se": 22551.26,
+    "cv": 4.52,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 600033,
+    "se": 35208.13,
+    "cv": 5.87,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 798243,
+    "se": 48946.93,
+    "cv": 6.13,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1071492,
+    "se": 142761.68,
+    "cv": 13.32,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1298067,
+    "se": 81481.82,
+    "cv": 6.28,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 4,
+   "rnp": 65,
+   "gdl": 48,
+   "population": 12467,
+   "mean": {
+    "value": 673877,
+    "se": 51490.91,
+    "cv": 7.64,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 295799,
+    "se": 65772.36,
+    "cv": 22.24,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 488852,
+    "se": 55755.45,
+    "cv": 11.41,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 600036,
+    "se": 44537.5,
+    "cv": 7.42,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 828989,
+    "se": 64021.87,
+    "cv": 7.72,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1002462,
+    "se": 156901.37,
+    "cv": 15.65,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 5,
+   "rnp": 201,
+   "gdl": 135,
+   "population": 38038,
+   "mean": {
+    "value": 771569,
+    "se": 29581.72,
+    "cv": 3.83,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 498895,
+    "se": 31168.62,
+    "cv": 6.25,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 552866,
+    "se": 14046.31,
+    "cv": 2.54,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 700000,
+    "se": 25110.77,
+    "cv": 3.59,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 882738,
+    "se": 39944.76,
+    "cv": 4.53,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1095916,
+    "se": 108129.89,
+    "cv": 9.87,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 6,
+   "rnp": 68,
+   "gdl": 43,
+   "population": 15822,
+   "mean": {
+    "value": 833052,
+    "se": 88491.32,
+    "cv": 10.62,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 498702,
+    "se": 43106.69,
+    "cv": 8.64,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 551564,
+    "se": 34530.7,
+    "cv": 6.26,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 720886,
+    "se": 44630.83,
+    "cv": 6.19,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 850358,
+    "se": 58663.78,
+    "cv": 6.9,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1253284,
+    "se": 388843.96,
+    "cv": 31.03,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 7,
+   "rnp": 92,
+   "gdl": 54,
+   "population": 15937,
+   "mean": {
+    "value": 696628,
+    "se": 51933.79,
+    "cv": 7.46,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 271265,
+    "se": 120214.29,
+    "cv": 44.32,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 528742,
+    "se": 37816.4,
+    "cv": 7.15,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 605164,
+    "se": 40813.71,
+    "cv": 6.74,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 838258,
+    "se": 40446.73,
+    "cv": 4.83,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 971959,
+    "se": 136871.01,
+    "cv": 14.08,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 8,
+   "rnp": 174,
+   "gdl": 127,
+   "population": 28796,
+   "mean": {
+    "value": 805014,
+    "se": 42306.37,
+    "cv": 5.26,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 428840,
+    "se": 31191.35,
+    "cv": 7.27,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 540869,
+    "se": 26874.22,
+    "cv": 4.97,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 700000,
+    "se": 42842.02,
+    "cv": 6.12,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 980414,
+    "se": 52982.32,
+    "cv": 5.4,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1249512,
+    "se": 131446.37,
+    "cv": 10.52,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 9,
+   "rnp": 49,
+   "gdl": 32,
+   "population": 11152,
+   "mean": {
+    "value": 621631,
+    "se": 47524.49,
+    "cv": 7.65,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 400000,
+    "se": 80563,
+    "cv": 20.14,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 499174,
+    "se": 29240.33,
+    "cv": 5.86,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 598442,
+    "se": 38454.89,
+    "cv": 6.43,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 709290,
+    "se": 57739.84,
+    "cv": 8.14,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 845928,
+    "se": 150453.7,
+    "cv": 17.79,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 10,
+   "rnp": 103,
+   "gdl": 69,
+   "population": 15428,
+   "mean": {
+    "value": 717748,
+    "se": 23906.87,
+    "cv": 3.33,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 512255,
+    "se": 27588.81,
+    "cv": 5.39,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 581266,
+    "se": 19791.21,
+    "cv": 3.4,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 700000,
+    "se": 25782.04,
+    "cv": 3.68,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 795917,
+    "se": 34810.7,
+    "cv": 4.37,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 997450,
+    "se": 61921.76,
+    "cv": 6.21,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 11,
+   "rnp": 51,
+   "gdl": 39,
+   "population": 2726,
+   "mean": {
+    "value": 870273,
+    "se": 87786.69,
+    "cv": 10.09,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 277897,
+    "se": 144712.93,
+    "cv": 52.07,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 534501,
+    "se": 48630.18,
+    "cv": 9.1,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 700112,
+    "se": 67901.29,
+    "cv": 9.7,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 992386,
+    "se": 210546.81,
+    "cv": 21.22,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 1889304,
+    "se": 281446.96,
+    "cv": 14.9,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 12,
+   "rnp": 79,
+   "gdl": 52,
+   "population": 5938,
+   "mean": {
+    "value": 905429,
+    "se": 68972.24,
+    "cv": 7.62,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 405624,
+    "se": 102336.63,
+    "cv": 25.23,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 598443,
+    "se": 50075.88,
+    "cv": 8.37,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 794537,
+    "se": 44580.21,
+    "cv": 5.61,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1097524,
+    "se": 127259.7,
+    "cv": 11.6,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1600000,
+    "se": 207808.58,
+    "cv": 12.99,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 13,
+   "rnp": 437,
+   "gdl": 298,
+   "population": 231712,
+   "mean": {
+    "value": 889069,
+    "se": 29799.57,
+    "cv": 3.35,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 500000,
+    "se": 17913.5,
+    "cv": 3.58,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 600253,
+    "se": 17218.64,
+    "cv": 2.87,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 797924,
+    "se": 12669.01,
+    "cv": 1.59,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1050378,
+    "se": 41846.31,
+    "cv": 3.98,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1487990,
+    "se": 97996.65,
+    "cv": 6.59,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 14,
+   "rnp": 55,
+   "gdl": 41,
+   "population": 6475,
+   "mean": {
+    "value": 857783,
+    "se": 55975.19,
+    "cv": 6.53,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 527538,
+    "se": 41803.15,
+    "cv": 7.92,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 571614,
+    "se": 25439.17,
+    "cv": 4.45,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 700044,
+    "se": 118865.93,
+    "cv": 16.98,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1151165,
+    "se": 80812.6,
+    "cv": 7.02,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 1310930,
+    "se": 135606.25,
+    "cv": 10.34,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 15,
+   "rnp": 88,
+   "gdl": 59,
+   "population": 8745,
+   "mean": {
+    "value": 889788,
+    "se": 111762.27,
+    "cv": 12.56,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 500000,
+    "se": 37606.8,
+    "cv": 7.52,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 578194,
+    "se": 29499.4,
+    "cv": 5.1,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 700000,
+    "se": 37722.81,
+    "cv": 5.39,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 896809,
+    "se": 68435.59,
+    "cv": 7.63,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1242679,
+    "se": 189734.71,
+    "cv": 15.27,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "4",
+   "region": 16,
+   "rnp": 49,
+   "gdl": 34,
+   "population": 6485,
+   "mean": {
+    "value": 739292,
+    "se": 41483.75,
+    "cv": 5.61,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 529000,
+    "se": 79829.11,
+    "cv": 15.09,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 584566,
+    "se": 25211.48,
+    "cv": 4.31,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 694466,
+    "se": 61547.89,
+    "cv": 8.86,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 930798,
+    "se": 105550.79,
+    "cv": 11.34,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 1112224,
+    "se": 59124.43,
+    "cv": 5.32,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 1,
+   "rnp": 253,
+   "gdl": 76,
+   "population": 47340,
+   "mean": {
+    "value": 532461,
+    "se": 37227.18,
+    "cv": 6.99,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 60000,
+    "se": 16753.91,
+    "cv": 27.92,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 200084,
+    "se": 52308.07,
+    "cv": 26.14,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 498702,
+    "se": 23366.47,
+    "cv": 4.69,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 648915,
+    "se": 31547.47,
+    "cv": 4.86,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 997684,
+    "se": 122324.21,
+    "cv": 12.26,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 2,
+   "rnp": 275,
+   "gdl": 110,
+   "population": 55618,
+   "mean": {
+    "value": 711650,
+    "se": 120454.09,
+    "cv": 16.93,
+    "quality": "poco fiable"
+   },
+   "p10": {
+    "value": 100006,
+    "se": 25127.11,
+    "cv": 25.13,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 300000,
+    "se": 42878.69,
+    "cv": 14.29,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 552564,
+    "se": 26546.31,
+    "cv": 4.8,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 798713,
+    "se": 43501.15,
+    "cv": 5.45,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1065475,
+    "se": 106211.81,
+    "cv": 9.97,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 3,
+   "rnp": 324,
+   "gdl": 153,
+   "population": 31046,
+   "mean": {
+    "value": 607942,
+    "se": 39986.76,
+    "cv": 6.58,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 65176,
+    "se": 21837.53,
+    "cv": 33.51,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 294258,
+    "se": 43390.62,
+    "cv": 14.75,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 538802,
+    "se": 17322.76,
+    "cv": 3.22,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 700295,
+    "se": 33919.76,
+    "cv": 4.84,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1097488,
+    "se": 97007.33,
+    "cv": 8.84,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 4,
+   "rnp": 466,
+   "gdl": 209,
+   "population": 84483,
+   "mean": {
+    "value": 540400,
+    "se": 19860.93,
+    "cv": 3.68,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 150000,
+    "se": 19694.07,
+    "cv": 13.13,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 299221,
+    "se": 20719.59,
+    "cv": 6.92,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 518651,
+    "se": 13949.07,
+    "cv": 2.69,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 648313,
+    "se": 16137.71,
+    "cv": 2.49,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 937228,
+    "se": 77780.08,
+    "cv": 8.3,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 5,
+   "rnp": 1192,
+   "gdl": 461,
+   "population": 202240,
+   "mean": {
+    "value": 538984,
+    "se": 12128.88,
+    "cv": 2.25,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 149611,
+    "se": 14327.79,
+    "cv": 9.58,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 300127,
+    "se": 7698.74,
+    "cv": 2.57,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 520219,
+    "se": 7592.72,
+    "cv": 1.46,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 650000,
+    "se": 13547.64,
+    "cv": 2.08,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 900353,
+    "se": 33633.08,
+    "cv": 3.74,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 6,
+   "rnp": 443,
+   "gdl": 192,
+   "population": 93465,
+   "mean": {
+    "value": 533735,
+    "se": 26691.04,
+    "cv": 5,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 84158,
+    "se": 15332.55,
+    "cv": 18.22,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 250106,
+    "se": 27873.51,
+    "cv": 11.14,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 513200,
+    "se": 12607.29,
+    "cv": 2.46,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 652274,
+    "se": 26089.02,
+    "cv": 4,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 900380,
+    "se": 58106.84,
+    "cv": 6.45,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 7,
+   "rnp": 536,
+   "gdl": 257,
+   "population": 94095,
+   "mean": {
+    "value": 576451,
+    "se": 22537.89,
+    "cv": 3.91,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 109771,
+    "se": 29480.59,
+    "cv": 26.86,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 366118,
+    "se": 29630.54,
+    "cv": 8.09,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 529000,
+    "se": 2934.6,
+    "cv": 0.55,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 698183,
+    "se": 32216.53,
+    "cv": 4.61,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1000422,
+    "se": 77139.18,
+    "cv": 7.71,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 8,
+   "rnp": 896,
+   "gdl": 403,
+   "population": 142267,
+   "mean": {
+    "value": 547124,
+    "se": 18903.89,
+    "cv": 3.46,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 100000,
+    "se": 12971.89,
+    "cv": 12.97,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 276095,
+    "se": 21406.97,
+    "cv": 7.75,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 500000,
+    "se": 6877.82,
+    "cv": 1.38,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 680287,
+    "se": 20148.77,
+    "cv": 2.96,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 985546,
+    "se": 50878.16,
+    "cv": 5.16,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 9,
+   "rnp": 447,
+   "gdl": 200,
+   "population": 92608,
+   "mean": {
+    "value": 595154,
+    "se": 52642.33,
+    "cv": 8.85,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 89625,
+    "se": 13202.74,
+    "cv": 14.73,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 280037,
+    "se": 24653.82,
+    "cv": 8.8,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 518651,
+    "se": 13151.11,
+    "cv": 2.54,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 693125,
+    "se": 39699.63,
+    "cv": 5.73,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 872707,
+    "se": 55598.03,
+    "cv": 6.37,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 10,
+   "rnp": 496,
+   "gdl": 234,
+   "population": 81444,
+   "mean": {
+    "value": 611515,
+    "se": 25243.8,
+    "cv": 4.13,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 150516,
+    "se": 29680.62,
+    "cv": 19.72,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 400000,
+    "se": 51469.87,
+    "cv": 12.87,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 548573,
+    "se": 16601.42,
+    "cv": 3.03,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 742348,
+    "se": 37524.53,
+    "cv": 5.05,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1100000,
+    "se": 71254.76,
+    "cv": 6.48,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 11,
+   "rnp": 213,
+   "gdl": 100,
+   "population": 10864,
+   "mean": {
+    "value": 662428,
+    "se": 43210.27,
+    "cv": 6.52,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 121041,
+    "se": 50171.55,
+    "cv": 41.45,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 400000,
+    "se": 52876.34,
+    "cv": 13.22,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 550000,
+    "se": 23085.57,
+    "cv": 4.2,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 800338,
+    "se": 79746.58,
+    "cv": 9.96,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1276860,
+    "se": 136209.32,
+    "cv": 10.67,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 12,
+   "rnp": 205,
+   "gdl": 102,
+   "population": 18752,
+   "mean": {
+    "value": 664864,
+    "se": 31069.51,
+    "cv": 4.67,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 200070,
+    "se": 27938.68,
+    "cv": 13.96,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 400811,
+    "se": 45865.22,
+    "cv": 11.44,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 600000,
+    "se": 23083.35,
+    "cv": 3.85,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 797924,
+    "se": 42986.28,
+    "cv": 5.39,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1196886,
+    "se": 115058.97,
+    "cv": 9.61,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 13,
+   "rnp": 1725,
+   "gdl": 703,
+   "population": 864894,
+   "mean": {
+    "value": 602100,
+    "se": 12772.75,
+    "cv": 2.12,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 150063,
+    "se": 12369.29,
+    "cv": 8.24,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 350000,
+    "se": 27631.43,
+    "cv": 7.89,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 548573,
+    "se": 11355.87,
+    "cv": 2.07,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 730058,
+    "se": 23434.49,
+    "cv": 3.21,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1000000,
+    "se": 13410.28,
+    "cv": 1.34,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 14,
+   "rnp": 306,
+   "gdl": 155,
+   "population": 34136,
+   "mean": {
+    "value": 535790,
+    "se": 19626.51,
+    "cv": 3.66,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 150063,
+    "se": 24651.97,
+    "cv": 16.43,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 311173,
+    "se": 26216.18,
+    "cv": 8.42,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 520059,
+    "se": 12768.91,
+    "cv": 2.46,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 629824,
+    "se": 22450.73,
+    "cv": 3.56,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 881853,
+    "se": 55455.8,
+    "cv": 6.29,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 15,
+   "rnp": 312,
+   "gdl": 109,
+   "population": 29172,
+   "mean": {
+    "value": 475327,
+    "se": 22856.06,
+    "cv": 4.81,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 60125,
+    "se": 18516.69,
+    "cv": 30.8,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 200165,
+    "se": 26768.27,
+    "cv": 13.37,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 500000,
+    "se": 17122.93,
+    "cv": 3.42,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 639450,
+    "se": 32823.42,
+    "cv": 5.13,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 860864,
+    "se": 74028.62,
+    "cv": 8.6,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "5",
+   "region": 16,
+   "rnp": 359,
+   "gdl": 168,
+   "population": 44217,
+   "mean": {
+    "value": 577646,
+    "se": 39251.64,
+    "cv": 6.8,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 86444,
+    "se": 11170.02,
+    "cv": 12.92,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 301081,
+    "se": 43405.33,
+    "cv": 14.42,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 528148,
+    "se": 12636.54,
+    "cv": 2.39,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 650000,
+    "se": 29252.77,
+    "cv": 4.5,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 983370,
+    "se": 157523.85,
+    "cv": 16.02,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 1,
+   "rnp": 27,
+   "gdl": 11,
+   "population": 3127,
+   "mean": {
+    "value": 258417,
+    "se": 56186.05,
+    "cv": 21.74,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 31,
+    "se": 21943.58,
+    "cv": 71304.5,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 8617,
+    "se": 60034.72,
+    "cv": 696.71,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 157199,
+    "se": 124278.4,
+    "cv": 79.06,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 521377,
+    "se": 102347.06,
+    "cv": 19.63,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 664934,
+    "se": 96263.13,
+    "cv": 14.48,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 2,
+   "rnp": 15,
+   "gdl": 4,
+   "population": 1895,
+   "mean": {
+    "value": 434707,
+    "se": 73485.96,
+    "cv": 16.9,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 100000,
+    "se": 100825.82,
+    "cv": 100.83,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 339118,
+    "se": 93585.2,
+    "cv": 27.6,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 347853,
+    "se": 93382.1,
+    "cv": 26.85,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 551098,
+    "se": 110781.73,
+    "cv": 20.1,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 709878,
+    "se": 138546.85,
+    "cv": 19.52,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 3,
+   "rnp": 28,
+   "gdl": 15,
+   "population": 3107,
+   "mean": {
+    "value": 735709,
+    "se": 214330.26,
+    "cv": 29.13,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 0,
+    "se": 39237.12,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 123161,
+    "se": 69001.78,
+    "cv": 56.03,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 377956,
+    "se": 155270.91,
+    "cv": 41.08,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 681307,
+    "se": 458040.69,
+    "cv": 67.23,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 2420850,
+    "se": 856427.21,
+    "cv": 35.38,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 4,
+   "rnp": 155,
+   "gdl": 82,
+   "population": 13535,
+   "mean": {
+    "value": 451901,
+    "se": 40485.61,
+    "cv": 8.96,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 80385,
+    "se": 27660.79,
+    "cv": 34.41,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 198100,
+    "se": 37577.48,
+    "cv": 18.97,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 409146,
+    "se": 53424.73,
+    "cv": 13.06,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 616587,
+    "se": 30261.93,
+    "cv": 4.91,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 750037,
+    "se": 47160.97,
+    "cv": 6.29,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 5,
+   "rnp": 140,
+   "gdl": 77,
+   "population": 20492,
+   "mean": {
+    "value": 526713,
+    "se": 44319.09,
+    "cv": 8.41,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 126965,
+    "se": 38853.28,
+    "cv": 30.6,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 299221,
+    "se": 25511.04,
+    "cv": 8.53,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 499277,
+    "se": 45992.9,
+    "cv": 9.21,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 600000,
+    "se": 58954.85,
+    "cv": 9.83,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 993812,
+    "se": 117050.04,
+    "cv": 11.78,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 6,
+   "rnp": 115,
+   "gdl": 65,
+   "population": 16874,
+   "mean": {
+    "value": 613660,
+    "se": 109608.54,
+    "cv": 17.86,
+    "quality": "poco fiable"
+   },
+   "p10": {
+    "value": 82811,
+    "se": 38151.98,
+    "cv": 46.07,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 250106,
+    "se": 40091.05,
+    "cv": 16.03,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 500912,
+    "se": 29120.01,
+    "cv": 5.81,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 630240,
+    "se": 42464.33,
+    "cv": 6.74,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 977179,
+    "se": 324303.65,
+    "cv": 33.19,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 7,
+   "rnp": 178,
+   "gdl": 96,
+   "population": 24927,
+   "mean": {
+    "value": 459574,
+    "se": 32846.91,
+    "cv": 7.15,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 33188,
+    "se": 21275.77,
+    "cv": 64.11,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 163266,
+    "se": 38856.19,
+    "cv": 23.8,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 434476,
+    "se": 34565.49,
+    "cv": 7.96,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 596685,
+    "se": 36334.52,
+    "cv": 6.09,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1000277,
+    "se": 106847.48,
+    "cv": 10.68,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 8,
+   "rnp": 143,
+   "gdl": 81,
+   "population": 21167,
+   "mean": {
+    "value": 448949,
+    "se": 28835.64,
+    "cv": 6.42,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 61185,
+    "se": 27146.69,
+    "cv": 44.37,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 200761,
+    "se": 52916.54,
+    "cv": 26.36,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 498702,
+    "se": 32980.96,
+    "cv": 6.61,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 613680,
+    "se": 38947.19,
+    "cv": 6.35,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 799407,
+    "se": 73185.01,
+    "cv": 9.15,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 9,
+   "rnp": 141,
+   "gdl": 70,
+   "population": 25890,
+   "mean": {
+    "value": 412002,
+    "se": 46003.47,
+    "cv": 11.17,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 60216,
+    "se": 14817.81,
+    "cv": 24.61,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 120432,
+    "se": 18085.73,
+    "cv": 15.02,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 300009,
+    "se": 48725.98,
+    "cv": 16.24,
+    "quality": "poco fiable"
+   },
+   "p75": {
+    "value": 517059,
+    "se": 50958.92,
+    "cv": 9.86,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 800311,
+    "se": 88437.88,
+    "cv": 11.05,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 10,
+   "rnp": 181,
+   "gdl": 91,
+   "population": 21666,
+   "mean": {
+    "value": 519084,
+    "se": 58258.68,
+    "cv": 11.22,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 66388,
+    "se": 21342.54,
+    "cv": 32.15,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 200000,
+    "se": 30317.65,
+    "cv": 15.16,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 400169,
+    "se": 57745.39,
+    "cv": 14.43,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 700295,
+    "se": 93463.69,
+    "cv": 13.35,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1200000,
+    "se": 213588.86,
+    "cv": 17.8,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 11,
+   "rnp": 51,
+   "gdl": 34,
+   "population": 3017,
+   "mean": {
+    "value": 532726,
+    "se": 42938.58,
+    "cv": 8.06,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 120678,
+    "se": 76836.96,
+    "cv": 63.67,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 400010,
+    "se": 81926.95,
+    "cv": 20.48,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 551413,
+    "se": 38926.49,
+    "cv": 7.06,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 677527,
+    "se": 59394.37,
+    "cv": 8.77,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 818213,
+    "se": 96434.17,
+    "cv": 11.79,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 12,
+   "rnp": 25,
+   "gdl": 15,
+   "population": 2946,
+   "mean": {
+    "value": 1014345,
+    "se": 120202.08,
+    "cv": 11.85,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 475374,
+    "se": 131577.25,
+    "cv": 27.68,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 601503,
+    "se": 159252.6,
+    "cv": 26.48,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 999700,
+    "se": 183544.9,
+    "cv": 18.36,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1392765,
+    "se": 157177.78,
+    "cv": 11.29,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 1581890,
+    "se": 151613.33,
+    "cv": 9.58,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 13,
+   "rnp": 125,
+   "gdl": 64,
+   "population": 41559,
+   "mean": {
+    "value": 605480,
+    "se": 41302.09,
+    "cv": 6.82,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 200000,
+    "se": 49114.28,
+    "cv": 24.56,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 461628,
+    "se": 74600.17,
+    "cv": 16.16,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 550232,
+    "se": 30626.03,
+    "cv": 5.57,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 700247,
+    "se": 69523.26,
+    "cv": 9.93,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1000244,
+    "se": 69576.89,
+    "cv": 6.96,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 14,
+   "rnp": 109,
+   "gdl": 61,
+   "population": 10774,
+   "mean": {
+    "value": 661659,
+    "se": 75534.19,
+    "cv": 11.42,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 192366,
+    "se": 37423.64,
+    "cv": 19.45,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 399470,
+    "se": 61004.82,
+    "cv": 15.27,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 531170,
+    "se": 41648.32,
+    "cv": 7.84,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 780297,
+    "se": 126524.92,
+    "cv": 16.21,
+    "quality": "poco fiable"
+   },
+   "p90": {
+    "value": 1327680,
+    "se": 207832.77,
+    "cv": 15.65,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 15,
+   "rnp": 33,
+   "gdl": 17,
+   "population": 3931,
+   "mean": {
+    "value": 527805,
+    "se": 148057.19,
+    "cv": 28.05,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 168964,
+    "se": 65732.6,
+    "cv": 38.9,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 214044,
+    "se": 90702.28,
+    "cv": 42.38,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 398962,
+    "se": 87673.43,
+    "cv": 21.98,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 521470,
+    "se": 325949.89,
+    "cv": 62.51,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 754096,
+    "se": 907119.4,
+    "cv": 120.29,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "6",
+   "region": 16,
+   "rnp": 115,
+   "gdl": 66,
+   "population": 10339,
+   "mean": {
+    "value": 489174,
+    "se": 55648.65,
+    "cv": 11.38,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 59022,
+    "se": 22164.31,
+    "cv": 37.55,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 200567,
+    "se": 56155.04,
+    "cv": 28,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 498702,
+    "se": 56803.1,
+    "cv": 11.39,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 598443,
+    "se": 55461.99,
+    "cv": 9.27,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 850397,
+    "se": 70617.29,
+    "cv": 8.3,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 1,
+   "rnp": 114,
+   "gdl": 65,
+   "population": 20477,
+   "mean": {
+    "value": 782541,
+    "se": 77410.7,
+    "cv": 9.89,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 201181,
+    "se": 69502.83,
+    "cv": 34.55,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 490970,
+    "se": 38612.64,
+    "cv": 7.86,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 600000,
+    "se": 48981.46,
+    "cv": 8.16,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 898334,
+    "se": 103554.87,
+    "cv": 11.53,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1545198,
+    "se": 299997.94,
+    "cv": 19.41,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 2,
+   "rnp": 218,
+   "gdl": 105,
+   "population": 47072,
+   "mean": {
+    "value": 894738,
+    "se": 42552.14,
+    "cv": 4.76,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 300000,
+    "se": 72847.13,
+    "cv": 24.28,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 519795,
+    "se": 21967.06,
+    "cv": 4.23,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 797924,
+    "se": 61974.15,
+    "cv": 7.77,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1197366,
+    "se": 67700.62,
+    "cv": 5.65,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1500000,
+    "se": 25473.44,
+    "cv": 1.7,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 3,
+   "rnp": 190,
+   "gdl": 116,
+   "population": 18505,
+   "mean": {
+    "value": 761218,
+    "se": 53101.46,
+    "cv": 6.98,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 100037,
+    "se": 32806.04,
+    "cv": 32.79,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 387357,
+    "se": 59334.22,
+    "cv": 15.32,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 600253,
+    "se": 68245.46,
+    "cv": 11.37,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1088395,
+    "se": 80578.89,
+    "cv": 7.4,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1496107,
+    "se": 174463.45,
+    "cv": 11.66,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 4,
+   "rnp": 259,
+   "gdl": 138,
+   "population": 44568,
+   "mean": {
+    "value": 641842,
+    "se": 50086.37,
+    "cv": 7.8,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 80033,
+    "se": 25841.78,
+    "cv": 32.29,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 299221,
+    "se": 39598.13,
+    "cv": 13.23,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 538549,
+    "se": 30725.7,
+    "cv": 5.71,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 800338,
+    "se": 43666.81,
+    "cv": 5.46,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1098024,
+    "se": 69973.61,
+    "cv": 6.37,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 5,
+   "rnp": 560,
+   "gdl": 316,
+   "population": 102210,
+   "mean": {
+    "value": 642883,
+    "se": 23549.52,
+    "cv": 3.66,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 150424,
+    "se": 25776.58,
+    "cv": 17.14,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 307920,
+    "se": 38173.34,
+    "cv": 12.4,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 600000,
+    "se": 8197.75,
+    "cv": 1.37,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 800000,
+    "se": 14042.47,
+    "cv": 1.76,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1099207,
+    "se": 73791.02,
+    "cv": 6.71,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 6,
+   "rnp": 241,
+   "gdl": 145,
+   "population": 47790,
+   "mean": {
+    "value": 638900,
+    "se": 29407.37,
+    "cv": 4.6,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 145650,
+    "se": 38607.41,
+    "cv": 26.51,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 400054,
+    "se": 49220.92,
+    "cv": 12.3,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 598443,
+    "se": 22233.1,
+    "cv": 3.72,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 800000,
+    "se": 51867.51,
+    "cv": 6.48,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1092004,
+    "se": 93286.06,
+    "cv": 8.54,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 7,
+   "rnp": 326,
+   "gdl": 183,
+   "population": 64131,
+   "mean": {
+    "value": 570626,
+    "se": 26989.4,
+    "cv": 4.73,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 149938,
+    "se": 26800.44,
+    "cv": 17.87,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 349092,
+    "se": 40628.65,
+    "cv": 11.64,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 529223,
+    "se": 16629.7,
+    "cv": 3.14,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 700000,
+    "se": 35292.32,
+    "cv": 5.04,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1000000,
+    "se": 66692.14,
+    "cv": 6.67,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 8,
+   "rnp": 579,
+   "gdl": 313,
+   "population": 98519,
+   "mean": {
+    "value": 628123,
+    "se": 23256.19,
+    "cv": 3.7,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 100042,
+    "se": 18004.15,
+    "cv": 18,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 328101,
+    "se": 40555.07,
+    "cv": 12.36,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 598443,
+    "se": 18872.61,
+    "cv": 3.15,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 801470,
+    "se": 29692.55,
+    "cv": 3.7,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1100702,
+    "se": 65738.17,
+    "cv": 5.97,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 9,
+   "rnp": 261,
+   "gdl": 152,
+   "population": 61955,
+   "mean": {
+    "value": 489448,
+    "se": 33878.55,
+    "cv": 6.92,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 50150,
+    "se": 13526.36,
+    "cv": 26.97,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 180537,
+    "se": 43490.64,
+    "cv": 24.09,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 469452,
+    "se": 47044.58,
+    "cv": 10.02,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 696671,
+    "se": 29725.45,
+    "cv": 4.27,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 929821,
+    "se": 56528.17,
+    "cv": 6.08,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 10,
+   "rnp": 352,
+   "gdl": 192,
+   "population": 56410,
+   "mean": {
+    "value": 594635,
+    "se": 26372.23,
+    "cv": 4.44,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 100284,
+    "se": 29564.72,
+    "cv": 29.48,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 398962,
+    "se": 49191.24,
+    "cv": 12.33,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 560163,
+    "se": 25799.11,
+    "cv": 4.61,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 797924,
+    "se": 32228.98,
+    "cv": 4.04,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1001634,
+    "se": 48988.42,
+    "cv": 4.89,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 11,
+   "rnp": 144,
+   "gdl": 85,
+   "population": 7705,
+   "mean": {
+    "value": 670829,
+    "se": 43007.82,
+    "cv": 6.41,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 49870,
+    "se": 42751.23,
+    "cv": 85.72,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 306873,
+    "se": 77275.54,
+    "cv": 25.18,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 600253,
+    "se": 42305.84,
+    "cv": 7.05,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 850283,
+    "se": 45402.4,
+    "cv": 5.34,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1267271,
+    "se": 126745.77,
+    "cv": 10,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 12,
+   "rnp": 112,
+   "gdl": 66,
+   "population": 9861,
+   "mean": {
+    "value": 839200,
+    "se": 51036.86,
+    "cv": 6.08,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 300127,
+    "se": 104552.53,
+    "cv": 34.84,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 563406,
+    "se": 35556.23,
+    "cv": 6.31,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 750000,
+    "se": 55638.46,
+    "cv": 7.42,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1140414,
+    "se": 91932.07,
+    "cv": 8.06,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1496107,
+    "se": 153100.85,
+    "cv": 10.23,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 13,
+   "rnp": 844,
+   "gdl": 477,
+   "population": 395477,
+   "mean": {
+    "value": 631061,
+    "se": 15574.94,
+    "cv": 2.47,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 177739,
+    "se": 26958.97,
+    "cv": 15.17,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 400000,
+    "se": 22761.86,
+    "cv": 5.69,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 598443,
+    "se": 6081.09,
+    "cv": 1.02,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 800000,
+    "se": 12249.57,
+    "cv": 1.53,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1042834,
+    "se": 58913.04,
+    "cv": 5.65,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 14,
+   "rnp": 201,
+   "gdl": 120,
+   "population": 24353,
+   "mean": {
+    "value": 579634,
+    "se": 34638.61,
+    "cv": 5.98,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 171167,
+    "se": 25168.68,
+    "cv": 14.7,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 273731,
+    "se": 32617.77,
+    "cv": 11.92,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 522332,
+    "se": 33169.2,
+    "cv": 6.35,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 750000,
+    "se": 41959.64,
+    "cv": 5.59,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1000306,
+    "se": 61985.03,
+    "cv": 6.2,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 15,
+   "rnp": 122,
+   "gdl": 72,
+   "population": 12146,
+   "mean": {
+    "value": 612162,
+    "se": 38165.33,
+    "cv": 6.23,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 84830,
+    "se": 29472.65,
+    "cv": 34.74,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 300097,
+    "se": 71996.68,
+    "cv": 23.99,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 581833,
+    "se": 36694.17,
+    "cv": 6.31,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 842012,
+    "se": 56193.09,
+    "cv": 6.67,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1198904,
+    "se": 108601.03,
+    "cv": 9.06,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "7",
+   "region": 16,
+   "rnp": 200,
+   "gdl": 117,
+   "population": 25384,
+   "mean": {
+    "value": 604727,
+    "se": 29007.23,
+    "cv": 4.8,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 100679,
+    "se": 54120.93,
+    "cv": 53.76,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 496140,
+    "se": 64106.53,
+    "cv": 12.92,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 550232,
+    "se": 25026.66,
+    "cv": 4.55,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 746784,
+    "se": 41874.91,
+    "cv": 5.61,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1073721,
+    "se": 102530.73,
+    "cv": 9.55,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 1,
+   "rnp": 91,
+   "gdl": 45,
+   "population": 20298,
+   "mean": {
+    "value": 850089,
+    "se": 76898.64,
+    "cv": 9.05,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 192120,
+    "se": 121005.52,
+    "cv": 62.98,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 500000,
+    "se": 60016.08,
+    "cv": 12,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 750084,
+    "se": 86112.45,
+    "cv": 11.48,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1000422,
+    "se": 132279.2,
+    "cv": 13.22,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1500000,
+    "se": 226021.36,
+    "cv": 15.07,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 2,
+   "rnp": 190,
+   "gdl": 99,
+   "population": 39246,
+   "mean": {
+    "value": 1088725,
+    "se": 66037.75,
+    "cv": 6.07,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 500000,
+    "se": 24219.31,
+    "cv": 4.84,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 657242,
+    "se": 44608.25,
+    "cv": 6.79,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 900000,
+    "se": 31056.98,
+    "cv": 3.45,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1260756,
+    "se": 65047.75,
+    "cv": 5.16,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1841209,
+    "se": 352156.29,
+    "cv": 19.13,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 3,
+   "rnp": 174,
+   "gdl": 105,
+   "population": 18738,
+   "mean": {
+    "value": 968824,
+    "se": 45556.23,
+    "cv": 4.7,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 498052,
+    "se": 50348.4,
+    "cv": 10.11,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 600123,
+    "se": 30674.16,
+    "cv": 5.11,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 897664,
+    "se": 52048.62,
+    "cv": 5.8,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1269070,
+    "se": 92785.73,
+    "cv": 7.31,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1536923,
+    "se": 145139.96,
+    "cv": 9.44,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 4,
+   "rnp": 241,
+   "gdl": 146,
+   "population": 42757,
+   "mean": {
+    "value": 877438,
+    "se": 41701.38,
+    "cv": 4.75,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 304600,
+    "se": 65401.17,
+    "cv": 21.47,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 539253,
+    "se": 27583.91,
+    "cv": 5.12,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 797924,
+    "se": 23676.16,
+    "cv": 2.97,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1003045,
+    "se": 74366.18,
+    "cv": 7.41,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1688940,
+    "se": 194121.43,
+    "cv": 11.49,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 5,
+   "rnp": 365,
+   "gdl": 222,
+   "population": 62655,
+   "mean": {
+    "value": 825758,
+    "se": 33077.67,
+    "cv": 4.01,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 300659,
+    "se": 37676.8,
+    "cv": 12.53,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 501371,
+    "se": 18922.68,
+    "cv": 3.77,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 700278,
+    "se": 15677.68,
+    "cv": 2.24,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1000000,
+    "se": 38053.14,
+    "cv": 3.81,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1496107,
+    "se": 96171.63,
+    "cv": 6.43,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 6,
+   "rnp": 177,
+   "gdl": 114,
+   "population": 35653,
+   "mean": {
+    "value": 926332,
+    "se": 52499.8,
+    "cv": 5.67,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 449655,
+    "se": 75619.03,
+    "cv": 16.82,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 538992,
+    "se": 23482.06,
+    "cv": 4.36,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 700000,
+    "se": 58509.09,
+    "cv": 8.36,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1098493,
+    "se": 106623.09,
+    "cv": 9.71,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1588603,
+    "se": 261888.09,
+    "cv": 16.49,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 7,
+   "rnp": 230,
+   "gdl": 133,
+   "population": 41855,
+   "mean": {
+    "value": 734870,
+    "se": 27517.71,
+    "cv": 3.74,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 395446,
+    "se": 41628.02,
+    "cv": 10.53,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 501413,
+    "se": 13845.86,
+    "cv": 2.76,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 650878,
+    "se": 25369.85,
+    "cv": 3.9,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 861604,
+    "se": 34723.38,
+    "cv": 4.03,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1200000,
+    "se": 63761.33,
+    "cv": 5.31,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 8,
+   "rnp": 343,
+   "gdl": 214,
+   "population": 58974,
+   "mean": {
+    "value": 775149,
+    "se": 21735.95,
+    "cv": 2.8,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 400169,
+    "se": 32661.88,
+    "cv": 8.16,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 529430,
+    "se": 19969.24,
+    "cv": 3.77,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 720000,
+    "se": 31099.17,
+    "cv": 4.32,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 940354,
+    "se": 42072.2,
+    "cv": 4.47,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1260532,
+    "se": 54425.79,
+    "cv": 4.32,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 9,
+   "rnp": 146,
+   "gdl": 95,
+   "population": 31281,
+   "mean": {
+    "value": 694153,
+    "se": 33252.93,
+    "cv": 4.79,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 300070,
+    "se": 51787.78,
+    "cv": 17.26,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 501286,
+    "se": 22775.64,
+    "cv": 4.54,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 600148,
+    "se": 38833.68,
+    "cv": 6.47,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 900000,
+    "se": 68291.78,
+    "cv": 7.59,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1079952,
+    "se": 32988.75,
+    "cv": 3.05,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 10,
+   "rnp": 205,
+   "gdl": 147,
+   "population": 31965,
+   "mean": {
+    "value": 750807,
+    "se": 38471.01,
+    "cv": 5.12,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 400169,
+    "se": 41126.25,
+    "cv": 10.28,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 528959,
+    "se": 10917.24,
+    "cv": 2.06,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 693304,
+    "se": 44613.93,
+    "cv": 6.43,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 900380,
+    "se": 69110.96,
+    "cv": 7.68,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1223707,
+    "se": 128415.82,
+    "cv": 10.49,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 11,
+   "rnp": 73,
+   "gdl": 60,
+   "population": 3682,
+   "mean": {
+    "value": 997601,
+    "se": 207969.15,
+    "cv": 20.85,
+    "quality": "poco fiable"
+   },
+   "p10": {
+    "value": 203839,
+    "se": 78161.54,
+    "cv": 38.34,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 501609,
+    "se": 87923.81,
+    "cv": 17.53,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 798628,
+    "se": 65932.91,
+    "cv": 8.26,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1000000,
+    "se": 90106.05,
+    "cv": 9.01,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1496600,
+    "se": 212389.64,
+    "cv": 14.19,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 12,
+   "rnp": 87,
+   "gdl": 54,
+   "population": 7022,
+   "mean": {
+    "value": 829561,
+    "se": 104365.35,
+    "cv": 12.58,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 300661,
+    "se": 40049.71,
+    "cv": 13.32,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 500030,
+    "se": 47188.79,
+    "cv": 9.44,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 748054,
+    "se": 44864.7,
+    "cv": 6,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 997405,
+    "se": 74968.72,
+    "cv": 7.52,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1338197,
+    "se": 404122.9,
+    "cv": 30.2,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 13,
+   "rnp": 541,
+   "gdl": 338,
+   "population": 275263,
+   "mean": {
+    "value": 833674,
+    "se": 30902.78,
+    "cv": 3.71,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 343610,
+    "se": 43583.94,
+    "cv": 12.68,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 530061,
+    "se": 22567.22,
+    "cv": 4.26,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 710389,
+    "se": 21953.4,
+    "cv": 3.09,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 1000382,
+    "se": 52545.95,
+    "cv": 5.25,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1496107,
+    "se": 92682.21,
+    "cv": 6.19,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 14,
+   "rnp": 124,
+   "gdl": 84,
+   "population": 14129,
+   "mean": {
+    "value": 723350,
+    "se": 44947.83,
+    "cv": 6.21,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 333669,
+    "se": 59511.1,
+    "cv": 17.84,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 500211,
+    "se": 24792.84,
+    "cv": 4.96,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 666260,
+    "se": 33163.86,
+    "cv": 4.98,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 849884,
+    "se": 39742.1,
+    "cv": 4.68,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1105664,
+    "se": 92070.02,
+    "cv": 8.33,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 15,
+   "rnp": 106,
+   "gdl": 68,
+   "population": 11122,
+   "mean": {
+    "value": 728180,
+    "se": 52000.66,
+    "cv": 7.14,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 300000,
+    "se": 45504.82,
+    "cv": 15.17,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 404536,
+    "se": 53496.02,
+    "cv": 13.22,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 690695,
+    "se": 65328.89,
+    "cv": 9.46,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 897664,
+    "se": 58569.62,
+    "cv": 6.52,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1200506,
+    "se": 122972.11,
+    "cv": 10.24,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "8",
+   "region": 16,
+   "rnp": 133,
+   "gdl": 86,
+   "population": 16696,
+   "mean": {
+    "value": 710658,
+    "se": 40713.12,
+    "cv": 5.73,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 304171,
+    "se": 68807.76,
+    "cv": 22.62,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 500211,
+    "se": 44393.87,
+    "cv": 8.88,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 685904,
+    "se": 32607.91,
+    "cv": 4.75,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 850000,
+    "se": 70963.87,
+    "cv": 8.35,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1160401,
+    "se": 70170.66,
+    "cv": 6.05,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 1,
+   "rnp": 113,
+   "gdl": 54,
+   "population": 24509,
+   "mean": {
+    "value": 451353,
+    "se": 31387.27,
+    "cv": 6.95,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 134654,
+    "se": 31063.25,
+    "cv": 23.07,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 200077,
+    "se": 70371.48,
+    "cv": 35.17,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 480059,
+    "se": 29765.55,
+    "cv": 6.2,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 570913,
+    "se": 26187.77,
+    "cv": 4.59,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 797924,
+    "se": 73622.1,
+    "cv": 9.23,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 2,
+   "rnp": 183,
+   "gdl": 93,
+   "population": 42636,
+   "mean": {
+    "value": 490976,
+    "se": 29596.55,
+    "cv": 6.03,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 119784,
+    "se": 36643.42,
+    "cv": 30.59,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 300127,
+    "se": 75879.18,
+    "cv": 25.28,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 502571,
+    "se": 21000.58,
+    "cv": 4.18,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 600218,
+    "se": 26698.1,
+    "cv": 4.45,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 771391,
+    "se": 46245.23,
+    "cv": 6,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 3,
+   "rnp": 252,
+   "gdl": 129,
+   "population": 23920,
+   "mean": {
+    "value": 523484,
+    "se": 24707.09,
+    "cv": 4.72,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 99847,
+    "se": 18975.17,
+    "cv": 19,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 300000,
+    "se": 52062.2,
+    "cv": 17.35,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 529205,
+    "se": 15135.31,
+    "cv": 2.86,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 631028,
+    "se": 34744.78,
+    "cv": 5.51,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 900668,
+    "se": 64801.43,
+    "cv": 7.19,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 4,
+   "rnp": 390,
+   "gdl": 194,
+   "population": 50476,
+   "mean": {
+    "value": 459144,
+    "se": 16406.82,
+    "cv": 3.57,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 99091,
+    "se": 27575.72,
+    "cv": 27.83,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 299221,
+    "se": 32239.32,
+    "cv": 10.77,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 500000,
+    "se": 6847.7,
+    "cv": 1.37,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 588969,
+    "se": 18847,
+    "cv": 3.2,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 750154,
+    "se": 26815.61,
+    "cv": 3.57,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 5,
+   "rnp": 832,
+   "gdl": 375,
+   "population": 132088,
+   "mean": {
+    "value": 475180,
+    "se": 10463.8,
+    "cv": 2.2,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 139994,
+    "se": 15669.97,
+    "cv": 11.19,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 299221,
+    "se": 18661.64,
+    "cv": 6.24,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 508676,
+    "se": 7499.98,
+    "cv": 1.47,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 599993,
+    "se": 4159.72,
+    "cv": 0.69,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 750000,
+    "se": 26694.85,
+    "cv": 3.56,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 6,
+   "rnp": 573,
+   "gdl": 209,
+   "population": 103679,
+   "mean": {
+    "value": 509925,
+    "se": 11302.87,
+    "cv": 2.22,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 211786,
+    "se": 25439.52,
+    "cv": 12.01,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 420636,
+    "se": 18704.92,
+    "cv": 4.45,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 528625,
+    "se": 4357.09,
+    "cv": 0.82,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 600000,
+    "se": 8458.3,
+    "cv": 1.41,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 716118,
+    "se": 24595.35,
+    "cv": 3.43,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 7,
+   "rnp": 683,
+   "gdl": 259,
+   "population": 112538,
+   "mean": {
+    "value": 464589,
+    "se": 10448.42,
+    "cv": 2.25,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 155703,
+    "se": 24228.22,
+    "cv": 15.56,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 310998,
+    "se": 22171.61,
+    "cv": 7.13,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 500000,
+    "se": 6825.26,
+    "cv": 1.37,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 589263,
+    "se": 18637.54,
+    "cv": 3.16,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 699649,
+    "se": 10220.24,
+    "cv": 1.46,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 8,
+   "rnp": 731,
+   "gdl": 354,
+   "population": 109269,
+   "mean": {
+    "value": 469657,
+    "se": 9948.02,
+    "cv": 2.12,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 149881,
+    "se": 16890.43,
+    "cv": 11.27,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 300000,
+    "se": 13776.3,
+    "cv": 4.59,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 498702,
+    "se": 6027.26,
+    "cv": 1.21,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 589744,
+    "se": 13656.94,
+    "cv": 2.32,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 750317,
+    "se": 25731.29,
+    "cv": 3.43,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 9,
+   "rnp": 367,
+   "gdl": 176,
+   "population": 74946,
+   "mean": {
+    "value": 424155,
+    "se": 19760.89,
+    "cv": 4.66,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 100000,
+    "se": 7229.43,
+    "cv": 7.23,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 208205,
+    "se": 22030.98,
+    "cv": 10.58,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 479347,
+    "se": 24312.68,
+    "cv": 5.07,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 545153,
+    "se": 11246.6,
+    "cv": 2.06,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 630049,
+    "se": 20885.92,
+    "cv": 3.31,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 10,
+   "rnp": 570,
+   "gdl": 239,
+   "population": 76617,
+   "mean": {
+    "value": 497859,
+    "se": 12193.87,
+    "cv": 2.45,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 149611,
+    "se": 22511.18,
+    "cv": 15.05,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 301119,
+    "se": 36519.69,
+    "cv": 12.13,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 529223,
+    "se": 7542.81,
+    "cv": 1.43,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 623118,
+    "se": 26921.16,
+    "cv": 4.32,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 779311,
+    "se": 23754.96,
+    "cv": 3.05,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 11,
+   "rnp": 179,
+   "gdl": 89,
+   "population": 9299,
+   "mean": {
+    "value": 529156,
+    "se": 40910.52,
+    "cv": 7.73,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 149611,
+    "se": 33075.97,
+    "cv": 22.11,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 300848,
+    "se": 48337.09,
+    "cv": 16.07,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 528625,
+    "se": 17624.48,
+    "cv": 3.33,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 630949,
+    "se": 48562.72,
+    "cv": 7.7,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 836433,
+    "se": 139080.17,
+    "cv": 16.63,
+    "quality": "poco fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 12,
+   "rnp": 152,
+   "gdl": 89,
+   "population": 13568,
+   "mean": {
+    "value": 636624,
+    "se": 35268.68,
+    "cv": 5.54,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 249520,
+    "se": 52252.53,
+    "cv": 20.94,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 498702,
+    "se": 63413.98,
+    "cv": 12.72,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 620347,
+    "se": 47863.59,
+    "cv": 7.72,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 741774,
+    "se": 39527.84,
+    "cv": 5.33,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 1013257,
+    "se": 142683.53,
+    "cv": 14.08,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 13,
+   "rnp": 1151,
+   "gdl": 545,
+   "population": 490303,
+   "mean": {
+    "value": 473323,
+    "se": 8310.09,
+    "cv": 1.76,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 138547,
+    "se": 16444.24,
+    "cv": 11.87,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 300127,
+    "se": 16564.86,
+    "cv": 5.52,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 500211,
+    "se": 7896.7,
+    "cv": 1.58,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 600000,
+    "se": 2942.13,
+    "cv": 0.49,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 740501,
+    "se": 21959.18,
+    "cv": 2.97,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 14,
+   "rnp": 301,
+   "gdl": 147,
+   "population": 28782,
+   "mean": {
+    "value": 459149,
+    "se": 15697.52,
+    "cv": 3.42,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 120340,
+    "se": 16666.6,
+    "cv": 13.85,
+    "quality": "fiable"
+   },
+   "p25": {
+    "value": 298742,
+    "se": 31636.99,
+    "cv": 10.59,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 498883,
+    "se": 12916.85,
+    "cv": 2.59,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 572954,
+    "se": 17009.52,
+    "cv": 2.97,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 690312,
+    "se": 26238.73,
+    "cv": 3.8,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 15,
+   "rnp": 190,
+   "gdl": 91,
+   "population": 17191,
+   "mean": {
+    "value": 433073,
+    "se": 36818.01,
+    "cv": 8.5,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 88972,
+    "se": 26789.87,
+    "cv": 30.11,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 211827,
+    "se": 44323.91,
+    "cv": 20.92,
+    "quality": "poco fiable"
+   },
+   "p50": {
+    "value": 421384,
+    "se": 48471.54,
+    "cv": 11.5,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 529223,
+    "se": 27292.61,
+    "cv": 5.16,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 748559,
+    "se": 46414.06,
+    "cv": 6.2,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "9",
+   "region": 16,
+   "rnp": 367,
+   "gdl": 168,
+   "population": 40305,
+   "mean": {
+    "value": 440391,
+    "se": 14022.68,
+    "cv": 3.18,
+    "quality": "fiable"
+   },
+   "p10": {
+    "value": 100283,
+    "se": 17778.1,
+    "cv": 17.73,
+    "quality": "poco fiable"
+   },
+   "p25": {
+    "value": 299221,
+    "se": 27490.31,
+    "cv": 9.19,
+    "quality": "fiable"
+   },
+   "p50": {
+    "value": 498702,
+    "se": 18881.08,
+    "cv": 3.79,
+    "quality": "fiable"
+   },
+   "p75": {
+    "value": 559990,
+    "se": 20852.53,
+    "cv": 3.72,
+    "quality": "fiable"
+   },
+   "p90": {
+    "value": 660000,
+    "se": 17967.29,
+    "cv": 2.72,
+    "quality": "fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 1,
+   "rnp": 11,
+   "gdl": 1,
+   "population": 1253,
+   "mean": {
+    "value": 1227360,
+    "se": 164866.63,
+    "cv": 13.43,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 499378,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 1064143,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1219948,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1487783,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 1734962,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 2,
+   "rnp": 5,
+   "gdl": 0,
+   "population": 1191,
+   "mean": {
+    "value": 1162991,
+    "se": 38126.4,
+    "cv": 3.28,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 700000,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 887018,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1171703,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1476742,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 1546710,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 3,
+   "rnp": 3,
+   "gdl": 1,
+   "population": 283,
+   "mean": {
+    "value": 1605422,
+    "se": 640556.22,
+    "cv": 39.9,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 540000,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 626876,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1225219,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 2612505,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 2701139,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 5,
+   "rnp": 29,
+   "gdl": 8,
+   "population": 5691,
+   "mean": {
+    "value": 1448078,
+    "se": 319198.22,
+    "cv": 22.04,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 649511,
+    "se": 68804.95,
+    "cv": 10.59,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 756060,
+    "se": 111035.85,
+    "cv": 14.69,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1087063,
+    "se": 258213.73,
+    "cv": 23.75,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1627785,
+    "se": 702876.24,
+    "cv": 43.18,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 3047014,
+    "se": 785935.92,
+    "cv": 25.79,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 6,
+   "rnp": 1,
+   "gdl": 0,
+   "population": 150,
+   "mean": {
+    "value": 956403,
+    "se": 0,
+    "cv": 0,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 956403,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 956403,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 956403,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 956403,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 956403,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 7,
+   "rnp": 3,
+   "gdl": 0,
+   "population": 547,
+   "mean": {
+    "value": 894637,
+    "se": 89107.7,
+    "cv": 9.96,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 748054,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 770809,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 854811,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1043458,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 1097145,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 8,
+   "rnp": 6,
+   "gdl": 2,
+   "population": 1434,
+   "mean": {
+    "value": 1716769,
+    "se": 232498.15,
+    "cv": 13.54,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 929943,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 1313384,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1689703,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 2189037,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 2501055,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 9,
+   "rnp": 5,
+   "gdl": 2,
+   "population": 1206,
+   "mean": {
+    "value": 1097790,
+    "se": 59926.35,
+    "cv": 5.46,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 1000000,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 1000000,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1016614,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1213333,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 1293373,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 10,
+   "rnp": 5,
+   "gdl": 0,
+   "population": 975,
+   "mean": {
+    "value": 1156732,
+    "se": 183474.71,
+    "cv": 15.86,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 621405,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 898597,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1156531,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1469802,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 1496107,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 11,
+   "rnp": 12,
+   "gdl": 7,
+   "population": 1464,
+   "mean": {
+    "value": 2653254,
+    "se": 399615.23,
+    "cv": 15.06,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 801557,
+    "se": 354500.76,
+    "cv": 44.23,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 1686591,
+    "se": 452306.84,
+    "cv": 26.82,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1982527,
+    "se": 491625.68,
+    "cv": 24.8,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 3733900,
+    "se": 831054.92,
+    "cv": 22.26,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 4451878,
+    "se": 842137.08,
+    "cv": 18.92,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 12,
+   "rnp": 22,
+   "gdl": 15,
+   "population": 1921,
+   "mean": {
+    "value": 1932316,
+    "se": 229570.71,
+    "cv": 11.88,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 997520,
+    "se": 167670.37,
+    "cv": 16.81,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 1374868,
+    "se": 194224.17,
+    "cv": 14.13,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1536937,
+    "se": 237295.47,
+    "cv": 15.44,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 2297157,
+    "se": 522498.29,
+    "cv": 22.75,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 3310634,
+    "se": 480750,
+    "cv": 14.52,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 13,
+   "rnp": 11,
+   "gdl": 2,
+   "population": 7195,
+   "mean": {
+    "value": 979918,
+    "se": 237499.56,
+    "cv": 24.24,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 537223,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 593961,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 800000,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1077876,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 2051852,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 14,
+   "rnp": 2,
+   "gdl": 0,
+   "population": 249,
+   "mean": {
+    "value": 1024730,
+    "se": 102286.41,
+    "cv": 9.98,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 900000,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 900000,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1024730,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1173173,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 1196886,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 15,
+   "rnp": 13,
+   "gdl": 7,
+   "population": 2139,
+   "mean": {
+    "value": 1218086,
+    "se": 85111.13,
+    "cv": 6.99,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 809604,
+    "se": 130703.73,
+    "cv": 16.14,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 1140598,
+    "se": 129911.56,
+    "cv": 11.39,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1200300,
+    "se": 91410.27,
+    "cv": 7.62,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1218717,
+    "se": 189064.83,
+    "cv": 15.51,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 1640171,
+    "se": 242368.3,
+    "cv": 14.78,
+    "quality": "no fiable"
+   }
+  },
+  {
+   "ciuo1": "10",
+   "region": 16,
+   "rnp": 1,
+   "gdl": 0,
+   "population": 128,
+   "mean": {
+    "value": 1131320,
+    "se": 0,
+    "cv": 0,
+    "quality": "no fiable"
+   },
+   "p10": {
+    "value": 1131320,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p25": {
+    "value": 1131320,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p50": {
+    "value": 1131320,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p75": {
+    "value": 1131320,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   },
+   "p90": {
+    "value": 1131320,
+    "se": null,
+    "cv": null,
+    "quality": "no fiable"
+   }
+  }
+ ]
+}

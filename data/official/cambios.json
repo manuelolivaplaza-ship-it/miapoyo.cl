@@ -1,0 +1,18 @@
+[
+  {
+    "date": "2026-11-29",
+    "sourceIds": [
+      "ine-esi",
+      "ine-ene",
+      "ine-ipc"
+    ],
+    "summary": "Primera carga de datos oficiales: sueldos ESI 2025 por gran grupo ocupacional y región (pesos de octubre 2026), desempleo, ocupados e informalidad ENE agosto-octubre 2026.",
+    "affectedPaths": [
+      "/sueldos",
+      "/datos/desempleo",
+      "/carreras",
+      "/datos/descargas",
+      "/metodologia"
+    ]
+  }
+]

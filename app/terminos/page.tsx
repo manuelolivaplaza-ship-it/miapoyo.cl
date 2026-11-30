@@ -1,0 +1,67 @@
+import { LegalPage } from "@/components/site/legal-page"
+import iaConfig from "@/data/config/ia.json"
+import { buildMetadata } from "@/lib/seo"
+
+export const metadata = buildMetadata({
+  title: "Términos de uso",
+  description: "Condiciones para usar MiApoyo: qué ofrece el servicio, qué no garantiza y cuáles son tus responsabilidades.",
+  path: "/terminos",
+})
+
+const { limits } = iaConfig
+
+export default function TerminosPage() {
+  return (
+    <LegalPage
+      title="Términos de uso"
+      updated="29 de noviembre de 2026"
+      sections={[
+        {
+          heading: "El servicio",
+          body: [
+            "MiApoyo te ayuda a buscar empleo y a entender el mercado laboral chileno. Es gratuito. No somos una agencia de empleo ni postulamos en tu nombre.",
+          ],
+        },
+        {
+          heading: "Ofertas de terceros",
+          body: [
+            "Las ofertas se publican en sitios de terceros. No garantizamos que sigan vigentes ni respondemos por el proceso de selección de cada empresa.",
+          ],
+        },
+        {
+          heading: "Asistente y análisis de CV",
+          body: [
+            "El asistente y el análisis de currículum usan inteligencia artificial. Sus respuestas son orientaciones generadas automáticamente y pueden contener errores. Revisa siempre las fuentes que citan.",
+            "No reemplazan asesoría legal, financiera ni de salud. En temas como finiquito o despido, consulta en la Inspección del Trabajo o con un abogado.",
+            "El análisis de CV no mide ni predice lo que hará un sistema de selección ni garantiza que te llamen a una entrevista.",
+          ],
+        },
+        {
+          heading: "Qué subes y qué haces con los resultados",
+          body: [
+            "Sube solo tu propio currículum, o uno de una persona que te autorizó. Al usar el analizador aceptas que el texto, sin RUT, correos ni teléfonos, se envíe al proveedor de IA para analizarlo, como explica la política de privacidad.",
+            "No subas contenido ilegal ni intentes alterar el funcionamiento del análisis, por ejemplo con instrucciones escondidas en el documento. Esas instrucciones se ignoran.",
+          ],
+        },
+        {
+          heading: "Límites de uso",
+          body: [
+            `Para cuidar el servicio, el uso gratuito tiene límites por conexión: ${limits.analysesPerDay} análisis de CV por día y ${limits.messagesPerHour} mensajes al asistente por hora. Podemos cambiarlos o bloquear usos abusivos o automatizados.`,
+          ],
+        },
+        {
+          heading: "Tu cuenta",
+          body: [
+            "Eres responsable de la información que subes y de mantener tu contraseña en reserva. Si guardas una conversación, puedes consultarla o eliminarla desde el historial. Puedes exportar tus datos o eliminar tu cuenta desde tu panel.",
+          ],
+        },
+        {
+          heading: "Enlaces a ProgramBI",
+          body: [
+            "Algunas páginas enlazan a cursos de ProgramBI. Su contratación se rige por las condiciones de ProgramBI. Los cursos que sugerimos están relacionados con el cargo, no son una promesa de empleo.",
+          ],
+        },
+      ]}
+    />
+  )
+}

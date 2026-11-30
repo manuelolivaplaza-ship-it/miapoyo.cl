@@ -1,0 +1,26 @@
+[
+  {
+    "month": "2025-10",
+    "index": 109.19,
+    "base": "2023=100",
+    "provenance": {
+      "sourceId": "ine-ipc",
+      "series": "Boletín estadístico IPC nº 324, índice general",
+      "referencePeriod": "2025-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ipc"
+    }
+  },
+  {
+    "month": "2026-10",
+    "index": 114.13,
+    "base": "2023=100",
+    "provenance": {
+      "sourceId": "ine-ipc",
+      "series": "Boletín estadístico IPC nº 336, índice general",
+      "referencePeriod": "2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "ipc"
+    }
+  }
+]

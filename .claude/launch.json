@@ -1,0 +1,31 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "miapoyo-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "start"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "miapoyo-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "miapoyo-audit",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/start-indexed.mjs"
+      ],
+      "port": 3000
+    }
+  ]
+}

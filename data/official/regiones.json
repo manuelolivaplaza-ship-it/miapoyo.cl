@@ -1,0 +1,18 @@
+[
+  { "slug": "arica-y-parinacota", "ineCode": 15, "name": "Arica y Parinacota", "officialName": "Región de Arica y Parinacota", "gentilicio": null },
+  { "slug": "tarapaca", "ineCode": 1, "name": "Tarapacá", "officialName": "Región de Tarapacá", "gentilicio": null },
+  { "slug": "antofagasta", "ineCode": 2, "name": "Antofagasta", "officialName": "Región de Antofagasta", "gentilicio": null },
+  { "slug": "atacama", "ineCode": 3, "name": "Atacama", "officialName": "Región de Atacama", "gentilicio": null },
+  { "slug": "coquimbo", "ineCode": 4, "name": "Coquimbo", "officialName": "Región de Coquimbo", "gentilicio": null },
+  { "slug": "valparaiso", "ineCode": 5, "name": "Valparaíso", "officialName": "Región de Valparaíso", "gentilicio": null },
+  { "slug": "metropolitana", "ineCode": 13, "name": "Metropolitana", "officialName": "Región Metropolitana de Santiago", "gentilicio": null },
+  { "slug": "ohiggins", "ineCode": 6, "name": "O'Higgins", "officialName": "Región del Libertador General Bernardo O'Higgins", "gentilicio": null },
+  { "slug": "maule", "ineCode": 7, "name": "Maule", "officialName": "Región del Maule", "gentilicio": null },
+  { "slug": "nuble", "ineCode": 16, "name": "Ñuble", "officialName": "Región de Ñuble", "gentilicio": null },
+  { "slug": "biobio", "ineCode": 8, "name": "Biobío", "officialName": "Región del Biobío", "gentilicio": null },
+  { "slug": "araucania", "ineCode": 9, "name": "La Araucanía", "officialName": "Región de La Araucanía", "gentilicio": null },
+  { "slug": "los-rios", "ineCode": 14, "name": "Los Ríos", "officialName": "Región de Los Ríos", "gentilicio": null },
+  { "slug": "los-lagos", "ineCode": 10, "name": "Los Lagos", "officialName": "Región de Los Lagos", "gentilicio": null },
+  { "slug": "aysen", "ineCode": 11, "name": "Aysén", "officialName": "Región de Aysén del General Carlos Ibáñez del Campo", "gentilicio": null },
+  { "slug": "magallanes", "ineCode": 12, "name": "Magallanes", "officialName": "Región de Magallanes y de la Antártica Chilena", "gentilicio": null }
+]

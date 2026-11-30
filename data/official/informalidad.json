@@ -1,0 +1,257 @@
+[
+  {
+    "region": "nacional",
+    "period": "2026-08/2026-10",
+    "rate": 27,
+    "se": 0.429,
+    "quality": "fiable",
+    "yearChangePp": 0.8,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "tarapaca",
+    "period": "2026-08/2026-10",
+    "rate": 30,
+    "se": 1.9786,
+    "quality": "fiable",
+    "yearChangePp": 0.9,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "antofagasta",
+    "period": "2026-08/2026-10",
+    "rate": 18.6,
+    "se": 1.2163,
+    "quality": "fiable",
+    "yearChangePp": -0.4,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "atacama",
+    "period": "2026-08/2026-10",
+    "rate": 29.9,
+    "se": 1.4049,
+    "quality": "fiable",
+    "yearChangePp": 0.5,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "coquimbo",
+    "period": "2026-08/2026-10",
+    "rate": 31.9,
+    "se": 1.3265,
+    "quality": "fiable",
+    "yearChangePp": 1.7,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "valparaiso",
+    "period": "2026-08/2026-10",
+    "rate": 28.3,
+    "se": 0.9386,
+    "quality": "fiable",
+    "yearChangePp": -1.4,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "ohiggins",
+    "period": "2026-08/2026-10",
+    "rate": 31.3,
+    "se": 1.1917,
+    "quality": "fiable",
+    "yearChangePp": 2,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "maule",
+    "period": "2026-08/2026-10",
+    "rate": 31.4,
+    "se": 1.2473,
+    "quality": "fiable",
+    "yearChangePp": -0.4,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "biobio",
+    "period": "2026-08/2026-10",
+    "rate": 28.3,
+    "se": 0.8629,
+    "quality": "fiable",
+    "yearChangePp": 1.4,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "araucania",
+    "period": "2026-08/2026-10",
+    "rate": 35.7,
+    "se": 1.2246,
+    "quality": "fiable",
+    "yearChangePp": 0.5,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "los-lagos",
+    "period": "2026-08/2026-10",
+    "rate": 28.3,
+    "se": 1.0698,
+    "quality": "fiable",
+    "yearChangePp": 2.3,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "aysen",
+    "period": "2026-08/2026-10",
+    "rate": 28.9,
+    "se": 2.1659,
+    "quality": "fiable",
+    "yearChangePp": -0.5,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "magallanes",
+    "period": "2026-08/2026-10",
+    "rate": 18.8,
+    "se": 1.3014,
+    "quality": "fiable",
+    "yearChangePp": -1.6,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "metropolitana",
+    "period": "2026-08/2026-10",
+    "rate": 24,
+    "se": 0.8702,
+    "quality": "fiable",
+    "yearChangePp": 1.2,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "los-rios",
+    "period": "2026-08/2026-10",
+    "rate": 32.8,
+    "se": 1.5189,
+    "quality": "fiable",
+    "yearChangePp": 2.1,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "arica-y-parinacota",
+    "period": "2026-08/2026-10",
+    "rate": 30,
+    "se": 1.5665,
+    "quality": "fiable",
+    "yearChangePp": -1.4,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  },
+  {
+    "region": "nuble",
+    "period": "2026-08/2026-10",
+    "rate": 33.9,
+    "se": 1.3755,
+    "quality": "fiable",
+    "yearChangePp": 1.6,
+    "provenance": {
+      "sourceId": "ine-ene",
+      "series": "ENE, bases trimestrales ago-oct 2026 (ene-2026-09-aso.csv) y ago-oct 2025 (ene-2025-09-aso.csv)",
+      "referencePeriod": "2026-08/2026-10",
+      "downloadedAt": "2026-11-29",
+      "methodAnchor": "informalidad"
+    }
+  }
+]

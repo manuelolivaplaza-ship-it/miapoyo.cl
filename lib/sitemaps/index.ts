@@ -1,0 +1,56 @@
+import "server-only"
+import { siteConfig } from "@/lib/site"
+import { carreras } from "./segments/carreras"
+import { empleos } from "./segments/empleos"
+import { guias } from "./segments/guias"
+import { habilidades } from "./segments/habilidades"
+import { hubs } from "./segments/hubs"
+import { indice } from "./segments/indice"
+import { paginas } from "./segments/paginas"
+import { sueldosCargos } from "./segments/sueldos-cargos"
+import { sueldosRegiones } from "./segments/sueldos-regiones"
+import type { SitemapSegment, SitemapUrl } from "./types"
+
+// Registro de sitemaps segmentados (P3, P4, P6, P7). Cada segmento vive en su archivo.
+export const segments: Record<string, SitemapSegment> = {
+  paginas,
+  hubs,
+  "sueldos-cargos": sueldosCargos,
+  "sueldos-regiones": sueldosRegiones,
+  habilidades,
+  carreras,
+  guias,
+  empleos,
+  indice,
+}
+
+const xmlEscape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+const abs = (path: string) => `${siteConfig.url}${path === "/" ? "" : path}`
+
+export function urlsetXml(urls: SitemapUrl[]) {
+  const body = urls
+    .map((u) => `  <url><loc>${xmlEscape(abs(u.path))}</loc><lastmod>${u.lastmod}</lastmod></url>`)
+    .join("\n")
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
+}
+
+export function sitemapIndexXml() {
+  const entries = Object.entries(segments)
+    .map(([name, fn]) => ({ name, urls: fn() }))
+    .filter((s) => s.urls.length > 0)
+    .map((s) => {
+      const lastmod = s.urls.map((u) => u.lastmod).sort().at(-1)
+      return `  <sitemap><loc>${abs(`/sitemap-${s.name}.xml`)}</loc><lastmod>${lastmod}</lastmod></sitemap>`
+    })
+    .join("\n")
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</sitemapindex>\n`
+}
+
+export function xmlResponse(xml: string) {
+  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8" } })
+}
+
+/** Todas las URLs indexables del sitio (para controles de huérfanas y de 200). */
+export function allIndexableUrls(): SitemapUrl[] {
+  return Object.values(segments).flatMap((fn) => fn())
+}

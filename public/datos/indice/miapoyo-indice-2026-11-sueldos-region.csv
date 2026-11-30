@@ -1,0 +1,17 @@
+puesto,region_codigo_ine,region,mediana_liquida_clp,pesos_de,n,calidad,fuente,licencia
+1,2,Antofagasta,867917,pesos de 2026-10,1596,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+2,12,Magallanes,836194,pesos de 2026-10,1092,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+3,13,Metropolitana,773805,pesos de 2026-10,7824,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+4,11,Aysén,745369,pesos de 2026-10,1075,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+5,3,Atacama,720204,pesos de 2026-10,1390,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+6,8,Biobío,663589,pesos de 2026-10,4103,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+7,5,Valparaíso,658781,pesos de 2026-10,5013,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+8,1,Tarapacá,651002,pesos de 2026-10,983,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+9,10,Los Lagos,629405,pesos de 2026-10,2491,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+10,4,Coquimbo,627410,pesos de 2026-10,2147,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+11,14,Los Ríos,627410,pesos de 2026-10,1559,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+12,6,O'Higgins,627145,pesos de 2026-10,2123,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+13,15,Arica y Parinacota,626741,pesos de 2026-10,1165,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+14,16,Ñuble,626258,pesos de 2026-10,1616,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+15,7,Maule,613858,pesos de 2026-10,2653,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0
+16,9,La Araucanía,575126,pesos de 2026-10,1899,fiable,"Fuente: MiApoyo.cl (https://miapoyo.cl/indice/2026-11), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",CC BY-SA 4.0

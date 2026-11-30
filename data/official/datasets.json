@@ -1,0 +1,48 @@
+[
+  {
+    "file": "miapoyo-sueldos-grupo-ocupacional-region-esi-2025.csv",
+    "title": "Sueldos por gran grupo ocupacional y región (ESI 2025)",
+    "description": "Ingreso líquido mensual de la ocupación principal: percentiles 10, 25, 50, 75 y 90 y promedio, por gran grupo CIUO-08.CL y región, en pesos reales. Solo estimaciones fiables según el estándar INE.",
+    "rows": 791,
+    "sourceIds": [
+      "ine-esi",
+      "ine-ipc"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+    "attribution": "Fuente: MiApoyo.cl (https://miapoyo.cl/datos/descargas), a partir de INE, Encuesta Suplementaria de Ingresos 2025 e IPC.",
+    "temporalCoverage": "2025-10/2025-12",
+    "updatedAt": "2026-11-29",
+    "methodAnchor": "sueldos"
+  },
+  {
+    "file": "miapoyo-desempleo-region-ene-2026-ago-oct.csv",
+    "title": "Tasa de desocupación por región (ENE, agosto-octubre 2026)",
+    "description": "Tasa de desocupación nacional y de las 16 regiones, con error estándar, calidad de la estimación y variación en doce meses.",
+    "rows": 17,
+    "sourceIds": [
+      "ine-ene"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+    "attribution": "Fuente: MiApoyo.cl (https://miapoyo.cl/datos/descargas), a partir de INE, Encuesta Nacional de Empleo.",
+    "temporalCoverage": "2026-08/2026-10",
+    "updatedAt": "2026-11-29",
+    "methodAnchor": "desempleo"
+  },
+  {
+    "file": "miapoyo-ocupados-informalidad-grupo-region-ene-2026-ago-oct.csv",
+    "title": "Ocupados e informalidad por gran grupo ocupacional y región (ENE, agosto-octubre 2026)",
+    "description": "Personas ocupadas y tasa de ocupación informal por gran grupo CIUO-08.CL y región, con variación en doce meses. Solo estimaciones fiables.",
+    "rows": 126,
+    "sourceIds": [
+      "ine-ene"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+    "attribution": "Fuente: MiApoyo.cl (https://miapoyo.cl/datos/descargas), a partir de INE, Encuesta Nacional de Empleo.",
+    "temporalCoverage": "2026-08/2026-10",
+    "updatedAt": "2026-11-29",
+    "methodAnchor": "ocupados"
+  }
+]

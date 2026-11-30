@@ -1,0 +1,19 @@
+{
+  "retentionMonthsInactive": 12,
+  "limits": {
+    "analysesPerDay": 3,
+    "messagesPerHour": 30,
+    "cvMaxMb": 5,
+    "cvMinChars": 200,
+    "cvMaxChars": 40000,
+    "chatMessageMaxChars": 1000,
+    "chatMaxTurns": 24
+  },
+  "modelo": {
+    "cvEffort": "medium",
+    "chatEffort": "low",
+    "cvMaxTokens": 8000,
+    "chatMaxTokens": 4000,
+    "chatMaxToolRounds": 6
+  }
+}
