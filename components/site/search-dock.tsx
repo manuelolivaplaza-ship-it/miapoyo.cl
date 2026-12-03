@@ -7,7 +7,7 @@ import type { SearchCareer, SearchCargo, SearchRegion } from "@/lib/salary-searc
 import { cn } from "@/lib/utils"
 
 // Páginas con su propio campo abajo o donde la barra estorba.
-const HIDDEN_ON = ["/asistente", "/curriculum", "/cv/crear", "/crear-curriculum", "/empleos/mis-ofertas", "/empleos/avisos", "/ingresar", "/registro", "/embed"]
+const HIDDEN_ON = ["/app", "/asistente", "/curriculum", "/cv/crear", "/crear-curriculum", "/empleos/mis-ofertas", "/empleos/avisos", "/ingresar", "/registro", "/recuperar-clave", "/nueva-clave", "/embed"]
 
 interface SearchDockProps {
   cargos: SearchCargo[]
@@ -15,34 +15,38 @@ interface SearchDockProps {
   regions: SearchRegion[]
 }
 
-// Se oculta cuando está a la vista una búsqueda principal de la página.
+// Se oculta solo mientras está a la vista un buscador o hero principal ([data-cta-anchor]).
+// Al salir de la sección hero permanece visible aunque el usuario suba o baje, y vuelve
+// a ocultarse únicamente cuando regresa a la vista el hero.
 export function SearchDock({ cargos, careers, regions }: SearchDockProps) {
   const pathname = usePathname()
-  const [heroVisible, setHeroVisible] = useState(false)
+  const [anchorVisible, setAnchorVisible] = useState(true)
 
   const excluded = pathname === "/sueldos" || HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))
 
   useEffect(() => {
     const anchors = document.querySelectorAll("[data-cta-anchor]")
-    if (anchors.length === 0) return
+    if (anchors.length === 0) {
+      const frame = requestAnimationFrame(() => setAnchorVisible(false))
+      return () => cancelAnimationFrame(frame)
+    }
     const visible = new Set<Element>()
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) visible.add(entry.target)
         else visible.delete(entry.target)
       }
-      setHeroVisible(visible.size > 0)
+      setAnchorVisible(visible.size > 0)
     })
     anchors.forEach((anchor) => observer.observe(anchor))
     return () => {
       observer.disconnect()
-      // Al salir del inicio, la barra vuelve a mostrarse.
-      setHeroVisible(false)
+      setAnchorVisible(false)
     }
   }, [pathname])
 
   if (excluded) return null
-  const hidden = heroVisible
+  const hidden = anchorVisible
 
   return (
     <>

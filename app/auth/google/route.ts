@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
   try {
     const supabase = await supabaseServer()
     const result = await supabase?.auth.exchangeCodeForSession(code)
-    if (result?.data.session && !result.error) return redirectTo(new URL("/panel", origin))
+    if (result?.data.session && !result.error) return redirectTo(new URL("/app", origin))
   } catch {
     return googleFailure(origin, mode, "no-disponible")
   }

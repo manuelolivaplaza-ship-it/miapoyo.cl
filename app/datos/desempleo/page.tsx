@@ -1,212 +1,525 @@
-import { ArrowDownIcon, ArrowUpRightIcon, BriefcaseBusinessIcon, CalendarDaysIcon, ChevronDownIcon, FileTextIcon, WalletIcon } from "lucide-react"
-import Link from "next/link"
-import { JsonLd } from "@/components/site/json-ld"
-import { NoData, SourceNote } from "@/components/site/source-note"
-import { Button } from "@/components/ui/button"
-import { OccupationTable, RegionalTable, type RegionalTableRow } from "@/components/unemployment/employment-tables"
-import { OccupationOverview, type OccupationIndicator } from "@/components/unemployment/occupation-overview"
-import { RegionExplorer, type LabourRegion } from "@/components/unemployment/region-explorer"
-import { edicionPath, latestEdicion } from "@/content/indice/ediciones"
-import { groupName, isPublishable, rollingQuarterLabel } from "@/lib/data/official"
 import {
-  employedFor, employedSourceNote, informalityFor, informalitySourceNote, regionList, unemploymentFor, unemploymentSourceNote,
+  ArrowUpRightIcon,
+  DownloadIcon,
+  FileSpreadsheetIcon,
+  ScaleIcon,
+  ShieldCheckIcon,
+} from "lucide-react"
+import Link from "next/link"
+import { CvFrame, Reveal, sectionTitle } from "@/components/resume/cv-landing"
+import { JsonLd } from "@/components/site/json-ld"
+import { SourceNote } from "@/components/site/source-note"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import {
+  type CargoSampleItem,
+  EmploymentStructureMatrix,
+  LabourHeroStudio,
+  type Macrozone,
+  type NationalOccupationRow,
+  ObservatoryProvider,
+  type ObservatoryTerritory,
+  type OccupationChangeDetail,
+  OccupationDynamismRadar,
+  RegionalPulseBoard,
+} from "@/components/unemployment/labour-observatory"
+import { edicionPath, latestEdicion } from "@/content/indice/ediciones"
+import { cargos, datasets, groupName, isPublishable, longDate, rollingQuarterLabel } from "@/lib/data/official"
+import {
+  employedFor,
+  employedSourceNote,
+  informalityFor,
+  informalitySourceNote,
+  qualityLabel,
+  regionList,
+  salaryCells,
+  salarySourceNote,
+  unemploymentFor,
+  unemploymentSourceNote,
 } from "@/lib/data/views"
-import { formatPp, formatRate } from "@/lib/format"
-import { programbiUrl } from "@/lib/programbi"
+import { formatNumber } from "@/lib/format"
+import { FEATURED_CARGOS } from "@/lib/search-cargos"
 import { buildMetadata } from "@/lib/seo"
-import { DEFAULT_REGION, OCCUPATION_GROUP_CODES, desempleoFaq, desempleoLd, occupationChanges } from "@/lib/structured-data/desempleo"
+import {
+  DEFAULT_REGION,
+  desempleoFaq,
+  desempleoLd,
+  OCCUPATION_GROUP_CODES,
+  occupationChanges,
+} from "@/lib/structured-data/desempleo"
 
 export const metadata = buildMetadata({
-  title: "Desempleo por región y ocupación en Chile",
-  description: "Compara desempleo e informalidad por región y revisa qué grupos ocupacionales ganan o pierden empleo. Datos de la ENE del INE.",
+  title: "Desempleo e informalidad por región en Chile",
+  description:
+    "Tasas de desocupación e informalidad en las 16 regiones, qué ocupaciones crean empleo en 12 meses y sueldos líquidos del INE.",
   path: "/datos/desempleo",
-  ogKicker: "Datos",
+  ogKicker: "Pulso laboral INE",
 })
 
-const guidance = [
-  { href: "/empleos", title: "Revisa ofertas abiertas", icon: BriefcaseBusinessIcon, text: "Filtra los avisos por cargo, región o modalidad." },
-  { href: "/sueldos", title: "Compara sueldos", icon: WalletIcon, text: "Consulta la mediana líquida del grupo ocupacional de tu cargo." },
-  { href: "/cv/crear", title: "Prepara tu currículum", icon: FileTextIcon, text: "Ordena tu experiencia para el cargo al que quieres postular." },
-]
+const shortNames: Record<string, string> = {
+  "1": "Dirección y gerencia",
+  "2": "Profesionales",
+  "3": "Técnicos de nivel medio",
+  "4": "Apoyo administrativo",
+  "5": "Servicios y ventas",
+  "6": "Agro, pesca y silvicultura",
+  "7": "Oficios y operaciones manuales",
+  "8": "Operadores de máquinas",
+  "9": "Ocupaciones elementales",
+  "10": "Fuerzas Armadas",
+}
+
+const NORTH_SLUGS = new Set(["arica-y-parinacota", "tarapaca", "antofagasta", "atacama", "coquimbo"])
+const CENTER_SLUGS = new Set(["valparaiso", "metropolitana", "ohiggins", "maule", "nuble"])
+
+function macrozoneFor(slug: string): Macrozone {
+  if (NORTH_SLUGS.has(slug)) return "norte"
+  if (CENTER_SLUGS.has(slug)) return "centro"
+  return "sur"
+}
+
+function formatCoverage(range: string) {
+  return /^\d{4}-\d{2}\/\d{4}-\d{2}$/.test(range) ? rollingQuarterLabel(range) : range
+}
 
 export default function DesempleoPage() {
   const national = unemploymentFor("nacional")
   if (!national) throw new Error("Falta el desempleo nacional")
+
   const quarter = rollingQuarterLabel(national.period)
   const nationalInf = informalityFor("nacional")
-  const nationalRate = isPublishable(national.quality) ? national.rate : null
-  const nationalChange = nationalRate === null ? null : national.yearChangePp
   const nationalInformality = nationalInf && isPublishable(nationalInf.quality) ? nationalInf.rate : null
+
   const unemploymentSource = unemploymentSourceNote()
   const informalitySource = informalitySourceNote()
   const occupationSource = { ...employedSourceNote(), n: undefined }
-  const faq = desempleoFaq()
+  const totalSalary = salaryCells("total")
+  const salaryNote = totalSalary ? salarySourceNote(totalSalary.estimate, false) : null
 
-  const regionalTable: RegionalTableRow[] = [{ slug: "nacional", name: "Chile" }, ...regionList].map(({ slug, name }) => ({
-    slug, name,
-    unemployment: unemploymentFor(slug),
-    informality: informalityFor(slug),
-  }))
-  const regional: LabourRegion[] = regionalTable.map(({ slug, name, unemployment, informality }) => {
-    const u = unemployment && isPublishable(unemployment.quality) ? unemployment : null
-    return {
-      slug, name,
-      unemployment: u?.rate ?? null,
-      annual: u?.yearChangePp ?? null,
-      informality: informality && isPublishable(informality.quality) ? informality.rate : null,
-      changes: occupationChanges(slug),
-    }
-  })
-  const occupations: OccupationIndicator[] = OCCUPATION_GROUP_CODES.map((code) => {
-    const entry = employedFor(code)
-    const employed = entry && isPublishable(entry.employed.quality) ? entry : null
-    const informal = entry?.informality
+  // Priorizar cargos representativos para cada gran grupo CIUO
+  const priority = new Map(FEATURED_CARGOS.map((slug, idx) => [slug, idx]))
+  const sortedCargos = [...cargos].sort(
+    (a, b) =>
+      (priority.get(a.slug) ?? Infinity) - (priority.get(b.slug) ?? Infinity) ||
+      a.name.localeCompare(b.name, "es-CL"),
+  )
+
+  const cargoSamplesByGroup = new Map<string, CargoSampleItem[]>()
+  for (const code of OCCUPATION_GROUP_CODES) {
+    const samples = sortedCargos
+      .filter((c) => c.dataGroup.code === code)
+      .slice(0, 6)
+      .map(({ slug, name }) => ({ slug, name }))
+    cargoSamplesByGroup.set(code, samples)
+  }
+
+  function buildChangesFor(territorySlug: string): OccupationChangeDetail[] {
+    return occupationChanges(territorySlug).map((c) => {
+      const emp = employedFor(c.code, territorySlug)
+      const infVal =
+        emp?.informality && isPublishable(emp.informality.quality) ? emp.informality.value : null
+      const sal = salaryCells(c.code, territorySlug)
+      return {
+        code: c.code,
+        name: c.name,
+        shortName: shortNames[c.code] ?? c.name,
+        employed: c.employed,
+        change: c.change,
+        changePct: c.changePct,
+        informality: infVal,
+        medianSalary: sal?.p50 ?? null,
+        cargoSamples: cargoSamplesByGroup.get(c.code) ?? [],
+      }
+    })
+  }
+
+  const baseTerritories: {
+    slug: string
+    name: string
+    officialName: string
+    macrozone: Macrozone | "nacional"
+  }[] = [
+    {
+      slug: "nacional",
+      name: "Todo Chile",
+      officialName: "Total nacional de Chile",
+      macrozone: "nacional",
+    },
+    ...regionList.map(({ slug, name, officialName }) => ({
+      slug,
+      name,
+      officialName,
+      macrozone: macrozoneFor(slug),
+    })),
+  ]
+
+  const territories: ObservatoryTerritory[] = baseTerritories.map(
+    ({ slug, name, officialName, macrozone }) => {
+      const u = unemploymentFor(slug)
+      const okU = u && isPublishable(u.quality) ? u : null
+      const inf = informalityFor(slug)
+      const okInf = inf && isPublishable(inf.quality) ? inf : null
+      const sal = salaryCells("total", slug)
+
+      return {
+        slug,
+        name,
+        officialName,
+        macrozone,
+        unemploymentRate: okU ? okU.rate : null,
+        unemploymentSe: okU ? okU.se : null,
+        unemploymentN: okU ? okU.n : null,
+        unemploymentQualityLabel: u ? qualityLabel(u.quality) : null,
+        unemploymentYearChangePp: okU ? okU.yearChangePp : null,
+        informalityRate: okInf ? okInf.rate : null,
+        informalitySe: okInf ? okInf.se : null,
+        informalityYearChangePp: okInf ? okInf.yearChangePp : null,
+        medianSalary: sal?.p50 ?? null,
+        changes: buildChangesFor(slug),
+      }
+    },
+  )
+
+  // Estructura ocupacional nacional cruzada con formalidad (ENE) y mediana líquida (ESI)
+  const rawOccupations = OCCUPATION_GROUP_CODES.map((code) => {
+    const entry = employedFor(code, "nacional")
+    const okEmp = entry && isPublishable(entry.employed.quality) ? entry : null
+    const inf =
+      entry?.informality && isPublishable(entry.informality.quality) ? entry.informality.value : null
+    const sal = salaryCells(code, "nacional")
+
     return {
       code,
       name: groupName(code),
-      employed: employed?.employed.value ?? null,
-      annual: employed?.yearChange ?? null,
-      annualPct: employed?.yearChangePct ?? null,
-      informality: informal && isPublishable(informal.quality) ? informal.value : null,
+      shortName: shortNames[code] ?? groupName(code),
+      employed: okEmp ? okEmp.employed.value : null,
+      annualChange: okEmp ? okEmp.yearChange : null,
+      annualChangePct: okEmp ? okEmp.yearChangePct : null,
+      informality: inf,
+      formality: inf !== null ? Math.round((100 - inf) * 10) / 10 : null,
+      medianSalary: sal?.p50 ?? null,
+      p25Salary: sal?.p25 ?? null,
+      p75Salary: sal?.p75 ?? null,
+      cargoSamples: cargoSamplesByGroup.get(code) ?? [],
     }
-  })
+  }).filter((row) => row.employed !== null || row.informality !== null || row.medianSalary !== null)
+
+  const totalEmployedSum = rawOccupations.reduce((acc, row) => acc + (row.employed ?? 0), 0)
+
+  const nationalOccupations: NationalOccupationRow[] = rawOccupations.map((row) => ({
+    ...row,
+    sharePct:
+      row.employed !== null && totalEmployedSum > 0
+        ? Math.round((row.employed / totalEmployedSum) * 1000) / 10
+        : null,
+  }))
+
+  const faq = [
+    ...desempleoFaq(),
+    {
+      question: "¿Qué diferencia hay entre tasa de desocupación y ocupación informal?",
+      answer:
+        "La tasa de desocupación mide a las personas dentro de la fuerza de trabajo que no tenían empleo en la semana de referencia y buscaron uno activamente. La ocupación informal, en cambio, mide a personas que sí están trabajando, pero cuyo empleo carece de cotizaciones de salud o previsión social según el criterio oficial del INE.",
+    },
+    {
+      question: "¿Por qué algunos cruces regionales muestran «Sin muestra suficiente»?",
+      answer:
+        "Al desagregar una encuesta de hogares por región y grupo ocupacional al mismo tiempo, algunos subgrupos quedan con pocos encuestados, bajos grados de libertad o un coeficiente de variación alto. Siguiendo el estándar estadístico del INE, ocultamos cualquier cifra inestable en lugar de publicar un número engañoso.",
+    },
+  ]
 
   return (
-    <>
+    <ObservatoryProvider defaultRegionalSlug={DEFAULT_REGION}>
       <JsonLd data={desempleoLd(faq)} />
-      <section aria-labelledby="desempleo-titulo" className="border-b bg-linear-to-b from-background to-muted/55" data-cta-anchor>
-        <div className="container-page pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24">
-          <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] lg:gap-12">
+
+      {/* ACTO 1: HERO EDITORIAL + CONSOLA EN VIVO DE PULSO LABORAL */}
+      <LabourHeroStudio
+        quarterLabel={quarter}
+        sourceUrl={unemploymentSource.sourceUrl}
+        territories={territories}
+      />
+
+      <CvFrame>
+        {/* ACTO 2: TABLERO TERRITORIAL DE 3 DIMENSIONES */}
+        <section
+          id="regiones"
+          aria-labelledby="regiones-titulo"
+          data-cta-anchor
+          className="scroll-mt-24 p-4 py-12 md:p-8 md:py-16 xl:py-20"
+        >
+          <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                Comparador territorial · 16 regiones de Chile
+              </p>
+              <h2 id="regiones-titulo" className={sectionTitle}>
+                Desocupación e informalidad por <em className="italic">región</em>.
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              Alterna entre desocupación, empleo informal y variación anual. Haz clic en cualquier región para abrir su diagnóstico con margen de error y mediana salarial.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.05}>
+            <RegionalPulseBoard
+              territories={territories}
+              sources={
+                <>
+                  <SourceNote note={{ ...unemploymentSource, n: undefined }} />
+                  <SourceNote note={informalitySource} />
+                </>
+              }
+            />
+          </Reveal>
+
+          <nav aria-label="Sueldos regionales relacionados" className="mt-5 flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="mr-1 font-medium text-muted-foreground">Fichas de sueldo por región:</span>
+            {regionList.map((r) => (
+              <Link
+                key={r.slug}
+                href={`/sueldos/region/${r.slug}`}
+                className="inline-flex min-h-8 items-center rounded-lg border border-black/[0.08] bg-[#FAFAFA] px-2.5 text-muted-foreground transition-colors hover:border-foreground/35 hover:bg-background hover:text-foreground"
+              >
+                {r.name}
+              </Link>
+            ))}
+          </nav>
+        </section>
+
+        {/* ACTO 3: RADAR DE DINAMISMO OCUPACIONAL EN 12 MESES */}
+        <section
+          id="cambios"
+          aria-labelledby="cambios-titulo"
+          data-cta-anchor
+          className="scroll-mt-24 p-4 py-12 md:p-8 md:py-16 xl:py-20"
+        >
+          <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                Variación interanual · Trimestre móvil {quarter}
+              </p>
+              <h2 id="cambios-titulo" className={sectionTitle}>
+                Dónde se crean o pierden <em className="italic">puestos</em>.
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              Compara cuántas personas ocupadas ganó o perdió cada grupo frente al mismo trimestre del año anterior y despliega los cargos concretos asociados.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.05}>
+            <OccupationDynamismRadar
+              territories={territories}
+              totalGroups={OCCUPATION_GROUP_CODES.length}
+              source={<SourceNote note={occupationSource} />}
+            />
+          </Reveal>
+        </section>
+
+        {/* ACTO 4: RADIOGRAFÍA DE ESTRUCTURA Y CALIDAD DEL EMPLEO */}
+        <section
+          id="grupos"
+          aria-labelledby="grupos-titulo"
+          className="scroll-mt-24 p-4 py-12 md:p-8 md:py-16 xl:py-20"
+        >
+          <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                Estructura nacional · Volumen, formalidad y remuneración
+              </p>
+              <h2 id="grupos-titulo" className={sectionTitle}>
+                Cómo se reparte el trabajo <em className="italic">en Chile</em>.
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              Ordena los grandes grupos ocupacionales por cantidad de trabajadores, proporción de empleo formal o sueldo líquido mediano mensual.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.05}>
+            <EmploymentStructureMatrix
+              rows={nationalOccupations}
+              nationalInformality={nationalInformality}
+              source={
+                <div className="space-y-1.5">
+                  <SourceNote note={occupationSource} />
+                  {salaryNote && <SourceNote note={salaryNote} />}
+                </div>
+              }
+            />
+          </Reveal>
+        </section>
+
+        {/* ACTO 5: REPOSITORIO DE DATOS ABIERTOS CSV + RIGOR METODOLÓGICO */}
+        <section
+          id="datos-abiertos"
+          aria-labelledby="datos-abiertos-titulo"
+          className="scroll-mt-24 p-4 py-12 md:p-8 md:py-16 xl:py-20"
+        >
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.9fr)] lg:gap-12">
+            {/* Columna izquierda: archivos CSV descargables */}
             <div>
-              <p className="mb-4 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <CalendarDaysIcon className="size-4" aria-hidden="true" /> Trimestre móvil {quarter}
-              </p>
-              <h1 id="desempleo-titulo" className="display text-[clamp(2.7rem,7vw,4.5rem)] lg:text-[clamp(3.6rem,5vw,4.65rem)]">
-                Desempleo en Chile <em className="block">por región y ocupación</em>
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                Explora cómo se compara tu región con Chile y en qué grupos ocupacionales subió o bajó el empleo.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 sm:mt-8 sm:gap-x-5">
-                <Button asChild size="lg" className="h-12 rounded-full px-4 sm:px-5">
-                  <a href="#regiones">Comparar regiones <ArrowDownIcon aria-hidden="true" /></a>
-                </Button>
-                <a href="#cambios" className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4 hover:decoration-foreground">
-                  Cambios de empleo
-                </a>
+              <Reveal className="space-y-2">
+                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Datos abiertos · Licencia CC BY-SA 4.0
+                </p>
+                <h2 id="datos-abiertos-titulo" className={sectionTitle}>
+                  Descarga las bases en <em className="italic">CSV</em>.
+                </h2>
+                <p className="max-w-xl pt-1 text-sm leading-relaxed text-muted-foreground">
+                  Publicamos exactamente las mismas tablas validadas que alimentan estos gráficos, listas para Excel, R, Python o Power BI con cita verificable.
+                </p>
+              </Reveal>
+
+              <ul className="mt-6 divide-y divide-black/[0.08] overflow-hidden rounded-2xl border border-black/[0.1] bg-background">
+                {datasets.map((d) => (
+                  <li
+                    key={d.file}
+                    className="flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-[#FAFAFA] sm:flex-row sm:items-center sm:p-5"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <FileSpreadsheetIcon className="size-4 shrink-0 text-foreground" aria-hidden="true" />
+                        <h3 className="text-sm font-semibold text-foreground">{d.title}</h3>
+                        <span className="rounded-md bg-[#F2F2EF] px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground tabular-nums">
+                          {formatNumber(d.rows)} filas
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        Periodo {formatCoverage(d.temporalCoverage)} · Actualizado el {longDate(d.updatedAt)}
+                      </p>
+                    </div>
+
+                    <a
+                      href={`/datos/${d.file}`}
+                      download
+                      className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-black/[0.12] bg-background px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
+                    >
+                      <DownloadIcon className="size-3.5" aria-hidden="true" />
+                      <span>{d.file}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium sm:text-sm">
+                <Link
+                  href="/datos/descargas"
+                  className="inline-flex min-h-10 items-center gap-1 text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                >
+                  Ver fichas completas y citas sugeridas
+                  <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/metodologia#desempleo"
+                  className="inline-flex min-h-10 items-center gap-1 text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
+                >
+                  Metodología de cálculo
+                </Link>
               </div>
             </div>
 
-            <dl aria-label="Indicadores nacionales" className="grid gap-3">
-              <div className="dark rounded-[1.5rem] border bg-background px-5 py-5 text-foreground sm:px-6">
-                <dt className="text-sm font-medium text-muted-foreground">Tasa de desempleo nacional</dt>
-                <dd className="mt-2 text-[clamp(3.5rem,9vw,5.25rem)] leading-none font-medium tracking-tight tabular-nums">
-                  {nationalRate === null ? <span className="text-xl"><NoData /></span> : formatRate(nationalRate)}
-                </dd>
-                {nationalChange !== null && (
-                  <dd className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t pt-3 text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground tabular-nums">{formatPp(nationalChange)}</span>
-                    frente al mismo trimestre del año anterior
-                  </dd>
-                )}
+            {/* Columna derecha: Lectura práctica y serie histórica */}
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-black/[0.09] bg-[#FAFAFA] p-5 sm:p-6">
+              <div className="space-y-5">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-black/[0.08] bg-background">
+                    <ScaleIcon className="size-4 text-foreground" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground sm:text-base">
+                      Tasa de desempleo no es lo mismo que vacantes
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                      Una región con desocupación alta puede seguir abriendo miles de avisos por rotación laboral. El recuento oficial de vacantes por cargo requiere autorización de SENCE SABE, por lo que no se inventa ni estima aquí.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 border-t border-black/[0.07] pt-5">
+                  <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-black/[0.08] bg-background">
+                    <ShieldCheckIcon className="size-4 text-foreground" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground sm:text-base">
+                      Cómo usar estos datos antes de postular
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                      Identifica si tu grupo ocupacional está sumando contrataciones en tu región, revisa su rango salarial líquido (P25 a P75) y filtra ofertas reales verificadas.
+                    </p>
+                  </div>
+                </div>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border bg-background px-5 py-4 sm:px-6">
-                <dt className="text-sm font-medium text-muted-foreground">Ocupación informal nacional</dt>
-                <dd className="text-2xl leading-tight font-semibold tabular-nums">
-                  {nationalInformality === null ? <span className="text-sm"><NoData /></span> : formatRate(nationalInformality)}
-                </dd>
+
+              <div className="space-y-2 border-t border-black/[0.08] pt-4 text-xs sm:text-sm">
+                <p className="text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase">
+                  Análisis y series complementarias
+                </p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+                  <Link
+                    href="/empleos"
+                    className="inline-flex min-h-9 items-center gap-1 font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                  >
+                    Ver ofertas abiertas hoy
+                    <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href={edicionPath(latestEdicion.slug)}
+                    className="inline-flex min-h-9 items-center gap-1 font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
+                  >
+                    Índice MiApoyo
+                  </Link>
+                  <a
+                    href="https://programbi.com/datos/desempleo"
+                    target="_blank"
+                    rel="noopener"
+                    data-track="click_programbi"
+                    data-section="desempleo"
+                    className="inline-flex min-h-9 items-center gap-1 font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
+                  >
+                    Serie histórica en ProgramBI
+                    <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                    <span className="sr-only"> (abre en una pestaña nueva)</span>
+                  </a>
+                </div>
               </div>
-            </dl>
-          </div>
-          <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
-            Cálculos de MiApoyo con microdatos de la{" "}
-            <a href={unemploymentSource.sourceUrl} target="_blank" rel="noopener" className="underline underline-offset-3 hover:text-foreground">
-              Encuesta Nacional de Empleo del INE <span className="sr-only">(abre en una pestaña nueva)</span>
-            </a>
-            . <Link href="/datos/descargas" className="underline underline-offset-3 hover:text-foreground">Descargar datos</Link>
-          </p>
-        </div>
-      </section>
-
-      <RegionExplorer
-        regions={regional}
-        defaultRegion={DEFAULT_REGION}
-        totalGroups={OCCUPATION_GROUP_CODES.length}
-        regionSources={
-          <>
-            <SourceNote note={{ ...unemploymentSource, n: undefined }} />
-            <SourceNote note={informalitySource} />
-          </>
-        }
-        regionalTable={<RegionalTable rows={regionalTable} />}
-        occupationSource={<SourceNote note={occupationSource} />}
-      />
-
-      <section id="grupos" aria-labelledby="grupos-titulo" className="scroll-mt-3 border-y bg-muted/45">
-        <div className="container-page py-12 sm:py-16">
-          <h2 id="grupos-titulo" className="display text-[2.5rem] sm:text-[3.25rem]">Cómo se reparte el empleo en Chile</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Revisa cuántas personas trabajan en cada grupo ocupacional y qué proporción tiene un empleo informal.
-          </p>
-          <div className="mt-6">
-            <OccupationOverview rows={occupations} nationalInformality={nationalInformality} />
-          </div>
-          <SourceNote note={occupationSource} className="mt-4" />
-          <div className="mt-5"><OccupationTable rows={occupations} /></div>
-        </div>
-      </section>
-
-      <section id="postular" aria-labelledby="postular-titulo" className="container-page scroll-mt-3 py-12 sm:py-16">
-        <h2 id="postular-titulo" className="display text-[2.5rem] sm:text-[3.25rem]">Para tu próxima postulación</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Las tasas describen el mercado laboral. Revisa los avisos abiertos para saber dónde puedes postular hoy.
-        </p>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
-          {guidance.map(({ href, title, icon: Icon, text }) => (
-            <li key={href}>
-              <Link href={href} className="group flex h-full flex-col rounded-2xl border p-4 transition-colors hover:border-foreground/35 sm:p-5">
-                <span className="mb-4 flex items-center justify-between">
-                  <span className="grid size-10 place-items-center rounded-xl bg-muted"><Icon className="size-5" aria-hidden="true" /></span>
-                  <ArrowUpRightIcon className="size-4 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
-                </span>
-                <span className="font-semibold">{title}</span>
-                <span className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-5 text-sm text-muted-foreground">
-          Los cargos más pedidos figuran como «Sin dato». Su publicación requiere permiso de SENCE SABE.
-        </p>
-      </section>
-
-      {faq.length > 0 && (
-        <section id="faq" aria-labelledby="faq-titulo" className="border-y bg-muted/45">
-          <div className="container-page py-12 sm:py-16">
-            <h2 id="faq-titulo" className="display text-[2.5rem] sm:text-[3.25rem]">Preguntas frecuentes</h2>
-            <div className="mt-6 max-w-3xl divide-y rounded-2xl border bg-background">
-              {faq.map(({ question, answer }) => (
-                <details key={question} className="group">
-                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium hover:underline underline-offset-4 sm:px-5 [&::-webkit-details-marker]:hidden">
-                    {question} <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
-                  </summary>
-                  <p className="px-4 pb-4 text-sm leading-relaxed text-muted-foreground sm:px-5">{answer}</p>
-                </details>
-              ))}
             </div>
           </div>
         </section>
-      )}
 
-      <div className="container-page flex flex-wrap items-center gap-x-6 gap-y-2 py-6 text-sm">
-        <Link href={edicionPath(latestEdicion.slug)} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:no-underline">Leer el Índice MiApoyo</Link>
-        <Link href="/metodologia#desempleo" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:no-underline">Metodología</Link>
-        <a href={programbiUrl("desempleo", "/datos/desempleo")} target="_blank" rel="noopener" data-track="click_programbi" data-section="desempleo"
-          className="inline-flex min-h-11 items-center gap-1.5 underline underline-offset-4 hover:no-underline">
-          Serie histórica en ProgramBI <ArrowUpRightIcon className="size-4" aria-hidden="true" />
-          <span className="sr-only">(abre en una pestaña nueva)</span>
-        </a>
-      </div>
-    </>
+        {/* PREGUNTAS FRECUENTES */}
+        {faq.length > 0 && (
+          <section
+            id="faq"
+            aria-labelledby="faq-titulo"
+            className="scroll-mt-24 flex flex-col gap-x-16 gap-y-6 p-4 py-12 md:p-8 md:py-16 lg:flex-row xl:py-20"
+          >
+            <Reveal x={-16} className="flex-1">
+              <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                Dudas habituales sobre la ENE
+              </p>
+              <h2 id="faq-titulo" className={sectionTitle}>
+                Preguntas <em className="italic">frecuentes</em>.
+              </h2>
+            </Reveal>
+
+            <Reveal delay={0.06} className="max-w-2xl flex-[2] lg:ml-auto 2xl:max-w-3xl">
+              <Accordion type="multiple">
+                {faq.map((item) => (
+                  <AccordionItem key={item.question} value={item.question} className="border-t border-b-0 last:border-b">
+                    <AccordionTrigger className="py-5 text-left text-base">
+                      {item.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-5 leading-relaxed text-muted-foreground">
+                      {item.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </Reveal>
+          </section>
+        )}
+      </CvFrame>
+    </ObservatoryProvider>
   )
 }

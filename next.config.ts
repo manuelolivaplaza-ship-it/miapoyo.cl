@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   devIndicators: false,
+  experimental: {
+    memoryBasedWorkersCount: true,
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -20,6 +23,9 @@ const nextConfig: NextConfig = {
     return [
       // Guía fusionada con la de currículum.
       { source: "/guias/adaptar-cv-al-cargo", destination: "/guias/como-hacer-un-curriculum", permanent: true },
+      // Consolidación SEO de herramientas y guías de currículum (una URL por intención).
+      { source: "/cv/crear", destination: "/curriculum", permanent: true },
+      { source: "/crear-curriculum", destination: "/guias/como-hacer-un-curriculum", permanent: true },
       // Versión canónica: miapoyo.cl sin www.
       {
         source: "/:path*",

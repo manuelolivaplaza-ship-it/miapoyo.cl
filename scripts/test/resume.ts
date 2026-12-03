@@ -2,10 +2,12 @@ import assert from "node:assert/strict"
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import mammoth from "mammoth"
-import { extractText, getDocumentProxy } from "unpdf"
+import { extractText, getDocumentProxy, getMeta } from "unpdf"
 import { cvFixture } from "./resume-fixture"
 import { renderResume } from "../../lib/resume/export"
-import { blankGuide, fileBase, moveSection, sections } from "../../lib/resume/model"
+import { blankGuide, defaultResumeTemplate, fileBase, moveSection, sections } from "../../lib/resume/model"
+import { toReactiveResume } from "../../lib/resume/rr-bridge"
+import { resumeDataSchema } from "../../vendor/reactive-resume/packages/schema/src/resume/data"
 import { CV_STORAGE_KEY, expiryAfterActivity, readCvRecords } from "../../lib/resume/retention"
 import { offerMatch, scoreResume } from "../../lib/resume/score"
 import { groundModel, resumeFromGuide, resumeFromText } from "../../lib/resume/source"
@@ -62,6 +64,46 @@ async function main() {
     assert.deepEqual(imported.skills, cvFixture.skills)
     if (temp) await writeFile(join(temp, template + ".pdf"), pdf)
   }
+  assert.equal(defaultResumeTemplate, "onyx")
+  const reactiveFixture = {
+    ...cvFixture,
+    basics: { ...cvFixture.basics, name: "María Ñúñez", url: "https://ejemplo.cl/portafolio" },
+    profile: "Comparé 5 < 10 y documenté ventas & costos.",
+    order: moveSection(cvFixture.order, "skills", "experience"),
+  }
+  for (const template of ["onyx", "bronzor"] as const) {
+    const input = { ...reactiveFixture, template }
+    const mapped = toReactiveResume(input)
+    assert.ok(resumeDataSchema.safeParse(mapped).success)
+    assert.equal(mapped.metadata.template, template)
+    assert.equal(mapped.metadata.layout.pages[0].fullWidth, true)
+    const bytes = new Uint8Array(await (await renderResume(input, "pdf")).arrayBuffer())
+    const meta = await getMeta(bytes.slice())
+    assert.match(String(meta.info.Title), /María Ñúñez/)
+    const parsed = await extractText(bytes.slice(), { mergePages: true })
+    assert.equal(parsed.totalPages, 1)
+    assert.match(parsed.text, /María Ñúñez/)
+    assert.match(parsed.text, /5 < 10/)
+    assert.match(parsed.text, /ventas & costos/)
+    assert.match(parsed.text, /Equipo de Prueba/)
+    assert.match(parsed.text, /2023 - 2024/)
+    assert.ok(parsed.text.indexOf("Habilidades") < parsed.text.indexOf("Experiencia"))
+    if (temp) await writeFile(join(temp, template + ".pdf"), bytes)
+  }
+  const longer = {
+    ...reactiveFixture,
+    template: "onyx" as const,
+    experience: Array.from({ length: 16 }, (_, index) => ({
+      ...cvFixture.experience[0],
+      title: `Cargo de prueba ${index + 1}`,
+      description: (cvFixture.experience[0].description + "\n").repeat(3),
+    })),
+  }
+  const longPdf = new Uint8Array(await (await renderResume(longer, "pdf")).arrayBuffer())
+  const longText = await extractText(longPdf, { mergePages: true })
+  assert.ok(longText.totalPages > 1)
+  assert.match(longText.text, /Cargo de prueba 16/)
+
   const word = Buffer.from(await (await renderResume(cvFixture, "docx")).arrayBuffer())
   const { value } = await mammoth.extractRawText({ buffer: word })
   assert.match(value, /Educación/)
@@ -92,7 +134,7 @@ async function main() {
   assert.deepEqual(readCvRecords(), [])
   assert.equal(local.has(CV_STORAGE_KEY), false)
 
-  console.log("Verificado: origen de datos, sugerencias, orden, calce, tres PDF, DOCX y guardado cifrado con vencimiento.")
+  console.log("Verificado: datos, sugerencias, orden, calce, cinco PDF (dos de Reactive Resume), paginación, DOCX y guardado cifrado.")
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1 })

@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "carta-de-presentacion",
   cluster: "carta-y-postulacion",
   pillar: true,
-  status: "revision",
+  status: "publicada",
   title: "Carta de presentación: cómo escribirla",
   h1: "Carta de presentación: cómo escribirla y qué poner",
   description:
@@ -15,7 +15,7 @@ const guide: Guide = {
   readingMinutes: 6,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: false,
   sections: [

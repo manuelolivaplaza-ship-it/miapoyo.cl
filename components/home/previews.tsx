@@ -40,7 +40,7 @@ export function AlertsPreview() {
         <dt className="text-muted-foreground">Modalidad</dt>
         <dd className="font-medium">Presencial, híbrida o remota</dd>
         <dt className="text-muted-foreground">Aviso</dt>
-        <dd className="font-medium">En la app; correo y push, próximamente</dd>
+        <dd className="font-medium">Avisos activos en tu Radar de MiApoyo</dd>
       </dl>
     </div>
   )

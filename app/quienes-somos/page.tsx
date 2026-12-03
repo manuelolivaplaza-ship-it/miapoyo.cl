@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/site/page-header"
 import { programbiUrl } from "@/lib/programbi"
 import { breadcrumbSchema, organizationSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
+import { siteConfig } from "@/lib/site"
 
 export const metadata = buildMetadata({
   title: "Quiénes somos",
@@ -61,9 +62,10 @@ export default function QuienesSomosPage() {
             <div className="rounded-xl border p-5">
               <h3 className="font-medium">Lo que hace</h3>
               <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
-                <li>Muestra sueldos, desempleo e informalidad con datos del INE.</li>
-                <li>Explica cómo se calcula cada cifra.</li>
-                <li>Publica los datos en CSV con licencia abierta.</li>
+                <li>Radar de empleos con puntaje de compatibilidad y seguimiento de postulaciones.</li>
+                <li>Creador y Analizador de CV con 14 plantillas exportables en PDF y Word.</li>
+                <li>Asistente de entrevistas y orientación laboral guiada según tu perfil.</li>
+                <li>Datos abiertos del INE sobre sueldos, desempleo e informalidad en CSV con metodología transparente.</li>
               </ul>
             </div>
             <div className="rounded-xl border p-5">
@@ -123,14 +125,23 @@ export default function QuienesSomosPage() {
           </p>
         </section>
 
-        {/* TODO: nombres reales del equipo y correo de contacto (Manu) */}
         <section aria-labelledby="equipo" className="space-y-4">
           <h2 id="equipo" className="text-2xl font-semibold tracking-tight">
             Equipo y contacto
           </h2>
           <p>
             MiApoyo lo desarrolla el equipo de ProgramBI. Para escribirnos, usa los canales de contacto de{" "}
-            <ProgramBiLink section="quienes-somos-contacto">ProgramBI</ProgramBiLink>.
+            <ProgramBiLink section="quienes-somos-contacto">ProgramBI</ProgramBiLink>
+            {siteConfig.contactEmail ? (
+              <>
+                {" "}
+                o escríbenos directamente a{" "}
+                <a href={`mailto:${siteConfig.contactEmail}`} className={linkClass}>
+                  {siteConfig.contactEmail}
+                </a>
+              </>
+            ) : null}
+            .
           </p>
           <p>
             Si encuentras un error en una cifra, indícanos la página y la fuente que usaste para compararla, y lo

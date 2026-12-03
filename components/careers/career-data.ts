@@ -55,8 +55,12 @@ export function careerTitle(career: Career) {
     `Trabajar de ${career.name}: sueldos${yr}`,
     `${career.name}: cargos y sueldos${yr}`,
     `${career.name}: sueldos${yr}`,
+    `${career.name}: sueldos`,
+    career.name,
   ]
-  return options.find((o) => o.length <= 50) ?? options[options.length - 1]
+  const found = options.find((o) => o.length <= 50)
+  if (found) return found
+  return career.name.slice(0, 49).replace(/[ ,.:]+$/, "") + "…"
 }
 
 function groupFigure(group: CareerGroup) {
@@ -119,6 +123,12 @@ export function careerFaq(career: Career, cargoItems: Cargo[]): FaqItem[] {
 const CAREER_PATHS: Record<string, { from: string; to: string }> = {
   "contador-auditor": { from: "asistente-contable", to: "analista-contable" },
   "ingenieria-comercial": { from: "ejecutivo-comercial", to: "jefe-de-ventas" },
+  "derecho": { from: "procurador-juridico", to: "abogado" },
+  "ingenieria-en-computacion-e-informatica": { from: "soporte-informatico", to: "desarrollador-de-software" },
+  "enfermeria": { from: "enfermero", to: "jefe-de-servicio-clinico" },
+  "medicina": { from: "medico", to: "jefe-de-servicio-clinico" },
+  "tecnico-en-enfermeria": { from: "asistente-de-cuidado-clinico", to: "tecnico-en-enfermeria" },
+  "ingenieria-civil-industrial": { from: "supervisor-de-operaciones", to: "analista-de-control-de-gestion" },
 }
 
 export interface CareerPath {

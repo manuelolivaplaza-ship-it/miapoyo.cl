@@ -1,9 +1,10 @@
 import { connection } from "next/server"
 import { z } from "zod"
+import { acceptsMutation, authenticatedAccount, privateJson } from "@/lib/account/server"
 import { logAiError } from "@/lib/ai/client"
 import { aiConfigured, ia } from "@/lib/ai/config"
 import { cleanText, detectKind, ExtractError, extractText } from "@/lib/ai/extract"
-import { clientIp, consume } from "@/lib/ai/rate-limit"
+import { clientIp, consumePersistent } from "@/lib/ai/rate-limit"
 import { redactPersonalData } from "@/lib/privacy/redact"
 import { planResumeEdit, structureResume } from "@/lib/resume/ai"
 import { guideSchema, resumeSchema } from "@/lib/resume/model"
@@ -28,7 +29,7 @@ export async function GET() {
 }
 
 async function importResume(request: Request) {
-  const limit = consume("resume", clientIp(request))
+  const limit = await consumePersistent("resume", clientIp(request))
   if (!limit.ok) return reply({ message: limit.message }, 429)
 
   const form = await request.formData().catch(() => null)
@@ -61,6 +62,9 @@ async function importResume(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!acceptsMutation(request)) return privateJson({ message: "Solicitud no permitida." }, 403)
+  const auth = await authenticatedAccount(request)
+  if (auth.error) return auth.error
   const length = Number(request.headers.get("content-length") ?? 0)
   if (request.headers.get("content-type")?.startsWith("multipart/form-data")) {
     if (length > maxBytes + 100_000) return reply({ message: "El archivo supera el tamaño permitido." }, 413)
@@ -75,7 +79,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return reply({ message: "Revisa el contenido y el permiso para usar IA." }, 400)
   const data = parsed.data
   if (!aiConfigured()) return reply({ message: "La IA está temporalmente sin servicio. Puedes continuar con las reglas locales." }, 503)
-  const limit = consume("resume", clientIp(request))
+  const limit = await consumePersistent("resume", clientIp(request))
   if (!limit.ok) return reply({ message: limit.message }, 429)
   try {
     if (data.action === "guide") {

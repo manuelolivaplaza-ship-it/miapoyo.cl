@@ -64,6 +64,11 @@ export const cargoRows: Row[] = [
   ["auxiliar-de-aseo", "Auxiliar de aseo", ["auxiliar de aseo", "personal de aseo"], "9112", "Auxiliares de aseo de oficinas, hoteles y otros establecimientos", [], [], "alta", "Casa particular: 9111."],
   ["digitador", "Digitador/a", ["digitador", "digitadora"], "4132", "Digitadores de datos", [], ["excel"], "alta", null],
   ["tecnico-en-enfermeria", "Técnico/a en enfermería (TENS)", ["TENS", "técnico en enfermería", "técnica en enfermería"], "3221", "Profesionales de nivel medio de enfermería", ["tecnico-en-enfermeria"], [], "alta", null],
+  ["desarrollador-de-software", "Desarrollador/a de software", ["desarrollador de software", "programador", "software developer", "desarrollador web"], "2512", "Desarrolladores de software", ["ingenieria-en-computacion-e-informatica"], ["python", "sql"], "alta", "Aplicaciones web y multimedia: 2513."],
+  ["soporte-informatico", "Técnico/a de soporte informático", ["soporte informático", "soporte TI", "mesa de ayuda TI", "técnico en soporte"], "3512", "Técnicos en asistencia al usuario de tecnología de la información y las comunicaciones", ["ingenieria-en-computacion-e-informatica"], ["excel", "sql"], "alta", "Operaciones y redes: 3511 o 3513."],
+  ["procurador-juridico", "Procurador/a y asistente jurídico", ["procurador", "procuradora", "asistente jurídico", "técnico jurídico"], "3411", "Técnicos y profesionales del nivel medio del derecho y servicios conexos", ["derecho"], ["excel"], "alta", null],
+  ["jefe-de-servicio-clinico", "Jefe/a o coordinador/a de servicio de salud", ["jefe de servicio clínico", "coordinador clínico", "director de centro de salud", "enfermera coordinadora"], "1342", "Directores y gerentes de servicios de salud", ["medicina", "enfermeria"], ["excel", "power-bi"], "media", null],
+  ["asistente-de-cuidado-clinico", "Asistente de cuidado y atención de pacientes", ["cuidador de pacientes", "asistente de enfermos", "cuidador clínico"], "5321", "Trabajadores de los cuidados personales en instituciones", ["tecnico-en-enfermeria"], [], "alta", "Atención domiciliaria: 5322."],
 ]
 
 export function buildCargos() {

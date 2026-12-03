@@ -1,7 +1,8 @@
 "use client"
 
 import { CheckCircle2Icon, EyeIcon, EyeOffIcon } from "lucide-react"
-import { useRouter } from "next/navigation"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useId, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { accountRequest, setAccount } from "@/lib/account/session"
 import type { LocalProfile } from "@/lib/alerts/types"
 import { track } from "@/lib/analytics"
+import { sanitizeNextPath } from "@/lib/platform/types"
 import { cn } from "@/lib/utils"
 import { AuthTerms } from "./auth-terms"
 
@@ -21,13 +23,14 @@ const MIN_PASSWORD = 8
 interface AuthFormProps {
   mode: AuthMode
   appearance?: "page" | "dialog"
-  /** Si se pasa, se llama al terminar en vez de ir al panel. */
+  /** Si se pasa, se llama al terminar en vez de redirigir. */
   onSuccess?: () => void
   source?: "pagina" | "barra_busqueda" | "asistente" | "cv_creador" | "busqueda_empleo"
 }
 
 export function AuthForm({ mode, onSuccess, source = "pagina", appearance = "dialog" }: AuthFormProps) {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const id = useId()
   const [errors, setErrors] = useState<Errors>({})
   const [requestError, setRequestError] = useState<string | null>(null)
@@ -36,7 +39,10 @@ export function AuthForm({ mode, onSuccess, source = "pagina", appearance = "dia
   const [passwordVisible, setPasswordVisible] = useState(false)
   const isPage = appearance === "page"
   const isRegister = mode === "register"
-  const inputClass = isPage ? "h-12 rounded-xl px-3.5 text-base md:text-sm" : "h-11"
+  const inputClass = isPage ? "h-12 rounded-xl px-3.5 text-base md:text-sm [@media(min-width:1024px)_and_(max-height:760px)]:h-11" : "h-11"
+
+  const rawNext = searchParams?.get("seguir") ?? (source === "asistente" ? "/app/asistente" : "/app")
+  const destination = sanitizeNextPath(rawNext)
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -62,8 +68,9 @@ export function AuthForm({ mode, onSuccess, source = "pagina", appearance = "dia
     setSubmitting(true)
     try {
       const result = await accountRequest<{ profile?: LocalProfile; confirmationRequired?: boolean }>("/api/cuenta", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, email, password, next: source === "asistente" ? "/asistente" : "/panel" }),
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode, email, password, next: destination }),
       })
       track(mode === "register" ? "sign_up" : "login", { method: "email", source })
       if (result.confirmationRequired || result.profile) {
@@ -76,7 +83,7 @@ export function AuthForm({ mode, onSuccess, source = "pagina", appearance = "dia
       } else if (result.profile) {
         setAccount(result.profile, true)
         if (onSuccess) onSuccess()
-        else router.push("/panel")
+        else router.push(destination)
       }
     } catch (error) {
       setRequestError(error instanceof Error ? error.message : "Intenta de nuevo.")
@@ -101,14 +108,24 @@ export function AuthForm({ mode, onSuccess, source = "pagina", appearance = "dia
     ) : null
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-busy={submitting} className={cn("grid gap-5", isPage && "gap-4")}>
+    <form onSubmit={onSubmit} noValidate aria-busy={submitting} className={cn("grid gap-5", isPage && "gap-4 [@media(min-width:1024px)_and_(max-height:760px)]:gap-3")}>
       <div className="grid gap-2">
         <Label htmlFor={`${id}-email`}>{isPage ? "Correo electrónico" : "Correo"}</Label>
         <Input {...field("email")} type="email" autoComplete="email" inputMode="email" maxLength={254} placeholder={isPage ? "tu@correo.cl" : undefined} className={inputClass} />
         {errorText("email")}
       </div>
       <div className="grid gap-2">
-        <Label htmlFor={`${id}-password`}>Contraseña</Label>
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor={`${id}-password`}>Contraseña</Label>
+          {mode === "login" && (
+            <Link
+              href="/recuperar-clave"
+              className="text-xs font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
+            >
+              ¿Olvidaste tu contraseña?
+            </Link>
+          )}
+        </div>
         <div className="relative">
           <Input
             {...field("password", isRegister ? `${id}-password-hint` : undefined)}
@@ -142,8 +159,8 @@ export function AuthForm({ mode, onSuccess, source = "pagina", appearance = "dia
           Revisa tu correo y abre el enlace de confirmación para activar tu cuenta.
         </p>
       )}
-      <Button type="submit" size="lg" className={isPage ? "h-12 rounded-xl" : "h-11 rounded-full"} disabled={submitting}>
-        {submitting ? (isRegister ? "Creando cuenta…" : "Ingresando…") : isRegister ? "Crear cuenta" : isPage ? "Iniciar sesión" : "Ingresar"}
+      <Button type="submit" size="lg" className={isPage ? "h-12 rounded-xl [@media(min-width:1024px)_and_(max-height:760px)]:h-11" : "h-11 rounded-full"} disabled={submitting}>
+        {submitting ? (isRegister ? "Creando cuenta…" : "Ingresando…") : isRegister ? "Crear cuenta gratis" : isPage ? "Iniciar sesión" : "Ingresar"}
       </Button>
       {isRegister && !isPage && <AuthTerms />}
     </form>

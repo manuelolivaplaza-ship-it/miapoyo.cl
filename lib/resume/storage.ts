@@ -1,4 +1,7 @@
+import { z } from "zod"
+import { resumeDataSchema } from "@reactive-resume/schema/resume/data"
 import { resumeSchema, type Resume } from "./model"
+import { fromReactiveResume } from "./rr-bridge"
 import { expiryAfterActivity, readCvRecords, writeCvRecords, type VaultRecord } from "./retention"
 
 const encoder = new TextEncoder()
@@ -8,6 +11,13 @@ const encode = (bytes: Uint8Array) => {
   return btoa(chunks.join(""))
 }
 const decode = (value: string) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0))
+// La copia guarda el CV del editor (Reactive Resume) o, en copias antiguas, el CV simple de MiApoyo.
+const storedSchema = z.union([
+  z.object({ format: z.literal("reactive-resume"), name: z.string().max(64).optional(), data: resumeDataSchema }),
+  resumeSchema,
+])
+export type StoredCv = z.infer<typeof storedSchema>
+
 const ownerKey = async (email: string) => encode(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(email.trim().toLowerCase()))))
 const withLock = async <T,>(task: () => T | Promise<T>) =>
   navigator.locks ? navigator.locks.request("miapoyo-cv-vault", task) : task()
@@ -26,7 +36,7 @@ async function decrypt(record: VaultRecord, password: string) {
     { name: "AES-GCM", iv: decode(record.iv), additionalData: encoder.encode(record.owner) }, key, decode(record.ciphertext),
   )
   const result: unknown = JSON.parse(new TextDecoder().decode(plain))
-  return resumeSchema.parse(result)
+  return storedSchema.parse(result)
 }
 
 export async function hasSavedCv(email: string) {
@@ -46,7 +56,7 @@ export async function loadSavedCv(email: string, password: string) {
   })
 }
 
-export async function saveCv(email: string, password: string, resume: Resume) {
+export async function saveCv(email: string, password: string, resume: StoredCv) {
   const owner = await ownerKey(email)
   return withLock(async () => {
     const records = readCvRecords()
@@ -55,7 +65,7 @@ export async function saveCv(email: string, password: string, resume: Resume) {
     const salt = crypto.getRandomValues(new Uint8Array(16))
     const iv = crypto.getRandomValues(new Uint8Array(12))
     const key = await secret(password, salt)
-    const bytes = encoder.encode(JSON.stringify(resumeSchema.parse(resume)))
+    const bytes = encoder.encode(JSON.stringify(storedSchema.parse(resume)))
     const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: encoder.encode(owner) }, key, bytes)
     writeCvRecords([...records.filter((record) => record.owner !== owner), {
       owner, salt: encode(salt), iv: encode(iv), ciphertext: encode(new Uint8Array(cipher)), expiresAt: expiryAfterActivity(),
@@ -82,4 +92,9 @@ export async function exportEncryptedCv(email: string) {
 export async function removeAccountCv(email: string) {
   const owner = await ownerKey(email)
   return withLock(() => writeCvRecords(readCvRecords().filter((record) => record.owner !== owner)))
+}
+
+/** CV simple de MiApoyo a partir de una copia guardada (para Empleos y el calce con ofertas). */
+export function storedToResume(cv: StoredCv): Resume {
+  return "format" in cv ? fromReactiveResume(cv.data).resume : cv
 }

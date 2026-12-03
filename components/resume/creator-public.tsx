@@ -1,27 +1,80 @@
-import { ArrowUpRightIcon, FileUpIcon, MessageSquareTextIcon, PenLineIcon } from "lucide-react"
+import { ArrowRightIcon, FileTextIcon } from "lucide-react"
 import Link from "next/link"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { methodsCopy } from "@/content/cv-creador"
+import { guideQuestions, sectionLabels } from "@/lib/resume/model"
 
-const icons = { ia: MessageSquareTextIcon, importar: FileUpIcon, manual: PenLineIcon }
+// Miniatura de cómo funciona cada forma de partir. Son dibujos del flujo, no controles: van con aria-hidden.
+function MethodSketch({ id }: { id: (typeof methodsCopy)[number]["id"] }) {
+  if (id === "ia") {
+    return (
+      <div className="flex h-full flex-col justify-center gap-2 px-5">
+        <p className="w-fit max-w-[90%] rounded-2xl rounded-bl-md bg-background px-3 py-2 text-xs shadow-xs">{guideQuestions.experience.question}</p>
+        <p className="ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-md bg-foreground px-3 py-2 text-xs text-background">
+          Asistente comercial | 2022 a hoy | reportes de ventas
+        </p>
+        <p className="text-[0.6875rem] text-muted-foreground">Pregunta 2 de 7</p>
+      </div>
+    )
+  }
+  if (id === "importar") {
+    return (
+      <div className="flex h-full items-center justify-center gap-3 px-5">
+        <span className="flex shrink-0 items-center gap-1.5 rounded-lg border bg-background px-2.5 py-2 text-xs shadow-xs">
+          <FileTextIcon className="size-3.5" /> mi-cv.pdf
+        </span>
+        <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" />
+        <ul className="min-w-0 space-y-1">
+          {(["profile", "experience", "education"] as const).map((section) => (
+            <li key={section} className="truncate rounded-md bg-background px-2 py-1 text-[0.6875rem] shadow-xs">{sectionLabels.es[section]}</li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  return (
+    <div className="flex h-full items-end justify-center px-5 pt-5">
+      <div className="h-full w-36 rounded-t-md bg-background px-3.5 pt-3.5 shadow-xs">
+        <div className="flex items-center gap-0.5">
+          <span className="h-2 w-16 rounded-full bg-foreground/80" />
+          <span className="h-3 w-px bg-foreground" />
+        </div>
+        <span className="mt-1.5 block h-1.5 w-12 rounded-full bg-foreground/25" />
+        <span className="mt-3 block h-1 w-full rounded-full bg-foreground/10" />
+        <span className="mt-1.5 block h-1 w-4/5 rounded-full bg-foreground/10" />
+        <span className="mt-1.5 block h-1 w-11/12 rounded-full bg-foreground/10" />
+      </div>
+    </div>
+  )
+}
+
+const ctas = { ia: "Empezar con preguntas", importar: "Importar mi CV", manual: "Abrir hoja en blanco" }
 
 export function MethodCards() {
   return (
-    <div className="grid gap-3 md:grid-cols-3 md:gap-4">
-      {methodsCopy.map(({ id, title, detail }) => {
-        const Icon = icons[id]
-        return (
-          <Link key={id} href={"/cv/crear/editor?modo=" + id} prefetch={false} className="group relative flex min-h-24 gap-3.5 rounded-2xl border bg-background p-4 pr-11 transition-colors hover:border-foreground/40 hover:bg-muted/30 focus-visible:outline-offset-2 md:min-h-44 md:flex-col md:p-5 md:pr-10">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl border bg-muted/65"><Icon className="size-[1.125rem]" aria-hidden="true" /></span>
-            <div>
-              <h3 className="text-base leading-snug font-semibold">{title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{detail}</p>
+    <ul className="grid gap-4 md:grid-cols-3">
+      {methodsCopy.map(({ id, title, detail }) => (
+        <li key={id}>
+          <Link
+            href={"/registro?seguir=" + encodeURIComponent("/app/cv/editor?modo=" + id)}
+            prefetch={false}
+            className="group flex h-full flex-col rounded-[1.5rem] border bg-background p-2 transition-colors hover:border-foreground/30"
+          >
+            <div aria-hidden="true" className="h-36 overflow-hidden rounded-[1.1rem] bg-muted transition-colors group-hover:bg-muted/70">
+              <MethodSketch id={id} />
             </div>
-            <ArrowUpRightIcon className="absolute top-4 right-4 size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 md:top-5 md:right-5" aria-hidden="true" />
+            <div className="flex flex-1 flex-col px-3 pt-4 pb-3">
+              <h3 className="text-lg leading-snug font-semibold tracking-tight">{title}</h3>
+              <p className="mt-1 flex-1 text-sm leading-relaxed text-muted-foreground">{detail}</p>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium">
+                {ctas[id]}
+                <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </div>
           </Link>
-        )
-      })}
-    </div>
+        </li>
+      ))}
+    </ul>
   )
 }
 

@@ -44,8 +44,15 @@ export function hasOwnData(cargo: Cargo): boolean {
 export const cargosSharingData = (cargo: Cargo) =>
   cargos.filter((c) => c.dataGroup.code === cargo.dataGroup.code && c.slug !== cargo.slug)
 
-/** Indexable = la publicación lo permite y (dato propio o excepción en data/config/indexacion.json). */
+/** Ficha nacional indexable: dato de grupo fiable en INE y perfil ocupacional único por cargo. */
 export function cargoIndexable(slug: string): boolean {
+  const cargo = cargos.find((c) => c.slug === slug)
+  if (!cargo || !isIndexable(`/sueldos/${slug}`)) return false
+  return true
+}
+
+/** Subficha cargo × región indexable: solo cuando tiene dato propio de cargo o excepción explícita. */
+export function cargoRegionalIndexable(slug: string): boolean {
   const cargo = cargos.find((c) => c.slug === slug)
   if (!cargo || !isIndexable(`/sueldos/${slug}`)) return false
   return hasOwnData(cargo) || config.forceIndexCargos.includes(slug)

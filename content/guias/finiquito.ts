@@ -5,7 +5,7 @@ const guide: Guide = {
   slug: "finiquito",
   cluster: "termino-de-contrato",
   pillar: true,
-  status: "revision",
+  status: "publicada",
   title: "Finiquito en Chile: qué incluye, plazos y pago",
   h1: "Finiquito: qué incluye, plazos y cómo firmarlo",
   description:
@@ -23,7 +23,7 @@ const guide: Guide = {
   readingMinutes: 7,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: true,
   sections: [

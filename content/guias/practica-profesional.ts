@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "practica-profesional",
   cluster: "primer-empleo",
   pillar: false,
-  status: "revision",
+  status: "publicada",
   title: "Práctica profesional en Chile: cómo conseguirla",
   h1: "Práctica profesional en Chile: qué es, qué dice la ley y cómo conseguirla",
   description:
@@ -21,7 +21,7 @@ const guide: Guide = {
   readingMinutes: 6,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: true,
   sections: [

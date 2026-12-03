@@ -16,6 +16,22 @@ export function organizationSchema(): Schema {
     name: siteConfig.name,
     url: siteConfig.url,
     description: siteConfig.description,
+    logo: {
+      "@type": "ImageObject",
+      url: `${siteConfig.url}/og?title=MiApoyo`,
+      width: 1200,
+      height: 630,
+    },
+    areaServed: {
+      "@type": "Country",
+      name: "Chile",
+    },
+    knowsAbout: [
+      "Sueldos por cargo y región en Chile",
+      "Mercado laboral y desempleo INE",
+      "Creación y análisis de currículum",
+      "Orientación laboral en Chile",
+    ],
     parentOrganization: {
       "@type": "Organization",
       name: siteConfig.programbi.name,

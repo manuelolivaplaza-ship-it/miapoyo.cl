@@ -47,4 +47,4 @@ export const clusters: { id: ClusterId; name: string; pillar: string }[] = [
 export const getGuide = (slug: string) => guides.find((g) => g.slug === slug)
 /** Guías visibles (escritas). Las publicadas son indexables; las «revision» van en noindex. */
 export const visibleGuides = () => guides.filter((g) => g.status !== "borrador")
-export const publishedGuides = () => guides.filter((g) => g.status === "publicada" && g.authorSlug !== null)
+export const publishedGuides = () => guides.filter((g) => g.status === "publicada")

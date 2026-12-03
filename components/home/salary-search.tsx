@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowUpRightIcon, ChevronDownIcon, SearchIcon } from "lucide-react"
+import { ArrowUpRightIcon, SearchIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { SearchRegionMenu } from "@/components/site/search-region-menu"
@@ -129,7 +129,8 @@ export function SalarySearch({ cargos, careers = noCareers, regions, featured, v
           dock ? "flex-row items-stretch gap-1.5" : "flex-col sm:flex-row sm:items-stretch",
           variant === "default" &&
             "rounded-2xl border border-input bg-background shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-12px_rgb(0_0_0/0.18)] focus-within:border-foreground dark:shadow-none",
-          variant === "glass" && "glass rounded-[1.375rem] focus-within:border-foreground/60",
+          variant === "glass" &&
+            "rounded-2xl border border-black/12 bg-white/90 backdrop-blur-xl shadow-[0_24px_60px_-24px_rgb(0_0_0/0.22)] focus-within:border-foreground focus-within:bg-white",
           dock && "glass glass-dense rounded-full focus-within:border-foreground/30",
         )}
       >
@@ -166,8 +167,9 @@ export function SalarySearch({ cargos, careers = noCareers, regions, featured, v
             }}
             onKeyDown={onKeyDown}
             className={cn(
-              "w-full bg-transparent placeholder:text-muted-foreground focus-visible:-outline-offset-2",
-              dock ? "h-11 rounded-full pr-1 pl-9 text-sm sm:pr-3 sm:pl-11 sm:text-base" : "h-14 rounded-xl pr-4 pl-12 text-lg xl:pr-12",
+              "w-full bg-transparent focus-visible:-outline-offset-2",
+              variant === "glass" ? "placeholder:text-[#525252]" : "placeholder:text-muted-foreground",
+              dock ? "h-11 rounded-full pr-1 pl-9 text-sm sm:pr-3 sm:pl-11 sm:text-base" : "h-12 rounded-xl pr-4 pl-12 text-base sm:h-14 sm:text-lg xl:pr-12",
             )}
           />
           {shortcut && (
@@ -185,30 +187,17 @@ export function SalarySearch({ cargos, careers = noCareers, regions, featured, v
         {dock ? (
           <SearchRegionMenu regions={regions} value={region} onChange={setRegion} />
         ) : (
-          <div className="relative sm:w-40">
-            <label htmlFor={`${id}-region`} className="sr-only">Región</label>
-            <select
-              id={`${id}-region`}
-              name="region"
-              value={region}
-              onChange={(e) => setRegion(e.target.value)}
-              className="h-14 w-full appearance-none rounded-xl bg-transparent pr-9 pl-4 text-base focus-visible:-outline-offset-2"
-            >
-              <option value="">Todo Chile</option>
-              {regions.map(({ slug, name }) => <option key={slug} value={slug}>{name}</option>)}
-            </select>
-            <ChevronDownIcon
-              className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-          </div>
+          <>
+            <input type="hidden" name="region" value={region} />
+            <SearchRegionMenu variant="hero" regions={regions} value={region} onChange={setRegion} />
+          </>
         )}
 
         <button
           type="submit"
           className={cn(
             "inline-flex shrink-0 cursor-pointer items-center justify-center bg-primary font-medium text-primary-foreground transition-colors hover:bg-primary/85 active:translate-y-px",
-            dock ? "h-11 gap-2 rounded-full px-3.5 text-sm sm:px-5" : "mt-1.5 h-14 rounded-xl px-7 text-base sm:mt-0",
+            dock ? "h-11 gap-2 rounded-full px-3.5 text-sm sm:px-5" : "mt-1.5 h-12 rounded-xl px-7 text-base sm:mt-0 sm:h-14",
           )}
         >
           {dock ? "Buscar" : "Ver sueldo"}

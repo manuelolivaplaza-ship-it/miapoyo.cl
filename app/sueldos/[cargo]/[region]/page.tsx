@@ -17,7 +17,7 @@ import { formatCLP, formatCLPShort, formatNumber, formatRate } from "@/lib/forma
 import { buildMetadata } from "@/lib/seo"
 import {
   adjacentRegions,
-  cargoIndexable,
+  cargoRegionalIndexable,
   dataYear,
   fitTitle,
   isRegionalPair,
@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: PageProps<"/sueldos/[cargo]/[
       title,
       description,
       path: `/sueldos/${slug}/${regionSlug}`,
-      noindex: !cargoIndexable(slug),
+      noindex: !cargoRegionalIndexable(slug),
       ogKicker: region.name,
     }),
   )

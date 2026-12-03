@@ -49,13 +49,13 @@ export function GroupRanges() {
 
       <ol className="mt-2 divide-y border-y">
         {rows.map((r) => (
-          <li key={r.code} className="grid gap-x-6 gap-y-3 py-5 lg:grid-cols-[17rem_1fr_7rem] lg:items-center">
+          <li key={r.code} className="grid gap-x-6 gap-y-2 py-3.5 sm:py-5 lg:grid-cols-[17rem_1fr_7rem] lg:items-center">
             <div className="flex items-baseline justify-between gap-4 lg:block">
-              <h3 className="font-medium">
+              <h3 className="text-sm font-medium sm:text-base">
                 {SHORT[r.code]}
                 <span className="sr-only"> ({groupName(r.code)})</span>
               </h3>
-              <p className="text-right text-lg font-semibold tabular-nums lg:hidden">{formatCLPShort(r.p50)}</p>
+              <p className="text-right text-base font-semibold tabular-nums sm:text-lg lg:hidden">{formatCLPShort(r.p50)}</p>
               <p className="mt-1 hidden text-sm text-muted-foreground lg:block">
                 {r.examples.map((k, i) => (
                   <span key={k.slug}>
@@ -68,28 +68,34 @@ export function GroupRanges() {
               </p>
             </div>
 
-            <div className="relative h-8" aria-hidden="true">
-              {ticks.map((t) => (
-                <span key={t} className="absolute inset-y-0 hidden border-l border-border lg:block" style={{ left: pct(t) }} />
-              ))}
-              <span className="absolute top-1/2 h-px w-full -translate-y-1/2 bg-border" />
-              <span
-                className="bar-grow absolute top-1/2 h-3 -translate-y-1/2 rounded-full bg-foreground/20"
-                style={{ left: pct(r.p25), width: `calc(${pct(r.p75)} - ${pct(r.p25)})` }}
-              />
-              <span
-                className="absolute top-1/2 h-6 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground"
-                style={{ left: pct(r.p50) }}
-              />
-              <span className="absolute top-1/2 -translate-x-full -translate-y-1/2 pr-2 text-[0.6875rem] text-muted-foreground tabular-nums" style={{ left: pct(r.p25) }}>
-                {formatCLPShort(r.p25)}
-              </span>
-              <span
-                className="absolute top-1/2 -translate-y-1/2 pl-2 text-[0.6875rem] text-muted-foreground tabular-nums"
-                style={{ left: pct(r.p75) }}
-              >
-                {formatCLPShort(r.p75)}
-              </span>
+            <div aria-hidden="true">
+              <div className="relative h-6 sm:h-8">
+                {ticks.map((t) => (
+                  <span key={t} className="absolute inset-y-0 hidden border-l border-border lg:block" style={{ left: pct(t) }} />
+                ))}
+                <span className="absolute top-1/2 h-px w-full -translate-y-1/2 bg-border" />
+                <span
+                  className="bar-grow absolute top-1/2 h-2.5 -translate-y-1/2 rounded-full bg-foreground/20 sm:h-3"
+                  style={{ left: pct(r.p25), width: `calc(${pct(r.p75)} - ${pct(r.p25)})` }}
+                />
+                <span
+                  className="absolute top-1/2 h-5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground sm:h-6"
+                  style={{ left: pct(r.p50) }}
+                />
+                <span className="absolute top-1/2 hidden -translate-x-full -translate-y-1/2 pr-2 text-[0.6875rem] text-muted-foreground tabular-nums sm:inline" style={{ left: pct(r.p25) }}>
+                  {formatCLPShort(r.p25)}
+                </span>
+                <span
+                  className="absolute top-1/2 hidden -translate-y-1/2 pl-2 text-[0.6875rem] text-muted-foreground tabular-nums sm:inline"
+                  style={{ left: pct(r.p75) }}
+                >
+                  {formatCLPShort(r.p75)}
+                </span>
+              </div>
+              <div className="mt-0.5 flex justify-between text-[0.6875rem] text-muted-foreground tabular-nums sm:hidden">
+                <span>P25: {formatCLPShort(r.p25)}</span>
+                <span>P75: {formatCLPShort(r.p75)}</span>
+              </div>
             </div>
 
             <p className="hidden text-right text-lg font-semibold tabular-nums lg:block">{formatCLPShort(r.p50)}</p>

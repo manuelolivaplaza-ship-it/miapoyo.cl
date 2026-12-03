@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Código de terceros (Reactive Resume, MIT y PDF.js): sigue las reglas de su proyecto original.
+    "vendor/**",
+    "public/vendor/**",
   ]),
 ]);
 

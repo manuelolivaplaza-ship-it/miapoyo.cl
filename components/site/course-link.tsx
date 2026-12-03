@@ -18,7 +18,7 @@ export function CourseLink({ courseId, section, className, children }: CourseLin
     <a
       href={programbiUrl(section, course.path, course.id)}
       target="_blank"
-      rel="noopener"
+      rel="noopener sponsored"
       data-track="click_programbi"
       data-section={section}
       data-course={course.id}

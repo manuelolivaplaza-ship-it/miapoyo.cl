@@ -28,7 +28,7 @@ export function AssistantSidebar({ signedIn, onNewConversation, onHelp, onHistor
     "inline-block shrink-0 whitespace-nowrap motion-safe:transition-[opacity,translate] motion-safe:ease-out",
     collapsed ? "-translate-x-1.5 opacity-0 motion-safe:duration-100" : "motion-safe:delay-40 motion-safe:duration-150",
   )
-  const buttonClass = "pointer-events-auto w-full justify-start gap-2.5 overflow-hidden px-3 text-[0.8125rem]"
+  const buttonClass = "pointer-events-auto w-full min-h-11 justify-start gap-2.5 overflow-hidden px-3 text-[0.8125rem]"
   const itemClass = cn(buttonClass, "font-normal text-muted-foreground")
   const toggleLabel = collapsed ? "Expandir barra lateral" : "Plegar barra lateral"
 
@@ -111,9 +111,9 @@ export function AssistantSidebar({ signedIn, onNewConversation, onHelp, onHistor
             </Button>
             {signedIn ? (
               <Button asChild variant="outline" className={cn(buttonClass, "mt-2 h-11")}>
-                <Link href="/panel" title={collapsed ? "Mi panel" : undefined}>
+                <Link href="/app" title={collapsed ? "Mi cuenta" : undefined}>
                   <UserRoundIcon aria-hidden="true" />
-                  <span className={labelClass}>Mi panel</span>
+                  <span className={labelClass}>Mi cuenta</span>
                 </Link>
               </Button>
             ) : (

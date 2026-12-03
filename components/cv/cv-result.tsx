@@ -38,7 +38,7 @@ export function CvResult({ result, onReset }: { result: CvAnalysisResult; onRese
         <h3 className="text-xl font-semibold sm:text-2xl">Resultado para {cargo.name.toLowerCase()}</h3>
         <p className="mt-2 text-sm text-muted-foreground">Si quieres conservar las sugerencias, cópialas antes de cerrar esta página.</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button asChild variant="outline"><Link href="/cv/crear/editor?modo=importar" prefetch={false}>Editar mi CV</Link></Button>
+          <Button asChild variant="outline"><Link href="/app/cv/editor?modo=importar" prefetch={false}>Editar mi CV</Link></Button>
           <Button type="button" variant="ghost" onClick={onReset}>Analizar otro CV</Button>
         </div>
       </div>

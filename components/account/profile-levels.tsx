@@ -42,7 +42,8 @@ export function ProfileLevels({ cargos, regions }: ProfileLevelsProps) {
   function summary(level: AccountLevel, p: LocalProfile): string {
     if (level.level === 1) return p.email ?? ""
     if (level.level === 2) return [p.name, p.phone, label(p.region, regions)].filter(Boolean).join(" · ")
-    return [label(p.cargo, cargos), p.experience, p.education, p.modality].filter(Boolean).join(" · ")
+    if (level.level === 3) return [label(p.cargo, cargos), p.experience, p.education, p.modality].filter(Boolean).join(" · ")
+    return `${p.workHistory?.length ?? 0} experiencias · ${p.educationHistory?.length ?? 0} estudios`
   }
 
   return (

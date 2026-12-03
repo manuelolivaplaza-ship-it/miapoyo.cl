@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "cursos-gratis",
   cluster: "formacion",
   pillar: true,
-  status: "revision",
+  status: "publicada",
   title: "Cursos gratis con certificado en Chile",
   h1: "Cursos gratis con certificado en Chile: qué hay vigente",
   description:
@@ -21,7 +21,7 @@ const guide: Guide = {
   readingMinutes: 6,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: false,
   sections: [
@@ -216,7 +216,7 @@ const guide: Guide = {
       consultedAt: "2026-11-29",
     },
   ],
-  related: ["cursos-sence", "que-estudiar"],
+  related: ["cursos-sence", "que-estudiar", "trabajo-remoto"],
   internalLinks: [
     { href: "/sueldos", label: "Sueldos por cargo" },
     { href: "/carreras", label: "Carreras y dónde se trabaja" },

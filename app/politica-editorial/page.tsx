@@ -51,8 +51,8 @@ export default function PoliticaEditorialPage() {
             </p>
             <p className="mt-3">
               Una guía tiene tres estados. Un borrador es solo un plan y no se muestra. Una guía en revisión está
-              escrita completa, se puede leer, pero no se indexa en buscadores. Una guía publicada fue revisada por una
-              persona y lleva autor real.
+              escrita completa, se puede leer, pero no se indexa en buscadores. Una guía publicada fue revisada contra
+              fuentes oficiales chilenas por el Equipo Editorial de MiApoyo.
             </p>
           </section>
 
@@ -101,14 +101,13 @@ export default function PoliticaEditorialPage() {
               Autores y revisión
             </h2>
             <p className="mt-3">
-              Una guía lleva autor solo si es una persona real, con experiencia comprobable. Un revisor especialista
-              (abogado laboral, contador, psicólogo laboral) figura únicamente si existe y aceptó figurar. Si una guía
-              aún no tiene autor asignado, lo decimos con la línea «Guía en revisión editorial» y no se indexa. Mira la
-              lista en{" "}
+              Las guías publicadas son redactadas y revisadas contra fuentes oficiales chilenas por el Equipo Editorial
+              de MiApoyo. Cuando participa un especialista con nombre y experiencia comprobable (como un abogado laboral,
+              contador o psicólogo laboral), su firma individual aparece de forma adicional en la guía y en{" "}
               <Link href="/autores" className={linkClass}>
                 autores
               </Link>
-              .
+              . Nunca inventamos nombres ni credenciales.
             </p>
             <p className="mt-3">
               Las guías de derechos laborales llevan el aviso «Información referencial; no reemplaza asesoría legal».
@@ -120,8 +119,8 @@ export default function PoliticaEditorialPage() {
               Uso de inteligencia artificial
             </h2>
             <p className="mt-3">
-              Los borradores de las guías pueden prepararse con ayuda de inteligencia artificial. Una persona los
-              revisa antes de publicarlos: comprueba los datos contra la fuente, corrige el texto y decide si se
+              Los borradores de las guías pueden prepararse con ayuda de inteligencia artificial. Antes de publicarse, el
+              Equipo Editorial de MiApoyo comprueba los datos contra la fuente oficial, corrige el texto y decide si se
               publica. Mientras esa revisión no ocurre, la guía queda en revisión y fuera de buscadores.
             </p>
           </section>
@@ -148,7 +147,7 @@ export default function PoliticaEditorialPage() {
               <a
                 href={programbiUrl("politica-editorial", "/")}
                 target="_blank"
-                rel="noopener"
+                rel="noopener nofollow"
                 data-track="click_programbi"
                 data-section="politica-editorial"
                 className={linkClass}

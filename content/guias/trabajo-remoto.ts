@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "trabajo-remoto",
   cluster: "trabajo-remoto",
   pillar: true,
-  status: "revision",
+  status: "publicada",
   title: "Trabajo remoto en Chile: dónde buscar y derechos",
   h1: "Trabajo remoto en Chile: cómo buscarlo, qué dice la ley y cómo evitar estafas",
   description:
@@ -22,7 +22,7 @@ const guide: Guide = {
   readingMinutes: 8,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: true,
   sections: [

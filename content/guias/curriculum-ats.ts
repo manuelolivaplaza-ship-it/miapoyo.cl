@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "curriculum-ats",
   cluster: "curriculum",
   pillar: false,
-  status: "revision",
+  status: "publicada",
   title: "Currículum ATS: qué es y cómo adaptarlo",
   h1: "Currículum ATS: qué es y cómo pasar los filtros",
   description:
@@ -15,7 +15,7 @@ const guide: Guide = {
   readingMinutes: 7,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: false,
   sections: [
@@ -171,6 +171,7 @@ const guide: Guide = {
     "curriculum-sin-experiencia",
     "carta-de-presentacion",
     "entrevista-de-trabajo",
+    "trabajo-remoto",
   ],
   internalLinks: [
     { href: "/curriculum", label: "Analizar mi CV contra el cargo" },

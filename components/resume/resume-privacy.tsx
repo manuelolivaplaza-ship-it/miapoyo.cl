@@ -11,11 +11,15 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { useProfile } from "@/lib/alerts/use-local"
 import { saveDownload } from "@/lib/resume/download"
 import { fileBase, hasContent, type Resume } from "@/lib/resume/model"
-import { deleteSavedCv, hasSavedCv, loadSavedCv, saveCv } from "@/lib/resume/storage"
+import { deleteSavedCv, hasSavedCv, loadSavedCv, saveCv, type StoredCv } from "@/lib/resume/storage"
 
 const RegisterDialog = dynamic(() => import("@/components/auth/register-dialog"), { ssr: false })
 
-export function ResumePrivacy({ resume, onLoad, onClear }: { resume: Resume; onLoad: (resume: Resume) => void; onClear: () => void }) {
+// `resume` es la vista simple del CV (contenido, nombre del archivo); `stored` es lo que se guarda y exporta
+// (en el editor, los datos completos de Reactive Resume). `trigger` reemplaza el botón por defecto.
+export function ResumePrivacy({ resume, stored, onLoad, onClear, trigger }: {
+  resume: Resume; stored?: StoredCv; onLoad: (cv: StoredCv) => void; onClear: () => void; trigger?: React.ReactNode
+}) {
   const { profile } = useProfile()
   const email = profile?.email ?? ""
   const id = useId()
@@ -44,17 +48,17 @@ export function ResumePrivacy({ resume, onLoad, onClear }: { resume: Resume; onL
     setNotice("")
     try {
       if (action === "save" && accepted && populated) {
-        await saveCv(email, password, resume)
+        await saveCv(email, password, stored ?? resume)
         setSaved(true)
         setNotice("Guardamos una copia cifrada en este navegador.")
       } else if (action === "load") {
-        const stored = await loadSavedCv(email, password)
-        if (!stored) {
+        const found = await loadSavedCv(email, password)
+        if (!found) {
           setSaved(false)
           setNotice("La copia guardada ya no está disponible.")
           return
         }
-        onLoad(stored)
+        onLoad(found)
         setNotice("Recuperaste tu copia.")
       } else if (action === "delete") {
         await deleteSavedCv(email, password)
@@ -87,7 +91,7 @@ export function ResumePrivacy({ resume, onLoad, onClear }: { resume: Resume; onL
     <>
       <Sheet open={open} onOpenChange={setSheet}>
         <SheetTrigger asChild>
-          <Button type="button" variant="outline" className="h-10 rounded-full"><LockKeyholeIcon aria-hidden="true" /> Mis datos</Button>
+          {trigger ?? <Button type="button" variant="outline" aria-label="Mis datos y guardado" className="h-10 rounded-full px-3 sm:px-4"><LockKeyholeIcon aria-hidden="true" /> <span className="hidden sm:inline">Mis datos</span></Button>}
         </SheetTrigger>
         <SheetContent side="right" className="w-full max-w-md gap-0 overflow-y-auto sm:max-w-md">
           <SheetHeader className="border-b pr-12">
@@ -97,7 +101,7 @@ export function ResumePrivacy({ resume, onLoad, onClear }: { resume: Resume; onL
           <div className="space-y-5 px-4 py-5">
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" disabled={!populated} className="h-10" onClick={() => saveDownload(
-                new Blob([JSON.stringify(resume, null, 2)], { type: "application/json" }), fileBase(resume.basics.name) + ".json",
+                new Blob([JSON.stringify(stored && "format" in stored ? stored.data : resume, null, 2)], { type: "application/json" }), fileBase(resume.basics.name) + ".json",
               )}>
                 <DownloadIcon aria-hidden="true" /> Exportar datos JSON
               </Button>

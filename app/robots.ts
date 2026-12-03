@@ -2,8 +2,23 @@ import type { MetadataRoute } from "next"
 import { SITE_INDEXING } from "@/lib/seo/indexing"
 import { siteConfig } from "@/lib/site"
 
-// Rutas privadas o de estado de la app: nunca se rastrean (P5, P6, P7).
-const PRIVATE = ["/panel", "/api/", "/curriculum/resultado", "/asistente/conversacion"]
+// Rutas privadas, de autenticación parametrizada o de estado interno: nunca se rastrean.
+const PRIVATE = [
+  "/app",
+  "/app/",
+  "/panel",
+  "/api/",
+  "/auth/",
+  "/cv/crear/editor",
+  "/empleos/mis-ofertas",
+  "/empleos/avisos",
+  "/curriculum/resultado",
+  "/asistente/conversacion",
+  "/recuperar-clave",
+  "/nueva-clave",
+  "/registro?",
+  "/ingresar?",
+]
 
 export default function robots(): MetadataRoute.Robots {
   if (!SITE_INDEXING) {

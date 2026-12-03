@@ -45,6 +45,7 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
 
   return (
     <header
+      data-site-chrome
       onFocusCapture={() => setHidden(false)}
       className={cn(
         // pointer-events-none: entre píldoras, los clics llegan al contenido de abajo.

@@ -26,13 +26,23 @@ export interface MediaSlotConfig {
 export const media = {
   heroVideo: {
     kind: "video",
-    src: null,
-    poster: null,
+    src: "/media/hero-home.mp4",
+    poster: "/media/hero-home-poster.webp",
     srcWebm: null,
     alt: "",
     width: 1920,
     height: 1080,
-    spec: "Video de fondo del inicio. Horizontal 1920×1080, 10 a 15 s en loop, sin audio, MP4 H.264 de menos de 4 MB (WebM opcional) y un póster JPG o WebP. Idea: Santiago con la cordillera o personas trabajando, tono sobrio.",
+    spec: "Video de fondo del inicio (escritorio). Horizontal 1920×1080, 10 s sin audio, se reproduce una vez y se detiene en el último cuadro.",
+  },
+  heroVideoMobile: {
+    kind: "video",
+    src: "/media/hero-home-mobile.mp4",
+    poster: "/media/hero-home-mobile-poster.webp",
+    srcWebm: null,
+    alt: "",
+    width: 1080,
+    height: 1920,
+    spec: "Video de fondo del inicio (celular). Vertical 1080×1920, 10 s sin audio, se reproduce una vez y se detiene en el último cuadro.",
   },
   chileArch: {
     kind: "image",

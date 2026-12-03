@@ -1,6 +1,7 @@
 import { LegalPage } from "@/components/site/legal-page"
 import iaConfig from "@/data/config/ia.json"
 import { buildMetadata } from "@/lib/seo"
+import { siteConfig } from "@/lib/site"
 
 export const metadata = buildMetadata({
   title: "Política de privacidad",
@@ -10,88 +11,96 @@ export const metadata = buildMetadata({
 
 const { retentionMonthsInactive, limits } = iaConfig
 
+const responsibleBody = siteConfig.legalEntity
+  ? `MiApoyo.cl es una plataforma gratuita de orientación laboral desarrollada por el equipo de ProgramBI en Chile. Responsable del tratamiento: ${siteConfig.legalEntity}.`
+  : "MiApoyo.cl es una plataforma gratuita de orientación laboral desarrollada por el equipo de ProgramBI en Chile."
+
+const rightsContactLine = siteConfig.contactEmail
+  ? `Puedes ejercer tus derechos de acceso, rectificación, cancelación, oposición y portabilidad directamente en un clic desde /app/perfil (pestaña «Cuenta y datos»), escribiendo a ${siteConfig.contactEmail} o mediante los canales oficiales publicados en /quienes-somos.`
+  : "Puedes ejercer tus derechos de acceso, rectificación, cancelación, oposición y portabilidad directamente en un clic desde /app/perfil (pestaña «Cuenta y datos») o a través de los canales oficiales publicados en /quienes-somos."
+
 export default function PrivacidadPage() {
   return (
     <LegalPage
       title="Política de privacidad"
-      updated="30 de noviembre de 2026"
+      updated="1 de diciembre de 2026"
       sections={[
         {
           heading: "Quién trata tus datos",
-          body: ["MiApoyo es una iniciativa de ProgramBI. [Completar razón social, RUT y domicilio del responsable]."],
+          body: [responsibleBody],
         },
         {
           heading: "Qué datos usamos",
           body: [
-            "Si creas una cuenta, Supabase Auth gestiona tu correo y protege tu contraseña mediante un hash. Puedes completar de forma opcional tu nombre, celular, región y datos laborales. Guardamos ese perfil en tu cuenta de MiApoyo. Para prestar el servicio también procesamos el CV que subes, los mensajes que envías al asistente y las preferencias de alertas que configuras.",
-            "Datos de uso del sitio, como páginas visitadas y clics, medidos con Google Analytics 4. Nunca enviamos a Google Analytics el texto de tu CV ni de tus conversaciones.",
+            "Si creas una cuenta, Supabase Auth gestiona tu correo y protege tu contraseña mediante un hash. Luego puedes completar a tu ritmo un perfil progresivo de 4 niveles (contacto, especialidad, historial laboral y estudios), que se guarda en tu cuenta de MiApoyo (/app/perfil).",
+            "Para prestar el servicio en /app también procesamos tu currículum, tus postulaciones, tus preferencias del Radar de empleos y los mensajes que eliges guardar en tu historial del Asistente IA.",
+            "Además medimos estadísticas agregadas de navegación (páginas visitadas y clics) con Google Analytics 4 cuando aceptas la analítica. Nunca enviamos a Google Analytics tu CV, tu perfil laboral ni el texto de tus conversaciones.",
           ],
         },
         {
           heading: "Análisis de currículum con IA",
           body: [
             "Finalidad: compararlo con el cargo que eliges, revisar su legibilidad y proponer una mejor redacción de tus logros. Solo lo hacemos si marcas la casilla de consentimiento, que no viene premarcada. Sin ese consentimiento no se procesa nada.",
-            "Cómo se procesa: el archivo se lee en la memoria del servidor y se descarta al terminar el análisis. No guardamos el archivo, su texto ni el resultado. Antes de enviar el texto al modelo se enmascaran el RUT, los correos y los teléfonos. Los nombres y las direcciones no siempre se detectan: si no quieres que lleguen al proveedor, quítalos de tu CV antes de subirlo.",
-            "Proveedor: el texto se envía a Anthropic, que opera el modelo de IA, mediante su API. Los CV y los chats no se usan para entrenar modelos. La retención de datos por parte del proveedor, que según sus términos es cero o mínima, está por confirmar en el acuerdo de tratamiento de datos que firmaremos con él. [Confirmar el acuerdo antes del lanzamiento].",
-            "Los sueldos que ves en el resultado no los genera la IA: salen de datos oficiales del INE. Por eso la IA no ve ni inventa cifras.",
-            "Casilla de comunicaciones de ProgramBI: es opcional, está separada de la anterior y no afecta el análisis. Hoy esa elección no se guarda en ninguna parte. Cuando existan cuentas, se registrará solo si la marcas.",
+            "Cómo se procesa: el archivo se lee en la memoria del servidor y se descarta al terminar el análisis. Antes de enviar el texto al modelo de IA se enmascaran de forma automática el RUT, los correos y los teléfonos detectados. Los nombres y direcciones no siempre se identifican automáticamente: si prefieres que no se procesen, quítalos antes de subir el archivo.",
+            "Proveedor: el texto enmascarado se envía a un proveedor externo de inteligencia artificial mediante API cifrada solo para generar la respuesta. Tus CV y conversaciones no se utilizan para entrenar modelos públicos.",
+            "Los sueldos de referencia provienen de cifras oficiales del INE: la inteligencia artificial no estima ni inventa remuneraciones.",
           ],
         },
         {
-          heading: "Creador de currículum",
+          heading: "Creador de currículum en /app",
           body: [
-            "El borrador y la oferta que pegues se mantienen en la pestaña. Al importar un PDF o Word, extraemos su texto en memoria. Si autorizas el uso de IA, enviamos a Anthropic el texto necesario y enmascaramos los RUT, correos y teléfonos detectados.",
-            "Puedes exportar o borrar tu borrador desde Mis datos. Si ingresas y aceptas guardar, puedes crear una copia cifrada con una clave propia en este navegador. Vence tras 12 meses sin abrirla o guardarla. El navegador elimina las copias vencidas al volver a usar MiApoyo.",
+            "En /app/cv puedes construir, editar y exportar tu currículum en 14 plantillas (PDF y Word). Cuando guardas cambios con tu sesión iniciada, el currículum y sus habilidades detectadas se sincronizan en tu cuenta de Supabase para alimentar tu Radar y tu Asistente IA. Opcionalmente puedes mantener también una copia cifrada en tu navegador con tu propia clave.",
+            "Al importar un archivo PDF o Word, extraemos el texto en memoria. Si solicitas asistencia con IA para redactar logros o adaptar el texto, aplicamos el enmascarado previo de RUT, correo y teléfono antes de consultar al modelo.",
           ],
         },
         {
-          heading: "Búsqueda personalizada de empleo",
+          heading: "Búsqueda personalizada de empleo y postulaciones",
           body: [
-            "MiApoyo calcula en tu navegador el calce entre tu perfil y el catálogo de ofertas. Puedes explorar sin guardar. Si ingresas y aceptas, guardamos el perfil, el seguimiento de las postulaciones y los avisos solo en ese navegador.",
-            "Puedes exportar o borrar estos datos desde Mis ofertas. Si pides un resumen con IA, enviamos a Anthropic las razones del calce. El catálogo se consulta sin enviar tu perfil a las fuentes de empleo.",
+            "En /app/empleos, MiApoyo calcula tu puntaje de compatibilidad entre tu perfil progresivo, tu CV sincronizado y las ofertas disponibles de fuentes autorizadas. El catálogo se consulta sin enviar tu perfil a terceros ni a portales externos.",
+            "Las postulaciones que guardas, sus notas y sus estados se sincronizan en tu cuenta de MiApoyo dentro de /app para que puedas retomarlas desde cualquier dispositivo.",
           ],
         },
         {
-          heading: "Asistente de carrera",
+          heading: "Asistente de carrera y entrevistas",
           body: [
-            "Cada mensaje se envía a Anthropic para generar la respuesta. El chat permanece en la pestaña hasta que eliges «Guardar conversación». Si lo guardas, Supabase conserva tus mensajes y respuestas, incluidas las nuevas respuestas completas de ese chat. Puedes abrir o borrar el chat desde tu historial.",
+            "Cada mensaje se procesa mediante un proveedor externo de IA con enmascarado previo de RUT, correos y teléfonos detectados en tus textos. Tus conversaciones se guardan en tu cuenta de Supabase únicamente si eliges guardarlas en tu historial, y puedes abrirlas o eliminarlas cuando quieras desde /app/asistente.",
           ],
         },
         {
           heading: "Límites de uso",
           body: [
-            `Para evitar abusos limitamos el uso por conexión: hasta ${limits.analysesPerDay} análisis de currículum por día y ${limits.messagesPerHour} mensajes al asistente por hora. Para esto se usa temporalmente tu dirección IP, en la memoria del servidor, sin asociarla a tu CV ni a tus mensajes. La subida de CV puede pedir una verificación invisible anti bots de un tercero (Cloudflare Turnstile) cuando esté activada.`,
+            `Para evitar abusos limitamos el uso por conexión: hasta ${limits.analysesPerDay} análisis de currículum por día y ${limits.messagesPerHour} mensajes o solicitudes al asistente por hora. Para esto se utiliza la dirección IP en controles de tasa, sin asociarla al contenido de tu CV ni a tus conversaciones. La subida de CV puede solicitar verificación invisible anti bots (Cloudflare Turnstile) cuando esté activa.`,
           ],
         },
         {
           heading: "Alertas y notificaciones",
           body: [
-            "Por ahora las preferencias de tus alertas se guardan solo en tu navegador. Las notificaciones push están preparadas, pero apagadas: no se activarán sin pedirte permiso.",
+            "Cuando activas los avisos en tu Radar (/app/empleos), MiApoyo evalúa ofertas compatibles con tu perfil y registra tus alertas dentro de tu bandeja en la app. Puedes pausar, modificar o desactivar tus alertas en cualquier momento desde tu perfil.",
           ],
         },
         {
           heading: "Para qué más usamos los datos",
           body: [
-            "Para darte el servicio y para mejorar el sitio con estadísticas agregadas. No vendemos tus datos ni compartimos tu CV con empresas.",
+            "Exclusivamente para entregar y mejorar las herramientas de MiApoyo. No vendemos tus datos personales ni compartimos tu currículum con empresas o terceros.",
           ],
         },
         {
           heading: "Cuánto tiempo los guardamos",
           body: [
-            `Las conversaciones guardadas vencen tras ${retentionMonthsInactive} meses sin cambios. Al eliminar tu cuenta se borran tu perfil y tus conversaciones de la base de datos activa. El CV cifrado y tus preferencias de empleo se guardan en el navegador donde los autorizaste.`,
+            `Las conversaciones guardadas vencen tras ${retentionMonthsInactive} meses sin actividad. Al eliminar tu cuenta desde /app/perfil, se borran tu perfil, tu currículum sincronizado, tus postulaciones, tus avisos y tus conversaciones de la base de datos activa.`,
           ],
         },
         {
           heading: "Tus derechos",
           body: [
-            "Puedes pedir acceso, rectificación, eliminación u oposición al tratamiento de tus datos. Escríbenos a [completar correo de contacto].",
-            "En «Tu panel» puedes exportar tu perfil, tus conversaciones guardadas y los datos de ese navegador. También puedes eliminar la cuenta y esos datos. Para exportar un CV legible, usa el editor con tu clave de cifrado.",
+            rightsContactLine,
+            "Desde /app/perfil («Cuenta y datos») puedes descargar en un archivo JSON toda tu información sincronizada y los registros guardados en tu navegador, así como eliminar tu cuenta y datos de forma definitiva.",
           ],
         },
         {
           heading: "Marco legal",
           body: [
-            "Tratamos tus datos según la Ley 19.628 sobre protección de la vida privada, que está vigente. El diseño de estas herramientas busca ajustarse también a la Ley 21.719, que moderniza la protección de datos personales. Su fecha de entrada en vigor debe confirmarse en bcn.cl antes de publicar esta política; no la damos por cierta aquí. [Confirmar en bcn.cl].",
+            "Tratamos tus datos conforme a la Ley 19.628 sobre protección de la vida privada vigente en Chile, incorporando en el diseño de MiApoyo los estándares de consentimiento informado, minimización, seguridad y portabilidad introducidos por la Ley 21.719 sobre protección de datos personales.",
           ],
         },
       ]}

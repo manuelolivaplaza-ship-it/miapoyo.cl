@@ -1,24 +1,33 @@
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  BellRingIcon,
+  BookOpenIcon,
+  BriefcaseBusinessIcon,
+  CompassIcon,
+  FileTextIcon,
+  TrendingUpIcon,
+} from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
+import {
+  EmpleosHubStudio,
+  type JobCardOffer,
+  type JobSalaryMap,
+} from "@/components/jobs/empleos-hub-studio"
 import { SourcesStatus } from "@/components/jobs/sources-status"
-import { PageHeader } from "@/components/site/page-header"
-import { EmptyState, LoadingRows } from "@/components/site/states"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { CvFrame, sectionTitle } from "@/components/resume/cv-landing"
+import { LoadingRows } from "@/components/site/states"
 import { regionOptions } from "@/lib/alerts/options"
-import { cargos } from "@/lib/data/official"
+import { cargos, groupName, regionName } from "@/lib/data/official"
+import { salaryCells } from "@/lib/data/views"
 import { publishedJobAggregates } from "@/lib/jobs/aggregate-server"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
 import { modalities, schedules } from "@/lib/jobs/catalog-model"
-import { directRoleMatch, salaryLabel } from "@/lib/jobs/catalog-normalize"
-import { normalizeText } from "@/lib/jobs/match"
-import { searchPublicOffers } from "@/lib/jobs/search-ranking"
-import { modalityLabels, scheduleLabels } from "@/lib/jobs/types"
 import { programbiUrl } from "@/lib/programbi"
 import { buildMetadata } from "@/lib/seo"
+import { cn } from "@/lib/utils"
 
 const base = {
   title: "Empleos remotos disponibles desde Chile",
@@ -43,102 +52,280 @@ const steps = [
   },
   {
     title: "Mira el sueldo antes de postular",
-    text: "Conocer lo que se paga por tu cargo en tu región te ayuda a descartar avisos y a negociar.",
+    text: "Conocer la mediana líquida oficial de tu grupo ocupacional en tu región te ayuda a descartar avisos y a negociar con respaldo.",
   },
   {
     title: "Ordena tu postulación",
-    text: "Un currículum claro y una carta corta valen más que postular a cien avisos al azar.",
+    text: "Un currículum claro y adaptado al aviso vale más que postular a cien ofertas al azar.",
   },
   {
-    title: "Deja una alerta y vuelve cuando haya novedades",
-    text: "Guarda cargo, región y sueldo mínimo para no repetir la búsqueda cada día.",
+    title: "Deja un radar activo y vuelve cuando haya calces altos",
+    text: "Guarda cargo, región y sueldo mínimo para recibir avisos compatibles sin repetir la búsqueda todos los días.",
+  },
+]
+
+const ECOSYSTEM_LINKS = [
+  {
+    href: "/sueldos",
+    title: "Sueldos por cargo y región",
+    text: "Cuánto se paga en tu ocupación según la Encuesta Suplementaria de Ingresos (INE).",
+    icon: TrendingUpIcon,
+  },
+  {
+    href: "/carreras",
+    title: "Carreras y salidas laborales",
+    text: "En qué cargos trabajan los titulados en Chile y cómo cambia la demanda por región.",
+    icon: CompassIcon,
+  },
+  {
+    href: "/curriculum",
+    title: "Currículum conectado",
+    text: "Arma o analiza tu CV en 14 plantillas y compáralo con tu cargo objetivo.",
+    icon: FileTextIcon,
+  },
+  {
+    href: "/alertas",
+    title: "Alertas y radar personal",
+    text: "Define tus criterios una sola vez y guarda ofertas según calce real.",
+    icon: BellRingIcon,
+  },
+  {
+    href: "/datos/desempleo",
+    title: "Datos de desempleo",
+    text: "Evolución de la tasa de desocupación, informalidad y ocupados en Chile.",
+    icon: BriefcaseBusinessIcon,
+  },
+  {
+    href: "/guias",
+    title: "Guías laborales",
+    text: "Entrevista, finiquito, contrato y negociación explicados paso a paso.",
+    icon: BookOpenIcon,
   },
 ]
 
 export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
   return (
     <>
-      <PageHeader
-        title="Encuentra ofertas de empleo"
-        description="Explora avisos de fuentes autorizadas o usa tu perfil para ver cuáles coinciden. La cobertura actual se concentra en empleos remotos disponibles desde Chile."
+      {/* Hero editorial luminoso */}
+      <section
+        aria-labelledby="empleos-titulo"
+        className="relative overflow-x-clip border-b bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,#F3F3F0_0%,#FFFFFF_75%)] pt-12 pb-12 sm:pt-18 sm:pb-16 lg:pt-22 lg:pb-20"
       >
-        <Button asChild className="mt-5 min-h-11 rounded-full">
-          <Link href="/empleos/mis-ofertas">Buscar con mi perfil</Link>
-        </Button>
-      </PageHeader>
-      <div className="container-page grid gap-14 py-10">
-        <Suspense fallback={<LoadingRows rows={3} label="Cargando buscador" />}>
-          <SearchArea searchParams={searchParams} />
-        </Suspense>
+        <div className="mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-12">
+          <div className="max-w-3xl">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-black/[0.09] bg-background/90 px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs">
+              <span className="size-1.5 rounded-full bg-[#121210]" aria-hidden="true" />
+              <span>Catálogo con fuentes autorizadas · Referencia oficial INE</span>
+            </div>
 
-        <section aria-labelledby="como" className="max-w-3xl">
-          <h2 id="como" className="text-2xl font-semibold tracking-tight">
-            Cómo buscar trabajo con método
-          </h2>
-          <ol className="mt-5 grid gap-5">
-            {steps.map((s, i) => (
-              <li key={s.title} className="flex gap-4">
-                <span className="mt-0.5 font-semibold tabular-nums text-muted-foreground">{i + 1}.</span>
-                <div>
-                  <p className="font-medium">{s.title}</p>
-                  <p className="mt-1 text-muted-foreground">{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+            <h1
+              id="empleos-titulo"
+              className="display mt-5 text-[clamp(2.75rem,7vw,5rem)] leading-[0.95] tracking-[-0.025em] text-foreground"
+            >
+              Ofertas de empleo con <em className="italic">datos reales</em> en Chile
+            </h1>
+
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Explora avisos verificados, compara cada vacante con la mediana salarial líquida de su grupo ocupacional
+              y evalúa tu calce antes de postular. La cobertura pública actual se concentra en empleos remotos
+              disponibles desde Chile.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                href="/registro?seguir=%2Fapp%2Fempleos"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#121210] px-6 text-sm font-medium text-white transition-colors hover:bg-[#121210]/85"
+              >
+                <span>Activar radar automático gratis</span>
+                <ArrowRightIcon className="size-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/alertas"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+              >
+                <BellRingIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                <span>Configurar alertas</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <CvFrame>
+        <section id="buscar" aria-labelledby="buscar-titulo" className="px-4 py-10 sm:px-6 md:p-8 md:py-14">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Buscador en vivo</p>
+              <h2 id="buscar-titulo" className={cn(sectionTitle, "mt-1")}>
+                Explorar <em className="italic">avisos vigentes</em>
+              </h2>
+            </div>
+            <p className="max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              Cada tarjeta muestra el sueldo informado por la empresa y, cuando coincide con una ocupación medida, la
+              referencia líquida del INE.
+            </p>
+          </div>
+
+          <Suspense fallback={<LoadingRows rows={4} label="Cargando buscador de empleos" />}>
+            <SearchArea searchParams={searchParams} />
+          </Suspense>
         </section>
 
-        <section aria-labelledby="fuentes" className="max-w-3xl">
-          <h2 id="fuentes" className="text-2xl font-semibold tracking-tight">
-            Fuentes de ofertas y su estado
-          </h2>
-          <p className="mt-3 text-muted-foreground">
-            El catálogo incluye avisos remotos de Jobicy cuya cobertura declarada admite postulaciones desde Chile.
-            Las fuentes locales se habilitan cuando sus responsables autorizan la reutilización.
-          </p>
-          <div className="mt-5">
-            <SourcesStatus />
+        {/* Cómo buscar con método y transparencia de fuentes */}
+        <section aria-labelledby="metodo-fuentes" className="px-4 py-12 sm:px-6 md:p-8 md:py-16">
+          <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+            <div>
+              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Método MiApoyo</p>
+              <h2 id="metodo-fuentes" className={cn(sectionTitle, "mt-1")}>
+                Cómo buscar con <em className="italic">método</em>
+              </h2>
+              <ol className="mt-7 grid gap-4 sm:grid-cols-2">
+                {steps.map((s, i) => (
+                  <li
+                    key={s.title}
+                    className="rounded-2xl border border-black/[0.09] bg-[#FAFAFA] p-5"
+                  >
+                    <span className="inline-flex size-7 items-center justify-center rounded-full bg-[#121210] text-xs font-semibold text-white tabular-nums">
+                      {i + 1}
+                    </span>
+                    <h3 className="mt-3 text-sm font-semibold text-foreground">{s.title}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">{s.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-black/[0.09] bg-background p-5 sm:p-6">
+              <div>
+                <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  Transparencia de fuentes
+                </p>
+                <h3 className="mt-1 text-xl font-semibold tracking-tight text-foreground">
+                  Fuentes de ofertas y su estado actual
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  El catálogo incluye avisos remotos de Jobicy cuya cobertura declarada admite postulaciones desde
+                  Chile. Solo sumamos portales locales cuando sus responsables autorizan expresamente la reutilización.
+                </p>
+              </div>
+              <div className="mt-5">
+                <SourcesStatus />
+              </div>
+            </div>
           </div>
         </section>
 
-        <section aria-labelledby="explora">
-          <h2 id="explora" className="text-2xl font-semibold tracking-tight">
-            Prepárate con datos
-          </h2>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-            {[
-              { href: "/sueldos", title: "Sueldos por cargo y región", text: "Cuánto se paga en tu ocupación, con fuente oficial." },
-              { href: "/carreras", title: "Carreras", text: "Qué estudiar y cómo les va a quienes ya lo hicieron." },
-              { href: "/guias", title: "Guías", text: "Currículum, entrevista, finiquito y más, paso a paso." },
-              { href: "/alertas", title: "Alertas de empleo", text: "Recibe avisos en la app cuando haya un calce alto." },
-            ].map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="block min-h-14 rounded-xl border p-5 transition-colors hover:bg-muted/40">
-                  <span className="font-medium underline underline-offset-4">{l.title}</span>
-                  <span className="mt-1 block text-sm text-muted-foreground">{l.text}</span>
-                </Link>
-              </li>
-            ))}
+        {/* Enlaces estratégicos al ecosistema */}
+        <section aria-labelledby="explora-ecosistema" className="px-4 py-12 sm:px-6 md:p-8 md:py-16">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                Prepárate antes de postular
+              </p>
+              <h2 id="explora-ecosistema" className={cn(sectionTitle, "mt-1")}>
+                Datos y herramientas <em className="italic">conectadas</em>
+              </h2>
+            </div>
+          </div>
+
+          <ul className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {ECOSYSTEM_LINKS.map((item) => {
+              const Icon = item.icon
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="group flex h-full flex-col justify-between rounded-2xl border border-black/[0.09] bg-background p-5 transition-colors hover:border-foreground/35 hover:bg-[#FAFAFA]"
+                  >
+                    <div>
+                      <span className="inline-flex size-9 items-center justify-center rounded-xl border border-black/[0.08] bg-[#FAFAFA] text-foreground transition-colors group-hover:bg-[#121210] group-hover:text-white">
+                        <Icon className="size-4" aria-hidden="true" />
+                      </span>
+                      <h3 className="mt-4 text-base font-semibold text-foreground">{item.title}</h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+                    </div>
+                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-foreground underline decoration-black/20 underline-offset-4 group-hover:decoration-foreground">
+                      <span>Abrir sección</span>
+                      <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </span>
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
-          <p className="mt-8 text-sm text-muted-foreground">
-            ¿Buscas empleos de datos o inteligencia de negocios? ProgramBI tiene una{" "}
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/[0.09] bg-[#FAFAFA] px-5 py-4 text-sm">
+            <p className="text-muted-foreground">
+              ¿Buscas empleos especializados en datos o inteligencia de negocios? ProgramBI mantiene una sección
+              dedicada a esos perfiles.
+            </p>
             <a
               href={programbiUrl("empleos", "/empleos")}
               target="_blank"
-              rel="noopener"
+              rel="noopener nofollow"
               data-track="click_programbi"
               data-section="empleos"
-              className="text-foreground underline underline-offset-4 hover:no-underline"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 font-medium text-foreground underline underline-offset-4 hover:no-underline"
             >
-              sección especializada en esos cargos
+              <span>Ver empleos en ProgramBI</span>
+              <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
               <span className="sr-only"> (abre en una pestaña nueva)</span>
             </a>
-            .
-          </p>
+          </div>
         </section>
-      </div>
+      </CvFrame>
     </>
   )
+}
+
+function buildSalaryMap(region: string): JobSalaryMap {
+  const targetRegion = region || "nacional"
+  const regionLabel = targetRegion === "nacional" ? "Chile" : regionName(targetRegion)
+
+  const byCargoSlug: JobSalaryMap["byCargoSlug"] = {}
+  const byCiuoCode: JobSalaryMap["byCiuoCode"] = {}
+  const byGroupCode: JobSalaryMap["byGroupCode"] = {}
+
+  for (const cargo of cargos) {
+    const cell = salaryCells(cargo.dataGroup.code, targetRegion)
+    if (!cell || cell.p50 === null) continue
+
+    const entry = {
+      p50: cell.p50,
+      groupCode: cargo.dataGroup.code,
+      groupName: cargo.dataGroup.name,
+      cargoSlug: cargo.slug,
+      cargoName: cargo.name,
+      regionLabel,
+    }
+
+    byCargoSlug[cargo.slug] = entry
+    if (!byCiuoCode[cargo.ciuo.code]) {
+      byCiuoCode[cargo.ciuo.code] = entry
+    }
+    if (!byGroupCode[cargo.dataGroup.code]) {
+      byGroupCode[cargo.dataGroup.code] = {
+        p50: cell.p50,
+        groupCode: cargo.dataGroup.code,
+        groupName: groupName(cargo.dataGroup.code),
+        regionLabel,
+      }
+    }
+  }
+
+  for (const code of ["1", "2", "3", "4", "5", "6", "7", "8", "9"]) {
+    if (byGroupCode[code]) continue
+    const cell = salaryCells(code, targetRegion)
+    if (!cell || cell.p50 === null) continue
+    byGroupCode[code] = {
+      p50: cell.p50,
+      groupCode: code,
+      groupName: groupName(code),
+      regionLabel,
+    }
+  }
+
+  return { byCargoSlug, byCiuoCode, byGroupCode }
 }
 
 async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos">["searchParams"] }) {
@@ -146,165 +333,68 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
   const q = first(sp.q)?.trim() ?? ""
   const regions = regionOptions()
   const requestedRegion = first(sp.region)
-  const region = requestedRegion && requestedRegion !== "todas" && regions.some(({ slug }) => slug === requestedRegion) ? requestedRegion : ""
-  const modalidad = modalities.find((value) => value === first(sp.modalidad))
-  const jornada = schedules.find((value) => value === first(sp.jornada))
+  const region =
+    requestedRegion && requestedRegion !== "todas" && regions.some(({ slug }) => slug === requestedRegion)
+      ? requestedRegion
+      : ""
+  const modalidad = modalities.find((value) => value === first(sp.modalidad)) ?? ""
+  const jornada = schedules.find((value) => value === first(sp.jornada)) ?? ""
   const filtered = Boolean(q || region || modalidad || jornada)
 
-  const nq = normalizeText(q)
-  const matched = nq
-    ? cargos.filter((c) => directRoleMatch(c.name, c.slug, q) || c.synonyms.some((term) => normalizeText(term) === nq))
-    : []
-  const alertParams = new URLSearchParams()
-  if (region) alertParams.set("region", region)
-  if (modalidad) alertParams.set("modalidad", modalidad)
-  if (jornada) alertParams.set("jornada", jornada)
-  const [catalog, aggregation] = await Promise.all([getSearchCatalog(), filtered ? [] : publishedJobAggregates()])
-  const results = searchPublicOffers(catalog.offers, q, region, modalidad, jornada, new Set(matched.map(({ slug }) => slug)))
-  const wider = new URLSearchParams(alertParams)
-  if (modalidad && modalidad !== "remoto") wider.delete("modalidad")
-  else wider.delete("region")
-  if (jornada) wider.delete("jornada")
-  const widerHref = "/empleos" + (wider.size ? "?" + wider.toString() : "") + "#buscar"
+  const [catalog, aggregation] = await Promise.all([
+    getSearchCatalog(),
+    filtered ? Promise.resolve([]) : publishedJobAggregates(),
+  ])
+
+  const salaryMap = buildSalaryMap(region)
   const onlyRemote = catalog.offers.length > 0 && catalog.offers.every((offer) => offer.modality === "remoto")
+  const hasSourceError = catalog.sources.some(({ state }) => state === "error")
+
+  // Serializa solo los campos necesarios para mostrar tarjetas y filtrar al instante en cliente.
+  const serializableOffers: JobCardOffer[] = catalog.offers
+    .filter((offer) => offer.availability !== "closed")
+    .map((offer) => ({
+      id: offer.id,
+      title: offer.title,
+      company: offer.company,
+      cargoSlug: offer.cargoSlug,
+      ciuoCode: offer.ciuoCode,
+      regionSlug: offer.regionSlug,
+      comuna: offer.comuna,
+      coverage: offer.coverage,
+      modality: offer.modality,
+      schedule: offer.schedule,
+      contract: offer.contract,
+      salary: offer.salary,
+      minYears: offer.minYears,
+      seniority: offer.seniority,
+      skills: offer.skills,
+      availability: offer.availability,
+      datePosted: offer.datePosted,
+      source: offer.source,
+      url: offer.url,
+    }))
+
+  const cargosIndex = cargos.map((c) => ({
+    slug: c.slug,
+    name: c.name,
+    synonyms: c.synonyms,
+  }))
 
   return (
-    <section aria-labelledby="buscar">
-      <h2 id="buscar" className="text-2xl font-semibold tracking-tight">
-        Buscar
-      </h2>
-      <form
-        action="/empleos"
-        method="get"
-        role="search"
-        aria-label="Buscar empleos"
-        className="mt-5 grid gap-4 rounded-xl border p-4 sm:p-5 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end"
-      >
-        <div className="grid gap-2">
-          <Label htmlFor="f-q">Cargo o palabra clave</Label>
-          <Input id="f-q" name="q" defaultValue={q} placeholder="Ej: vendedor, TENS, contador" />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="f-region">Región</Label>
-          <NativeSelect id="f-region" name="region" defaultValue={region || "todas"} className="w-full">
-            <NativeSelectOption value="todas">Todo Chile</NativeSelectOption>
-            {regions.map((r) => (
-              <NativeSelectOption key={r.slug} value={r.slug}>
-                {r.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="f-modalidad">Modalidad</Label>
-          <NativeSelect id="f-modalidad" name="modalidad" defaultValue={modalidad ?? ""} className="w-full">
-            <NativeSelectOption value="">Todas</NativeSelectOption>
-            {Object.entries(modalityLabels).map(([value, label]) => (
-              <NativeSelectOption key={value} value={value}>
-                {label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="f-jornada">Jornada</Label>
-          <NativeSelect id="f-jornada" name="jornada" defaultValue={jornada ?? ""} className="w-full">
-            <NativeSelectOption value="">Todas</NativeSelectOption>
-            {Object.entries(scheduleLabels).map(([value, label]) => (
-              <NativeSelectOption key={value} value={value}>
-                {label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-        <Button type="submit" data-track="search_submit" data-section="empleos-hub" className="md:col-span-2 lg:col-span-1">
-          Buscar
-        </Button>
-      </form>
-
-      <div className="mt-6" aria-live="polite">
-        {catalog.sources.some(({ state }) => state === "error") && <p className="mb-3 text-sm text-muted-foreground">Hay fuentes que no pudimos actualizar. Vuelve a consultar en unos minutos.</p>}
-        {onlyRemote && <p className="mb-3 text-sm text-muted-foreground">El catálogo actual muestra empleos remotos disponibles desde Chile.</p>}
-        {results.length ? (
-          <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">{results.length} {results.length === 1 ? "aviso" : "avisos"} {filtered ? "con estos filtros." : "en el catálogo."} {results.length > 12 && "Mostramos los primeros 12."}</p>
-            <ul className="grid gap-3 lg:grid-cols-2">
-              {results.slice(0, 12).map((offer) => (
-                <li key={offer.id} className="min-w-0 rounded-xl border p-4">
-                  <p className="font-semibold wrap-anywhere">{offer.title}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{[offer.company, offer.coverage, salaryLabel(offer.salary)].filter(Boolean).join(" · ")}</p>
-                  {offer.availability === "unknown" && <p className="mt-1 text-xs text-muted-foreground">Vigencia por confirmar</p>}
-                  <a href={offer.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center text-sm underline underline-offset-4">Ver aviso en {offer.source.name}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : filtered ? (
-          <EmptyState title={q ? "Sin coincidencias directas" : "Sin avisos con esos filtros"}
-            description={onlyRemote && (modalidad === "presencial" || modalidad === "hibrido")
-              ? "Todavía no tenemos avisos de esa modalidad. Puedes explorar vacantes remotas disponibles desde Chile."
-              : "Prueba otro cargo, una palabra más corta o amplía los filtros."}
-            action={<Button asChild variant="outline"><Link href={widerHref}>Ampliar búsqueda</Link></Button>} />
-        ) : (
-          <div className="rounded-xl border bg-muted/40 p-4 text-sm">
-            Incluimos avisos remotos disponibles para Chile. Para ordenar por calce y guardar avisos,{" "}
-            <Link href="/empleos/mis-ofertas" className="inline-flex min-h-10 items-center font-medium underline underline-offset-4">busca con tu perfil</Link>.
-          </div>
-        )}
-        {aggregation.length > 0 && (
-          <div className="mt-5 rounded-xl border p-4">
-            <h3 className="font-medium">Ofertas por cargo y región</h3>
-            <ul className="mt-1 divide-y">
-              {aggregation.slice(0, 15).map((item) => (
-                <li key={item.cargoSlug + "/" + item.regionSlug}>
-                  <Link href={"/empleos/" + item.cargoSlug + "/" + item.regionSlug} className="inline-flex min-h-10 items-center text-sm underline underline-offset-4">
-                    {cargos.find((cargo) => cargo.slug === item.cargoSlug)?.name} en {regions.find(({ slug }) => slug === item.regionSlug)?.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {filtered && (
-          <div className="mt-6 rounded-xl border p-5">
-            <h3 className="font-semibold">{q ? `Para «${q}»` : "Con estos filtros"}</h3>
-            {matched.length > 0 ? (
-              <ul className="mt-3 grid gap-3">
-                {matched.slice(0, 4).map((c) => {
-                  const params = new URLSearchParams(alertParams)
-                  params.set("cargo", c.slug)
-                  return (
-                    <li key={c.slug} className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                      <span className="font-medium">{c.name}</span>
-                      <Link href={`/sueldos/${c.slug}`} className="inline-flex min-h-10 items-center text-sm underline underline-offset-4 hover:no-underline">
-                        Ver sueldos
-                      </Link>
-                      <Link
-                        href={`/alertas?${params.toString()}#crear`}
-                        className="inline-flex min-h-10 items-center text-sm underline underline-offset-4 hover:no-underline"
-                      >
-                        Crear alerta para este cargo
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
-            ) : (
-              <p className="mt-2 text-sm text-muted-foreground">
-                No reconocimos ese cargo en nuestra lista. Revisa los{" "}
-                <Link href="/sueldos" className="underline underline-offset-4 hover:no-underline">
-                  cargos con sueldos
-                </Link>{" "}
-                o{" "}
-                <Link href="/alertas#crear" className="underline underline-offset-4 hover:no-underline">
-                  crea una alerta
-                </Link>
-                .
-              </p>
-            )}
-          </div>
-        )}
-      </div>
-    </section>
+    <EmpleosHubStudio
+      key={`${q}|${region}|${modalidad}|${jornada}`}
+      initialQuery={q}
+      initialRegion={region}
+      initialModality={modalidad}
+      initialSchedule={jornada}
+      regions={regions}
+      offers={serializableOffers}
+      salaryMap={salaryMap}
+      cargosIndex={cargosIndex}
+      aggregation={aggregation}
+      hasSourceError={hasSourceError}
+      onlyRemote={onlyRemote}
+    />
   )
 }

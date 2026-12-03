@@ -1,54 +1,84 @@
 import type { LocalProfile } from "@/lib/alerts/types"
 
-// Registro por niveles: se entra con lo mínimo y el perfil se completa cuando la persona quiera.
-// Nivel 1 se cumple al crear la cuenta; los niveles 2 y 3 se completan en el panel.
+// Registro progresivo en 4 niveles:
+// Al registrarse solo se pide correo y contraseña (Nivel 1).
+// Luego la persona completa contacto (Nivel 2), especialidad (Nivel 3) y trayectoria laboral (Nivel 4),
+// alimentando su Currículum, su Radar de empleos y el contexto personalizado del Asistente IA.
 
-export type ProfileField = Exclude<keyof LocalProfile, "id" | "createdAt" | "updatedAt">
+export type ProfileTextKey = "email" | "name" | "phone" | "region" | "cargo" | "experience" | "education" | "modality"
 
 export interface AccountLevel {
-  level: 1 | 2 | 3
+  level: 1 | 2 | 3 | 4
   title: string
-  /** Para qué sirve, sin prometer funciones que aún no existen. */
+  shortTitle: string
+  /** Beneficio real y verificable que desbloquea en la plataforma. */
   purpose: string
-  fields: ProfileField[]
+  unlocks: string[]
+  fields: ProfileTextKey[]
 }
 
 export const ACCOUNT_LEVELS: AccountLevel[] = [
   {
     level: 1,
-    title: "Cuenta",
-    purpose: "Correo y contraseña. Con esto ya puedes buscar desde la barra inferior y guardar alertas.",
+    title: "Cuenta activa",
+    shortTitle: "Cuenta",
+    purpose: "Correo y contraseña para entrar a la plataforma y resguardar tus avances.",
+    unlocks: ["Acceso a /app", "Tablero de postulaciones"],
     fields: ["email"],
   },
   {
     level: 2,
-    title: "Contacto",
-    purpose: "Nombre, celular y región. Servirán para avisarte por teléfono y mostrarte primero tu región (próximamente).",
+    title: "Identidad y contacto",
+    shortTitle: "Contacto",
+    purpose: "Nombre, celular chileno y región para completar el encabezado de tu CV y filtrar avisos cercanos.",
+    unlocks: ["Encabezado de CV", "Filtro regional"],
     fields: ["name", "phone", "region"],
   },
   {
     level: 3,
-    title: "Perfil laboral",
-    purpose: "Cargo, experiencia, estudios y modalidad. Servirán para sugerirte alertas y sueldos de referencia acordes a ti (próximamente).",
+    title: "A qué te dedicas",
+    shortTitle: "Especialidad",
+    purpose: "Cargo, años de experiencia, estudios, modalidad y herramientas para calibrar tu Radar y sueldos INE.",
+    unlocks: ["Radar de compatibilidad", "Referencia salarial INE"],
     fields: ["cargo", "experience", "education", "modality"],
+  },
+  {
+    level: 4,
+    title: "Historial laboral y estudios",
+    shortTitle: "Trayectoria",
+    purpose: "Experiencias previas, logros y formación para armar tu currículum en un clic y personalizar el Asistente IA.",
+    unlocks: ["CV autocompletado", "Asistente IA personalizado"],
+    fields: [],
   },
 ]
 
-export function isLevelComplete(profile: LocalProfile | null, level: AccountLevel): boolean {
+export function isLevelComplete(profile: LocalProfile | null | undefined, level: AccountLevel): boolean {
   if (!profile) return false
-  // Las sesiones antiguas de prueba no tenían correo: cuentan como nivel 1 cumplido.
   if (level.level === 1) return true
+  if (level.level === 4) {
+    const hasWork = (profile.workHistory?.length ?? 0) > 0
+    const hasEdu = (profile.educationHistory?.length ?? 0) > 0
+    const hasSummary = Boolean(profile.summary?.trim() && profile.summary.trim().length >= 20)
+    return hasWork || (hasEdu && hasSummary)
+  }
   return level.fields.every((f) => Boolean(profile[f]?.trim()))
 }
 
 /** Nivel más alto alcanzado de forma consecutiva (0 = sin cuenta). */
-export function currentLevel(profile: LocalProfile | null): 0 | 1 | 2 | 3 {
-  let reached: 0 | 1 | 2 | 3 = 0
+export function currentLevel(profile: LocalProfile | null | undefined): 0 | 1 | 2 | 3 | 4 {
+  if (!profile) return 0
+  let reached: 0 | 1 | 2 | 3 | 4 = 0
   for (const l of ACCOUNT_LEVELS) {
     if (!isLevelComplete(profile, l)) break
     reached = l.level
   }
   return reached
+}
+
+/** Cantidad total de niveles completados (aunque no sean consecutivos). */
+export function completedLevelsCount(profile: LocalProfile | null | undefined): number {
+  if (!profile) return 0
+  return ACCOUNT_LEVELS.filter((l) => isLevelComplete(profile, l)).length
 }
 
 export const EXPERIENCE_OPTIONS = ["Sin experiencia", "Menos de 1 año", "1 a 3 años", "3 a 5 años", "Más de 5 años"]

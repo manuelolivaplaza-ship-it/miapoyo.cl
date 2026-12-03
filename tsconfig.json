@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -19,7 +23,60 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./*"
+      ],
+      "@rr-web/*": [
+        "./vendor/reactive-resume/web/src/*"
+      ],
+      "@reactive-resume/schema/resume/*": [
+        "./vendor/reactive-resume/packages/schema/src/resume/*"
+      ],
+      "@reactive-resume/schema/schema.json": [
+        "./vendor/reactive-resume/packages/schema/schema.json"
+      ],
+      "@reactive-resume/schema/*": [
+        "./vendor/reactive-resume/packages/schema/src/*"
+      ],
+      "@reactive-resume/utils/resume/docx": [
+        "./vendor/reactive-resume/packages/utils/src/resume/docx/index.ts"
+      ],
+      "@reactive-resume/utils/*": [
+        "./vendor/reactive-resume/packages/utils/src/*"
+      ],
+      "@reactive-resume/ui/components/*": [
+        "./vendor/reactive-resume/packages/ui/src/components/*"
+      ],
+      "@reactive-resume/ui/hooks/*": [
+        "./vendor/reactive-resume/packages/ui/src/hooks/*"
+      ],
+      "@reactive-resume/pdf/templates": [
+        "./vendor/reactive-resume/packages/pdf/src/templates/index.ts"
+      ],
+      "@reactive-resume/pdf/*": [
+        "./vendor/reactive-resume/packages/pdf/src/*"
+      ],
+      "@reactive-resume/fonts": [
+        "./vendor/reactive-resume/packages/fonts/src/index.ts"
+      ],
+      "@reactive-resume/fonts/*": [
+        "./vendor/reactive-resume/packages/fonts/src/*"
+      ],
+      "@lingui/core": [
+        "./vendor/reactive-resume/shims/lingui-core.ts"
+      ],
+      "@lingui/core/macro": [
+        "./vendor/reactive-resume/shims/lingui-core-macro.ts"
+      ],
+      "@lingui/react": [
+        "./vendor/reactive-resume/shims/lingui-react.tsx"
+      ],
+      "@lingui/react/macro": [
+        "./vendor/reactive-resume/shims/lingui-react-macro.tsx"
+      ],
+      "next-themes": [
+        "./vendor/reactive-resume/shims/next-themes.ts"
+      ]
     }
   },
   "include": [
@@ -30,5 +87,7 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules"
+  ]
 }

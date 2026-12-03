@@ -17,6 +17,15 @@ interface Row {
   note?: string
 }
 
+const MOBILE_FEATURED_REGIONS = new Set([
+  "antofagasta",
+  "valparaiso",
+  "metropolitana",
+  "biobio",
+  "los-lagos",
+  "magallanes",
+])
+
 function Bars({ rows, reference, referenceLabel, unit }: { rows: Row[]; reference: number; referenceLabel: string; unit: string }) {
   const max = Math.max(...rows.map((r) => r.value), reference) * 1.04
   const refPct = (reference / max) * 100
@@ -30,31 +39,37 @@ function Bars({ rows, reference, referenceLabel, unit }: { rows: Row[]; referenc
           </span>
         </div>
       </div>
-      <ol className="space-y-px">
-        {rows.map((r, i) => (
-          <li key={r.slug}>
-            <Link
-              href={`/sueldos/region/${r.slug}`}
-              className="group grid grid-cols-[6.25rem_1fr_4.25rem] items-center gap-2 rounded-md px-1.5 py-[3px] text-[0.8125rem] transition-colors hover:bg-muted focus-visible:bg-muted sm:grid-cols-[7.25rem_1fr_4.25rem]"
+      <ol className="space-y-1 sm:space-y-px">
+        {rows.map((r, i) => {
+          const isMobileFeatured = MOBILE_FEATURED_REGIONS.has(r.slug)
+          return (
+            <li
+              key={r.slug}
+              className={cn(!isMobileFeatured && "hidden group-data-[mobile-expanded=true]/strip:block sm:block")}
             >
-              <span className="truncate text-muted-foreground group-hover:text-foreground">{r.name}</span>
-              <span className="relative h-2.5 overflow-hidden rounded-full bg-muted group-hover:bg-background" aria-hidden="true">
-                <span
-                  className="bar-grow absolute inset-y-0 left-0 rounded-full bg-foreground"
-                  style={{ width: `${(r.value / max) * 100}%`, ["--d" as string]: `${i * 28}ms` }}
-                />
-              </span>
-              <span className="text-right font-medium tabular-nums">
-                {r.label}
-                <span className="sr-only">
-                  {" "}
-                  {unit} en {r.name}
-                  {r.note ? `, ${r.note}` : ""}
+              <Link
+                href={`/sueldos/region/${r.slug}`}
+                className="group grid min-h-9.5 grid-cols-[6.25rem_1fr_4.25rem] items-center gap-2 rounded-lg px-1.5 py-1.5 text-[0.8125rem] transition-colors hover:bg-muted focus-visible:bg-muted sm:min-h-0 sm:rounded-md sm:py-[3px] sm:grid-cols-[7.25rem_1fr_4.25rem]"
+              >
+                <span className="truncate text-muted-foreground group-hover:text-foreground">{r.name}</span>
+                <span className="relative h-2.5 overflow-hidden rounded-full bg-muted group-hover:bg-background" aria-hidden="true">
+                  <span
+                    className="bar-grow absolute inset-y-0 left-0 rounded-full bg-foreground"
+                    style={{ width: `${(r.value / max) * 100}%`, ["--d" as string]: `${i * 28}ms` }}
+                  />
                 </span>
-              </span>
-            </Link>
-          </li>
-        ))}
+                <span className="text-right font-medium tabular-nums">
+                  {r.label}
+                  <span className="sr-only">
+                    {" "}
+                    {unit} en {r.name}
+                    {r.note ? `, ${r.note}` : ""}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          )
+        })}
       </ol>
     </div>
   )

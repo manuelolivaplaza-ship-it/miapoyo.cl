@@ -46,7 +46,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2511.",
-      "Comparte cifras de sueldo con 8 cargos del piloto: medico, enfermero, psicologo, abogado, analista-financiero, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos.",
+      "Comparte cifras de sueldo con 9 cargos del piloto: medico, enfermero, psicologo, abogado, analista-financiero, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos, desarrollador-de-software.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -218,7 +218,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2211.",
-      "Comparte cifras de sueldo con 8 cargos del piloto: analista-de-datos, enfermero, psicologo, abogado, analista-financiero, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos.",
+      "Comparte cifras de sueldo con 9 cargos del piloto: analista-de-datos, enfermero, psicologo, abogado, analista-financiero, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos, desarrollador-de-software.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -390,7 +390,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2221.",
-      "Comparte cifras de sueldo con 8 cargos del piloto: analista-de-datos, medico, psicologo, abogado, analista-financiero, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos.",
+      "Comparte cifras de sueldo con 9 cargos del piloto: analista-de-datos, medico, psicologo, abogado, analista-financiero, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos, desarrollador-de-software.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -562,7 +562,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2634.",
-      "Comparte cifras de sueldo con 8 cargos del piloto: analista-de-datos, medico, enfermero, abogado, analista-financiero, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos.",
+      "Comparte cifras de sueldo con 9 cargos del piloto: analista-de-datos, medico, enfermero, abogado, analista-financiero, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos, desarrollador-de-software.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -734,7 +734,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2611.",
-      "Comparte cifras de sueldo con 8 cargos del piloto: analista-de-datos, medico, enfermero, psicologo, analista-financiero, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos.",
+      "Comparte cifras de sueldo con 9 cargos del piloto: analista-de-datos, medico, enfermero, psicologo, analista-financiero, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos, desarrollador-de-software.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -906,7 +906,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2413.",
-      "Comparte cifras de sueldo con 8 cargos del piloto: analista-de-datos, medico, enfermero, psicologo, abogado, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos.",
+      "Comparte cifras de sueldo con 9 cargos del piloto: analista-de-datos, medico, enfermero, psicologo, abogado, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos, desarrollador-de-software.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -1078,7 +1078,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2421.",
-      "Comparte cifras de sueldo con 8 cargos del piloto: analista-de-datos, medico, enfermero, psicologo, abogado, analista-financiero, analista-contable, analista-de-recursos-humanos.",
+      "Comparte cifras de sueldo con 9 cargos del piloto: analista-de-datos, medico, enfermero, psicologo, abogado, analista-financiero, analista-contable, analista-de-recursos-humanos, desarrollador-de-software.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -1250,7 +1250,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2411.",
-      "Comparte cifras de sueldo con 8 cargos del piloto: analista-de-datos, medico, enfermero, psicologo, abogado, analista-financiero, analista-de-control-de-gestion, analista-de-recursos-humanos.",
+      "Comparte cifras de sueldo con 9 cargos del piloto: analista-de-datos, medico, enfermero, psicologo, abogado, analista-financiero, analista-de-control-de-gestion, analista-de-recursos-humanos, desarrollador-de-software.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -1422,7 +1422,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3313.",
-      "Comparte cifras de sueldo con 6 cargos del piloto: analista-de-compras, comprador, ejecutivo-comercial, ejecutivo-de-ventas, supervisor-de-operaciones, tecnico-en-enfermeria.",
+      "Comparte cifras de sueldo con 8 cargos del piloto: analista-de-compras, comprador, ejecutivo-comercial, ejecutivo-de-ventas, supervisor-de-operaciones, tecnico-en-enfermeria, soporte-informatico, procurador-juridico.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -2578,7 +2578,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2423.",
-      "Comparte cifras de sueldo con 8 cargos del piloto: analista-de-datos, medico, enfermero, psicologo, abogado, analista-financiero, analista-de-control-de-gestion, analista-contable.",
+      "Comparte cifras de sueldo con 9 cargos del piloto: analista-de-datos, medico, enfermero, psicologo, abogado, analista-financiero, analista-de-control-de-gestion, analista-contable, desarrollador-de-software.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -2750,7 +2750,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3323.",
-      "Comparte cifras de sueldo con 6 cargos del piloto: asistente-contable, comprador, ejecutivo-comercial, ejecutivo-de-ventas, supervisor-de-operaciones, tecnico-en-enfermeria.",
+      "Comparte cifras de sueldo con 8 cargos del piloto: asistente-contable, comprador, ejecutivo-comercial, ejecutivo-de-ventas, supervisor-de-operaciones, tecnico-en-enfermeria, soporte-informatico, procurador-juridico.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -2922,7 +2922,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3323.",
-      "Comparte cifras de sueldo con 6 cargos del piloto: asistente-contable, analista-de-compras, ejecutivo-comercial, ejecutivo-de-ventas, supervisor-de-operaciones, tecnico-en-enfermeria.",
+      "Comparte cifras de sueldo con 8 cargos del piloto: asistente-contable, analista-de-compras, ejecutivo-comercial, ejecutivo-de-ventas, supervisor-de-operaciones, tecnico-en-enfermeria, soporte-informatico, procurador-juridico.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -3258,7 +3258,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3322.",
-      "Comparte cifras de sueldo con 6 cargos del piloto: asistente-contable, analista-de-compras, comprador, ejecutivo-de-ventas, supervisor-de-operaciones, tecnico-en-enfermeria.",
+      "Comparte cifras de sueldo con 8 cargos del piloto: asistente-contable, analista-de-compras, comprador, ejecutivo-de-ventas, supervisor-de-operaciones, tecnico-en-enfermeria, soporte-informatico, procurador-juridico.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -3430,7 +3430,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3322.",
-      "Comparte cifras de sueldo con 6 cargos del piloto: asistente-contable, analista-de-compras, comprador, ejecutivo-comercial, supervisor-de-operaciones, tecnico-en-enfermeria.",
+      "Comparte cifras de sueldo con 8 cargos del piloto: asistente-contable, analista-de-compras, comprador, ejecutivo-comercial, supervisor-de-operaciones, tecnico-en-enfermeria, soporte-informatico, procurador-juridico.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -3602,7 +3602,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 1 (Directores, gerentes y administradores); la ESI pública no trae el código de 4 dígitos 1221.",
-      "Comparte cifras de sueldo con 1 cargos del piloto: jefe-de-bodega.",
+      "Comparte cifras de sueldo con 2 cargos del piloto: jefe-de-bodega, jefe-de-servicio-clinico.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -3754,7 +3754,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5223.",
-      "Comparte cifras de sueldo con 2 cargos del piloto: cajero, guardia-de-seguridad.",
+      "Comparte cifras de sueldo con 3 cargos del piloto: cajero, guardia-de-seguridad, asistente-de-cuidado-clinico.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -3926,7 +3926,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5230.",
-      "Comparte cifras de sueldo con 2 cargos del piloto: vendedor, guardia-de-seguridad.",
+      "Comparte cifras de sueldo con 3 cargos del piloto: vendedor, guardia-de-seguridad, asistente-de-cuidado-clinico.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -4434,7 +4434,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3122.",
-      "Comparte cifras de sueldo con 6 cargos del piloto: asistente-contable, analista-de-compras, comprador, ejecutivo-comercial, ejecutivo-de-ventas, tecnico-en-enfermeria.",
+      "Comparte cifras de sueldo con 8 cargos del piloto: asistente-contable, analista-de-compras, comprador, ejecutivo-comercial, ejecutivo-de-ventas, tecnico-en-enfermeria, soporte-informatico, procurador-juridico.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -4606,7 +4606,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 1 (Directores, gerentes y administradores); la ESI pública no trae el código de 4 dígitos 1324.",
-      "Comparte cifras de sueldo con 1 cargos del piloto: jefe-de-ventas.",
+      "Comparte cifras de sueldo con 2 cargos del piloto: jefe-de-ventas, jefe-de-servicio-clinico.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -5258,7 +5258,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5414.",
-      "Comparte cifras de sueldo con 2 cargos del piloto: vendedor, cajero.",
+      "Comparte cifras de sueldo con 3 cargos del piloto: vendedor, cajero, asistente-de-cuidado-clinico.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -5766,7 +5766,7 @@
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [
       "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3221.",
-      "Comparte cifras de sueldo con 6 cargos del piloto: asistente-contable, analista-de-compras, comprador, ejecutivo-comercial, ejecutivo-de-ventas, supervisor-de-operaciones.",
+      "Comparte cifras de sueldo con 8 cargos del piloto: asistente-contable, analista-de-compras, comprador, ejecutivo-comercial, ejecutivo-de-ventas, supervisor-de-operaciones, soporte-informatico, procurador-juridico.",
       "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
     ],
     "updatedAt": "2026-11-29"
@@ -5932,6 +5932,846 @@
     "updatedAt": "2026-11-29"
   },
   {
+    "path": "/sueldos/desarrollador-de-software",
+    "publicable": true,
+    "reason": "Mediana nacional del grupo 2 fiable (n = 5681, CV 2.65 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512.",
+      "Comparte cifras de sueldo con 9 cargos del piloto: analista-de-datos, medico, enfermero, psicologo, abogado, analista-financiero, analista-de-control-de-gestion, analista-contable, analista-de-recursos-humanos.",
+      "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/arica-y-parinacota",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Arica y Parinacota: fiable (n = 142, gdl = 74, CV 7.47 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/tarapaca",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Tarapacá: fiable (n = 138, gdl = 54, CV 6.19 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/antofagasta",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Antofagasta: fiable (n = 251, gdl = 107, CV 7.21 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/atacama",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Atacama: fiable (n = 141, gdl = 89, CV 7.08 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/coquimbo",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Coquimbo: fiable (n = 266, gdl = 130, CV 12.79 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/valparaiso",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Valparaíso: fiable (n = 834, gdl = 339, CV 3.79 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/metropolitana",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Metropolitana: fiable (n = 1457, gdl = 580, CV 2.22 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/ohiggins",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en O'Higgins: fiable (n = 225, gdl = 128, CV 6.08 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/maule",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Maule: fiable (n = 300, gdl = 145, CV 7.21 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/nuble",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Ñuble: fiable (n = 220, gdl = 108, CV 4.63 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/biobio",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Biobío: fiable (n = 617, gdl = 262, CV 3.82 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/araucania",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en La Araucanía: fiable (n = 228, gdl = 121, CV 5.54 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/los-rios",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Los Ríos: fiable (n = 259, gdl = 113, CV 7.26 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/los-lagos",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Los Lagos: fiable (n = 288, gdl = 136, CV 8.21 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/aysen",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Aysén: fiable (n = 144, gdl = 75, CV 5.14 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/desarrollador-de-software/magallanes",
+    "publicable": true,
+    "reason": "Mediana del grupo 2 en Magallanes: fiable (n = 171, gdl = 81, CV 4.85 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 2 (Profesionales, científicos e intelectuales); la ESI pública no trae el código de 4 dígitos 2512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico",
+    "publicable": true,
+    "reason": "Mediana nacional del grupo 3 fiable (n = 4674, CV 2.2 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512.",
+      "Comparte cifras de sueldo con 8 cargos del piloto: asistente-contable, analista-de-compras, comprador, ejecutivo-comercial, ejecutivo-de-ventas, supervisor-de-operaciones, tecnico-en-enfermeria, procurador-juridico.",
+      "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/arica-y-parinacota",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Arica y Parinacota: fiable (n = 132, gdl = 74, CV 8.82 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/tarapaca",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Tarapacá: fiable (n = 131, gdl = 66, CV 12.04 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/antofagasta",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Antofagasta: fiable (n = 277, gdl = 120, CV 4.87 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/atacama",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Atacama: fiable (n = 174, gdl = 107, CV 8.49 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/coquimbo",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Coquimbo: fiable (n = 234, gdl = 135, CV 6.4 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/valparaiso",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Valparaíso: fiable (n = 661, gdl = 353, CV 2.7 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/metropolitana",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Metropolitana: fiable (n = 1037, gdl = 570, CV 3.86 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/ohiggins",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en O'Higgins: fiable (n = 220, gdl = 136, CV 6.05 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/maule",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Maule: fiable (n = 249, gdl = 143, CV 4.8 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/nuble",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Ñuble: fiable (n = 150, gdl = 101, CV 6.23 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/biobio",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Biobío: fiable (n = 499, gdl = 292, CV 3.02 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/araucania",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en La Araucanía: fiable (n = 205, gdl = 129, CV 4.92 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/los-rios",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Los Ríos: fiable (n = 164, gdl = 100, CV 4.92 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/los-lagos",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Los Lagos: fiable (n = 223, gdl = 136, CV 5.11 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/aysen",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Aysén: fiable (n = 162, gdl = 91, CV 5.94 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/soporte-informatico/magallanes",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Magallanes: fiable (n = 156, gdl = 83, CV 3.78 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3512."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico",
+    "publicable": true,
+    "reason": "Mediana nacional del grupo 3 fiable (n = 4674, CV 2.2 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411.",
+      "Comparte cifras de sueldo con 8 cargos del piloto: asistente-contable, analista-de-compras, comprador, ejecutivo-comercial, ejecutivo-de-ventas, supervisor-de-operaciones, tecnico-en-enfermeria, soporte-informatico.",
+      "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/arica-y-parinacota",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Arica y Parinacota: fiable (n = 132, gdl = 74, CV 8.82 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/tarapaca",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Tarapacá: fiable (n = 131, gdl = 66, CV 12.04 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/antofagasta",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Antofagasta: fiable (n = 277, gdl = 120, CV 4.87 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/atacama",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Atacama: fiable (n = 174, gdl = 107, CV 8.49 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/coquimbo",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Coquimbo: fiable (n = 234, gdl = 135, CV 6.4 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/valparaiso",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Valparaíso: fiable (n = 661, gdl = 353, CV 2.7 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/metropolitana",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Metropolitana: fiable (n = 1037, gdl = 570, CV 3.86 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/ohiggins",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en O'Higgins: fiable (n = 220, gdl = 136, CV 6.05 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/maule",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Maule: fiable (n = 249, gdl = 143, CV 4.8 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/nuble",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Ñuble: fiable (n = 150, gdl = 101, CV 6.23 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/biobio",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Biobío: fiable (n = 499, gdl = 292, CV 3.02 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/araucania",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en La Araucanía: fiable (n = 205, gdl = 129, CV 4.92 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/los-rios",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Los Ríos: fiable (n = 164, gdl = 100, CV 4.92 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/los-lagos",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Los Lagos: fiable (n = 223, gdl = 136, CV 5.11 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/aysen",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Aysén: fiable (n = 162, gdl = 91, CV 5.94 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/procurador-juridico/magallanes",
+    "publicable": true,
+    "reason": "Mediana del grupo 3 en Magallanes: fiable (n = 156, gdl = 83, CV 3.78 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio); la ESI pública no trae el código de 4 dígitos 3411."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico",
+    "publicable": true,
+    "reason": "Mediana nacional del grupo 1 fiable (n = 1483, CV 3.31 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 1 (Directores, gerentes y administradores); la ESI pública no trae el código de 4 dígitos 1342.",
+      "Comparte cifras de sueldo con 2 cargos del piloto: jefe-de-ventas, jefe-de-bodega.",
+      "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/arica-y-parinacota",
+    "publicable": false,
+    "reason": "Mediana del grupo 1 en Arica y Parinacota: no fiable (n = 27, gdl = 19, CV 33.69 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/tarapaca",
+    "publicable": false,
+    "reason": "Mediana del grupo 1 en Tarapacá: no fiable (n = 42, gdl = 22, CV 17.52 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/antofagasta",
+    "publicable": true,
+    "reason": "Mediana del grupo 1 en Antofagasta: fiable (n = 89, gdl = 51, CV 14.27 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 1 (Directores, gerentes y administradores); la ESI pública no trae el código de 4 dígitos 1342."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/atacama",
+    "publicable": false,
+    "reason": "Mediana del grupo 1 en Atacama: no fiable (n = 42, gdl = 27, CV 36.84 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/coquimbo",
+    "publicable": true,
+    "reason": "Mediana del grupo 1 en Coquimbo: fiable (n = 69, gdl = 46, CV 10.66 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 1 (Directores, gerentes y administradores); la ESI pública no trae el código de 4 dígitos 1342."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/valparaiso",
+    "publicable": true,
+    "reason": "Mediana del grupo 1 en Valparaíso: fiable (n = 199, gdl = 126, CV 10.42 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 1 (Directores, gerentes y administradores); la ESI pública no trae el código de 4 dígitos 1342."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/metropolitana",
+    "publicable": true,
+    "reason": "Mediana del grupo 1 en Metropolitana: fiable (n = 481, gdl = 269, CV 8.03 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 1 (Directores, gerentes y administradores); la ESI pública no trae el código de 4 dígitos 1342."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/ohiggins",
+    "publicable": false,
+    "reason": "Mediana del grupo 1 en O'Higgins: no fiable (n = 59, gdl = 31, CV 20.13 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/maule",
+    "publicable": false,
+    "reason": "Mediana del grupo 1 en Maule: no fiable (n = 56, gdl = 34, CV 14.49 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/nuble",
+    "publicable": false,
+    "reason": "Mediana del grupo 1 en Ñuble: no fiable (n = 22, gdl = 14, CV 25.82 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/biobio",
+    "publicable": true,
+    "reason": "Mediana del grupo 1 en Biobío: fiable (n = 115, gdl = 62, CV 14.92 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 1 (Directores, gerentes y administradores); la ESI pública no trae el código de 4 dígitos 1342."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/araucania",
+    "publicable": false,
+    "reason": "Mediana del grupo 1 en La Araucanía: no fiable (n = 50, gdl = 28, CV 28.26 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/los-rios",
+    "publicable": false,
+    "reason": "Mediana del grupo 1 en Los Ríos: no fiable (n = 37, gdl = 19, CV 11.77 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/los-lagos",
+    "publicable": false,
+    "reason": "Mediana del grupo 1 en Los Lagos: poco fiable (n = 66, gdl = 39, CV 20.19 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/aysen",
+    "publicable": false,
+    "reason": "Mediana del grupo 1 en Aysén: no fiable (n = 46, gdl = 36, CV 12.29 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/jefe-de-servicio-clinico/magallanes",
+    "publicable": true,
+    "reason": "Mediana del grupo 1 en Magallanes: fiable (n = 83, gdl = 48, CV 8.84 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 1 (Directores, gerentes y administradores); la ESI pública no trae el código de 4 dígitos 1342."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico",
+    "publicable": true,
+    "reason": "Mediana nacional del grupo 5 fiable (n = 8448, CV 0.33 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321.",
+      "Comparte cifras de sueldo con 3 cargos del piloto: vendedor, cajero, guardia-de-seguridad.",
+      "Habilidades (SENCE SABE): sin dato hasta tener permiso de reutilización."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/arica-y-parinacota",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Arica y Parinacota: fiable (n = 312, gdl = 109, CV 3.42 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/tarapaca",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Tarapacá: fiable (n = 253, gdl = 76, CV 4.69 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/antofagasta",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Antofagasta: fiable (n = 275, gdl = 110, CV 4.8 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/atacama",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Atacama: fiable (n = 324, gdl = 153, CV 3.22 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/coquimbo",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Coquimbo: fiable (n = 466, gdl = 209, CV 2.69 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/valparaiso",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Valparaíso: fiable (n = 1192, gdl = 461, CV 1.46 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/metropolitana",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Metropolitana: fiable (n = 1725, gdl = 703, CV 2.07 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/ohiggins",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en O'Higgins: fiable (n = 443, gdl = 192, CV 2.46 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/maule",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Maule: fiable (n = 536, gdl = 257, CV 0.55 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/nuble",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Ñuble: fiable (n = 359, gdl = 168, CV 2.39 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/biobio",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Biobío: fiable (n = 896, gdl = 403, CV 1.38 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/araucania",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en La Araucanía: fiable (n = 447, gdl = 200, CV 2.54 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/los-rios",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Los Ríos: fiable (n = 306, gdl = 155, CV 2.46 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/los-lagos",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Los Lagos: fiable (n = 496, gdl = 234, CV 3.03 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/aysen",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Aysén: fiable (n = 213, gdl = 100, CV 4.2 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/asistente-de-cuidado-clinico/magallanes",
+    "publicable": true,
+    "reason": "Mediana del grupo 5 en Magallanes: fiable (n = 205, gdl = 102, CV 3.85 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Sueldo del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados); la ESI pública no trae el código de 4 dígitos 5321."
+    ],
+    "updatedAt": "2026-11-29"
+  },
+  {
     "path": "/sueldos",
     "publicable": true,
     "reason": "Hub con sueldos fiables por gran grupo ocupacional.",
@@ -5949,8 +6789,8 @@
   },
   {
     "path": "/carreras/medicina",
-    "publicable": false,
-    "reason": "1 cargos con sueldo publicable (1 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
+    "publicable": true,
+    "reason": "2 cargos con sueldo publicable (2 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
     "threshold": "Al menos 2 cargos con datos publicables",
     "warnings": [
       "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
@@ -5959,8 +6799,8 @@
   },
   {
     "path": "/carreras/enfermeria",
-    "publicable": false,
-    "reason": "1 cargos con sueldo publicable (1 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
+    "publicable": true,
+    "reason": "2 cargos con sueldo publicable (2 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
     "threshold": "Al menos 2 cargos con datos publicables",
     "warnings": [
       "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
@@ -5979,8 +6819,8 @@
   },
   {
     "path": "/carreras/derecho",
-    "publicable": false,
-    "reason": "1 cargos con sueldo publicable (1 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
+    "publicable": true,
+    "reason": "2 cargos con sueldo publicable (2 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
     "threshold": "Al menos 2 cargos con datos publicables",
     "warnings": [
       "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
@@ -6019,8 +6859,8 @@
   },
   {
     "path": "/carreras/ingenieria-en-computacion-e-informatica",
-    "publicable": false,
-    "reason": "1 cargos con sueldo publicable (1 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
+    "publicable": true,
+    "reason": "3 cargos con sueldo publicable (2 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
     "threshold": "Al menos 2 cargos con datos publicables",
     "warnings": [
       "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
@@ -6029,8 +6869,8 @@
   },
   {
     "path": "/carreras/tecnico-en-enfermeria",
-    "publicable": false,
-    "reason": "1 cargos con sueldo publicable (1 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
+    "publicable": true,
+    "reason": "2 cargos con sueldo publicable (2 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
     "threshold": "Al menos 2 cargos con datos publicables",
     "warnings": [
       "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."

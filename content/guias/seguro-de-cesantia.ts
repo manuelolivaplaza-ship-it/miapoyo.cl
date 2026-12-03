@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "seguro-de-cesantia",
   cluster: "termino-de-contrato",
   pillar: false,
-  status: "revision",
+  status: "publicada",
   title: "Seguro de cesantía: requisitos y cómo cobrarlo",
   h1: "Seguro de cesantía: requisitos y cómo cobrarlo en AFC",
   description:
@@ -21,7 +21,7 @@ const guide: Guide = {
   readingMinutes: 7,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: true,
   sections: [

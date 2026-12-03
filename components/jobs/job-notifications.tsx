@@ -16,6 +16,11 @@ function mark(owner: string, id?: string) {
     if (!current || !current.notifications.some((notice) => !notice.read && (!id || notice.id === id))) return current
     return { ...current, notifications: current.notifications.map((notice) => !id || notice.id === id ? { ...notice, read: true } : notice) }
   })
+  void fetch("/api/app/notificaciones", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(id ? { offerId: id } : { all: true }),
+  }).catch(() => undefined)
 }
 
 function Inbox({ owner, state, sheet }: { owner: string; state: PersonalJobs | null; sheet?: boolean }) {
@@ -29,7 +34,7 @@ function Inbox({ owner, state, sheet }: { owner: string; state: PersonalJobs | n
           </Button>
           <ul className="space-y-2">
             {entries.map((notice) => {
-              const href = "/empleos/mis-ofertas?aviso=" + encodeURIComponent(notice.id) + "#resultados-job"
+              const href = "/app/empleos"
               const link = (
                 <Link href={href} prefetch={false} onClick={() => mark(owner, notice.id)}
                   className="block min-h-12 rounded-xl border p-3 hover:bg-muted/60">
@@ -50,13 +55,22 @@ function Inbox({ owner, state, sheet }: { owner: string; state: PersonalJobs | n
               ? "Mientras MiApoyo esté abierto, te avisaremos cuando detectemos ofertas con " + HIGH_MATCH + " puntos o más y datos suficientes para respaldar el calce."
               : "Guarda tu perfil de búsqueda y activa los avisos en la app."}
           </p>
-          {sheet ? <SheetClose asChild><Link href="/empleos/mis-ofertas" className="mt-1 inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-4">Ir a Mis ofertas</Link></SheetClose>
-            : <Link href="/empleos/mis-ofertas" className="mt-1 inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-4">Ir a Mis ofertas</Link>}
+          {sheet ? <SheetClose asChild><Link href="/app/empleos" className="mt-1 inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-4">Ir a mi radar de empleos</Link></SheetClose>
+            : <Link href="/app/empleos" className="mt-1 inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-4">Ir a mi radar de empleos</Link>}
         </div>
       )}
-      <p className="border-t pt-3 text-xs text-muted-foreground">Correo y notificaciones push · Próximamente</p>
+      <p className="border-t pt-3 text-xs text-muted-foreground">Avisos activos en tu Radar de MiApoyo según tu perfil guardado.</p>
     </div>
   )
+}
+
+interface CloudNotice {
+  offerId: string
+  title: string
+  company: string
+  score: number
+  read: boolean
+  foundAt: string
 }
 
 export function JobBell({ owner }: { owner: string }) {
@@ -67,6 +81,42 @@ export function JobBell({ owner }: { owner: string }) {
     if (!active || !catalog || !catalog.offers.length) return
     updateStoredJobs(owner, (previous) => previous ? discoverJobs(previous, catalog.offers, new Date()) : null)
   }, [owner, active, catalog, state?.profile])
+  useEffect(() => {
+    if (!owner) return
+    let cancelled = false
+    void fetch("/api/app/notificaciones", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { notifications?: CloudNotice[] } | null) => {
+        if (cancelled || !data?.notifications?.length) return
+        const cloud = data.notifications.filter((item) => item.score >= HIGH_MATCH && item.score <= 100)
+        if (!cloud.length) return
+        updateStoredJobs(owner, (previous) => {
+          if (!previous) return previous
+          const existing = new Map(previous.notifications.map((n) => [n.id, n]))
+          const merged = [...previous.notifications]
+          let changed = false
+          for (const item of cloud) {
+            if (existing.has(item.offerId)) continue
+            merged.push({
+              id: item.offerId,
+              title: item.title,
+              company: item.company,
+              score: item.score,
+              foundAt: item.foundAt,
+              read: item.read,
+            })
+            changed = true
+          }
+          if (!changed) return previous
+          merged.sort((a, b) => b.foundAt.localeCompare(a.foundAt))
+          return { ...previous, matchVersion: JOB_MATCH_VERSION, notifications: merged.slice(0, 40) }
+        })
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [owner])
   const unread = state?.matchVersion === JOB_MATCH_VERSION ? state.notifications.filter(({ read }) => !read).length : 0
 
   return (

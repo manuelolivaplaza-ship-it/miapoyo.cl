@@ -1,18 +1,13 @@
-import { Suspense } from "react"
-import { ResumeBuilder } from "@/components/resume/resume-builder"
+import { redirect } from "next/navigation"
 import { buildMetadata } from "@/lib/seo"
 
 export const metadata = buildMetadata({
   title: "Editor de currículum",
-  description: "Edita tu currículum, revisa la vista previa y descarga tu archivo.",
+  description: "Accede al editor de currículum en tu cuenta de MiApoyo.",
   path: "/cv/crear/editor",
   noindex: true,
 })
 
-export default function CvEditorPage() {
-  return (
-    <Suspense fallback={<div role="status" className="container-page py-12 text-sm text-muted-foreground">Cargando el editor…</div>}>
-      <ResumeBuilder />
-    </Suspense>
-  )
+export default function LegacyCvEditorRedirect() {
+  redirect("/app/cv/editor")
 }

@@ -1,10 +1,10 @@
 import "server-only"
 import { ia } from "./config"
 
-// Límite por IP con cubeta de fichas, en memoria del proceso.
-// TODO: en producción (varias instancias o serverless) esto NO es suficiente: cada instancia
-// tiene su propia memoria y se reinicia al desplegar. Hay que mover el contador a un almacén
-// compartido (Redis/Upstash, KV de la plataforma) antes del lanzamiento. Mismo contrato.
+// Control de tasa por cubeta de fichas:
+// - En producción con SUPABASE_SERVICE_ROLE_KEY usa la función atómica
+//   public.consume_miapoyo_rate_limit en Postgres (compartida entre instancias serverless).
+// - En entorno local o ante latencia/indisponibilidad temporal cae a la cubeta en memoria.
 
 export type LimitKind = "analysis" | "message" | "resume" | "jobs" | "jobStatus"
 
@@ -40,6 +40,18 @@ export interface LimitResult {
   message: string
 }
 
+function buildExhaustedResult(capacity: number, label: string, retryAfterSeconds: number): LimitResult {
+  const safeRetry = Math.max(1, Math.ceil(retryAfterSeconds))
+  const minutes = Math.max(1, Math.ceil(safeRetry / 60))
+  const wait = minutes >= 90 ? `${Math.ceil(minutes / 60)} horas` : `${minutes} minutos`
+  return {
+    ok: false,
+    limit: capacity,
+    retryAfterSeconds: safeRetry,
+    message: `Llegaste al límite de ${capacity} ${label}. Puedes volver a intentarlo en unos ${wait}.`,
+  }
+}
+
 export function consume(kind: LimitKind, ip: string): LimitResult {
   const now = Date.now()
   sweep(now)
@@ -56,13 +68,48 @@ export function consume(kind: LimitKind, ip: string): LimitResult {
   }
   buckets.set(key, bucket)
   const retryAfterSeconds = Math.ceil((1 - bucket.tokens) / refillPerMs / 1000)
-  const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60))
-  const wait = minutes >= 90 ? `${Math.ceil(minutes / 60)} horas` : `${minutes} minutos`
-  return {
-    ok: false,
-    limit: capacity,
-    retryAfterSeconds,
-    message: `Llegaste al límite de ${capacity} ${label}. Puedes volver a intentarlo en unos ${wait}.`,
+  return buildExhaustedResult(capacity, label, retryAfterSeconds)
+}
+
+export async function consumePersistent(kind: LimitKind, ip: string): Promise<LimitResult> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  if (!supabaseUrl || !serviceKey) {
+    return consume(kind, ip)
+  }
+
+  const { capacity, windowMs, label } = CONFIG[kind]
+  const key = `${kind}:${ip}`
+
+  try {
+    const res = await fetch(`${supabaseUrl.replace(/\/+$/, "")}/rest/v1/rpc/consume_miapoyo_rate_limit`, {
+      method: "POST",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        p_key: key,
+        p_capacity: capacity,
+        p_window_ms: windowMs,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(2500),
+    })
+
+    if (!res.ok) return consume(kind, ip)
+
+    const payload = (await res.json()) as { ok?: boolean; retry_after_seconds?: number } | null
+    if (!payload || typeof payload.ok !== "boolean") return consume(kind, ip)
+
+    if (payload.ok) {
+      return { ok: true, limit: capacity, retryAfterSeconds: 0, message: "" }
+    }
+
+    return buildExhaustedResult(capacity, label, Number(payload.retry_after_seconds ?? 60))
+  } catch {
+    return consume(kind, ip)
   }
 }
 

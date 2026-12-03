@@ -87,6 +87,8 @@ export function pageTypeFor(pathname: string): PageType {
       return second === "desempleo" ? "desempleo" : "institucional"
     case "guias":
       return "guia"
+    case "app":
+    case "panel":
     case "curriculum":
     case "cv":
     case "crear-curriculum":

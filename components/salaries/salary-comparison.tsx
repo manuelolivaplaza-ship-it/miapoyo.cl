@@ -1,13 +1,26 @@
 "use client"
 
-import { ChevronDownIcon } from "lucide-react"
-import { type ReactNode, useState } from "react"
-import { DataBar } from "@/components/unemployment/data-bar"
-import { formatCLP } from "@/lib/format"
+import { ArrowRightIcon, ChevronDownIcon, UsersIcon } from "lucide-react"
+import Link from "next/link"
+import { type ReactNode, useMemo, useState } from "react"
+import { formatCLP, formatCLPShort, formatNumber } from "@/lib/format"
 import type { SearchRegion } from "@/lib/salary-search"
-import { salaryMetricLabels, SalaryMetricPicker, SalaryRegionFilter, type SalaryGroup, type SalaryMetric, type SalaryStats } from "./explorer-filters"
+import { cn } from "@/lib/utils"
+import {
+  salaryMetricLabels,
+  SalaryMetricPicker,
+  SalaryRegionFilter,
+  type SalaryGroup,
+  type SalaryMetric,
+  type SalaryStats,
+} from "./explorer-filters"
 
-export function SalaryComparison({ groups, regions, totals, noData }: {
+export function SalaryComparison({
+  groups,
+  regions,
+  totals,
+  noData,
+}: {
   groups: SalaryGroup[]
   regions: SearchRegion[]
   totals: Record<string, SalaryStats>
@@ -15,121 +28,292 @@ export function SalaryComparison({ groups, regions, totals, noData }: {
 }) {
   const [region, setRegion] = useState("nacional")
   const [metric, setMetric] = useState<SalaryMetric>("p50")
-  const regionName = regions.find(({ slug }) => slug === region)!.name
+  const [expandedCode, setExpandedCode] = useState<string | null>("2")
+
+  const regionName = regions.find(({ slug }) => slug === region)?.name ?? "Todo Chile"
   const isRegional = region !== "nacional"
   const total = totals[region]
   const nationalTotal = totals.nacional
-  const rows = groups.map(({ code, name, shortName, byRegion }) => ({
-    code,
-    name,
-    shortName,
-    stats: byRegion[region],
-    value: byRegion[region]?.[metric] ?? null,
-    national: byRegion.nacional?.[metric] ?? null,
-  })).sort((a, b) => (b.value ?? -1) - (a.value ?? -1))
-  const max = Math.max(1, ...rows.map(({ value, national }) => Math.max(value ?? 0, national ?? 0)))
-  const chartTitle = `${salaryMetricLabels[metric]} por grupo · ${regionName}`
-  const tableRows = [{ code: "total", name: "Total de personas ocupadas", stats: total }, ...rows]
-  const showValue = (value: number | null | undefined) => value == null ? noData : formatCLP(value)
-  const showRange = (stats: SalaryStats | undefined) =>
-    stats?.p25 != null && stats.p75 != null ? `${formatCLP(stats.p25)} a ${formatCLP(stats.p75)}` : noData
+
+  const rows = useMemo(
+    () =>
+      groups
+        .map((group) => {
+          const stats = group.byRegion[region]
+          const natStats = group.byRegion.nacional
+          return {
+            ...group,
+            stats,
+            value: stats?.[metric] ?? null,
+            national: natStats?.[metric] ?? null,
+          }
+        })
+        .sort((a, b) => (b.value ?? -1) - (a.value ?? -1)),
+    [groups, metric, region],
+  )
+
+  // Eje máximo considerando P90/P75/media para dibujar bigotes y cajas reales
+  const axisMax = useMemo(() => {
+    let highest = 2_500_000
+    for (const r of rows) {
+      const candidates = [r.value ?? 0, r.national ?? 0, r.stats?.p75 ?? 0, r.stats?.p90 ?? 0]
+      for (const c of candidates) {
+        if (c > highest) highest = c
+      }
+    }
+    return Math.ceil((highest * 1.08) / 500_000) * 500_000
+  }, [rows])
+
+  const ticks = useMemo(() => {
+    const step = axisMax > 4_000_000 ? 1_000_000 : 500_000
+    const list: number[] = []
+    for (let t = 0; t <= axisMax; t += step) list.push(t)
+    return list
+  }, [axisMax])
+
+  const pct = (v: number) => `${Math.min(99, Math.max(0, (v / axisMax) * 100))}%`
+  const showValue = (v: number | null | undefined) => (v == null ? noData : formatCLP(v))
 
   return (
-    <div className="rounded-2xl border bg-background sm:rounded-[1.5rem]">
-      <div className="grid items-end gap-4 border-b p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-6">
-        <div className="w-full sm:max-w-64">
-          <SalaryRegionFilter value={region} regions={regions} onChange={setRegion} />
+    <div className="overflow-hidden rounded-2xl border border-black/[0.1] bg-background shadow-[0_20px_48px_-34px_rgb(0_0_0/0.15)]">
+      {/* Controles superiores */}
+      <div className="flex flex-col gap-4 border-b border-black/[0.08] bg-[#FAFAFA] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-6">
+        <div className="w-full sm:max-w-72">
+          <SalaryRegionFilter
+            value={region}
+            regions={regions}
+            onChange={setRegion}
+            totalsByRegion={totals}
+            label="Región a observar"
+          />
         </div>
-        <SalaryMetricPicker metric={metric} onChange={setMetric} />
+
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="hidden items-center gap-3 text-xs text-muted-foreground md:flex" aria-hidden="true">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-6 rounded-full bg-foreground/22" />
+              Mitad central (P25 a P75)
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-3.5 w-1 rounded-full bg-foreground" />
+              {salaryMetricLabels[metric]}
+            </span>
+            {isRegional && (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3.5 border-l-2 border-dashed border-foreground/55" />
+                Referencia Chile
+              </span>
+            )}
+          </div>
+          <SalaryMetricPicker metric={metric} onChange={setMetric} />
+        </div>
       </div>
 
-      <figure className="p-4 sm:p-6 lg:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
-          <figcaption className="text-base font-semibold sm:text-lg" aria-live="polite">{chartTitle}</figcaption>
-          {isRegional && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span className="h-4 border-l border-dashed border-foreground" aria-hidden="true" /> Valor nacional de cada grupo
-            </p>
+      {/* Cinta de referencia general de personas ocupadas */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-3 text-xs sm:px-6 sm:text-sm">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="text-muted-foreground">Total de personas ocupadas en {regionName}:</span>
+          <strong className="font-bold text-foreground tabular-nums">{showValue(total?.[metric])}</strong>
+          {total?.p25 != null && total?.p75 != null && (
+            <span className="text-xs text-muted-foreground tabular-nums">
+              (mitad central de {formatCLPShort(total.p25)} a {formatCLPShort(total.p75)})
+            </span>
           )}
         </div>
-        <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg bg-muted px-3.5 py-3 text-sm sm:px-4">
-          <span className="text-muted-foreground">Total de personas ocupadas</span>
-          <span className="font-semibold tabular-nums">{showValue(total?.[metric])}</span>
-          {isRegional && <span className="text-muted-foreground">Chile {showValue(nationalTotal?.[metric])}</span>}
-        </div>
-        <ol aria-label="Grupos ordenados por sueldo" className="mt-5 grid gap-4 sm:gap-3.5">
-          {rows.map(({ code, shortName, name, value, national }) => (
-            <li key={code} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)_8rem] sm:gap-x-5">
-              <span className="text-sm font-medium" title={name}>{shortName}</span>
-              <span className="text-right text-sm font-medium tabular-nums sm:col-start-3 sm:row-start-1">
-                {showValue(value)}
-                {isRegional && national != null && <span className="block text-xs font-normal text-muted-foreground">Chile {formatCLP(national)}</span>}
+        {isRegional && nationalTotal?.[metric] != null && (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            Nacional Chile: <strong className="font-semibold text-foreground">{formatCLP(nationalTotal[metric]!)}</strong>
+          </span>
+        )}
+      </div>
+
+      {/* Observatorio de distribución (Caja y bigotes P10 - P25 - P50 - P75 - P90) */}
+      <figure className="p-4 sm:p-6">
+        <figcaption className="sr-only" aria-live="polite">
+          Distribución de {salaryMetricLabels[metric].toLowerCase()} y rangos salariales por gran grupo ocupacional en {regionName}
+        </figcaption>
+
+        {/* Eje numérico en escritorio */}
+        <div className="mb-2 hidden grid-cols-[15.5rem_minmax(0,1fr)_8.5rem] gap-5 px-2 text-[0.6875rem] text-muted-foreground lg:grid" aria-hidden="true">
+          <span>Haz clic en un grupo para ver sus cargos</span>
+          <span className="relative h-4">
+            {ticks.map((t) => (
+              <span
+                key={t}
+                className="absolute -translate-x-1/2 whitespace-nowrap tabular-nums"
+                style={{ left: pct(t) }}
+              >
+                {t === 0 ? "$0" : formatCLPShort(t)}
               </span>
-              <DataBar
-                value={value}
-                max={max}
-                reference={isRegional ? national : null}
-                highlighted
-                className="col-span-2 h-4 bg-muted sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:h-5"
-              />
-            </li>
-          ))}
+            ))}
+          </span>
+          <span className="text-right">{salaryMetricLabels[metric]}</span>
+        </div>
+
+        <ol aria-label="Grupos ocupacionales ordenados por sueldo" className="divide-y divide-black/[0.06] border-t border-black/[0.06]">
+          {rows.map((row) => {
+            const isOpen = expandedCode === row.code
+            const p10 = row.stats?.p10 ?? null
+            const p25 = row.stats?.p25 ?? null
+            const p75 = row.stats?.p75 ?? null
+            const p90 = row.stats?.p90 ?? null
+            const hasBox = p25 !== null && p75 !== null && p75 > p25
+            const hasWhisker = p10 !== null && p90 !== null && p90 > p10
+
+            return (
+              <li key={row.code} className="transition-colors hover:bg-[#FAFAFA]/80">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setExpandedCode(isOpen ? null : row.code)}
+                  className="grid w-full items-center gap-x-5 gap-y-2.5 px-2 py-4 text-left lg:grid-cols-[15.5rem_minmax(0,1fr)_8.5rem]"
+                >
+                  {/* Nombre del grupo */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                        <span className="truncate">{row.shortName}</span>
+                        <ChevronDownIcon
+                          className={cn(
+                            "size-3.5 shrink-0 text-muted-foreground transition-transform duration-150",
+                            isOpen && "rotate-180 text-foreground",
+                          )}
+                          aria-hidden="true"
+                        />
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {row.cargoSamples.length > 0
+                          ? `${row.cargoSamples.length} fichas de cargo`
+                          : `Grupo CIUO ${row.code}`}
+                      </p>
+                    </div>
+                    <span className="text-right text-sm font-bold tabular-nums lg:hidden">
+                      {showValue(row.value)}
+                    </span>
+                  </div>
+
+                  {/* Gráfico horizontal de bigotes y rango central */}
+                  <div className="relative h-8 w-full" aria-hidden="true">
+                    {ticks.map((t) => (
+                      <span
+                        key={t}
+                        className="absolute inset-y-0 hidden border-l border-black/[0.05] lg:block"
+                        style={{ left: pct(t) }}
+                      />
+                    ))}
+                    <span className="absolute top-1/2 h-px w-full -translate-y-1/2 bg-black/[0.07]" />
+
+                    {/* Bigote externo P10 - P90 cuando es publicable */}
+                    {hasWhisker && (
+                      <span
+                        className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-foreground/25"
+                        style={{
+                          left: pct(p10!),
+                          width: `calc(${pct(p90!)} - ${pct(p10!)})`,
+                        }}
+                      />
+                    )}
+
+                    {/* Caja de la mitad central P25 - P75 */}
+                    {hasBox ? (
+                      <span
+                        className="absolute top-1/2 h-3.5 -translate-y-1/2 rounded-full bg-foreground/20"
+                        style={{
+                          left: pct(p25!),
+                          width: `calc(${pct(p75!)} - ${pct(p25!)})`,
+                        }}
+                      />
+                    ) : row.value !== null ? (
+                      <span
+                        className="absolute top-1/2 left-0 h-2.5 -translate-y-1/2 rounded-r-full bg-foreground/15"
+                        style={{ width: pct(row.value) }}
+                      />
+                    ) : null}
+
+                    {/* Marca punteada nacional al mirar una región */}
+                    {isRegional && row.national !== null && (
+                      <span
+                        className="absolute top-1/2 h-5 -translate-x-1/2 -translate-y-1/2 border-l-2 border-dashed border-foreground/55"
+                        style={{ left: pct(row.national) }}
+                      />
+                    )}
+
+                    {/* Marcador principal (Mediana o Promedio) */}
+                    {row.value !== null && (
+                      <span
+                        className="absolute top-1/2 h-6 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground shadow-2xs"
+                        style={{ left: pct(row.value) }}
+                      />
+                    )}
+                  </div>
+
+                  {/* Cifra derecha */}
+                  <div className="hidden text-right tabular-nums lg:block">
+                    <p className="text-base font-bold tracking-tight text-foreground">
+                      {showValue(row.value)}
+                    </p>
+                    {hasBox && (
+                      <p className="text-[0.6875rem] text-muted-foreground">
+                        {formatCLPShort(p25!)} a {formatCLPShort(p75!)}
+                      </p>
+                    )}
+                  </div>
+                </button>
+
+                {/* Panel desplegable con percentiles completos + cargos reales del grupo */}
+                {isOpen && (
+                  <div className="mb-3 rounded-xl border border-black/[0.08] bg-[#FAFAFA] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] pb-3 text-xs">
+                      <p className="font-semibold text-foreground">{row.name}</p>
+                      {row.employedCount !== null && region === "nacional" && (
+                        <span className="inline-flex items-center gap-1.5 text-muted-foreground tabular-nums">
+                          <UsersIcon className="size-3.5" aria-hidden="true" />
+                          {formatNumber(Math.round(row.employedCount))} personas ocupadas en Chile (INE ENE)
+                        </span>
+                      )}
+                    </div>
+
+                    <dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-5">
+                      {(
+                        [
+                          ["P10 (piso)", row.stats?.p10],
+                          ["P25", row.stats?.p25],
+                          ["Mediana (P50)", row.stats?.p50],
+                          ["P75", row.stats?.p75],
+                          ["P90 (tramo alto)", row.stats?.p90],
+                        ] as const
+                      ).map(([lbl, val]) => (
+                        <div key={lbl} className="rounded-lg border border-black/[0.06] bg-background p-2.5">
+                          <dt className="text-[0.6875rem] text-muted-foreground">{lbl}</dt>
+                          <dd className="mt-0.5 font-semibold text-foreground tabular-nums">
+                            {val != null ? formatCLP(val) : "Sin muestra"}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+
+                    {row.cargoSamples.length > 0 && (
+                      <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+                        <span className="mr-1 text-xs text-muted-foreground">Cargos de este grupo:</span>
+                        {row.cargoSamples.map((c) => (
+                          <Link
+                            key={c.slug}
+                            href={`/sueldos/${c.slug}`}
+                            className="inline-flex min-h-7.5 items-center gap-1 rounded-lg border border-black/[0.08] bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+                          >
+                            {c.name}
+                            <ArrowRightIcon className="size-3" aria-hidden="true" />
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </li>
+            )
+          })}
         </ol>
       </figure>
-
-      <details className="group border-t">
-        <summary className="flex min-h-13 list-none items-center justify-between gap-3 rounded-b-2xl px-4 py-3 font-medium transition-colors hover:bg-muted/65 sm:px-6 [&::-webkit-details-marker]:hidden">
-          Ver mediana, promedio y rango típico
-          <ChevronDownIcon aria-hidden="true" className="size-4 shrink-0 motion-safe:transition-transform group-open:rotate-180" />
-        </summary>
-        <div className="px-4 pb-5 sm:px-6">
-          <p className="mb-3 text-sm text-muted-foreground">El rango típico abarca a la mitad central de las personas ocupadas, entre los percentiles 25 y 75.</p>
-          <ul aria-label={`Detalle de sueldos en ${regionName}`} className="divide-y rounded-lg border sm:hidden">
-            {tableRows.map(({ code, name, stats }) => (
-              <li key={code} className="p-3">
-                <h3 className="text-sm font-semibold">{name}</h3>
-                <dl className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2.5 text-sm tabular-nums">
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Mediana</dt>
-                    <dd className="mt-0.5">{showValue(stats?.p50)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Promedio</dt>
-                    <dd className="mt-0.5">{showValue(stats?.media)}</dd>
-                  </div>
-                  <div className="col-span-2">
-                    <dt className="text-xs text-muted-foreground">Rango típico</dt>
-                    <dd className="mt-0.5">{showRange(stats)}</dd>
-                  </div>
-                </dl>
-              </li>
-            ))}
-          </ul>
-          <div tabIndex={0} role="region" aria-label={`Tabla de sueldos en ${regionName}`} className="hidden overflow-x-auto rounded-lg border sm:block">
-            <table className="w-full min-w-[39rem] text-sm">
-              <caption className="sr-only">Sueldo líquido mensual por grupo ocupacional en {regionName}</caption>
-              <thead className="border-b bg-muted">
-                <tr>
-                  <th scope="col" className="p-3 text-left font-medium">Grupo ocupacional</th>
-                  <th scope="col" className="p-3 text-right font-medium">Mediana</th>
-                  <th scope="col" className="p-3 text-right font-medium">Promedio</th>
-                  <th scope="col" className="p-3 text-right font-medium">Rango típico</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y tabular-nums">
-                {tableRows.map(({ code, name, stats }) => (
-                  <tr key={code}>
-                    <th scope="row" className="p-3 text-left font-normal">{name}</th>
-                    <td className="p-3 text-right">{showValue(stats?.p50)}</td>
-                    <td className="p-3 text-right">{showValue(stats?.media)}</td>
-                    <td className="p-3 text-right">{showRange(stats)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </details>
     </div>
   )
 }

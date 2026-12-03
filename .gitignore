@@ -45,3 +45,6 @@ next-env.d.ts
 
 # Descargas oficiales sin procesar (se regeneran con npm run data:download)
 /data/raw/
+
+.vercel
+.env*

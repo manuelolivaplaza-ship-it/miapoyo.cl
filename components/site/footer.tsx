@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { programbiUrl } from "@/lib/programbi"
+import { siteConfig } from "@/lib/site"
 import { Logo } from "./logo"
 
 const groups = [
@@ -7,19 +7,17 @@ const groups = [
     title: "Buscar trabajo",
     links: [
       { href: "/empleos", label: "Empleos" },
-      { href: "/empleos/mis-ofertas", label: "Mis ofertas" },
       { href: "/alertas", label: "Alertas de empleo" },
-      { href: "/curriculum", label: "Análisis de CV" },
-      { href: "/cv/crear", label: "Crear currículum" },
-      { href: "/asistente", label: "Asistente IA" },
-      { href: "/guias", label: "Guías" },
+      { href: "/curriculum", label: "Creador y análisis de CV" },
+      { href: "/asistente", label: "Asistente laboral" },
+      { href: "/guias", label: "Guías laborales" },
     ],
   },
   {
     title: "Datos del mercado",
     links: [
       { href: "/sueldos", label: "Sueldos por cargo" },
-      { href: "/carreras", label: "Carreras" },
+      { href: "/carreras", label: "Carreras y salidas" },
       { href: "/datos/desempleo", label: "Desempleo en Chile" },
       { href: "/indice", label: "Índice MiApoyo" },
     ],
@@ -29,7 +27,7 @@ const groups = [
     links: [
       { href: "/metodologia", label: "Metodología" },
       { href: "/fuentes", label: "Fuentes y licencias" },
-      { href: "/datos/descargas", label: "Descargar datos" },
+      { href: "/datos/descargas", label: "Descargar datos CSV" },
       { href: "/quienes-somos", label: "Quiénes somos" },
       { href: "/prensa", label: "Prensa" },
       { href: "/politica-editorial", label: "Política editorial" },
@@ -38,16 +36,15 @@ const groups = [
   {
     title: "Tu cuenta",
     links: [
-      { href: "/registro", label: "Crear cuenta" },
-      { href: "/ingresar", label: "Ingresar" },
-      { href: "/panel", label: "Panel" },
+      { href: "/registro", label: "Crear cuenta gratis" },
+      { href: "/ingresar", label: "Iniciar sesión" },
     ],
   },
 ]
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t">
+    <footer data-site-chrome className="mt-auto border-t">
       <div className="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="max-w-xs">
           <Logo />
@@ -57,9 +54,9 @@ export function SiteFooter() {
           <p className="mt-6 text-sm">
             Una iniciativa de{" "}
             <a
-              href={programbiUrl("footer")}
+              href={siteConfig.programbi.url}
               target="_blank"
-              rel="noopener"
+              rel="noopener nofollow"
               data-track="click_programbi"
               data-section="footer"
               className="font-medium underline underline-offset-4 hover:no-underline"

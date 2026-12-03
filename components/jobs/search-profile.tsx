@@ -13,7 +13,7 @@ import { listUnique } from "@/lib/jobs/catalog-normalize"
 import { projectResume, shareOpenResume } from "@/lib/jobs/cv-bridge"
 import { scheduleLabels } from "@/lib/jobs/types"
 import type { Resume } from "@/lib/resume/model"
-import { loadSavedCv } from "@/lib/resume/storage"
+import { loadSavedCv, storedToResume } from "@/lib/resume/storage"
 
 type Draft = Omit<SearchProfile, "roles" | "skills" | "minSalary" | "years"> & {
   roles: string; skills: string; minSalary: string; years: string
@@ -94,7 +94,8 @@ export function JobProfileForm(props: {
     setBusy(true)
     setError("")
     try {
-      const resume = await loadSavedCv(props.owner, password)
+      const stored = await loadSavedCv(props.owner, password)
+      const resume = stored ? storedToResume(stored) : null
       if (!resume) { setError("Este navegador no tiene un CV guardado para esta cuenta."); return }
       shareOpenResume(resume)
       fillFromCv(resume)

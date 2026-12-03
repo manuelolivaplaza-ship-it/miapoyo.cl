@@ -13,10 +13,18 @@ export const sectionLabels = {
 } satisfies Record<string, Record<Section, string>>
 
 export const templates = {
+  onyx: { label: "Onyx", detail: "Reactive Resume · una columna", font: "Arial", name: 25, size: 10.5, margin: 42, gap: 13, rule: false },
+  bronzor: { label: "Bronzor", detail: "Reactive Resume · encabezado centrado", font: "Georgia", name: 24, size: 10.5, margin: 42, gap: 12, rule: true },
   clasica: { label: "Clásica", detail: "Serif y divisores", font: "Georgia", name: 27, size: 11, margin: 48, gap: 12, rule: true },
   moderna: { label: "Moderna", detail: "Sans serif y más aire", font: "Arial", name: 30, size: 11, margin: 52, gap: 15, rule: false },
   compacta: { label: "Compacta", detail: "Más contenido por página", font: "Arial", name: 23, size: 10, margin: 40, gap: 8, rule: true },
 } as const
+
+export const defaultResumeTemplate = "onyx"
+
+export function isReactiveTemplate(template: keyof typeof templates): template is "onyx" | "bronzor" {
+  return template === "onyx" || template === "bronzor"
+}
 
 const short = z.string().max(180)
 const prose = z.string().max(1800)
@@ -33,7 +41,7 @@ export const contentSchema = z.object({
 })
 
 export const resumeSchema = contentSchema.extend({
-  template: z.enum(["clasica", "moderna", "compacta"]),
+  template: z.enum(Object.keys(templates) as [keyof typeof templates, ...(keyof typeof templates)[]]),
   language: z.enum(["es", "en"]),
   order: z.array(z.enum(sections)).length(sections.length).refine((order) => new Set(order).size === sections.length),
 })
@@ -47,7 +55,7 @@ export const blankBasics: Basics = { name: "", role: "", email: "", phone: "", l
 export const blankEntry: Entry = { title: "", organization: "", from: "", to: "", description: "" }
 
 export function blankResume(): Resume {
-  return { basics: { ...blankBasics }, profile: "", experience: [], education: [], skills: [], courses: [], languages: [], template: "clasica", language: "es", order: [...sections] }
+  return { basics: { ...blankBasics }, profile: "", experience: [], education: [], skills: [], courses: [], languages: [], template: defaultResumeTemplate, language: "es", order: [...sections] }
 }
 
 export const guideSchema = z.object({

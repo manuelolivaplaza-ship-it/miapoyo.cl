@@ -1,18 +1,63 @@
 import { NextResponse, type NextRequest } from "next/server"
 import removed from "@/data/config/removed-urls.json"
 
-// 410 Gone para URLs retiradas a propósito (data/config/removed-urls.json: lista de rutas exactas).
-// Next no tiene convención de página 410; el proxy responde con un HTML corto con enlaces útiles.
 const REMOVED = new Set(removed as string[])
+
+const LEGACY_APP_REDIRECTS: Record<string, string> = {
+  "/panel": "/app",
+  "/empleos/mis-ofertas": "/app/empleos",
+  "/empleos/avisos": "/app/empleos",
+  "/cv/crear/editor": "/app/cv/editor",
+}
+
+function hasSessionCookie(request: NextRequest) {
+  const supabaseConfigured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+      (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()),
+  )
+  const cookies = request.cookies.getAll()
+  if (!supabaseConfigured) {
+    if (process.env.NODE_ENV === "development") {
+      return cookies.some((c) => c.name === "miapoyo-dev-session")
+    }
+    return false
+  }
+  return cookies.some(
+    (c) =>
+      c.name === "miapoyo-session" ||
+      c.name.startsWith("miapoyo-session.") ||
+      c.name.startsWith("miapoyo-session-") ||
+      (c.name.startsWith("sb-") && c.name.includes("auth-token")),
+  )
+}
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
-  if (pathname === "/asistente" && request.nextUrl.searchParams.has("chat")) {
-    const res = NextResponse.next()
+
+  const legacyTarget = LEGACY_APP_REDIRECTS[pathname]
+  if (legacyTarget) {
+    const dest = new URL(legacyTarget, request.url)
+    if (search && !dest.search) dest.search = search
+    const res = NextResponse.redirect(dest, 307)
     res.headers.set("X-Robots-Tag", "noindex, nofollow")
     return res
   }
-  // Listados filtrados de /empleos (P6): noindex, follow; el canonical de la página apunta al hub.
+
+  if (pathname === "/app" || pathname.startsWith("/app/")) {
+    if (!hasSessionCookie(request)) {
+      const loginUrl = new URL("/ingresar", request.url)
+      loginUrl.searchParams.set("seguir", `${pathname}${search}`)
+      const res = NextResponse.redirect(loginUrl, 307)
+      res.headers.set("Cache-Control", "private, no-store")
+      res.headers.set("X-Robots-Tag", "noindex, nofollow")
+      return res
+    }
+    const res = NextResponse.next()
+    res.headers.set("X-Robots-Tag", "noindex, nofollow")
+    res.headers.set("Cache-Control", "private, no-store")
+    return res
+  }
+
   if (pathname === "/empleos" && search) {
     const res = NextResponse.next()
     res.headers.set("X-Robots-Tag", "noindex, follow")
@@ -26,7 +71,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Solo rutas de página: excluye internos de Next y archivos estáticos.
-  // Ojo: el punto va escapado dos veces («\\.») porque es un string de JS.
   matcher: ["/((?!_next/|api/|.*\\.[a-zA-Z0-9]+$).*)"],
 }

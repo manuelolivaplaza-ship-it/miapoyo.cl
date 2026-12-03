@@ -7,6 +7,8 @@ export const siteConfig = {
   description:
     "Busca empleo en Chile, revisa sueldos por cargo y región, analiza tu CV contra el cargo que buscas y recibe alertas de ofertas. Gratis.",
   locale: "es_CL",
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null,
+  legalEntity: process.env.NEXT_PUBLIC_LEGAL_ENTITY?.trim() || null,
   programbi: {
     name: "ProgramBI",
     url: "https://programbi.com",

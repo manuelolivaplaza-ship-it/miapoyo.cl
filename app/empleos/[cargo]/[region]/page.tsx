@@ -79,7 +79,7 @@ async function RegionalOffers({ params }: Props) {
         )}
         <div className="flex flex-wrap gap-4">
           <Link href={route} className="inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-4">Ver sueldo de referencia del cargo</Link>
-          <Link href="/empleos/mis-ofertas" className="inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-4">Buscar con mi perfil</Link>
+          <Link href="/alertas" className="inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-4">Activar alertas para este cargo</Link>
         </div>
       </div>
     </>

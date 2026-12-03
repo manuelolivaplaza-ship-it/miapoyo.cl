@@ -65,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <SiteHeader />
           </SiteChrome>
         </Suspense>
-        <main id="contenido" className="flex flex-1 flex-col pt-[4.5rem] has-[[data-assistant-workspace]]:pt-0 has-[[data-auth-page]]:pt-0">
+        <main id="contenido" className="flex flex-1 flex-col pt-[4.5rem] has-[[data-assistant-workspace]]:pt-0 has-[[data-auth-page]]:pt-0 has-[[data-app-workspace]]:pt-0 has-[[data-fullbleed-hero]]:pt-0">
           {children}
         </main>
         <Suspense>

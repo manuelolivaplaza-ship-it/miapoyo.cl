@@ -9,9 +9,8 @@ import { mainNav } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 const secondary = [
-  { href: "/empleos/mis-ofertas", label: "Mis ofertas" },
-  { href: "/alertas", label: "Alertas de empleo" },
-  { href: "/guias", label: "Guías" },
+  { href: "/guias", label: "Guías laborales" },
+  { href: "/metodologia", label: "Metodología y fuentes" },
 ]
 
 interface MobileNavSheetProps {
@@ -57,7 +56,7 @@ export default function MobileNavSheet({ open, onOpenChange, onCloseAutoFocus }:
           {profile ? (
             <SheetClose asChild>
               <Button asChild size="lg" className="col-span-2 rounded-full">
-                <Link href="/panel">Mi panel</Link>
+                <Link href="/app">Ir a mi app</Link>
               </Button>
             </SheetClose>
           ) : (

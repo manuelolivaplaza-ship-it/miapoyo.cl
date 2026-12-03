@@ -1,8 +1,8 @@
 "use client"
 
-import { ArrowLeftIcon, ArrowRightIcon, FileUpIcon, SparklesIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, FileUpIcon } from "lucide-react"
 import Link from "next/link"
-import { useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -10,7 +10,9 @@ import { Label } from "@/components/ui/label"
 import { Progress } from "@/components/ui/progress"
 import { Textarea } from "@/components/ui/textarea"
 import ia from "@/data/config/ia.json"
+import { useProfile } from "@/lib/alerts/use-local"
 import { blankGuide, guideQuestions, resumeSchema, sections, type Resume } from "@/lib/resume/model"
+import { hasProfileCvContent, profileToGuide } from "@/lib/resume/profile-bridge"
 import { resumeFromGuide } from "@/lib/resume/source"
 import { BasicsFields } from "./resume-fields"
 
@@ -20,7 +22,7 @@ export function AiConsent({ checked, onChange }: { checked: boolean; onChange: (
     <div className="flex items-start gap-2">
       <Checkbox id={id} checked={checked} onCheckedChange={(value) => onChange(value === true)} className="mt-0.5" />
       <Label htmlFor={id} className="block text-xs leading-relaxed text-muted-foreground">
-        Autorizo enviar texto a Anthropic para esta función. Evita incluir RUT o datos de otras personas.{" "}
+        Autorizo procesar este texto con nuestro servicio externo de inteligencia artificial. Evita incluir RUT o datos de terceros.{" "}
         <Link href="/privacidad" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Privacidad</Link>
       </Label>
     </div>
@@ -29,7 +31,15 @@ export function AiConsent({ checked, onChange }: { checked: boolean; onChange: (
 
 export function ResumeStart({ method, onReady, backHref }: { method: "ia" | "importar"; onReady: (resume: Resume, notice?: string) => void; backHref?: string }) {
   const id = useId()
+  const { profile } = useProfile()
+  const prefilled = useRef(false)
   const [guide, setGuide] = useState(blankGuide)
+
+  useEffect(() => {
+    if (prefilled.current || !profile || !hasProfileCvContent(profile)) return
+    prefilled.current = true
+    setGuide(profileToGuide(profile))
+  }, [profile])
   const [step, setStep] = useState(0)
   const [file, setFile] = useState<File | null>(null)
   const [consent, setConsent] = useState(false)
@@ -128,9 +138,9 @@ export function ResumeStart({ method, onReady, backHref }: { method: "ia" | "imp
                   Organizar sin IA
                 </Button>
               )}
-              <Button type="submit" className="h-11 rounded-full px-5" disabled={busy || (!isImport && last && !consent)}>
-                {busy ? "Organizando…" : isImport ? "Importar CV" : last ? "Generar con IA" : "Siguiente"}
-                {last ? <SparklesIcon aria-hidden="true" /> : <ArrowRightIcon aria-hidden="true" />}
+              <Button type="submit" className="h-11 rounded-lg px-5" disabled={busy || (!isImport && last && !consent)}>
+                {busy ? "Organizando…" : isImport ? "Importar CV" : last ? "Generar borrador" : "Siguiente"}
+                {last ? <CheckIcon aria-hidden="true" /> : <ArrowRightIcon aria-hidden="true" />}
               </Button>
             </div>
           </div>

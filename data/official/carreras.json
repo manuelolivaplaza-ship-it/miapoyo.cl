@@ -3,7 +3,8 @@
     "slug": "medicina",
     "name": "Medicina",
     "cargoSlugs": [
-      "medico"
+      "medico",
+      "jefe-de-servicio-clinico"
     ],
     "indicators": [],
     "programbiSlug": "medicina"
@@ -12,7 +13,8 @@
     "slug": "enfermeria",
     "name": "Enfermería",
     "cargoSlugs": [
-      "enfermero"
+      "enfermero",
+      "jefe-de-servicio-clinico"
     ],
     "indicators": [],
     "programbiSlug": "enfermeria"
@@ -31,7 +33,8 @@
     "slug": "derecho",
     "name": "Derecho",
     "cargoSlugs": [
-      "abogado"
+      "abogado",
+      "procurador-juridico"
     ],
     "indicators": [],
     "programbiSlug": "derecho"
@@ -76,7 +79,9 @@
     "slug": "ingenieria-en-computacion-e-informatica",
     "name": "Ingeniería en computación e informática",
     "cargoSlugs": [
-      "analista-de-datos"
+      "desarrollador-de-software",
+      "analista-de-datos",
+      "soporte-informatico"
     ],
     "indicators": [],
     "programbiSlug": "ingenieria-en-computacion-e-informatica"
@@ -85,7 +90,8 @@
     "slug": "tecnico-en-enfermeria",
     "name": "Técnico en enfermería",
     "cargoSlugs": [
-      "tecnico-en-enfermeria"
+      "tecnico-en-enfermeria",
+      "asistente-de-cuidado-clinico"
     ],
     "indicators": [],
     "programbiSlug": null

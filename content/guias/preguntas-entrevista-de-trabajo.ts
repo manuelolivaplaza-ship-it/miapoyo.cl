@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "preguntas-entrevista-de-trabajo",
   cluster: "entrevista",
   pillar: false,
-  status: "revision",
+  status: "publicada",
   title: "Preguntas de entrevista de trabajo y respuestas",
   h1: "Preguntas de entrevista de trabajo: las más comunes y cómo responderlas",
   description:
@@ -21,7 +21,7 @@ const guide: Guide = {
   readingMinutes: 7,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: false,
   sections: [

@@ -1,17 +1,24 @@
 "use client"
 
-import { ArrowLeftIcon, ArrowUpIcon, BookmarkCheckIcon, BookmarkIcon, CircleHelpIcon, HistoryIcon, MessagesSquareIcon, SquarePenIcon, XIcon } from "lucide-react"
+import {
+  ArrowLeftIcon, ArrowUpIcon, BookmarkCheckIcon, BookmarkIcon, BriefcaseBusinessIcon,
+  CircleHelpIcon, HistoryIcon, MessagesSquareIcon, SquarePenIcon, XIcon,
+} from "lucide-react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { useSearchParams } from "next/navigation"
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import iaConfig from "@/data/config/ia.json"
+import { completedLevelsCount } from "@/lib/account/levels"
 import { accountRequest } from "@/lib/account/session"
+import type { LocalProfile } from "@/lib/alerts/types"
 import { useProfile } from "@/lib/alerts/use-local"
 import { track } from "@/lib/analytics"
 import { SAVED_MESSAGE_LIMIT, type ChatMessage, type SavedChat } from "@/lib/assistant/history"
+import { usePlatformStore } from "@/lib/platform/client-store"
 import { cn } from "@/lib/utils"
 import { AssistantSidebar } from "./assistant-sidebar"
 import { ChatHistory } from "./chat-history"
@@ -25,12 +32,30 @@ interface InterviewCargo {
   name: string
 }
 
+type ReasoningLevel = "low" | "medium"
 type SavedVersion = { id: string; revision: number; count: number }
-type ChatProps = { cargos: InterviewCargo[]; children: ReactNode }
+type ChatProps = { cargos: InterviewCargo[]; children: ReactNode; embeddedInApp?: boolean }
 
 const UNAVAILABLE = "El asistente no puede responder en este momento. Tu borrador sigue aquí."
 const { chatMessageMaxChars, chatMaxTurns } = iaConfig.limits
 const historyUrl = "/api/chat/history"
+
+function normalizeCargoKey(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+}
+
+function findCargo(cargos: InterviewCargo[], query: string | null | undefined): InterviewCargo | null {
+  if (!query?.trim()) return null
+  const trimmed = query.trim()
+  const exact = cargos.find((c) => c.slug === trimmed)
+  if (exact) return exact
+  const normalized = normalizeCargoKey(trimmed)
+  return cargos.find((c) => normalizeCargoKey(c.slug) === normalized || normalizeCargoKey(c.name) === normalized) ?? null
+}
 
 export function Chat(props: ChatProps) {
   const { profile } = useProfile()
@@ -38,12 +63,27 @@ export function Chat(props: ChatProps) {
   const [session, setSession] = useState({ owner, key: 0 })
   // Mantiene el borrador al ingresar y descarta el chat al cambiar de una cuenta a otra.
   if (owner !== session.owner) setSession({ owner, key: session.key + Number(session.owner !== null) })
-  return <ChatWorkspace key={session.key} {...props} owner={owner} />
+  return <ChatWorkspace key={session.key} {...props} owner={owner} profile={profile} />
 }
 
-function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string | null }) {
+function ChatWorkspace({
+  cargos,
+  children,
+  embeddedInApp = false,
+  owner,
+  profile,
+}: ChatProps & { owner: string | null; profile: LocalProfile | null }) {
+  const profileCargo = profile?.cargo
   const id = useId()
+  const searchParams = useSearchParams()
+  const { applications } = usePlatformStore()
   const signedIn = owner !== null
+
+  const modoParam = searchParams.get("modo")
+  const cargoParam = searchParams.get("cargo")
+  const offerParam = searchParams.get("oferta")?.trim() || null
+  const chatParam = searchParams.get("chat")
+
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState("")
   const [busy, setBusy] = useState(false)
@@ -53,8 +93,10 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
   const [saved, setSaved] = useState<SavedVersion | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [interviewCargo, setInterviewCargo] = useState<InterviewCargo | null>(null)
-  const [picking, setPicking] = useState(false)
-  const [selectedCargo, setSelectedCargo] = useState("")
+  const [pickingOverride, setPickingOverride] = useState<boolean | null>(null)
+  const [cargoOverride, setCargoOverride] = useState<string | null>(null)
+  const [reasoning, setReasoning] = useState<ReasoningLevel>("low")
+  const [dismissedOfferId, setDismissedOfferId] = useState<string | null>(null)
   const workspaceRef = useRef<HTMLElement>(null)
   const helpRef = useRef<HTMLDialogElement>(null)
   const historyRef = useRef<HTMLDialogElement>(null)
@@ -68,6 +110,15 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
   const newChatId = useRef<string | null>(null)
   const sentCount = useRef(0)
 
+  const activeOfferSnapshot =
+    offerParam && dismissedOfferId !== offerParam ? (applications[offerParam]?.snapshot ?? null) : null
+  const preferredCargo =
+    findCargo(cargos, cargoParam) ??
+    findCargo(cargos, activeOfferSnapshot?.cargoSlug) ??
+    findCargo(cargos, profileCargo)
+  const picking = pickingOverride ?? (modoParam === "entrevista" && messages.length === 0 && !interviewCargo)
+  const selectedCargo = cargoOverride ?? preferredCargo?.slug ?? ""
+
   useEffect(() => {
     const viewport = window.visualViewport
     const workspace = workspaceRef.current
@@ -75,7 +126,8 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
       if (!viewport || !workspace) return
       const height = Math.floor(viewport.height)
       if (viewport.scale === 1 && height < window.innerHeight - 1) {
-        workspace.style.setProperty("--assistant-height", `${height}px`)
+        const adjusted = embeddedInApp && window.innerWidth < 1024 ? Math.max(320, height - 64) : height
+        workspace.style.setProperty("--assistant-height", `${adjusted}px`)
       } else {
         workspace.style.removeProperty("--assistant-height")
       }
@@ -87,7 +139,7 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
       viewport?.removeEventListener("resize", fitKeyboard)
       requestRef.current?.abort()
     }
-  }, [])
+  }, [embeddedInApp])
 
   useEffect(() => {
     const conversation = conversationRef.current
@@ -98,33 +150,33 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
     if (picking) selectRef.current?.focus({ preventScroll: true })
   }, [picking])
 
-  const showSavedChat = useCallback((chat: SavedChat) => {
+  function showSavedChat(chat: SavedChat) {
     setMessages(chat.messages)
     setSaved(chat.revision === null ? null : { id: chat.id, revision: chat.revision, count: chat.messages.length })
     setInterviewCargo(cargos.find(({ slug }) => slug === chat.cargo) ?? null)
-    setPicking(false)
-    setSelectedCargo("")
+    setPickingOverride(false)
+    setCargoOverride(null)
     setError(null)
     setSaveError(null)
     setInput("")
     followBottom.current = true
     newChatId.current = null
-  }, [cargos])
+  }
+
+  const onLoadedChat = useEffectEvent(showSavedChat)
 
   useEffect(() => {
-    if (!signedIn) return
-    const storedId = new URL(window.location.href).searchParams.get("chat")
-    if (!storedId) return
+    if (!signedIn || !chatParam) return
     const controller = new AbortController()
-    accountRequest<SavedChat>(`${historyUrl}?id=${encodeURIComponent(storedId)}`, {
+    accountRequest<SavedChat>(`${historyUrl}?id=${encodeURIComponent(chatParam)}`, {
       signal: controller.signal, headers: { "X-Miapoyo-Account": owner },
     })
       .then((chat) => {
-        if (!controller.signal.aborted && !requestRef.current) showSavedChat(chat)
+        if (!controller.signal.aborted && !requestRef.current) onLoadedChat(chat)
       })
       .catch((error: Error) => { if (!controller.signal.aborted) setError(error.message) })
     return () => controller.abort()
-  }, [showSavedChat, owner, signedIn])
+  }, [owner, signedIn, chatParam])
 
   async function persist(
     thread: ChatMessage[], cargo: InterviewCargo | null, version: SavedVersion | null, controller: AbortController,
@@ -226,7 +278,7 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
     setMessages([...history, { id: answerId, role: "assistant", content: "" }])
     if (opts.interview) {
       setInterviewCargo(opts.interview)
-      setPicking(false)
+      setPickingOverride(false)
     } else {
       setInput("")
     }
@@ -244,13 +296,20 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
       setMessages(messages)
       if (opts.interview) {
         setInterviewCargo(interviewCargo)
-        setPicking(true)
+        setPickingOverride(true)
       } else {
         setInput((draft) => draft || content)
       }
     }
 
     try {
+      const offerContext = activeOfferSnapshot
+        ? {
+            title: activeOfferSnapshot.title,
+            company: activeOfferSnapshot.company,
+            skills: activeOfferSnapshot.skills.slice(0, 16),
+          }
+        : undefined
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Miapoyo-Account": owner },
@@ -259,6 +318,8 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
           messages: context.map(({ role, content }) => ({ role, content })),
           mode: cargo ? "interview" : "chat",
           cargo: cargo?.slug,
+          reasoning,
+          ...(offerContext ? { offerContext } : {}),
         }),
       })
 
@@ -324,68 +385,143 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
     setMessages([])
     setInput("")
     setInterviewCargo(null)
-    setSelectedCargo("")
-    setPicking(false)
+    setCargoOverride(null)
+    setPickingOverride(false)
     setError(null)
     setBusy(false)
     setSaved(null)
     setSaveError(null)
+    setDismissedOfferId(offerParam)
     const url = new URL(window.location.href)
-    if (url.searchParams.has("chat")) {
-      url.searchParams.delete("chat")
-      window.history.replaceState(null, "", url)
+    let changed = false
+    for (const key of ["chat", "modo", "cargo", "oferta"]) {
+      if (url.searchParams.has(key)) {
+        url.searchParams.delete(key)
+        changed = true
+      }
     }
+    if (changed) window.history.replaceState(null, "", url)
     inputRef.current?.focus({ preventScroll: true })
   }
 
   function startInterview() {
     const cargo = cargos.find(({ slug }) => slug === selectedCargo)
     if (!cargo) return
-    void send(`Quiero practicar una entrevista de trabajo para el cargo de ${cargo.name}. Hazme la primera pregunta.`, {
+    const company = activeOfferSnapshot?.company?.trim()
+    const prompt = company
+      ? `Quiero practicar una entrevista de trabajo para el cargo de ${cargo.name} en ${company}. Hazme la primera pregunta.`
+      : `Quiero practicar una entrevista de trabajo para el cargo de ${cargo.name}. Hazme la primera pregunta.`
+    const display = company
+      ? `Practicar entrevista para ${cargo.name} (${company})`
+      : `Practicar entrevista para ${cargo.name}`
+    void send(prompt, {
       interview: cargo,
-      display: `Practicar entrevista para ${cargo.name}`,
+      display,
     })
   }
 
   return (
     <section
       ref={workspaceRef}
-      data-assistant-workspace=""
+      data-assistant-workspace={embeddedInApp ? undefined : ""}
       aria-label="Chat de orientación laboral"
-      className="grid h-[var(--assistant-height,100dvh)] w-full overflow-hidden bg-background lg:grid-cols-[auto_minmax(0,1fr)]"
+      className={cn(
+        "grid w-full overflow-hidden bg-background",
+        embeddedInApp
+          ? "h-[var(--assistant-height,calc(100dvh-6.5rem))] min-h-[calc(100dvh-6.5rem)] grid-cols-1 lg:h-full lg:min-h-0 lg:flex-1"
+          : "h-[var(--assistant-height,100dvh)] lg:grid-cols-[auto_minmax(0,1fr)]",
+      )}
     >
-      <AssistantSidebar
-        signedIn={signedIn}
-        onNewConversation={reset}
-        onHelp={() => helpRef.current?.showModal()}
-        onHistory={openHistory}
-        onRegister={openAuth}
-      />
+      {!embeddedInApp && (
+        <AssistantSidebar
+          signedIn={signedIn}
+          onNewConversation={reset}
+          onHelp={() => helpRef.current?.showModal()}
+          onHistory={openHistory}
+          onRegister={openAuth}
+        />
+      )}
 
-      <div className="col-start-1 row-start-1 grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] lg:col-start-2">
+      <div className={cn(
+        "grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto]",
+        !embeddedInApp && "col-start-1 row-start-1 lg:col-start-2",
+      )}>
         <div className={cn(
-          "row-start-1 flex min-h-14 items-center gap-1 border-b px-2 pt-[env(safe-area-inset-top)] sm:px-4",
-          interviewCargo ? "lg:border-0 lg:px-6" : "lg:hidden",
+          "row-start-1 flex min-h-14 items-center gap-2 border-b border-black/[0.07] px-2 pt-[env(safe-area-inset-top)] sm:px-4",
+          embeddedInApp
+            ? "px-4 sm:px-6 lg:px-7"
+            : interviewCargo ? "lg:border-0 lg:px-6" : "lg:hidden",
         )}>
-          <Button asChild variant="ghost" size="icon-lg" className="text-muted-foreground lg:hidden">
-            <Link href="/" aria-label="Volver al inicio">
-              <ArrowLeftIcon className="size-5" aria-hidden="true" />
-            </Link>
-          </Button>
-          <p className="min-w-0 flex-1 truncate text-sm font-semibold">
-            {interviewCargo ? `Entrevista · ${interviewCargo.name}` : "Asistente IA"}
-          </p>
-          <div className="flex items-center text-muted-foreground lg:hidden">
+          {!embeddedInApp && (
+            <Button asChild variant="ghost" size="icon-lg" className="text-muted-foreground lg:hidden">
+              <Link href="/" aria-label="Volver al inicio">
+                <ArrowLeftIcon className="size-5" aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            {embeddedInApp && (
+              <>
+                <span className="text-xs font-medium text-muted-foreground">Herramientas</span>
+                <span className="text-xs text-muted-foreground/50" aria-hidden="true">/</span>
+              </>
+            )}
+            <h1 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
+              {interviewCargo ? `Entrevista · ${interviewCargo.name}` : "Asistente y entrevistas"}
+            </h1>
+            {embeddedInApp && profile && (
+              <Link
+                href="/app/perfil"
+                title="Editar lo que el Asistente IA sabe sobre tu perfil e historial laboral"
+                className="hidden items-center gap-1.5 rounded-md border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-1 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground md:inline-flex"
+              >
+                <span className="size-1.5 rounded-full bg-foreground" aria-hidden="true" />
+                <span>
+                  Contexto activo · Nivel {completedLevelsCount(profile)}/4
+                  {preferredCargo ? ` (${preferredCargo.name})` : ""}
+                </span>
+              </Link>
+            )}
+          </div>
+          <div className={cn("flex items-center gap-1 text-muted-foreground", !embeddedInApp && "lg:hidden")}>
+            {embeddedInApp && !interviewCargo && !picking && (
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={busy}
+                onClick={() => setPickingOverride(true)}
+                className="min-h-11 px-2.5 text-xs sm:px-3"
+              >
+                <MessagesSquareIcon className="size-[1.125rem]" aria-hidden="true" />
+                <span className="hidden sm:inline">Simular entrevista</span>
+              </Button>
+            )}
             {signedIn && (
-              <Button type="button" variant="ghost" size="icon-lg" onClick={openHistory} aria-label="Historial">
+              <Button
+                type="button"
+                variant="ghost"
+                size={embeddedInApp ? "default" : "icon-lg"}
+                onClick={openHistory}
+                aria-label="Historial"
+                className={embeddedInApp ? "min-h-11 px-2.5 text-xs sm:px-3" : undefined}
+              >
                 <HistoryIcon className="size-[1.125rem]" aria-hidden="true" />
+                {embeddedInApp && <span className="hidden sm:inline">Historial</span>}
               </Button>
             )}
             <Button type="button" variant="ghost" size="icon-lg" onClick={() => helpRef.current?.showModal()} aria-label="Cómo funciona">
               <CircleHelpIcon className="size-[1.125rem]" aria-hidden="true" />
             </Button>
-            <Button type="button" variant="ghost" size="icon-lg" onClick={reset} aria-label="Nueva conversación">
+            <Button
+              type="button"
+              variant="ghost"
+              size={embeddedInApp ? "default" : "icon-lg"}
+              onClick={reset}
+              aria-label="Nueva conversación"
+              className={embeddedInApp ? "min-h-11 px-2.5 text-xs sm:px-3" : undefined}
+            >
               <SquarePenIcon className="size-[1.125rem]" aria-hidden="true" />
+              {embeddedInApp && <span className="hidden sm:inline">Nueva conversación</span>}
             </Button>
           </div>
         </div>
@@ -398,18 +534,52 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
           }}
           className={cn(
             "row-start-2 min-h-0 overflow-y-auto overscroll-y-contain",
-            messages.length === 0 && "flex",
+            messages.length === 0 && !activeOfferSnapshot && "flex",
           )}
         >
+          {activeOfferSnapshot && (
+            <div className="mx-auto w-full max-w-3xl px-4 pt-4 sm:px-6">
+              <div className="flex items-start gap-3 rounded-xl border bg-muted/45 p-3.5 text-sm">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg border bg-background">
+                  <BriefcaseBusinessIcon className="size-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-medium text-muted-foreground">Practicando para este aviso</p>
+                  <p className="mt-0.5 font-semibold wrap-anywhere">
+                    {activeOfferSnapshot.title}
+                    {activeOfferSnapshot.company ? ` en ${activeOfferSnapshot.company}` : ""}
+                  </p>
+                  {activeOfferSnapshot.skills.length > 0 && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Requisitos del aviso: {activeOfferSnapshot.skills.slice(0, 5).join(", ")}
+                      {activeOfferSnapshot.skills.length > 5 ? ` (+${activeOfferSnapshot.skills.length - 5})` : ""}
+                    </p>
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-lg"
+                  onClick={() => setDismissedOfferId(offerParam)}
+                  aria-label="Quitar referencia de aviso"
+                  className="shrink-0 text-muted-foreground"
+                >
+                  <XIcon className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+          )}
+
           {messages.length === 0 ? (
             <ChatWelcome
+              embeddedInApp={embeddedInApp}
               onDraft={(question) => {
                 setInput(question)
-                setPicking(false)
+                setPickingOverride(false)
                 setError(null)
                 inputRef.current?.focus({ preventScroll: true })
               }}
-              onInterview={() => setPicking(true)}
+              onInterview={() => setPickingOverride(true)}
             />
           ) : (
             <div className="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6 sm:py-8">
@@ -441,16 +611,16 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
             <div className="mb-1 flex flex-wrap items-center justify-end gap-1">
               {saveError && <p role="alert" className="mr-auto flex-1 text-sm text-muted-foreground">{saveError}</p>}
               {saved?.count === messages.length ? (
-                <span role="status" className="inline-flex gap-1.5 px-2 py-1 text-xs text-muted-foreground">
+                <span role="status" className="inline-flex min-h-11 items-center gap-1.5 px-2 py-1 text-xs text-muted-foreground">
                   <BookmarkCheckIcon className="size-4" aria-hidden="true" /> Guardada
                 </span>
               ) : (
-                <Button type="button" variant="ghost" disabled={busy} onClick={() => void saveCurrent()} className="h-10 px-2.5 text-xs text-muted-foreground">
+                <Button type="button" variant="ghost" disabled={busy} onClick={() => void saveCurrent()} className="min-h-11 px-3 text-xs text-muted-foreground">
                   <BookmarkIcon aria-hidden="true" /> {saved ? "Guardar cambios" : "Guardar conversación"}
                 </Button>
               )}
               {saveError && saved && (
-                <Button type="button" variant="outline" disabled={busy} onClick={() => void saveCurrent(true)} className="h-10 px-2.5 text-xs">
+                <Button type="button" variant="outline" disabled={busy} onClick={() => void saveCurrent(true)} className="min-h-11 px-3 text-xs">
                   Guardar una copia
                 </Button>
               )}
@@ -471,7 +641,7 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
                     ref={selectRef}
                     id={`${id}-cargo`}
                     value={selectedCargo}
-                    onChange={(event) => setSelectedCargo(event.target.value)}
+                    onChange={(event) => setCargoOverride(event.target.value)}
                     className="w-full"
                   >
                     <NativeSelectOption value="" disabled>Elige un cargo</NativeSelectOption>
@@ -480,14 +650,14 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
                     ))}
                   </NativeSelect>
                 </div>
-                <Button ref={interviewStartRef} type="button" variant="outline" onClick={startInterview} disabled={!selectedCargo || busy} className="h-10 rounded-lg">
+                <Button ref={interviewStartRef} type="button" variant="outline" onClick={startInterview} disabled={!selectedCargo || busy} className="min-h-11 rounded-lg">
                   Iniciar práctica
                 </Button>
                 <button
                   type="button"
                   aria-label="Cerrar selector de entrevista"
-                  onClick={() => { setPicking(false); inputRef.current?.focus({ preventScroll: true }) }}
-                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
+                  onClick={() => { setPickingOverride(false); inputRef.current?.focus({ preventScroll: true }) }}
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
                 >
                   <XIcon className="size-4" aria-hidden="true" />
                 </button>
@@ -512,20 +682,6 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
                 placeholder={interviewCargo ? "Escribe tu respuesta…" : "Escribe tu pregunta…"}
                 className="field-sizing-content min-h-11 max-h-[min(8rem,30dvh)] min-w-0 flex-1 resize-none bg-transparent px-2.5 py-2.5 text-base leading-6 outline-none placeholder:text-muted-foreground focus-visible:outline-none sm:px-3.5"
               />
-              {messages.length > 0 && !interviewCargo && !picking && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-lg"
-                  disabled={busy}
-                  onClick={() => setPicking(true)}
-                  aria-label="Practicar entrevista"
-                  title="Practicar entrevista"
-                  className="rounded-full text-muted-foreground"
-                >
-                  <MessagesSquareIcon className="size-[1.125rem]" aria-hidden="true" />
-                </Button>
-              )}
               <Button
                 type="submit"
                 disabled={busy || !input.trim()}
@@ -535,13 +691,53 @@ function ChatWorkspace({ cargos, children, owner }: ChatProps & { owner: string 
                 <ArrowUpIcon className="size-[1.15rem]" aria-hidden="true" />
               </Button>
             </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-muted/25 px-3 py-1.5 sm:px-4">
+              <div role="group" aria-label="Nivel de respuesta" className="inline-flex items-center gap-1">
+                {(
+                  [
+                    { value: "low", label: "Respuesta ágil" },
+                    { value: "medium", label: "Análisis profundo" },
+                  ] as const
+                ).map((option) => {
+                  const active = reasoning === option.value
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={active}
+                      disabled={busy}
+                      onClick={() => setReasoning(option.value)}
+                      className={cn(
+                        "inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium transition-colors",
+                        active
+                          ? "bg-foreground text-background"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      )}
+                    >
+                      {option.label}
+                    </button>
+                  )
+                })}
+              </div>
+              {!interviewCargo && !picking && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setPickingOverride(true)}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <MessagesSquareIcon className="size-3.5" aria-hidden="true" />
+                  Simular entrevista
+                </button>
+              )}
+            </div>
           </form>
-          {!signedIn && (
+          {!signedIn && !embeddedInApp && (
             <div className="flex justify-center text-xs lg:hidden">
               <button
                 type="button"
                 onClick={(event) => openAuth(event.currentTarget)}
-                className="inline-flex min-h-10 items-center font-medium text-foreground underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground"
+                className="inline-flex min-h-11 items-center font-medium text-foreground underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground"
               >
                 Crear cuenta
               </button>

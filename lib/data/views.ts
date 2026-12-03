@@ -15,9 +15,11 @@ import type { Quality, SalaryEstimate } from "./schema"
 
 export interface SalaryCells {
   estimate: SalaryEstimate
+  p10: number | null
   p25: number | null
   p50: number | null
   p75: number | null
+  p90: number | null
   media: number | null
   /** Solo hay rango si p25 y p75 son publicables. */
   hasRange: boolean
@@ -26,11 +28,20 @@ export interface SalaryCells {
 export function salaryCells(ciuoCode: string, region = "nacional"): SalaryCells | null {
   const estimate = getSalary(ciuoCode, region)
   if (!estimate) return null
-  const pick = (k: "p25" | "p50" | "p75" | "media") =>
+  const pick = (k: "p10" | "p25" | "p50" | "p75" | "p90" | "media") =>
     isPublishable(estimate.stats[k].quality) ? estimate.stats[k].value : null
   const p25 = pick("p25")
   const p75 = pick("p75")
-  return { estimate, p25, p50: pick("p50"), p75, media: pick("media"), hasRange: p25 !== null && p75 !== null }
+  return {
+    estimate,
+    p10: pick("p10"),
+    p25,
+    p50: pick("p50"),
+    p75,
+    p90: pick("p90"),
+    media: pick("media"),
+    hasRange: p25 !== null && p75 !== null,
+  }
 }
 
 export function salarySourceNote(estimate: SalaryEstimate, withN = true) {

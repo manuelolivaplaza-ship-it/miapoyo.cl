@@ -1,5 +1,10 @@
 import { z } from "zod"
 import type { Modality, NormalizedOffer, Schedule } from "@/lib/jobs/types"
+import {
+  profileEducationEntrySchema,
+  profileWorkEntrySchema,
+  radarPreferencesSchema,
+} from "@/lib/platform/types"
 
 // Modelo de alertas. Ya guarda canal y frecuencia para que el correo y el push
 // se sumen después sin migrar datos.
@@ -82,8 +87,8 @@ export const inboxItemSchema = z.object({
 
 /**
  * Vista del perfil autenticado que usa la aplicación.
- * Se completa por niveles (lib/account/levels.ts): nivel 1 = correo; 2 = contacto; 3 = perfil laboral.
- * Los campos de los niveles 2 y 3 son opcionales.
+ * Se completa por niveles progresivos (lib/account/levels.ts):
+ * 1 = cuenta (correo y contraseña); 2 = contacto; 3 = especialidad; 4 = trayectoria laboral y estudios.
  */
 export const profileSchema = z.object({
   id: z.string().min(1),
@@ -93,9 +98,16 @@ export const profileSchema = z.object({
   name: z.string().optional(),
   phone: z.string().optional(),
   region: z.string().optional(),
+  linkedinUrl: z.string().optional(),
   cargo: z.string().optional(),
+  headline: z.string().optional(),
   experience: z.string().optional(),
   education: z.string().optional(),
   modality: z.string().optional(),
+  summary: z.string().optional(),
+  workHistory: z.array(profileWorkEntrySchema).optional(),
+  educationHistory: z.array(profileEducationEntrySchema).optional(),
+  radar: radarPreferencesSchema.optional(),
+  onboardingCompleted: z.boolean().optional(),
 })
 export type LocalProfile = z.infer<typeof profileSchema>

@@ -5,7 +5,7 @@ const guide: Guide = {
   slug: "que-estudiar",
   cluster: "formacion",
   pillar: false,
-  status: "revision",
+  status: "publicada",
   title: "Qué estudiar: cómo elegir carrera con datos",
   h1: "Qué estudiar: cómo decidir con datos y no solo por intuición",
   description:
@@ -22,7 +22,7 @@ const guide: Guide = {
   readingMinutes: 6,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: false,
   sections: [

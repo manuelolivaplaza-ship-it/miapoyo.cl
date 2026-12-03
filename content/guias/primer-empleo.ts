@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "primer-empleo",
   cluster: "primer-empleo",
   pillar: true,
-  status: "revision",
+  status: "publicada",
   title: "Primer empleo en Chile: guía paso a paso",
   h1: "Primer empleo en Chile: cómo conseguirlo, paso a paso",
   description:
@@ -21,7 +21,7 @@ const guide: Guide = {
   readingMinutes: 7,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: true,
   sections: [

@@ -1,10 +1,11 @@
 import { connection } from "next/server"
+import { acceptsMutation, authenticatedAccount } from "@/lib/account/server"
 import { AnalysisError, analyzeCv } from "@/lib/ai/cv-analysis"
 import { logAiError, isProviderBusy } from "@/lib/ai/client"
 import { AI_UNAVAILABLE_MESSAGE, aiConfigured, ia, turnstileEnabled } from "@/lib/ai/config"
 import type { ApiError } from "@/lib/ai/cv-types"
 import { cleanText, detectKind, ExtractError, extractText } from "@/lib/ai/extract"
-import { consume, clientIp } from "@/lib/ai/rate-limit"
+import { consumePersistent, clientIp } from "@/lib/ai/rate-limit"
 import { verifyTurnstile } from "@/lib/ai/turnstile"
 import { getCargo, getRegion } from "@/lib/data/official"
 import { redactPersonalData } from "@/lib/privacy/redact"
@@ -30,6 +31,9 @@ function fail(status: number, error: string, message: string, extra: Partial<Api
  * el archivo, el texto ni el resultado. Los errores se registran sin contenido del CV.
  */
 export async function POST(request: Request) {
+  if (!acceptsMutation(request)) return fail(403, "forbidden", "Solicitud no permitida.")
+  const auth = await authenticatedAccount(request)
+  if (auth.error) return fail(auth.error.status, "unauthorized", "Ingresa a tu cuenta gratis para analizar tu CV.")
   if (!aiConfigured()) return fail(503, "ai_unavailable", AI_UNAVAILABLE_MESSAGE)
 
   const length = Number(request.headers.get("content-length") ?? 0)
@@ -74,7 +78,7 @@ export async function POST(request: Request) {
     if (!ok) return fail(403, "bot_check_failed", "No pudimos verificar que eres una persona. Recarga la página e inténtalo de nuevo.")
   }
 
-  const limit = consume("analysis", ip)
+  const limit = await consumePersistent("analysis", ip)
   if (!limit.ok) {
     return fail(429, "rate_limit", limit.message, { retryAfterSeconds: limit.retryAfterSeconds })
   }

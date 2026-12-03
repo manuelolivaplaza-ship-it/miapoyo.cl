@@ -12,10 +12,10 @@ interface CareerSource {
 }
 
 export const careerSources: CareerSource[] = [
-  { slug: "medicina", name: "Medicina", cargoSlugs: ["medico"], programbiSlug: "medicina" },
-  { slug: "enfermeria", name: "Enfermería", cargoSlugs: ["enfermero"], programbiSlug: "enfermeria" },
+  { slug: "medicina", name: "Medicina", cargoSlugs: ["medico", "jefe-de-servicio-clinico"], programbiSlug: "medicina" },
+  { slug: "enfermeria", name: "Enfermería", cargoSlugs: ["enfermero", "jefe-de-servicio-clinico"], programbiSlug: "enfermeria" },
   { slug: "psicologia", name: "Psicología", cargoSlugs: ["psicologo", "analista-de-recursos-humanos"], programbiSlug: "psicologia" },
-  { slug: "derecho", name: "Derecho", cargoSlugs: ["abogado"], programbiSlug: "derecho" },
+  { slug: "derecho", name: "Derecho", cargoSlugs: ["abogado", "procurador-juridico"], programbiSlug: "derecho" },
   {
     slug: "ingenieria-comercial",
     name: "Ingeniería comercial",
@@ -37,8 +37,8 @@ export const careerSources: CareerSource[] = [
   {
     slug: "ingenieria-en-computacion-e-informatica",
     name: "Ingeniería en computación e informática",
-    cargoSlugs: ["analista-de-datos"],
+    cargoSlugs: ["desarrollador-de-software", "analista-de-datos", "soporte-informatico"],
     programbiSlug: "ingenieria-en-computacion-e-informatica",
   },
-  { slug: "tecnico-en-enfermeria", name: "Técnico en enfermería", cargoSlugs: ["tecnico-en-enfermeria"], programbiSlug: null },
+  { slug: "tecnico-en-enfermeria", name: "Técnico en enfermería", cargoSlugs: ["tecnico-en-enfermeria", "asistente-de-cuidado-clinico"], programbiSlug: null },
 ]

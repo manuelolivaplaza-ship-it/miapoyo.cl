@@ -11,6 +11,7 @@ export interface CatalogConnector {
 }
 
 export const jobicySource = { id: "jobicy", name: "Jobicy", terms: "https://jobicy.com/jobs-rss-feed#fair-use", aggregates: true }
+const curatedSource = { id: "miapoyo", name: "Empresas verificadas MiApoyo", terms: "https://miapoyo.cl/fuentes", aggregates: false }
 const tax = cargos.map((cargo) => ({ slug: cargo.slug, name: cargo.name, synonyms: cargo.synonyms, ciuoCode: cargo.ciuo.code }))
 const jobicyPage = z.object({ jobs: z.array(z.unknown()).max(100), nextCursor: z.string().max(600).nullable().optional() })
 const jobicyItem = z.object({
@@ -208,6 +209,115 @@ function authorizedJson(config: z.output<typeof connectorConfig>): CatalogConnec
   }
 }
 
+const curatedRowSchema = z.object({
+  id: z.string().trim().min(1).max(140),
+  title: z.string().trim().min(1).max(180),
+  company: z.string().trim().max(160),
+  cargo_slug: z.string().nullable().optional(),
+  ciuo_code: z.string().nullable().optional(),
+  region_slug: z.string().nullable().optional(),
+  comuna: z.string().nullable().optional(),
+  coverage: z.string().nullable().optional(),
+  modality: z.enum(["presencial", "hibrido", "remoto"]).nullable().optional(),
+  schedule: z.enum(["completa", "parcial", "turnos", "practica"]).nullable().optional(),
+  contract: z.enum(["contrato", "freelance", "temporal"]).nullable().optional(),
+  salary: offerSchema.shape.salary.nullable().optional(),
+  min_years: z.union([z.number(), z.string()]).nullable().optional(),
+  seniority: z.enum(["inicial", "intermedia", "avanzada"]).nullable().optional(),
+  skills: z.array(z.string()).nullable().optional(),
+  required_skills: z.array(z.string()).nullable().optional(),
+  preferred_skills: z.array(z.string()).nullable().optional(),
+  availability: availabilitySchema.nullable().optional(),
+  description: z.string(),
+  date_posted: z.string(),
+  valid_through: z.string().nullable().optional(),
+  url: z.string().max(900),
+  terms_url: z.string().max(700).nullable().optional(),
+  source_name: z.string().max(100).nullable().optional(),
+  aggregates: z.boolean().nullable().optional(),
+})
+
+function supabaseRestConfig() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
+  return url && key ? { url: url.replace(/\/$/, ""), key } : null
+}
+
+export const curatedOffersConnector: CatalogConnector = {
+  source: curatedSource,
+  async load() {
+    const config = supabaseRestConfig()
+    if (!config) return []
+    try {
+      const endpoint = new URL(`${config.url}/rest/v1/miapoyo_curated_offers`)
+      endpoint.searchParams.set("availability", "eq.active")
+      endpoint.searchParams.set("limit", "250")
+      const response = await fetch(endpoint, {
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(4000),
+        headers: {
+          apikey: config.key,
+          Authorization: `Bearer ${config.key}`,
+          Accept: "application/json",
+        },
+      })
+      if (!response.ok || !response.headers.get("content-type")?.includes("json")) return []
+      const payload: unknown = await response.json()
+      if (!Array.isArray(payload)) return []
+      const offers: CatalogOffer[] = []
+      for (const item of payload) {
+        const parsed = curatedRowSchema.safeParse(item)
+        if (!parsed.success) continue
+        const row = parsed.data
+        const applyUrl = httpsUrl(row.url)
+        if (!applyUrl || prohibited.test(applyUrl.hostname)) continue
+        const regionSlug = row.region_slug && getRegion(row.region_slug) ? row.region_slug : undefined
+        const title = plainText(row.title).slice(0, 180)
+        const company = plainText(row.company).slice(0, 160)
+        const cargo = (row.cargo_slug ? tax.find((c) => c.slug === row.cargo_slug) : undefined) ?? cargoForTitle(title, tax)
+        const rawId = row.id.includes(":") ? row.id : `miapoyo:${row.id}`
+        const minYearsNum = row.min_years !== null && row.min_years !== undefined ? Number(row.min_years) : undefined
+        const terms = row.terms_url && httpsUrl(row.terms_url) ? row.terms_url : curatedSource.terms
+        const offer = sanitizeOffer({
+          id: rawId,
+          title,
+          company,
+          cargoSlug: cargo?.slug,
+          ciuoCode: row.ciuo_code ?? cargo?.ciuoCode ?? codeForTitle(title),
+          regionSlug,
+          comuna: row.comuna ? plainText(row.comuna).slice(0, 140) : undefined,
+          coverage: row.coverage ? plainText(row.coverage).slice(0, 140) : undefined,
+          modality: row.modality ?? undefined,
+          schedule: row.schedule ?? undefined,
+          contract: row.contract ?? undefined,
+          salary: row.salary ?? undefined,
+          minYears: minYearsNum !== undefined && Number.isFinite(minYearsNum) && minYearsNum >= 0 && minYearsNum <= 40 ? minYearsNum : undefined,
+          seniority: row.seniority ?? undefined,
+          skills: listUnique((row.skills ?? []).map(plainText)).slice(0, 24),
+          requiredSkills: row.required_skills ? listUnique(row.required_skills.map(plainText)).slice(0, 24) : undefined,
+          preferredSkills: row.preferred_skills ? listUnique(row.preferred_skills.map(plainText)).slice(0, 24) : undefined,
+          availability: row.availability ?? "active",
+          description: plainText(row.description).slice(0, 5500),
+          datePosted: publishDay(row.date_posted) ?? row.date_posted,
+          validThrough: row.valid_through ? (publishDay(row.valid_through) ?? row.valid_through) : undefined,
+          url: applyUrl.href,
+          source: {
+            id: curatedSource.id,
+            name: row.source_name?.trim() || curatedSource.name,
+            terms,
+            aggregates: Boolean(row.aggregates),
+          },
+        })
+        if (offer) offers.push(offer)
+      }
+      return offers
+    } catch {
+      return []
+    }
+  },
+}
+
 export function catalogConnectors(): CatalogConnector[] {
   const feeds: CatalogConnector[] = []
   try {
@@ -223,5 +333,7 @@ export function catalogConnectors(): CatalogConnector[] {
   } catch {
     // No se contacta ningún feed con configuración inválida.
   }
-  return [...feeds, jobicy]
+  const connectors: CatalogConnector[] = [...feeds, jobicy]
+  if (supabaseRestConfig()) connectors.unshift(curatedOffersConnector)
+  return connectors
 }

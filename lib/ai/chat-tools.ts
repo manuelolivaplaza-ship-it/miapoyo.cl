@@ -1,7 +1,7 @@
 import "server-only"
-import type Anthropic from "@anthropic-ai/sdk"
 import { z } from "zod"
 import { visibleGuides } from "@/content/guias"
+import type { OpenAiTool } from "./client"
 import {
   careers,
   getCareer,
@@ -21,46 +21,58 @@ import { findCargos, findRegion, normalize } from "./match"
 // MiApoyo y devuelven cada cifra con su fuente, periodo y página de MiApoyo. Si no hay dato,
 // lo dicen: el modelo no debe completar nada por su cuenta.
 
-export const TOOLS: Anthropic.Beta.BetaTool[] = [
+export const TOOLS: OpenAiTool[] = [
   {
-    name: "buscar_sueldo",
-    description:
-      "Sueldo líquido mensual (percentiles 25, 50 y 75 y media) de un cargo en Chile o en una región, con su fuente. El dato es del gran grupo ocupacional INE del cargo, no solo del cargo. Úsala para cualquier pregunta de cuánto se gana.",
-    input_schema: {
-      type: "object",
-      properties: {
-        cargo: { type: "string", description: "Nombre del cargo, por ejemplo «analista de datos» o «enfermera»." },
-        region: { type: "string", description: "Nombre de la región. Omítelo para el dato nacional." },
+    type: "function",
+    function: {
+      name: "buscar_sueldo",
+      description:
+        "Sueldo líquido mensual (percentiles 25, 50 y 75 y media) de un cargo en Chile o en una región, con su fuente. El dato es del gran grupo ocupacional INE del cargo, no solo del cargo. Úsala para cualquier pregunta de cuánto se gana.",
+      parameters: {
+        type: "object",
+        properties: {
+          cargo: { type: "string", description: "Nombre del cargo, por ejemplo «analista de datos» o «enfermera»." },
+          region: { type: "string", description: "Nombre de la región. Omítelo para el dato nacional." },
+        },
+        required: ["cargo"],
       },
-      required: ["cargo"],
     },
   },
   {
-    name: "desempleo",
-    description: "Tasa de desocupación del último trimestre móvil, nacional o de una región, con su fuente (INE).",
-    input_schema: {
-      type: "object",
-      properties: { region: { type: "string", description: "Nombre de la región. Omítelo para el dato nacional." } },
+    type: "function",
+    function: {
+      name: "desempleo",
+      description: "Tasa de desocupación del último trimestre móvil, nacional o de una región, con su fuente (INE).",
+      parameters: {
+        type: "object",
+        properties: { region: { type: "string", description: "Nombre de la región. Omítelo para el dato nacional." } },
+      },
     },
   },
   {
-    name: "carrera",
-    description:
-      "Ficha de una carrera de MiApoyo: a qué cargos se relaciona y qué indicadores (empleabilidad, ingreso) hay disponibles. Acepta el nombre o el slug de la carrera.",
-    input_schema: {
-      type: "object",
-      properties: { slug: { type: "string", description: "Slug o nombre de la carrera, por ejemplo «ingenieria-comercial»." } },
-      required: ["slug"],
+    type: "function",
+    function: {
+      name: "carrera",
+      description:
+        "Ficha de una carrera de MiApoyo: a qué cargos se relaciona y qué indicadores (empleabilidad, ingreso) hay disponibles. Acepta el nombre o el slug de la carrera.",
+      parameters: {
+        type: "object",
+        properties: { slug: { type: "string", description: "Slug o nombre de la carrera, por ejemplo «ingenieria-comercial»." } },
+        required: ["slug"],
+      },
     },
   },
   {
-    name: "buscar_guia",
-    description:
-      "Busca guías de MiApoyo sobre un tema (currículum, entrevista, finiquito, seguro de cesantía, cursos, etc.). Devuelve el título, la página, una respuesta breve y las fuentes oficiales de la guía.",
-    input_schema: {
-      type: "object",
-      properties: { tema: { type: "string", description: "Tema o pregunta, por ejemplo «cómo hacer un currículum»." } },
-      required: ["tema"],
+    type: "function",
+    function: {
+      name: "buscar_guia",
+      description:
+        "Busca guías de MiApoyo sobre un tema (currículum, entrevista, finiquito, seguro de cesantía, cursos, etc.). Devuelve el título, la página, una respuesta breve y las fuentes oficiales de la guía.",
+      parameters: {
+        type: "object",
+        properties: { tema: { type: "string", description: "Tema o pregunta, por ejemplo «cómo hacer un currículum»." } },
+        required: ["tema"],
+      },
     },
   },
 ]

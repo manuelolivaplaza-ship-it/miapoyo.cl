@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "curriculum-sin-experiencia",
   cluster: "curriculum",
   pillar: false,
-  status: "revision",
+  status: "publicada",
   title: "Currículum sin experiencia: cómo armarlo",
   h1: "Currículum sin experiencia: cómo armarlo y qué poner",
   description:
@@ -15,7 +15,7 @@ const guide: Guide = {
   readingMinutes: 7,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: false,
   sections: [

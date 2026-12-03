@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "como-hacer-un-curriculum",
   cluster: "curriculum",
   pillar: true,
-  status: "revision",
+  status: "publicada",
   title: "Cómo hacer un currículum en Chile",
   h1: "Cómo hacer un currículum en Chile, paso a paso",
   description:
@@ -15,7 +15,7 @@ const guide: Guide = {
   readingMinutes: 7,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: false,
   sections: [

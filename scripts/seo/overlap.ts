@@ -8,14 +8,22 @@
  *
  * Requiere el sitio corriendo (next start) y acceso a internet para leer programbi.com.
  */
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
 const base = process.argv[2] ?? "http://localhost:3000"
+
+const careerJson = JSON.parse(
+  readFileSync(join(process.cwd(), "data/official/carreras.json"), "utf8"),
+) as { slug: string; programbiSlug: string | null }[]
+
+const dynamicCareerPairs: [string, string][] = careerJson
+  .filter((c): c is { slug: string; programbiSlug: string } => Boolean(c.programbiSlug))
+  .map((c) => [`/carreras/${c.slug}`, `https://programbi.com/datos/carreras/${c.programbiSlug}`])
 
 const pairs: [string, string][] = [
   ["/carreras", "https://programbi.com/datos/carreras"],
-  ["/carreras/medicina", "https://programbi.com/datos/carreras/medicina"],
-  ["/carreras/enfermeria", "https://programbi.com/datos/carreras/enfermeria"],
-  ["/carreras/psicologia", "https://programbi.com/datos/carreras/psicologia"],
-  ["/carreras/derecho", "https://programbi.com/datos/carreras/derecho"],
+  ...dynamicCareerPairs,
   ["/datos/desempleo", "https://programbi.com/datos/desempleo"],
   ["/sueldos/analista-de-datos", "https://programbi.com/sueldos-analista-datos-chile"],
   ["/sueldos/medico", "https://programbi.com/datos/carreras/medicina"],
@@ -45,33 +53,35 @@ function extract(html: string) {
 }
 
 function shingles(text: string, k = 5) {
-  const words = text.split(" ")
+  const words = text.split(" ").filter(Boolean)
   const set = new Set<string>()
   for (let i = 0; i + k <= words.length; i++) set.add(words.slice(i, i + k).join(" "))
   return set
 }
 
 async function main() {
-let failed = false
-for (const [ours, theirs] of pairs) {
-  const [a, b] = await Promise.all([
-    fetch(base + ours).then((r) => r.text()),
-    fetch(theirs, { headers: { "User-Agent": "Mozilla/5.0 (compatible; overlap-check)" } }).then((r) => r.text()),
-  ])
-  const A = extract(a)
-  const B = extract(b)
-  const sa = shingles(A.text)
-  const sb = shingles(B.text)
-  let shared = 0
-  for (const s of sa) if (sb.has(s)) shared++
-  const overlap = sa.size ? (shared / sa.size) * 100 : 0
-  const sameTitle = A.title.toLowerCase() === B.title.toLowerCase()
-  const sameH1 = A.h1.toLowerCase() === B.h1.toLowerCase()
-  const ok = overlap < 20 && !sameTitle && !sameH1
-  if (!ok) failed = true
-  console.log(`${ok ? "ok " : "MAL"} ${ours.padEnd(30)} solapamiento ${overlap.toFixed(1)} %  title ${sameTitle ? "IGUAL" : "distinto"}  H1 ${sameH1 ? "IGUAL" : "distinto"}`)
-}
-if (failed) process.exitCode = 1
+  let failed = false
+  for (const [ours, theirs] of pairs) {
+    const [a, b] = await Promise.all([
+      fetch(base + ours).then((r) => r.text()),
+      fetch(theirs, { headers: { "User-Agent": "Mozilla/5.0 (compatible; overlap-check)" } }).then((r) => r.text()),
+    ])
+    const A = extract(a)
+    const B = extract(b)
+    const sa = shingles(A.text)
+    const sb = shingles(B.text)
+    let shared = 0
+    for (const s of sa) if (sb.has(s)) shared++
+    const overlap = sa.size ? (shared / sa.size) * 100 : 0
+    const sameTitle = A.title.toLowerCase() === B.title.toLowerCase()
+    const sameH1 = A.h1.toLowerCase() === B.h1.toLowerCase()
+    const ok = overlap < 20 && !sameTitle && !sameH1
+    if (!ok) failed = true
+    console.log(
+      `${ok ? "ok " : "MAL"} ${ours.padEnd(48)} solapamiento ${overlap.toFixed(1).padStart(4)} %  title ${sameTitle ? "IGUAL" : "distinto"}  H1 ${sameH1 ? "IGUAL" : "distinto"}`,
+    )
+  }
+  if (failed) process.exitCode = 1
 }
 
 void main()

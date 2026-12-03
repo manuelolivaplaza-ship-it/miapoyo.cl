@@ -1,18 +1,16 @@
-import type Anthropic from "@anthropic-ai/sdk"
 import { connection } from "next/server"
 import { z } from "zod"
-import { acceptsMutation, authenticatedAccount, privateJson } from "@/lib/account/server"
-import { FALLBACK_BETAS, getClient, isProviderBusy, logAiError } from "@/lib/ai/client"
+import { acceptsMutation, authenticatedAccount, fetchAccountProfile, privateJson } from "@/lib/account/server"
+import { type ChatTurn, isProviderBusy, logAiError, streamChat } from "@/lib/ai/client"
 import { systemPrompt } from "@/lib/ai/chat-prompt"
 import { runTool, TOOLS } from "@/lib/ai/chat-tools"
-import { AI_UNAVAILABLE_MESSAGE, aiConfigured, aiModel, ia } from "@/lib/ai/config"
-import { clientIp, consume } from "@/lib/ai/rate-limit"
-import { getCargo } from "@/lib/data/official"
+import { AI_UNAVAILABLE_MESSAGE, aiConfigured, ia } from "@/lib/ai/config"
+import { clientIp, consumePersistent } from "@/lib/ai/rate-limit"
+import { buildUserAiContext } from "@/lib/ai/user-context"
+import { getCargo, regionName } from "@/lib/data/official"
 
-// Node.js es el runtime por defecto con Cache Components: no se exporta `runtime`.
 export const maxDuration = 90
 
-/** Dice si el asistente está disponible (hay clave configurada). */
 export async function GET() {
   await connection()
   return Response.json({ available: aiConfigured() }, { headers: { "Cache-Control": "no-store" } })
@@ -30,16 +28,20 @@ const bodySchema = z.object({
     .max(ia.limits.chatMaxTurns),
   mode: z.enum(["chat", "interview"]).default("chat"),
   cargo: z.string().max(80).optional(),
+  reasoning: z.enum(["low", "medium"]).default("low"),
+  offerContext: z
+    .object({
+      title: z.string().max(180),
+      company: z.string().max(160).optional(),
+      skills: z.array(z.string().max(70)).max(16).optional(),
+    })
+    .optional(),
 })
 
 function fail(status: number, error: string, message: string, extra: Record<string, unknown> = {}) {
   return Response.json({ error, message, ...extra }, { status, headers: { "Cache-Control": "no-store" } })
 }
 
-/**
- * Chat con streaming. Responde con líneas JSON: {t:"text",v}, {t:"error",message} y {t:"done"}.
- * La conversación llega completa en cada solicitud y no se guarda en el servidor.
- */
 export async function POST(request: Request) {
   if (!acceptsMutation(request)) return privateJson({ message: "Solicitud no permitida." }, 403)
   const account = await authenticatedAccount(request)
@@ -59,10 +61,47 @@ export async function POST(request: Request) {
   const cargo = parsed.mode === "interview" ? getCargo(parsed.cargo ?? "") : undefined
   if (parsed.mode === "interview" && !cargo) return fail(400, "bad_cargo", "Elige un cargo para simular la entrevista.")
 
-  const limit = consume("message", clientIp(request))
+  const limit = await consumePersistent("message", `${account.user.id}:${clientIp(request)}`)
   if (!limit.ok) return fail(429, "rate_limit", limit.message, { retryAfterSeconds: limit.retryAfterSeconds })
 
-  const system = systemPrompt(parsed.mode, cargo?.name ?? null)
+  const [profileRes, resumeMeta] = await Promise.all([
+    fetchAccountProfile(account.supabase, account.user).catch(() => null),
+    (async () => {
+      if (account.devUser) {
+        return account.devUser.resume
+          ? {
+              extractedSkills: account.devUser.resume.extractedSkills,
+              extractedYears: account.devUser.resume.extractedYears,
+            }
+          : null
+      }
+      try {
+        const r = await account.supabase
+          .from("miapoyo_resumes")
+          .select("extracted_skills, extracted_years")
+          .eq("user_id", account.user.id)
+          .maybeSingle()
+        if (!r.data) return null
+        return {
+          extractedSkills: Array.isArray(r.data.extracted_skills) ? (r.data.extracted_skills as string[]) : [],
+          extractedYears: r.data.extracted_years !== null ? Number(r.data.extracted_years) : null,
+        }
+      } catch {
+        return null
+      }
+    })(),
+  ])
+  const profile = profileRes?.profile
+  const userProfileBlock = buildUserAiContext(profile, resumeMeta ?? undefined)
+  const system = systemPrompt(parsed.mode, cargo?.name ?? null, {
+    offerTitle: parsed.offerContext?.title,
+    offerCompany: parsed.offerContext?.company,
+    offerSkills: parsed.offerContext?.skills,
+    userRegion: profile?.region ? regionName(profile.region) : undefined,
+    userSkills: profile?.radar?.skills,
+    userProfileBlock: userProfileBlock || undefined,
+  })
+
   const encoder = new TextEncoder()
   const abort = new AbortController()
   request.signal.addEventListener("abort", () => abort.abort())
@@ -76,48 +115,47 @@ export async function POST(request: Request) {
           // El cliente cerró la conexión.
         }
       }
-      const messages: Anthropic.Beta.BetaMessageParam[] = parsed.messages.map((m) => ({ role: m.role, content: m.content }))
+
+      const messages: ChatTurn[] = parsed.messages.map((m) => ({ role: m.role, content: m.content }))
       let emitted = false
       try {
         let finished = false
         for (let round = 0; round <= ia.modelo.chatMaxToolRounds && !finished; round++) {
-          const s = getClient().beta.messages.stream(
-            {
-              model: aiModel(),
-              max_tokens: ia.modelo.chatMaxTokens,
-              betas: FALLBACK_BETAS,
-              fallbacks: "default",
-              system,
-              tools: TOOLS,
-              output_config: { effort: ia.modelo.chatEffort as "low" },
-              messages,
-            },
-            { signal: abort.signal },
-          )
           let firstOfRound = true
-          s.on("text", (delta) => {
-            if (firstOfRound && emitted) send({ t: "text", v: "\n\n" })
-            firstOfRound = false
-            emitted = true
-            send({ t: "text", v: delta })
-          })
-          const message = await s.finalMessage()
+          const out = await streamChat(
+            {
+              system,
+              messages,
+              maxTokens: ia.modelo.chatMaxTokens,
+              effort: parsed.reasoning,
+              tools: TOOLS,
+              signal: abort.signal,
+            },
+            (delta) => {
+              if (firstOfRound && emitted) send({ t: "text", v: "\n\n" })
+              firstOfRound = false
+              emitted = true
+              send({ t: "text", v: delta })
+            },
+          )
 
-          if (message.stop_reason === "refusal") {
+          if (out.finishReason === "content_filter") {
             send({ t: "error", message: "No puedo ayudarte con eso. Prueba con otra pregunta sobre empleo o carrera." })
             finished = true
-          } else if (message.stop_reason === "tool_use") {
-            // Se devuelve el contenido completo del asistente (incluye bloques de razonamiento).
-            messages.push({ role: "assistant", content: message.content })
-            const results: Anthropic.Beta.BetaToolResultBlockParam[] = message.content
-              .filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use")
-              .map((b) => {
-                const r = runTool(b.name, b.input)
-                return { type: "tool_result", tool_use_id: b.id, content: r.content, is_error: r.isError }
-              })
-            messages.push({ role: "user", content: results })
+          } else if (out.toolCalls.length > 0) {
+            messages.push({ role: "assistant", content: out.text || null, tool_calls: out.toolCalls })
+            for (const call of out.toolCalls) {
+              let args: unknown = {}
+              try {
+                args = JSON.parse(call.function.arguments || "{}")
+              } catch {
+                args = {}
+              }
+              const result = runTool(call.function.name, args)
+              messages.push({ role: "tool", tool_call_id: call.id, content: result.content })
+            }
           } else {
-            if (message.stop_reason === "max_tokens") send({ t: "text", v: " …" })
+            if (out.finishReason === "length") send({ t: "text", v: " …" })
             finished = true
           }
         }
@@ -129,7 +167,7 @@ export async function POST(request: Request) {
           send({
             t: "error",
             message: isProviderBusy(err)
-              ? "El servicio de IA está con mucha demanda. Vuelve a intentarlo en unos minutos."
+              ? "El asistente está con alta demanda en este momento. Intenta de nuevo en unos minutos."
               : "No pude responder en este momento. Vuelve a intentarlo.",
           })
         }

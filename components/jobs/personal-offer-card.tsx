@@ -103,7 +103,7 @@ export function PersonalizedOfferCard({ job, state, regionName, onState, showSco
               {!!offer.description && <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">{offer.description}</p>}
               {job.reasons.length > 1 && (
                 <div className="rounded-xl border bg-background p-2.5">
-                  <p className="text-xs text-muted-foreground">Al pedir el resumen autorizas enviar las razones del calce a Anthropic. Tu CV, correo y nombre se quedan en MiApoyo.</p>
+                  <p className="text-xs text-muted-foreground">Al pedir el resumen autorizas procesar las razones del calce con nuestro servicio de IA. Tu CV, correo y nombre se quedan en MiApoyo.</p>
                   <Button type="button" variant="ghost" className="mt-1 h-10 px-2 text-xs" onClick={() => void askAi()} disabled={busy}>
                     <SparklesIcon aria-hidden="true" /> {busy ? "Preparando…" : "Resumir con IA"}
                   </Button>

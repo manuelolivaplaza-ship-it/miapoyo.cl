@@ -1,4 +1,4 @@
-import { documentLines, templates, type LineKind, type Resume, type ResumeLine } from "./model"
+import { documentLines, isReactiveTemplate, templates, type LineKind, type Resume, type ResumeLine } from "./model"
 
 const ptWidth = 595.28
 const ptHeight = 841.89
@@ -115,5 +115,20 @@ async function docx(resume: Resume) {
 }
 
 export function renderResume(resume: Resume, format: "pdf" | "docx") {
+  if (format === "pdf" && isReactiveTemplate(resume.template)) return renderReactivePdf(resume)
   return format === "pdf" ? pdf(resume) : docx(resume)
+}
+
+let reactiveQueue: Promise<unknown> = Promise.resolve()
+
+export function renderReactivePdf(resume: Resume): Promise<Blob> {
+  const next = reactiveQueue.then(async () => {
+    // Mismo motor que el editor: plantillas de Reactive Resume (vendor/reactive-resume).
+    const [{ createResumePdfBlob }, { toReactiveResume }] = await Promise.all([
+      import("@rr-web/libs/resume/pdf-document"), import("./rr-bridge"),
+    ])
+    return createResumePdfBlob(toReactiveResume(resume, isReactiveTemplate(resume.template) ? resume.template : undefined))
+  })
+  reactiveQueue = next.catch(() => undefined)
+  return next
 }

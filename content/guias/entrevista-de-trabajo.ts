@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "entrevista-de-trabajo",
   cluster: "entrevista",
   pillar: true,
-  status: "revision",
+  status: "publicada",
   title: "Entrevista de trabajo: cómo prepararte",
   h1: "Entrevista de trabajo: cómo prepararte y qué esperar",
   description:
@@ -15,7 +15,7 @@ const guide: Guide = {
   readingMinutes: 8,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: false,
   sections: [
@@ -221,6 +221,7 @@ const guide: Guide = {
     "como-hacer-un-curriculum",
     "carta-de-presentacion",
     "primer-empleo",
+    "trabajo-remoto",
   ],
   internalLinks: [
     { href: "/sueldos", label: "Sueldos por cargo y región" },

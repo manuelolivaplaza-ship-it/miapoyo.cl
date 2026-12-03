@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { EMBED_CHARTS, embedChartIds } from "@/components/embed/charts"
+import { CopyCitation } from "@/components/site/copy-citation"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
 import { SourceNote } from "@/components/site/source-note"
@@ -35,6 +36,7 @@ export default function PrensaPage() {
   const d = edicionDatos(edicion.slug)
   if (!d) throw new Error("Falta la edición más reciente del índice")
   const url = `${siteConfig.url}${edicionPath(edicion.slug)}`
+  const citation = `Fuente: MiApoyo.cl, Índice MiApoyo ${edicion.mes} (${url}), a partir de datos del INE.`
   const hi = d.salaryByRegion[0]
   const lo = d.salaryByRegion[d.salaryByRegion.length - 1]
 
@@ -97,12 +99,13 @@ export default function PrensaPage() {
           <h2 id="citar" className="text-xl font-semibold">
             Cómo citar
           </h2>
-          <p>
+          <p className="text-muted-foreground">
             Usa la cifra con su fuente oficial y agrega el crédito con enlace a la edición:
           </p>
-          <p className="rounded-xl border bg-muted/40 p-4 text-sm">
-            Fuente: MiApoyo.cl, Índice MiApoyo {edicion.mes} ({url}), a partir de datos del INE.
-          </p>
+          <div className="space-y-3 rounded-xl border bg-muted/40 p-4 sm:p-5">
+            <p className="text-sm leading-relaxed text-foreground">{citation}</p>
+            <CopyCitation text={citation} label={`Índice MiApoyo ${edicion.mes}`} />
+          </div>
         </section>
 
         <section aria-labelledby="descargas" className="space-y-4">
@@ -195,7 +198,20 @@ export default function PrensaPage() {
             </a>
           </p>
         </section>
-        {/* TODO(Manu): contacto de prensa real. No se muestra un bloque de contacto hasta tener datos verídicos. */}
+        {siteConfig.contactEmail && (
+          <section aria-labelledby="contacto-prensa" className="max-w-2xl space-y-3">
+            <h2 id="contacto-prensa" className="text-xl font-semibold">
+              Contacto para medios
+            </h2>
+            <p className="text-muted-foreground">
+              Para consultas editoriales o verificación de cifras, escribe a{" "}
+              <a href={`mailto:${siteConfig.contactEmail}`} className={link}>
+                {siteConfig.contactEmail}
+              </a>
+              .
+            </p>
+          </section>
+        )}
       </div>
     </>
   )

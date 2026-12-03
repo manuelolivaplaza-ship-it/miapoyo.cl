@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { media, type MediaSlotKey } from "@/content/media"
+import { media, type MediaSlotConfig, type MediaSlotKey } from "@/content/media"
 import { cn } from "@/lib/utils"
 import { BackgroundVideo } from "./background-video"
 
@@ -18,9 +18,14 @@ interface MediaSlotProps {
 // Espacio para una imagen o un video configurado en content/media.ts.
 // Sin archivo, muestra un marcador honesto que dice qué va ahí (no se disfraza de final).
 export function MediaSlot({ slot, className, sizes = "100vw", priority, background = true }: MediaSlotProps) {
-  const item = media[slot]
+  const item: MediaSlotConfig = media[slot]
 
   if (!item.src) {
+    // En producción no se muestra el rótulo del marcador: queda una superficie neutra hasta que
+    // se cargue el archivo. En desarrollo el rótulo dice qué va ahí (content/media.ts).
+    if (process.env.NODE_ENV === "production") {
+      return <div aria-hidden="true" className={cn("media-placeholder absolute inset-0", className)} />
+    }
     return (
       <div
         className={cn(

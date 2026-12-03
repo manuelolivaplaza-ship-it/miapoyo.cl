@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import type { AuthMode } from "./auth-form"
 
 export function GoogleAuthButton({ mode, enabled }: { mode: AuthMode; enabled: boolean }) {
-  const availabilityId = `google-disponibilidad-${mode}`
+  if (!enabled) return null
   return (
     <form action="/auth/google" method="post">
       <input type="hidden" name="modo" value={mode === "register" ? "registro" : "ingresar"} />
@@ -10,9 +10,7 @@ export function GoogleAuthButton({ mode, enabled }: { mode: AuthMode; enabled: b
         type="submit"
         variant="outline"
         size="lg"
-        disabled={!enabled}
-        aria-describedby={enabled ? undefined : availabilityId}
-        className="h-12 w-full gap-2.5 rounded-xl border-[#747775] bg-white text-sm text-[#1f1f1f] hover:bg-[#f2f2f2] disabled:opacity-80 [font-family:'Google_Sans',Arial,sans-serif]"
+        className="h-12 w-full gap-2.5 rounded-xl border-[#747775] bg-white text-sm text-[#1f1f1f] hover:bg-[#f2f2f2] [font-family:'Google_Sans',Arial,sans-serif]"
       >
         {/* G oficial del botón de Google, conservando sus colores y proporciones. */}
         <svg className="size-5" viewBox="10 10 20 20" aria-hidden="true">
@@ -23,7 +21,6 @@ export function GoogleAuthButton({ mode, enabled }: { mode: AuthMode; enabled: b
         </svg>
         Continuar con Google
       </Button>
-      {!enabled && <p id={availabilityId} className="mt-2 text-center text-xs text-muted-foreground">Próximamente</p>}
     </form>
   )
 }

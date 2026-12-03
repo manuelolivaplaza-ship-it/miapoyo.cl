@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "trabajo-sin-experiencia",
   cluster: "primer-empleo",
   pillar: false,
-  status: "revision",
+  status: "publicada",
   title: "Trabajo sin experiencia en Chile: cómo buscarlo",
   h1: "Trabajo sin experiencia en Chile: dónde buscar y cómo postular",
   description:
@@ -21,7 +21,7 @@ const guide: Guide = {
   readingMinutes: 6,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: false,
   sections: [

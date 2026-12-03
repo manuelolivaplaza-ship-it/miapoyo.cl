@@ -311,7 +311,7 @@ export function CvTool({ cargos, regions }: { cargos: CargoOption[]; regions: Re
             className="mt-0.5 size-5 shrink-0 accent-foreground"
           />
           <span>
-            Autorizo el análisis de mi CV con Anthropic. MiApoyo enmascara RUT, correos y teléfonos y descarta el archivo al terminar. Revisa la{" "}
+            Autorizo el análisis de mi CV con el servicio de asistencia de MiApoyo. Enmascaramos RUT, correos y teléfonos y descartamos el archivo al terminar. Revisa la{" "}
             <Link href="/privacidad" className="underline underline-offset-4 hover:no-underline">
               política de privacidad
             </Link>
@@ -340,7 +340,7 @@ export function CvTool({ cargos, regions }: { cargos: CargoOption[]; regions: Re
       {available === false && (
         <div role="status" className="rounded-xl border bg-muted/45 p-3 text-sm">
           <p className="font-medium">{UNAVAILABLE}.</p>
-          <Link href="/cv/crear/editor?modo=manual" prefetch={false} className="mt-1 inline-flex min-h-10 items-center gap-1.5 underline underline-offset-4">
+          <Link href="/app/cv/editor?modo=manual" prefetch={false} className="mt-1 inline-flex min-h-10 items-center gap-1.5 underline underline-offset-4">
             Abrir el editor de CV <ArrowUpRightIcon className="size-4" aria-hidden="true" />
           </Link>
         </div>

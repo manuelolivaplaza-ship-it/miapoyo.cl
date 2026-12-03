@@ -4,7 +4,7 @@ const guide: Guide = {
   slug: "cursos-sence",
   cluster: "formacion",
   pillar: false,
-  status: "revision",
+  status: "publicada",
   title: "Cursos SENCE: cómo postular paso a paso",
   h1: "Cursos SENCE: requisitos y cómo postular",
   description:
@@ -21,7 +21,7 @@ const guide: Guide = {
   readingMinutes: 6,
   authorSlug: null,
   reviewerSlug: null,
-  datePublished: null,
+  datePublished: "2026-11-29",
   dateModified: "2026-11-29",
   ymyl: false,
   sections: [
@@ -204,7 +204,7 @@ const guide: Guide = {
       consultedAt: "2026-11-29",
     },
   ],
-  related: ["cursos-gratis", "que-estudiar", "seguro-de-cesantia"],
+  related: ["cursos-gratis", "que-estudiar", "seguro-de-cesantia", "finiquito"],
   internalLinks: [
     { href: "/sueldos", label: "Sueldos por cargo" },
     { href: "/curriculum", label: "Revisa tu currículum" },

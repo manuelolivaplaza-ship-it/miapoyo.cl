@@ -927,5 +927,151 @@
     "pilot": true,
     "mappingConfidence": "alta",
     "mappingNote": null
+  },
+  {
+    "slug": "desarrollador-de-software",
+    "name": "Desarrollador/a de software",
+    "synonyms": [
+      "desarrollador de software",
+      "programador",
+      "software developer",
+      "desarrollador web"
+    ],
+    "ciuo": {
+      "code": "2512",
+      "name": "Desarrolladores de software",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [
+      "ingenieria-en-computacion-e-informatica"
+    ],
+    "courses": [
+      "python",
+      "sql"
+    ],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": "Aplicaciones web y multimedia: 2513."
+  },
+  {
+    "slug": "soporte-informatico",
+    "name": "Técnico/a de soporte informático",
+    "synonyms": [
+      "soporte informático",
+      "soporte TI",
+      "mesa de ayuda TI",
+      "técnico en soporte"
+    ],
+    "ciuo": {
+      "code": "3512",
+      "name": "Técnicos en asistencia al usuario de tecnología de la información y las comunicaciones",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "3",
+      "name": "Técnicos y profesionales de nivel medio",
+      "level": 1
+    },
+    "relatedCareers": [
+      "ingenieria-en-computacion-e-informatica"
+    ],
+    "courses": [
+      "excel",
+      "sql"
+    ],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": "Operaciones y redes: 3511 o 3513."
+  },
+  {
+    "slug": "procurador-juridico",
+    "name": "Procurador/a y asistente jurídico",
+    "synonyms": [
+      "procurador",
+      "procuradora",
+      "asistente jurídico",
+      "técnico jurídico"
+    ],
+    "ciuo": {
+      "code": "3411",
+      "name": "Técnicos y profesionales del nivel medio del derecho y servicios conexos",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "3",
+      "name": "Técnicos y profesionales de nivel medio",
+      "level": 1
+    },
+    "relatedCareers": [
+      "derecho"
+    ],
+    "courses": [
+      "excel"
+    ],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "jefe-de-servicio-clinico",
+    "name": "Jefe/a o coordinador/a de servicio de salud",
+    "synonyms": [
+      "jefe de servicio clínico",
+      "coordinador clínico",
+      "director de centro de salud",
+      "enfermera coordinadora"
+    ],
+    "ciuo": {
+      "code": "1342",
+      "name": "Directores y gerentes de servicios de salud",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "1",
+      "name": "Directores, gerentes y administradores",
+      "level": 1
+    },
+    "relatedCareers": [
+      "medicina",
+      "enfermeria"
+    ],
+    "courses": [
+      "excel",
+      "power-bi"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": null
+  },
+  {
+    "slug": "asistente-de-cuidado-clinico",
+    "name": "Asistente de cuidado y atención de pacientes",
+    "synonyms": [
+      "cuidador de pacientes",
+      "asistente de enfermos",
+      "cuidador clínico"
+    ],
+    "ciuo": {
+      "code": "5321",
+      "name": "Trabajadores de los cuidados personales en instituciones",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "5",
+      "name": "Trabajadores de los servicios y vendedores de comercios y mercados",
+      "level": 1
+    },
+    "relatedCareers": [
+      "tecnico-en-enfermeria"
+    ],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": "Atención domiciliaria: 5322."
   }
 ]
