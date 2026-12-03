@@ -24,7 +24,7 @@ export const CARGO_PROFILES: Record<string, CargoProfileContent> = {
       "Automatizar limpiezas repetitivas de planillas en Python o Power Query y documentar definiciones de indicadores para que distintas áreas interpreten exactamente la misma métrica.",
     ],
     salaryDrivers:
-      "Quienes recién ingresan suelen preparar planillas puntuales y reportería descriptiva básica, pero el salto salarial llega al dominar modelamiento dimensional, automatización en la nube y traducción de hallazgos hacia decisiones concretas de negocio. En Chile pagan mejor la banca, el retail omnicanal, las telecomunicaciones, la minería y las empresas tecnológicas que exigen inglés técnico fluido, manejo avanzado de SQL y Python, experiencia con almacenes cloud y resguardo estricto bajo la normativa vigente de protección de datos personales.",
+      "Quienes recién ingresan suelen preparar planillas puntuales y reportería descriptiva básica, mientras el avance hacia responsabilidades mayores se asocia a dominar modelamiento dimensional, automatización en la nube y traducción de hallazgos hacia decisiones de negocio. En las ofertas influyen el dominio avanzado de SQL y Python, experiencia con almacenes cloud, inglés técnico fluido, escala de la operación de datos y cumplimiento de la normativa vigente de protección de datos personales.",
     cvExamples: [
       "Unifiqué registros de ventas web y tiendas físicas en SQL y Power BI, eliminando consolidaciones manuales y acelerando el cierre comercial semanal.",
       "Construí un modelo de alertas tempranas en Python para detectar quiebres de stock por bodega regional y mejorar la reposición oportuna.",
@@ -192,7 +192,7 @@ export const CARGO_PROFILES: Record<string, CargoProfileContent> = {
       "Documentar causas operativas de brechas en productividad o margen bruto y proponer planes concretos de eficiencia junto a cada dueño de proceso.",
     ],
     salaryDrivers:
-      "Quienes lideran ciclos completos de planificación estratégica y control presupuestario en industrias complejas como minería, retail masivo, salud privada o logística ganan bastante más que quienes únicamente consolidan planillas aisladas. El dominio experto de SAP, SQL, Power BI o Tableau, sumado a diplomados en control de gestión e inglés corporativo para reportar a casas matrices extranjeras, marca claramente la diferencia salarial.",
+      "La complejidad del cargo varía entre consolidar planillas aisladas y liderar ciclos completos de planificación y control presupuestario por centro de costo. Influyen la escala de la organización, el dominio de sistemas ERP como SAP, SQL y herramientas de visualización (Power BI o Tableau), la especialización en control de gestión y el manejo de inglés para reportar a casas matrices.",
     cvExamples: [
       "Rediseñé el reporte mensual de margen por centro de costo integrando datos de ERP y Power BI, facilitando reuniones de revisión con cada subgerencia.",
       "Estandaricé la plantilla de presupuesto anual para distintas áreas operativas, reduciendo reprocesos durante las rondas de aprobación directiva.",
@@ -472,7 +472,7 @@ export const CARGO_PROFILES: Record<string, CargoProfileContent> = {
       "Monitorear cumplimiento estricto de fechas comprometidas de entrega, reclamos por calidad y tiempos de reposición trabajando junto a bodega, planificación y finanzas.",
     ],
     salaryDrivers:
-      "Los sueldos escalan con fuerza al administrar categorías técnicas de alto impacto en minería, energía, construcción o manufactura industrial, así como en compras internacionales con importaciones marítimas y aéreas. Saber negociar contratos de suministro complejos, manejar SAP módulo MM, inglés fluido de negocios, normativa aduanera e indicadores de ahorro genera una diferencia clara respecto a compras básicas.",
+      "Las condiciones del cargo cambian según el volumen y la complejidad técnica de las categorías administradas, especialmente cuando incluyen licitaciones de suministros críticos o compras internacionales con importaciones marítimas y aéreas. Pesan la experiencia negociando contratos de suministro, el dominio de módulos de abastecimiento en SAP (MM), el manejo de normativa aduanera y el inglés comercial.",
     cvExamples: [
       "Consolidé compras dispersas de insumos operativos en convenios anuales con proveedores homologados, mejorando condiciones de crédito y estabilidad de entrega.",
       "Implementé matriz de evaluación periódica de proveedores considerando cumplimiento de plazos, rechazos de calidad y capacidad de respuesta.",
@@ -528,7 +528,7 @@ export const CARGO_PROFILES: Record<string, CargoProfileContent> = {
       "Calcular niveles mínimos de seguridad, alertas tempranas de quiebre y riesgos de vencimiento próximo para líneas perecibles o de alta rotación.",
     ],
     salaryDrivers:
-      "El sueldo mejora notablemente en centros de distribución automatizados, laboratorios farmacéuticos, retail multitienda y bodegas mineras donde un desajuste de inventario genera alto impacto financiero. Manejar sistemas WMS avanzados, consultas SQL o tableros en Power BI para modelar rotación ABC, experiencia auditando inventarios masivos y coordinación directa con planificación de demanda posicionan en mejores bandas.",
+      "La exigencia técnica cambia según el volumen de SKU, la rotación y la criticidad del stock bajo control. Influyen el manejo de sistemas WMS avanzados, consultas SQL o tableros en Power BI para modelar rotación ABC, la experiencia auditando inventarios con control de lotes y vencimientos (FEFO) y la coordinación con planificación de demanda.",
     cvExamples: [
       "Instalé calendario de conteos cíclicos por criticidad ABC en centro de distribución, elevando la confiabilidad entre stock físico y sistema.",
       "Identifiqué causas operativas de merma administrativa en devoluciones de sucursales, corrigiendo flujos de ingreso junto a jefatura de bodega.",
@@ -751,7 +751,7 @@ export const CARGO_PROFILES: Record<string, CargoProfileContent> = {
       "Elaborar reportes diarios detallados de productividad, detenciones mecánicas, horas extraordinarias y novedades operacionales relevantes para gerencia de operaciones.",
     ],
     salaryDrivers:
-      "Los sueldos escalan con fuerza en minería, energía, manufactura continua, operación portuaria y grandes operadores logísticos con dotaciones amplias bajo turnos rotativos. Acreditar formación técnica industrial o ingeniería, dominio de mejora continua Lean, liderazgo constructivo con sindicatos, manejo práctico de normativa laboral y prevención de riesgos bajo la ley de accidentes del trabajo marca el techo.",
+      "Las condiciones varían según el tamaño de la dotación a cargo, la continuidad operacional de la planta y el régimen de turnos rotativos. Acreditar formación técnica industrial o ingeniería, dominio de mejora continua Lean, manejo práctico de normativa laboral y prevención de riesgos bajo la Ley 16.744 de accidentes del trabajo amplía el alcance del rol.",
     cvExamples: [
       "Coordiné turnos operativos diarios en planta logística logrando continuidad de despachos y cumplimiento riguroso de charlas de seguridad.",
       "Implementé registros estandarizados de detenciones operativas que permitieron corregir cuellos de botella en líneas de armado.",
@@ -863,16 +863,16 @@ export const CARGO_PROFILES: Record<string, CargoProfileContent> = {
       "Registrar consumo de combustible, pasos por pórticos TAG, novedades mecánicas tempranas y rendiciones de guías de despacho al finalizar cada recorrido.",
     ],
     salaryDrivers:
-      "Existe una gran brecha salarial según el tipo de vehículo y licencia profesional exigida: manejar automóviles o furgones con clase B paga menos que camiones rígidos con clase A4, tractocamiones articulados con clase A5 o buses de pasajeros con clase A2 y A3. Trabajar en minería, transporte de cargas peligrosas o rutas interurbanas extensas eleva fuertemente los ingresos.",
+      "Las exigencias cambian según el tipo de vehículo y la licencia profesional requerida: conducción de vehículos livianos con clase B frente a camiones rígidos con clase A4, tractocamiones articulados con clase A5 o buses de pasajeros con clase A2 y A3. También inciden los turnos, las rutas interurbanas y las acreditaciones para transporte de cargas peligrosas o faenas.",
     cvExamples: [
       "Cubrí rutas diarias de reparto urbano y regional entregando mercadería contra guía firmada sin siniestros ni multas asociadas.",
       "Mantuve bitácora preventiva de mantenciones, kilometraje y rendición ordenada de TAG y combustible para flota asignada.",
     ],
     specificFaq: [
       {
-        question: "¿Qué licencias profesionales existen en Chile y cuáles pagan mejor?",
+        question: "¿Qué licencias profesionales existen en Chile para conducir?",
         answer:
-          "Las licencias profesionales clase A habilitan vehículos de transporte de pasajeros en categorías A1, A2 y A3, y transporte de carga pesada en categorías A4 para camiones simples y A5 para tractocamiones articulados. Las clases A5 y A3 mineras alcanzan mejores rentas.",
+          "Las licencias profesionales clase A habilitan vehículos de transporte de pasajeros en categorías A1, A2 y A3, y transporte de carga pesada en categorías A4 para camiones simples y A5 para tractocamiones articulados. Cada categoría exige requisitos legales específicos y control psicosensométrico vigente.",
       },
       {
         question: "¿Qué documentos piden siempre al postular a un puesto de conductor?",

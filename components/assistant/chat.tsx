@@ -39,6 +39,27 @@ type ChatProps = { cargos: InterviewCargo[]; children: ReactNode; embeddedInApp?
 const UNAVAILABLE = "El asistente no puede responder en este momento. Tu borrador sigue aquí."
 const { chatMessageMaxChars, chatMaxTurns } = iaConfig.limits
 const historyUrl = "/api/chat/history"
+const GUEST_CHAT_KEY = "miapoyo:guest-chat-count"
+const GUEST_CHAT_LIMIT = 5
+
+function readGuestChatCount(): number {
+  if (typeof window === "undefined") return 0
+  try {
+    const raw = Number(window.sessionStorage.getItem(GUEST_CHAT_KEY) ?? 0)
+    return Number.isFinite(raw) && raw > 0 ? Math.min(GUEST_CHAT_LIMIT, Math.floor(raw)) : 0
+  } catch {
+    return 0
+  }
+}
+
+function writeGuestChatCount(count: number) {
+  if (typeof window === "undefined") return
+  try {
+    window.sessionStorage.setItem(GUEST_CHAT_KEY, String(Math.min(GUEST_CHAT_LIMIT, Math.max(0, count))))
+  } catch {
+    // Almacenamiento de sesión opcional.
+  }
+}
 
 function normalizeCargoKey(value: string) {
   return value
@@ -97,6 +118,7 @@ function ChatWorkspace({
   const [cargoOverride, setCargoOverride] = useState<string | null>(null)
   const [reasoning, setReasoning] = useState<ReasoningLevel>("low")
   const [dismissedOfferId, setDismissedOfferId] = useState<string | null>(null)
+  const [guestCount, setGuestCount] = useState<number>(() => readGuestChatCount())
   const workspaceRef = useRef<HTMLElement>(null)
   const helpRef = useRef<HTMLDialogElement>(null)
   const historyRef = useRef<HTMLDialogElement>(null)
@@ -252,7 +274,8 @@ function ChatWorkspace({
   async function send(text: string, opts: { interview?: InterviewCargo; display?: string } = {}) {
     const content = text.trim()
     if (!content || requestRef.current) return
-    if (!signedIn) {
+    if (!signedIn && guestCount >= GUEST_CHAT_LIMIT) {
+      setError("Usaste tus 5 mensajes sin cuenta. Crea una cuenta gratuita para seguir conversando.")
       openAuth(opts.interview ? interviewStartRef.current : inputRef.current)
       return
     }
@@ -274,6 +297,11 @@ function ChatWorkspace({
     if (opts.interview) track("interview_sim_start", { cargo: opts.interview.slug })
     sentCount.current += 1
     track("chat_message", { count: sentCount.current })
+    if (!signedIn) {
+      const nextGuest = Math.min(GUEST_CHAT_LIMIT, guestCount + 1)
+      setGuestCount(nextGuest)
+      writeGuestChatCount(nextGuest)
+    }
     followBottom.current = true
     setMessages([...history, { id: answerId, role: "assistant", content: "" }])
     if (opts.interview) {
@@ -312,7 +340,7 @@ function ChatWorkspace({
         : undefined
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Miapoyo-Account": owner },
+        headers: { "Content-Type": "application/json", ...(owner ? { "X-Miapoyo-Account": owner } : {}) },
         signal: controller.signal,
         body: JSON.stringify({
           messages: context.map(({ role, content }) => ({ role, content })),
@@ -606,6 +634,33 @@ function ChatWorkspace({
             <p role="alert" className="mb-2 rounded-xl border bg-muted/75 px-3 py-2 text-sm text-foreground">
               {error}
             </p>
+          )}
+          {!signedIn && (
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
+              <span>
+                Te quedan {Math.max(0, GUEST_CHAT_LIMIT - guestCount)} de {GUEST_CHAT_LIMIT} mensajes sin cuenta
+              </span>
+              {messages.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled
+                    title="Crea una cuenta gratis para guardar conversaciones"
+                    className="min-h-9 px-2.5 text-xs text-muted-foreground"
+                  >
+                    <BookmarkIcon aria-hidden="true" /> Guardar conversación
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={(event) => openAuth(event.currentTarget)}
+                    className="inline-flex min-h-9 items-center font-medium text-foreground underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground"
+                  >
+                    Crear cuenta gratis
+                  </button>
+                </div>
+              )}
+            </div>
           )}
           {signedIn && messages.length > 0 && (
             <div className="mb-1 flex flex-wrap items-center justify-end gap-1">

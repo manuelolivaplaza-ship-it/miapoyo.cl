@@ -1,7 +1,7 @@
 // Oferta normalizada. Hoy ninguna fuente alimenta este tipo: no hay fuente con permiso escrito.
 
 export type Modality = "presencial" | "hibrido" | "remoto"
-export type Schedule = "completa" | "parcial" | "turnos" | "practica"
+export type Schedule = "completa" | "parcial" | "turnos" | "4x3" | "7x7" | "practica"
 
 export const modalityLabels: Record<Modality, string> = {
   presencial: "Presencial",
@@ -13,6 +13,8 @@ export const scheduleLabels: Record<Schedule, string> = {
   completa: "Jornada completa",
   parcial: "Jornada parcial",
   turnos: "Por turnos",
+  "4x3": "Turno 4x3",
+  "7x7": "Turno 7x7",
   practica: "Práctica profesional",
 }
 

@@ -62,7 +62,7 @@ const FAQ = [
   {
     question: "¿Necesito una cuenta?",
     answer:
-      "Sí. Crea una cuenta gratuita para abrir el asistente, guardar conversaciones y practicar entrevistas conectadas con tu perfil y tus postulaciones.",
+      "No para probarlo: puedes enviar hasta 5 mensajes sin cuenta. Si quieres guardar conversaciones, ampliar el límite de uso y conectar tu perfil y postulaciones, crea una cuenta gratuita.",
   },
   {
     question: "¿Cómo funciona el simulador de entrevista?",

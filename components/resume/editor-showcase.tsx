@@ -7,7 +7,9 @@ import {
   PlusIcon,
   SidebarSimpleIcon,
 } from "@phosphor-icons/react"
-import { useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
+import type { Template } from "@reactive-resume/schema/templates"
+import { sampleResumeData } from "@reactive-resume/schema/resume/sample"
 import { getSectionIcon } from "@rr-web/libs/resume/section"
 import { Progress } from "@/components/ui/progress"
 import { blankResume, type Resume, templates as resumeTemplates } from "@/lib/resume/model"
@@ -43,23 +45,23 @@ const PRESETS: ShowcasePreset[] = [
         name: "Camila Rojas Soto",
         role: "Analista de datos comerciales",
         email: "camila.rojas@ejemplo.cl",
-        phone: "+56 9 8412 3090",
-        location: "Santiago, Chile",
-        url: "linkedin.com/in/camila-rojas",
+        phone: "+56 9 0000 0000",
+        location: "Providencia, Santiago, Chile",
+        url: "ejemplo.cl/camila-rojas",
       },
       profile:
         "Analista enfocada en reportería comercial y control de gestión. Transformo bases operativas en indicadores revisados con SQL, Excel y Power BI.",
       experience: [
         {
           title: "Analista comercial",
-          organization: "Distribuidora Sur S.A.",
+          organization: "Comercial Andina Ltda.",
           from: "Mar 2023",
           to: "Actualidad",
           description: "Reportes mensuales de ventas, Excel y SQL, área comercial.",
         },
         {
           title: "Asistente de operaciones",
-          organization: "Comercial Andina",
+          organization: "Distribuidora Pacífico SpA",
           from: "Ene 2021",
           to: "Feb 2023",
           description: "Seguimiento semanal de despachos, conciliación de inventario y atención a sucursales.",
@@ -67,8 +69,8 @@ const PRESETS: ShowcasePreset[] = [
       ],
       education: [
         {
-          title: "Ingeniería en Información y Control de Gestión",
-          organization: "Universidad de Chile",
+          title: "Ingeniería Comercial",
+          organization: "Universidad de ejemplo, Santiago",
           from: "2016",
           to: "2020",
           description: "",
@@ -87,11 +89,11 @@ const PRESETS: ShowcasePreset[] = [
     resume: {
       ...blankResume(),
       basics: {
-        name: "Matías Contreras Díaz",
+        name: "Matías Fuentes Araya",
         role: "Administrativo contable",
-        email: "m.contreras@ejemplo.cl",
-        phone: "+56 9 7621 4410",
-        location: "Viña del Mar, Chile",
+        email: "matias.fuentes@ejemplo.cl",
+        phone: "+56 9 0000 0000",
+        location: "Viña del Mar, Valparaíso, Chile",
         url: "",
       },
       profile:
@@ -134,11 +136,11 @@ const PRESETS: ShowcasePreset[] = [
     resume: {
       ...blankResume(),
       basics: {
-        name: "Valentina Muñoz Vera",
+        name: "Valentina Muñoz Pino",
         role: "Encargada de bodega e inventario",
-        email: "v.munoz@ejemplo.cl",
-        phone: "+56 9 9130 2280",
-        location: "Concepción, Chile",
+        email: "valentina.munoz@ejemplo.cl",
+        phone: "+56 9 0000 0000",
+        location: "Concepción, Biobío, Chile",
         url: "",
       },
       profile:
@@ -175,8 +177,8 @@ const PRESETS: ShowcasePreset[] = [
 ]
 
 const TEMPLATE_TABS: { id: ShowcaseTemplateKey; label: string }[] = [
-  { id: "onyx", label: "Onyx" },
-  { id: "bronzor", label: "Bronzor" },
+  { id: "onyx", label: "Clásica una columna" },
+  { id: "bronzor", label: "Ejecutiva centrada" },
   { id: "moderna", label: "Moderna" },
   { id: "clasica", label: "Clásica" },
   { id: "compacta", label: "Compacta" },
@@ -329,6 +331,11 @@ export function EditorShowcase() {
 
         {/* Lienzo central con hoja A4 viva */}
         <div className="relative overflow-hidden bg-[#F1F1EE] px-5 pt-5 sm:px-9 sm:pt-7">
+          <div className="mb-2 flex justify-center">
+            <span className="inline-flex items-center rounded-full border border-black/[0.1] bg-background/95 px-2.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground">
+              Ejemplo ficticio
+            </span>
+          </div>
           <div className="mx-auto max-w-[24.5rem] shadow-[0_24px_60px_-26px_rgb(0_0_0/0.4)] ring-1 ring-black/8">
             <ScaledPaper crop={0.9}>
               <ResumePreview
@@ -344,9 +351,9 @@ export function EditorShowcase() {
         <section aria-labelledby={`${id}-asistente`} className="hidden flex-col gap-3 overflow-hidden border-l bg-background p-4 lg:flex">
           <div className="flex items-center gap-1.5">
             <CaretDownIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
-            <h3 id={`${id}-asistente`} className="text-sm font-semibold tracking-tight">
+            <h2 id={`${id}-asistente`} className="text-sm font-semibold tracking-tight">
               Asistente de redacción
-            </h3>
+            </h2>
             <span className="ml-auto rounded bg-muted px-1.5 py-0.5 text-[0.625rem] font-medium text-muted-foreground">
               Interactivo
             </span>
@@ -419,6 +426,75 @@ export function EditorShowcase() {
           ))}
         </div>
       </div>
+    </div>
+  )
+}
+
+export function ReactiveTemplatePreview({ template }: { template: Template }) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
+
+  useEffect(() => {
+    let cancelled = false
+    let loading: { promise: Promise<import("unpdf/pdfjs").PDFDocumentProxy>; destroy: () => Promise<void> } | undefined
+    async function render() {
+      try {
+        const [{ createResumePdfBlob }, { getDocument }] = await Promise.all([
+          import("@rr-web/libs/resume/pdf-document"),
+          import("unpdf/pdfjs"),
+        ])
+        if (cancelled) return
+        const data = {
+          ...sampleResumeData,
+          metadata: { ...sampleResumeData.metadata, template },
+        }
+        const blob = await createResumePdfBlob(data, template)
+        if (cancelled) return
+        const bytes = await blob.arrayBuffer()
+        if (cancelled) return
+        loading = getDocument({ data: new Uint8Array(bytes), useSystemFonts: true })
+        const doc = await loading.promise
+        if (cancelled) return
+        const page = await doc.getPage(1)
+        const baseViewport = page.getViewport({ scale: 1 })
+        const scale = 794 / baseViewport.width
+        const viewport = page.getViewport({ scale })
+        const canvas = window.document.createElement("canvas")
+        canvas.width = 794
+        canvas.height = 1123
+        canvas.className = "block h-full w-full bg-white"
+        await page.render({ canvas, viewport }).promise
+        if (cancelled) return
+        containerRef.current?.replaceChildren(canvas)
+        setStatus("ready")
+      } catch {
+        if (!cancelled) setStatus("error")
+      } finally {
+        await loading?.destroy().catch(() => undefined)
+      }
+    }
+    void render()
+    return () => {
+      cancelled = true
+    }
+  }, [template])
+
+  return (
+    <div
+      className="relative h-full w-full bg-white"
+      data-preview-status={status}
+    >
+      <div ref={containerRef} className="h-full w-full" />
+      {status === "loading" && (
+        <div className="absolute inset-0 flex items-center justify-center bg-white text-xs text-neutral-500">
+          Generando vista previa...
+        </div>
+      )}
+      {status === "error" && (
+        <div className="absolute inset-0 flex items-center justify-center bg-white p-6 text-center text-xs text-neutral-600">
+          No fue posible renderizar la plantilla en este navegador.
+        </div>
+      )}
     </div>
   )
 }

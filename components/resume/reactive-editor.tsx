@@ -15,12 +15,13 @@ import { setResumeSyncHandler } from "@rr-web/components/resume/use-resume"
 import { ReactiveResumeBuilder } from "@rr-web/builder/builder"
 import { useRightModeStore } from "@rr-web/builder/-store/right-mode"
 import type { BuilderHost } from "@rr-web/host"
+import { useProfile } from "@/lib/alerts/use-local"
 import { offerIdPattern, type CatalogOffer } from "@/lib/jobs/catalog-model"
 import { forgetOpenResume, formatOfferForResume, shareOpenResume } from "@/lib/jobs/cv-bridge"
 import { jobSearchReturnHref } from "@/lib/jobs/search-return"
 import { hasContent, type Resume } from "@/lib/resume/model"
 import { fromReactiveResume, miapoyoDefaults, toReactiveResume, wrapReactiveResume, type ReactiveResume } from "@/lib/resume/rr-bridge"
-import type { StoredCv } from "@/lib/resume/storage"
+import { clearGuestCv, saveGuestCv, type StoredCv } from "@/lib/resume/storage"
 import { AssistantChat, AssistantFab, AssistantToggle } from "./assistant-chat"
 import { ResumePrivacy } from "./resume-privacy"
 import { ResumeReview } from "./resume-review"
@@ -66,6 +67,7 @@ export function ReactiveEditor({ seed, seedNotice, template, jobId, noticeId }: 
   jobId: string
   noticeId?: string
 }) {
+  const { ready: profileReady, profile } = useProfile()
   const [initial, setInitial] = useState<ReactiveResume>(() => {
     if (seed && hasContent(seed)) return wrapReactiveResume(toReactiveResume(seed, template))
     const draft = jobId ? null : readDraft()
@@ -93,6 +95,19 @@ export function ReactiveEditor({ seed, seedNotice, template, jobId, noticeId }: 
   useEffect(() => {
     writeDraft(initial)
   }, [initial])
+
+  useEffect(() => {
+    if (!profileReady || profile || !documentReady) return
+    const payload: StoredCv = {
+      format: "reactive-resume",
+      name: current.name.slice(0, 64),
+      data: current.data,
+    }
+    const timer = window.setTimeout(() => {
+      void saveGuestCv(payload)
+    }, 650)
+    return () => window.clearTimeout(timer)
+  }, [profileReady, profile, documentReady, current])
 
   useEffect(() => {
     if (seedNotice) toast.info(seedNotice)
@@ -124,6 +139,7 @@ export function ReactiveEditor({ seed, seedNotice, template, jobId, noticeId }: 
 
   function clearAll() {
     clearDraft()
+    if (!profile) clearGuestCv()
     forgetOpenResume()
     setOffer("")
     replace(blankReactiveResume())

@@ -15,7 +15,7 @@ import { JsonLd } from "@/components/site/json-ld"
 import { SourceNote } from "@/components/site/source-note"
 import { Button } from "@/components/ui/button"
 import { cargos, careers, groupName, isPublishable, regions } from "@/lib/data/official"
-import { employedFor, employedSourceNote, salaryCells, salarySourceNote } from "@/lib/data/views"
+import { employedFor, employedSourceNote } from "@/lib/data/views"
 import { searchCareers } from "@/lib/search-cargos"
 import { buildMetadata } from "@/lib/seo"
 import { carrerasHubLd } from "@/lib/structured-data/carreras"
@@ -23,8 +23,9 @@ import { carrerasHubLd } from "@/lib/structured-data/carreras"
 export const metadata = buildMetadata({
   title: "Carreras y en qué se trabaja en Chile",
   description:
-    "Explora en qué cargos trabajan los titulados en Chile, compara salidas laborales y revisa empleo y sueldo líquido por región (INE).",
+    "Explora en qué cargos trabajan los titulados en Chile, compara salidas laborales y revisa la ocupación por grupo y región según el INE.",
   path: "/carreras",
+  noindex: true,
   ogKicker: "Carreras",
 })
 
@@ -54,7 +55,6 @@ function classifyCareerArea(slug: string): { area: HubCareerItem["area"]; areaLa
 }
 
 export default function CarrerasPage() {
-  const total = salaryCells("total")
   const employmentNote = employedSourceNote()
   const aliases = new Map(searchCareers().map((career) => [career.slug, career.synonyms]))
 
@@ -77,14 +77,10 @@ export default function CarrerasPage() {
 
     const byRegion: Record<string, HubGroupMetrics> = Object.fromEntries(
       regionOptions.map(({ slug }) => {
-        const sal = salaryCells(code, slug)
         const emp = employedFor(code, slug)
         return [
           slug,
           {
-            p25: sal?.p25 ?? null,
-            p50: sal?.p50 ?? null,
-            p75: sal?.p75 ?? null,
             employed: emp && isPublishable(emp.employed.quality) ? emp.employed.value : null,
           },
         ]
@@ -112,6 +108,7 @@ export default function CarrerasPage() {
         name: career.name,
         area,
         areaLabel,
+        programbiSlug: career.programbiSlug,
         synonyms: aliases.get(career.slug) ?? [],
         cargos: mappedCargos.map((cg) => ({
           slug: cg.slug,
@@ -145,7 +142,7 @@ export default function CarrerasPage() {
               <span className="block"><em>se trabaja</em> en Chile</span>
             </h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Busca una carrera, revisa sus cargos asociados y compara los sueldos y el empleo de sus grupos ocupacionales por región.
+              Busca una carrera, revisa sus cargos asociados y explora en qué grupos ocupacionales trabajan sus titulados por región.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-1 sm:mt-8">
               <Button asChild size="lg" className="h-12 rounded-full px-5">
@@ -183,7 +180,7 @@ export default function CarrerasPage() {
               </h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Selecciona cualquier carrera para inspeccionar en qué cargos ejercen sus titulados, cómo progresan y cuánto gana ese grupo ocupacional en tu región.
+              Selecciona cualquier carrera para inspeccionar en qué cargos ejercen sus titulados, cómo progresan y los grupos ocupacionales asociados.
             </p>
           </Reveal>
 
@@ -213,19 +210,19 @@ export default function CarrerasPage() {
           </Reveal>
         </section>
 
-        {/* ETAPA 3: MATRIZ DE DEMANDA VS. SUELDO POR REGIÓN */}
+        {/* ETAPA 3: MATRIZ DE DEMANDA POR REGIÓN */}
         <section id="por-region" aria-labelledby="por-region-titulo" className="scroll-mt-20 p-4 py-12 md:p-8 md:py-16 xl:py-20">
           <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="space-y-2">
               <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Volumen de empleo vs. remuneración
+                Volumen de empleo por región
               </p>
               <h2 id="por-region-titulo" className={sectionTitle}>
-                Dónde hay más trabajo y dónde <em className="italic">se paga más</em>.
+                Dónde hay más <em className="italic">puestos ocupados</em>.
               </h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Ordena los grupos ocupacionales de cada región por cantidad total de puestos ocupados o por ingreso líquido mensual.
+              Explora los grupos ocupacionales de cada región por cantidad total de personas ocupadas según la ENE del INE y accede a sus páginas de grupo.
             </p>
           </Reveal>
 
@@ -233,9 +230,8 @@ export default function CarrerasPage() {
             <RegionalDemandMatrix groups={hubGroups} regions={regionOptions} />
           </Reveal>
 
-          <div className="mt-5 grid gap-3 lg:grid-cols-2 lg:gap-6">
+          <div className="mt-5">
             <SourceNote note={{ ...employmentNote, n: undefined }} />
-            {total && <SourceNote note={salarySourceNote(total.estimate, false)} />}
           </div>
         </section>
 
@@ -268,10 +264,10 @@ export default function CarrerasPage() {
                 <ScaleIcon className="size-4 text-foreground" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-base font-semibold tracking-tight text-foreground">
-                Sueldo del grupo ocupacional INE
+                Cifras oficiales de educación superior
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                Las cifras salariales provienen de la ESI del INE para el grupo ocupacional del cargo. Los indicadores exclusivos de titulados requieren permiso de Mi Futuro y no se inventan.
+                El INE no publica ingresos por carrera, sino por gran grupo ocupacional. Los indicadores de empleabilidad e ingreso por institución viven en Mi Futuro y en las fichas de ProgramBI.
               </p>
             </article>
 

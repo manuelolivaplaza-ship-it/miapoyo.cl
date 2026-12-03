@@ -22,7 +22,7 @@ import { hydratePlatformForUser, updateResumeSummaryInStore, usePlatformStore } 
 import { hasContent, methods, type Method, type Resume } from "@/lib/resume/model"
 import { hasProfileCvContent, profileToResume, resumeToProfilePatch } from "@/lib/resume/profile-bridge"
 import { fromReactiveResume, reactiveTemplate, toReactiveResume } from "@/lib/resume/rr-bridge"
-import type { StoredCv } from "@/lib/resume/storage"
+import { clearGuestCv, hasGuestCv, loadGuestCv, type StoredCv } from "@/lib/resume/storage"
 import { ResumeStart } from "./resume-start"
 
 const DRAFT_KEY = "miapoyo:cv-borrador"
@@ -107,8 +107,13 @@ function BuilderWorkspace({
   const [started, setStarted] = useState(method === "manual")
   const [seed, setSeed] = useState<{ resume: Resume | null; notice?: string }>(() => ({ resume: jobId ? peekOpenResume() : null }))
   const [cloudFetched, setCloudFetched] = useState(false)
+  const [guestFetched, setGuestFetched] = useState(false)
+  const [guestPromptOpen, setGuestPromptOpen] = useState(false)
+  const [importingGuest, setImportingGuest] = useState(false)
+  const [editorKey, setEditorKey] = useState(0)
   const startedEvent = useRef(false)
   const cloudFetchStarted = useRef(false)
+  const guestFetchStarted = useRef(false)
 
   const hasDraftOnClient = useSyncExternalStore(
     noopSubscribe,
@@ -117,7 +122,10 @@ function BuilderWorkspace({
   )
 
   const shouldFetchCloud = inPlatform && method === "manual" && !jobId && !seed.resume && !hasDraftOnClient
-  const readyToRenderEditor = !shouldFetchCloud || (profileReady && (!profile || cloudFetched))
+  const shouldLoadGuest = method === "manual" && !jobId && !seed.resume && !hasDraftOnClient
+  const readyToRenderEditor =
+    (!shouldFetchCloud || (profileReady && (!profile || cloudFetched))) &&
+    (!shouldLoadGuest || (profileReady && (Boolean(profile) || guestFetched)))
 
   useEffect(() => {
     if (inPlatform) hydratePlatformForUser(profile?.id, profile?.email)
@@ -172,6 +180,87 @@ function BuilderWorkspace({
     }
   }, [cloudFetched, profile, profileReady, shouldFetchCloud, template])
 
+  useEffect(() => {
+    if (!shouldLoadGuest || !profileReady || profile || guestFetched || guestFetchStarted.current) return
+    guestFetchStarted.current = true
+    if (!hasGuestCv()) {
+      Promise.resolve().then(() => setGuestFetched(true))
+      return
+    }
+    let active = true
+    void loadGuestCv()
+      .then((cv) => {
+        if (!active || !cv) return
+        if ("format" in cv) {
+          writeReactiveDraft(cv.name ?? cv.data.basics.name, cv.data)
+        } else {
+          setSeed({ resume: cv, notice: "Cargamos tu borrador guardado en este navegador." })
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setGuestFetched(true)
+      })
+    return () => {
+      active = false
+    }
+  }, [guestFetched, profile, profileReady, shouldLoadGuest])
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setGuestPromptOpen(Boolean(profileReady && profile && hasGuestCv()))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [profileReady, profile])
+
+  async function handleImportGuestCv() {
+    if (!profile || importingGuest) return
+    setImportingGuest(true)
+    try {
+      const guestCv = await loadGuestCv()
+      if (!guestCv) {
+        clearGuestCv()
+        setGuestPromptOpen(false)
+        return
+      }
+      const res = await accountRequest<{
+        savedInCloud: boolean
+        updatedAt?: string
+        extractedSkills: string[]
+        extractedYears: number | null
+      }>("/api/app/cv", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resume: guestCv }),
+      })
+      if ("format" in guestCv) {
+        writeReactiveDraft(guestCv.name ?? guestCv.data.basics.name, guestCv.data)
+        setSeed({ resume: null, notice: "Importamos tu currículum de invitado a tu cuenta." })
+      } else {
+        setSeed({ resume: guestCv, notice: "Importamos tu currículum de invitado a tu cuenta." })
+      }
+      updateResumeSummaryInStore({
+        hasResume: true,
+        updatedAt: res.updatedAt ?? new Date().toISOString(),
+        extractedSkills: res.extractedSkills,
+        extractedYears: res.extractedYears,
+      })
+      clearGuestCv()
+      setGuestPromptOpen(false)
+      setEditorKey((k) => k + 1)
+      toast.success("Importamos tu currículum a tu cuenta.")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No pudimos importar tu currículum.")
+    } finally {
+      setImportingGuest(false)
+    }
+  }
+
+  function handleDiscardGuestCv() {
+    clearGuestCv()
+    setGuestPromptOpen(false)
+  }
+
   const backHref = inPlatform
     ? jobId
       ? platformJobReturnHref(jobId, noticeId)
@@ -201,13 +290,63 @@ function BuilderWorkspace({
     )
   }
 
-  const editor = <ReactiveEditor seed={seed.resume} seedNotice={seed.notice} template={template} jobId={jobId} noticeId={noticeId} />
+  const editor = (
+    <ReactiveEditor
+      key={editorKey}
+      seed={seed.resume}
+      seedNotice={seed.notice}
+      template={template}
+      jobId={jobId}
+      noticeId={noticeId}
+    />
+  )
 
-  if (!inPlatform) return editor
+  const guestImportBanner = guestPromptOpen ? (
+    <div
+      role="region"
+      aria-label="Importar currículum de invitado"
+      className="flex flex-wrap items-center justify-between gap-2 border-b bg-[#FAFAFA] px-3 py-2 text-xs sm:px-4"
+    >
+      <p className="text-foreground">
+        Tienes un currículum guardado como invitado en este navegador. ¿Quieres importarlo a tu cuenta?
+      </p>
+      <div className="flex shrink-0 items-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          disabled={importingGuest}
+          onClick={() => void handleImportGuestCv()}
+          className="h-8 rounded-md px-3 text-xs"
+        >
+          {importingGuest ? "Importando…" : "Importar a mi cuenta"}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={importingGuest}
+          onClick={handleDiscardGuestCv}
+          className="h-8 rounded-md px-2.5 text-xs text-muted-foreground"
+        >
+          Descartar
+        </Button>
+      </div>
+    </div>
+  ) : null
+
+  if (!inPlatform) {
+    return (
+      <>
+        {guestImportBanner}
+        {editor}
+      </>
+    )
+  }
 
   return (
     <div className="flex h-svh flex-col overflow-hidden">
       <PlatformEditorBar backHref={backHref ?? "/app/cv"} jobId={jobId} method={method} />
+      {guestImportBanner}
       <div className="min-h-0 flex-1 [&_[data-app-workspace]]:!h-full [&_[data-app-workspace]_[id=artboard]]:!h-[calc(100%-3.5rem)] [&_[data-app-workspace]_[id=left]]:!h-[calc(100%-3.5rem)] [&_[data-app-workspace]_[id=right]]:!h-[calc(100%-3.5rem)]">
         {editor}
       </div>

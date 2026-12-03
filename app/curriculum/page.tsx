@@ -40,12 +40,12 @@ const FAQ = [
   {
     question: "¿Tiene algún costo crear, analizar o descargar mi CV?",
     answer:
-      "No. Todas las herramientas de currículum son 100% gratuitas al crear tu cuenta en MiApoyo: puedes editar sin límites, guardar tu versión activa, exportarla en PDF o Word sin marcas de agua y usar el analizador.",
+      "No. Todas las herramientas de currículum son 100% gratuitas y puedes usarlas sin crear cuenta: edita sin límites, exporta en PDF o Word sin marcas de agua y prueba el editor. Si decides registrarte gratis, además podrás guardar tu versión en la nube y usar el analizador.",
   },
   {
-    question: "¿Tengo que llenar todo desde cero si ya completé mi perfil?",
+    question: "¿Tengo que registrarme o llenar todo desde cero?",
     answer:
-      "No. Al registrarte solo te pedimos correo y contraseña; cuando sumas tu teléfono, especialidad e historial laboral en tu Perfil, puedes volcar todo directo al editor de CV en un clic (y viceversa si importas un PDF).",
+      "No. Puedes entrar directo al editor como invitado. Si prefieres crear una cuenta gratuita con correo y contraseña, cuando sumas tu teléfono, especialidad e historial laboral en tu Perfil puedes volcar todo directo al editor de CV en un clic (y viceversa si importas un PDF).",
   },
   {
     question: "¿Qué revisa el analizador de CV?",
@@ -67,7 +67,7 @@ const LAB_CARGO_SLUGS = [
   "analista-de-datos",
   "desarrollador-de-software",
   "ejecutivo-de-ventas",
-  "contador-auditor",
+  "analista-contable",
 ] as const
 
 const LAB_REGIONS = [
@@ -140,7 +140,7 @@ export default function CurriculumPage() {
               </h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Los tres caminos abren el mismo editor en tiempo real dentro de tu cuenta. Puedes cambiar de plantilla o método cuando quieras.
+              Los tres caminos abren el mismo editor en tiempo real, sin registro obligatorio. Puedes cambiar de plantilla o método cuando quieras.
             </p>
           </Reveal>
 
@@ -148,8 +148,8 @@ export default function CurriculumPage() {
             <MethodCards />
             <div className="flex flex-wrap items-center gap-3">
               <Button asChild className="min-h-11 rounded-full px-6">
-                <Link href="/registro?seguir=/app/cv">
-                  Crear cuenta gratis y abrir el editor
+                <Link href="/app/cv/editor">
+                  Abrir el editor gratis sin cuenta
                   <ArrowRightIcon className="size-4" aria-hidden="true" />
                 </Link>
               </Button>

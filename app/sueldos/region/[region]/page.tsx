@@ -309,7 +309,13 @@ async function SueldosRegionContent({ params }: Pick<PageProps<"/sueldos/region/
                   return (
                     <tr key={code} className="border-b last:border-0 hover:bg-muted/20">
                       <th scope="row" className="px-4 py-3 text-left font-normal">
-                        {name} <span className="text-muted-foreground">(CIUO {code})</span>
+                        <Link
+                          href={`/sueldos/grupo/${code}`}
+                          className="underline decoration-border underline-offset-4 hover:decoration-foreground"
+                        >
+                          {name}
+                        </Link>{" "}
+                        <span className="text-muted-foreground">(CIUO {code})</span>
                       </th>
                       <td className="px-4 py-3 text-right font-medium">
                         {cells?.p50 != null ? formatCLP(cells.p50) : <NoData />}

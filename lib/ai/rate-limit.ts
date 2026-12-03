@@ -6,7 +6,16 @@ import { ia } from "./config"
 //   public.consume_miapoyo_rate_limit en Postgres (compartida entre instancias serverless).
 // - En entorno local o ante latencia/indisponibilidad temporal cae a la cubeta en memoria.
 
-export type LimitKind = "analysis" | "message" | "resume" | "jobs" | "jobStatus"
+export type LimitKind =
+  | "analysis"
+  | "guestAnalysis"
+  | "message"
+  | "guestMessage"
+  | "resume"
+  | "jobs"
+  | "jobStatus"
+  | "employerPublish"
+  | "offerReport"
 
 interface Bucket {
   tokens: number
@@ -15,10 +24,14 @@ interface Bucket {
 
 const CONFIG: Record<LimitKind, { capacity: number; windowMs: number; label: string }> = {
   analysis: { capacity: ia.limits.analysesPerDay, windowMs: 24 * 3600_000, label: "análisis de currículum por día" },
+  guestAnalysis: { capacity: 1, windowMs: 24 * 3600_000, label: "análisis gratuito al día como invitado" },
   message: { capacity: ia.limits.messagesPerHour, windowMs: 3600_000, label: "mensajes por hora" },
+  guestMessage: { capacity: 5, windowMs: 12 * 3600_000, label: "mensajes de prueba sin cuenta" },
   resume: { capacity: ia.limits.messagesPerHour, windowMs: 3600_000, label: "operaciones del creador de CV por hora" },
   jobs: { capacity: ia.limits.messagesPerHour, windowMs: 3600_000, label: "explicaciones de calce por hora" },
   jobStatus: { capacity: 30, windowMs: 3600_000, label: "consultas de vigencia por hora" },
+  employerPublish: { capacity: 5, windowMs: 24 * 3600_000, label: "publicaciones de avisos por día" },
+  offerReport: { capacity: 10, windowMs: 3600_000, label: "reportes de aviso por hora" },
 }
 
 const buckets = new Map<string, Bucket>()

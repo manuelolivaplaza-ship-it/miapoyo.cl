@@ -13,7 +13,6 @@ import {
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
-import { LoginRequired } from "@/components/alerts/login-required"
 import { CvToolLoader } from "@/components/cv/cv-tool-loader"
 import type { CargoOption, RegionOption } from "@/components/cv/cv-tool"
 import { LoadingRows } from "@/components/site/states"
@@ -28,6 +27,7 @@ import { hydratePlatformForUser, updateResumeSummaryInStore, usePlatformStore } 
 import { defaultRadarPreferences } from "@/lib/platform/types"
 import { hasProfileCvContent, profileToResume } from "@/lib/resume/profile-bridge"
 import { toReactiveResume } from "@/lib/resume/rr-bridge"
+import { hasGuestCv } from "@/lib/resume/storage"
 import { WorkspaceHeader } from "./workspace-header"
 
 const START_METHODS = [
@@ -107,6 +107,7 @@ export function CvHub({ cargos, regions }: { cargos: CargoOption[]; regions: Reg
   const updatedLabel = useMemo(() => formatUpdatedAt(resumeSummary.updatedAt), [resumeSummary.updatedAt])
   const profileHasData = hasProfileCvContent(profile)
   const level = currentLevel(profile)
+  const guestSaved = !profile && profileReady ? hasGuestCv() : false
 
   async function handleBuildCvFromProfile() {
     if (!profile || buildingFromProfile) return
@@ -202,58 +203,87 @@ export function CvHub({ cargos, regions }: { cargos: CargoOption[]; regions: Reg
       <div className="p-4 sm:p-6 lg:p-7">
         {!profileReady ? (
           <LoadingRows rows={3} label="Cargando tu currículum" />
-        ) : !profile ? (
-          <div className="max-w-xl">
-            <LoginRequired what="administrar y guardar tu currículum" />
-          </div>
         ) : (
           <>
             <TabsContent value="cv" className="mt-0 space-y-6">
-              {/* Puente directo desde los 4 niveles del perfil hacia el CV */}
-              <section
-                aria-labelledby="puente-perfil-cv"
-                className="flex flex-col gap-3.5 rounded-xl border border-black/[0.08] bg-[#FAFAFA] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
-              >
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg border border-black/[0.08] bg-background">
-                    <UserCheckIcon className="size-4 text-foreground" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h2 id="puente-perfil-cv" className="text-xs font-semibold text-foreground sm:text-sm">
-                      {profileHasData
-                        ? `Datos de tu perfil listos para usar (Nivel ${level} de 4)`
-                        : "Completa tu perfil para autocompletar tu currículum"}
-                    </h2>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                      {profileHasData
-                        ? `Incluye tu contacto${profile.workHistory?.length ? `, ${profile.workHistory.length} ${profile.workHistory.length === 1 ? "experiencia laboral" : "experiencias laborales"}` : ""}${profile.educationHistory?.length ? ` y ${profile.educationHistory.length} ${profile.educationHistory.length === 1 ? "estudio" : "estudios"}` : ""}. También personaliza al Asistente IA.`
-                        : "Agrega tu teléfono, especialidad e historial laboral en tu Perfil para rellenar tu CV en un clic."}
-                    </p>
+              {profile ? (
+                <section
+                  aria-labelledby="puente-perfil-cv"
+                  className="flex flex-col gap-3.5 rounded-xl border border-black/[0.08] bg-[#FAFAFA] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg border border-black/[0.08] bg-background">
+                      <UserCheckIcon className="size-4 text-foreground" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h2 id="puente-perfil-cv" className="text-xs font-semibold text-foreground sm:text-sm">
+                        {profileHasData
+                          ? `Datos de tu perfil listos para usar (Nivel ${level} de 4)`
+                          : "Completa tu perfil para autocompletar tu currículum"}
+                      </h2>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        {profileHasData
+                          ? `Incluye tu contacto${profile.workHistory?.length ? `, ${profile.workHistory.length} ${profile.workHistory.length === 1 ? "experiencia laboral" : "experiencias laborales"}` : ""}${profile.educationHistory?.length ? ` y ${profile.educationHistory.length} ${profile.educationHistory.length === 1 ? "estudio" : "estudios"}` : ""}. También personaliza al Asistente IA.`
+                          : "Agrega tu teléfono, especialidad e historial laboral en tu Perfil para rellenar tu CV en un clic."}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  {profileHasData ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={resumeSummary.hasResume ? "outline" : "default"}
-                      disabled={buildingFromProfile}
-                      onClick={() => void handleBuildCvFromProfile()}
-                      className="min-h-9 rounded-lg px-3.5 text-xs"
-                    >
-                      {buildingFromProfile
-                        ? "Armando borrador…"
-                        : resumeSummary.hasResume
-                          ? "Actualizar CV con mi perfil"
-                          : "Armar CV con mi perfil"}
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    {profileHasData ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={resumeSummary.hasResume ? "outline" : "default"}
+                        disabled={buildingFromProfile}
+                        onClick={() => void handleBuildCvFromProfile()}
+                        className="min-h-9 rounded-lg px-3.5 text-xs"
+                      >
+                        {buildingFromProfile
+                          ? "Armando borrador…"
+                          : resumeSummary.hasResume
+                            ? "Actualizar CV con mi perfil"
+                            : "Armar CV con mi perfil"}
+                      </Button>
+                    ) : null}
+                    <Button asChild variant="outline" size="sm" className="min-h-9 rounded-lg bg-background px-3 text-xs">
+                      <Link href="/app/perfil">Editar perfil</Link>
                     </Button>
-                  ) : null}
-                  <Button asChild variant="outline" size="sm" className="min-h-9 rounded-lg bg-background px-3 text-xs">
-                    <Link href="/app/perfil">Editar perfil</Link>
-                  </Button>
-                </div>
-              </section>
+                  </div>
+                </section>
+              ) : (
+                <section
+                  aria-labelledby="estado-cv-invitado"
+                  className="flex flex-col gap-3.5 rounded-xl border border-black/[0.08] bg-[#FAFAFA] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg border border-black/[0.08] bg-background">
+                      <FileTextIcon className="size-4 text-foreground" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h2 id="estado-cv-invitado" className="text-xs font-semibold text-foreground sm:text-sm">
+                        {guestSaved
+                          ? "Tienes un currículum guardado en este navegador"
+                          : "Crea y exporta tu currículum sin cuenta"}
+                      </h2>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        Tu borrador se cifra y guarda localmente en este navegador. Puedes exportar en PDF o Word gratis y crear una cuenta cuando quieras sincronizarlo.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    <Button asChild size="sm" className="min-h-9 rounded-lg px-3.5 text-xs">
+                      <Link href="/app/cv/editor">
+                        {guestSaved ? "Continuar editando" : "Abrir editor"}
+                      </Link>
+                    </Button>
+                    <Button asChild variant="outline" size="sm" className="min-h-9 rounded-lg bg-background px-3 text-xs">
+                      <Link href="/registro?seguir=%2Fapp%2Fcv">Crear cuenta gratis</Link>
+                    </Button>
+                  </div>
+                </section>
+              )}
 
+              {profile && (
               <section
                 aria-labelledby="estado-cv-titulo"
                 className="rounded-xl border border-black/[0.08] bg-background p-5 sm:p-6"
@@ -375,6 +405,7 @@ export function CvHub({ cargos, regions }: { cargos: CargoOption[]; regions: Reg
                   </div>
                 )}
               </section>
+              )}
 
               <section aria-labelledby="como-partir-titulo" className="space-y-3">
                 <div>

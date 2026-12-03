@@ -10,7 +10,7 @@ import {
   majorGroups,
   regions,
 } from "@/lib/data/official"
-import type { Cargo, SalaryEstimate } from "@/lib/data/schema"
+import type { Cargo, SalaryEstimate, SalaryLevel } from "@/lib/data/schema"
 import { employedFor, regionList, salaryCells } from "@/lib/data/views"
 
 // Reglas de publicación de las fichas de sueldo. Todo se calcula desde los datos:
@@ -33,22 +33,28 @@ export function dataYear(estimate: SalaryEstimate): string {
   return estimate.provenance.referencePeriod.slice(0, 4)
 }
 
-/** El cargo tiene sueldo propio: fuente de 4 dígitos o es el único cargo piloto de su grupo. */
+/** El cargo tiene sueldo propio: fuente de nivel ocupación (≥ 4 dígitos) o del propio cargo. */
 export function hasOwnData(cargo: Cargo): boolean {
   const own = cargo.ciuo.level === 4 ? getSalary(cargo.ciuo.code) : undefined
-  if (own && statValue(own, "p50") !== null) return true
-  return cargos.filter((c) => c.dataGroup.code === cargo.dataGroup.code).length === 1
+  return Boolean(own && statValue(own, "p50") !== null)
 }
 
 /** Cargos que muestran el mismo dato de grupo que este. */
 export const cargosSharingData = (cargo: Cargo) =>
   cargos.filter((c) => c.dataGroup.code === cargo.dataGroup.code && c.slug !== cargo.slug)
 
-/** Ficha nacional indexable: dato de grupo fiable en INE y perfil ocupacional único por cargo. */
+/** Nivel de granularidad disponible para el cargo ("ocupacion-ciuo4" si tiene dato propio fiable, si no "grupo-ciuo1"). */
+export function cargoDataLevel(cargo: Cargo): SalaryLevel {
+  const own = cargo.ciuo.level === 4 ? getSalary(cargo.ciuo.code) : undefined
+  if (own && statValue(own, "p50") !== null) return own.provenance.nivel
+  return "grupo-ciuo1"
+}
+
+/** Ficha nacional indexable: solo con dato propio de ocupación/cargo o excepción explícita en forceIndexCargos. */
 export function cargoIndexable(slug: string): boolean {
   const cargo = cargos.find((c) => c.slug === slug)
   if (!cargo || !isIndexable(`/sueldos/${slug}`)) return false
-  return true
+  return hasOwnData(cargo) || config.forceIndexCargos.includes(slug)
 }
 
 /** Subficha cargo × región indexable: solo cuando tiene dato propio de cargo o excepción explícita. */
@@ -160,12 +166,16 @@ export function withoutDefaultImages(meta: Metadata): Metadata {
 
 const MAX_TITLE = 50
 
-/** Primer título de la lista que cabe en 50 caracteres (60 con el sufijo); si ninguno cabe, recorta el último. */
+/** Primer título de la lista que cabe en 50 caracteres (60 con el sufijo); si ninguno cabe, recorta por palabra completa sin «…». */
 export function fitTitle(options: string[]): string {
   const ok = options.find((t) => t.length <= MAX_TITLE)
   if (ok) return ok
   const last = options[options.length - 1]
-  return last.slice(0, MAX_TITLE - 1).replace(/[ ,.:]+$/, "") + "…"
+  if (last.length <= MAX_TITLE) return last
+  const slice = last.slice(0, MAX_TITLE)
+  const lastSpace = slice.lastIndexOf(" ")
+  const trimmed = lastSpace > 18 ? slice.slice(0, lastSpace) : slice
+  return trimmed.replace(/[ ,.:]+$/, "")
 }
 
 // ---------- Cargos relacionados ----------

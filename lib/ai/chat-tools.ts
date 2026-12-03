@@ -124,7 +124,9 @@ function buscarSueldo(raw: unknown) {
     encontrado: true,
     cargo: best.name,
     alcance: region === "nacional" ? "Chile" : region.name,
-    aclaracion: `Es el dato del gran grupo ocupacional «${best.dataGroup.name}», no solo de ${best.name}. Es sueldo líquido mensual en pesos de ${pricesMonthLabel(cells.estimate.pricesMonth)}.`,
+    nivel: cells.estimate.provenance.nivel,
+    pagina_grupo: `/sueldos/grupo/${best.dataGroup.code}`,
+    aclaracion: `Sueldo del grupo ${best.dataGroup.name} (INE ESI), donde se ubica ${best.name}. Es sueldo líquido mensual en pesos de ${pricesMonthLabel(cells.estimate.pricesMonth)}.`,
     sueldo_liquido_mensual: {
       percentil_25: money(cells.p25),
       mediana: money(cells.p50),

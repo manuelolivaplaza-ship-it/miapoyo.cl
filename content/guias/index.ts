@@ -1,3 +1,4 @@
+import { getAuthor } from "@/content/autores"
 import type { ClusterId, Guide } from "./types"
 import comoHacerUnCurriculum from "./como-hacer-un-curriculum"
 import cartaDePresentacion from "./carta-de-presentacion"
@@ -47,4 +48,5 @@ export const clusters: { id: ClusterId; name: string; pillar: string }[] = [
 export const getGuide = (slug: string) => guides.find((g) => g.slug === slug)
 /** Guías visibles (escritas). Las publicadas son indexables; las «revision» van en noindex. */
 export const visibleGuides = () => guides.filter((g) => g.status !== "borrador")
-export const publishedGuides = () => guides.filter((g) => g.status === "publicada")
+export const publishedGuides = () =>
+  guides.filter((g) => g.status === "publicada" && Boolean(getAuthor(g.authorSlug)))

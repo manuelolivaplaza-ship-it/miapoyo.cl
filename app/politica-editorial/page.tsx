@@ -147,7 +147,7 @@ export default function PoliticaEditorialPage() {
               <a
                 href={programbiUrl("politica-editorial", "/")}
                 target="_blank"
-                rel="noopener nofollow"
+                rel="noopener"
                 data-track="click_programbi"
                 data-section="politica-editorial"
                 className={linkClass}

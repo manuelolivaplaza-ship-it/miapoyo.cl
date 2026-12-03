@@ -50,6 +50,17 @@ function isItemActive(pathname: string, item: NavEntry) {
   return pathname === item.href || pathname.startsWith(`${item.href}/`)
 }
 
+function isGuestAllowedPath(pathname: string) {
+  return (
+    pathname === "/app/cv" ||
+    pathname.startsWith("/app/cv/") ||
+    pathname === "/app/asistente" ||
+    pathname.startsWith("/app/asistente/") ||
+    pathname === "/app/empleos" ||
+    pathname.startsWith("/app/empleos/")
+  )
+}
+
 export function AppShell({
   children,
   cargos,
@@ -67,15 +78,17 @@ export function AppShell({
   const { catalog } = useCatalog()
   const [collapsed, setCollapsed] = useState(false)
 
+  const guestAllowed = isGuestAllowedPath(pathname || "")
+
   useEffect(() => {
     hydratePlatformForUser(profile?.id, profile?.email)
   }, [profile?.id, profile?.email])
 
   useEffect(() => {
-    if (ready && !profile) {
+    if (ready && !profile && !guestAllowed) {
       router.replace(`/ingresar?seguir=${encodeURIComponent(pathname || "/app")}`)
     }
-  }, [ready, profile, pathname, router])
+  }, [ready, profile, guestAllowed, pathname, router])
 
   if (!ready) {
     return (
@@ -87,7 +100,7 @@ export function AppShell({
     )
   }
 
-  if (!profile) {
+  if (!profile && !guestAllowed) {
     return (
       <div data-app-workspace className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[#F6F6F5] px-4 text-center">
         <p className="text-sm font-medium">Ingresa a tu cuenta para usar tu espacio de trabajo en MiApoyo.</p>
@@ -102,6 +115,33 @@ export function AppShell({
       </div>
     )
   }
+
+  const isGuest = !profile
+  const guestAuthQuery = `?seguir=${encodeURIComponent(pathname || "/app/cv")}`
+  const guestBanner = isGuest ? (
+    <div
+      role="status"
+      className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.08] bg-[#FAFAFA] px-4 py-2 text-xs text-muted-foreground sm:px-6"
+    >
+      <p className="min-w-0 flex-1">
+        Estás usando MiApoyo sin cuenta. Tus datos se guardan solo en este navegador.
+      </p>
+      <div className="flex shrink-0 items-center gap-2">
+        <Link
+          href={`/registro${guestAuthQuery}`}
+          className="inline-flex min-h-8 items-center rounded-md bg-foreground px-2.5 font-medium text-background transition-colors hover:bg-foreground/85"
+        >
+          Crear cuenta gratis para sincronizar
+        </Link>
+        <Link
+          href={`/ingresar${guestAuthQuery}`}
+          className="inline-flex min-h-8 items-center rounded-md px-2 font-medium text-foreground underline underline-offset-4 hover:no-underline"
+        >
+          Ingresar
+        </Link>
+      </div>
+    </div>
+  ) : null
 
   const effectiveRadar = effectiveRadarPreferences(
     profile,
@@ -126,6 +166,7 @@ export function AppShell({
   if (isFullCanvasEditor) {
     return (
       <div data-app-workspace className="flex min-h-dvh flex-col bg-background">
+        {guestBanner}
         {children}
       </div>
     )
@@ -137,7 +178,9 @@ export function AppShell({
     { id: "cuenta", title: "Configuración" },
   ]
 
-  const userInitial = (profile.name?.trim()?.[0] || profile.email?.trim()?.[0] || "M").toUpperCase()
+  const userInitial = profile
+    ? (profile.name?.trim()?.[0] || profile.email?.trim()?.[0] || "M").toUpperCase()
+    : "I"
   const regionLabel = effectiveRadar.region
     ? (regions.find((r) => r.slug === effectiveRadar.region)?.name ?? effectiveRadar.region)
     : "Todo Chile"
@@ -323,32 +366,50 @@ export function AppShell({
                     <span>Consultar datos INE</span>
                     <ArrowUpRightIcon className="size-3.5 shrink-0" aria-hidden="true" />
                   </Link>
-                  <Link
-                    href="/app/perfil"
-                    className="pointer-events-auto flex min-h-10 items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-black/[0.05]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-black/10 bg-background text-xs font-semibold text-foreground"
+                  {profile ? (
+                    <Link
+                      href="/app/perfil"
+                      className="pointer-events-auto flex min-h-10 items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-black/[0.05]"
                     >
-                      {userInitial}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <p className="truncate text-xs font-medium text-foreground">{profile.name || "Mi cuenta"}</p>
-                        <span className="shrink-0 rounded bg-black/[0.06] px-1.5 py-0.5 text-[0.625rem] font-medium text-muted-foreground tabular-nums">
-                          Nivel {level}
-                        </span>
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-black/10 bg-background text-xs font-semibold text-foreground"
+                      >
+                        {userInitial}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <p className="truncate text-xs font-medium text-foreground">{profile.name || "Mi cuenta"}</p>
+                          <span className="shrink-0 rounded bg-black/[0.06] px-1.5 py-0.5 text-[0.625rem] font-medium text-muted-foreground tabular-nums">
+                            Nivel {level}
+                          </span>
+                        </div>
+                        <p className="truncate text-[0.6875rem] text-muted-foreground">{profile.email}</p>
                       </div>
-                      <p className="truncate text-[0.6875rem] text-muted-foreground">{profile.email}</p>
-                    </div>
-                  </Link>
+                    </Link>
+                  ) : (
+                    <Link
+                      href={`/ingresar${guestAuthQuery}`}
+                      className="pointer-events-auto flex min-h-10 items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-black/[0.05]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-black/10 bg-background text-xs font-semibold text-foreground"
+                      >
+                        {userInitial}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-medium text-foreground">Modo invitado</p>
+                        <p className="truncate text-[0.6875rem] text-muted-foreground">Crear cuenta gratis</p>
+                      </div>
+                    </Link>
+                  )}
                 </>
               ) : (
                 <Link
-                  href="/app/perfil"
-                  title={`${profile.email ?? "Mi perfil"} · Nivel ${level}`}
-                  aria-label="Mi perfil"
+                  href={profile ? "/app/perfil" : `/ingresar${guestAuthQuery}`}
+                  title={profile ? `${profile.email ?? "Mi perfil"} · Nivel ${level}` : "Modo invitado · Ingresar"}
+                  aria-label={profile ? "Mi perfil" : "Modo invitado"}
                   className="pointer-events-auto mx-auto flex size-9 items-center justify-center rounded-full border border-black/10 bg-background text-xs font-semibold text-foreground hover:border-black/25"
                 >
                   {userInitial}
@@ -362,6 +423,7 @@ export function AppShell({
       {/* Ventana interior con las 4 esquinas redondeadas visibles en todo momento */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col pb-18 lg:py-2.5 lg:pr-2.5 lg:pl-0.5">
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background lg:rounded-[1.35rem] lg:border lg:border-black/[0.09] lg:shadow-[0_2px_12px_-4px_rgb(0_0_0/0.07)]">
+          {guestBanner}
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-clip">{children}</div>
         </div>
       </div>

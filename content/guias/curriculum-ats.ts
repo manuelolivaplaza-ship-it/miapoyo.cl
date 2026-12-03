@@ -13,7 +13,7 @@ const guide: Guide = {
     "Un ATS es un software que las empresas usan para recibir, ordenar y buscar postulaciones. Para que lea bien tu currículum, usa una sola columna, títulos de sección estándar, texto real (no imágenes) y las mismas palabras del aviso cuando sean ciertas. Ningún truco reemplaza tener la experiencia que piden.",
   keywords: ["curriculum ats", "cv ats", "curriculum compatible con ats", "que es un ats"],
   readingMinutes: 7,
-  authorSlug: null,
+  authorSlug: "manuel-oliva-plaza",
   reviewerSlug: null,
   datePublished: "2026-11-29",
   dateModified: "2026-11-29",

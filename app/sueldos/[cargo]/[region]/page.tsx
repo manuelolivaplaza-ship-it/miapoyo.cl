@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { DataLevelBadge } from "@/components/salaries/data-level-badge"
 import { FaqList } from "@/components/salaries/faq-list"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
@@ -17,6 +18,7 @@ import { formatCLP, formatCLPShort, formatNumber, formatRate } from "@/lib/forma
 import { buildMetadata } from "@/lib/seo"
 import {
   adjacentRegions,
+  cargoDataLevel,
   cargoRegionalIndexable,
   dataYear,
   fitTitle,
@@ -39,26 +41,35 @@ export async function generateMetadata({ params }: PageProps<"/sueldos/[cargo]/[
   const region = getRegion(regionSlug)
   if (!cargo || !region || !isRegionalPair(slug, regionSlug)) return {}
   const name = lowerFirst(cargo.name)
+  const nivel = cargoDataLevel(cargo)
   const cells = salaryCells(cargo.dataGroup.code, regionSlug)
   if (!cells) return {}
   const year = dataYear(cells.estimate)
   const p50 = cells.p50
 
-  const title = fitTitle([
-    ...(p50 !== null ? [`Sueldo de ${name} en ${region.name} ${year}: ${formatCLPShort(p50)}`] : []),
-    `Sueldo de ${name} en ${region.name} ${year}`,
-    `Sueldo de ${name} en ${region.name}`,
-  ])
+  const title =
+    nivel === "grupo-ciuo1"
+      ? fitTitle([`Sueldo de ${name} en ${region.name}`, `${cargo.name} en ${region.name}`])
+      : fitTitle([
+          ...(p50 !== null ? [`Sueldo de ${name} en ${region.name} ${year}: ${formatCLPShort(p50)}`] : []),
+          `Sueldo de ${name} en ${region.name} ${year}`,
+          `Sueldo de ${name} en ${region.name}`,
+        ])
   const vs = regionalBlocks(cargo.dataGroup.code, regionSlug).vsNational
   const head = `¿Cuánto gana un ${name} en ${region.name}?`
+  const groupPhrase = `Sueldo del grupo ${cargo.dataGroup.name} (INE ESI) en ${region.name}, donde se ubica ${name}.`
   const figure =
-    p50 !== null
-      ? cells.hasRange
-        ? `${head} Mediana ${formatCLPShort(p50)}, rango ${formatCLPShort(cells.p25!)} a ${formatCLPShort(cells.p75!)} según INE (${year}).`
-        : `${head} Mediana ${formatCLPShort(p50)} según INE (${year}).`
-      : head
+    nivel === "grupo-ciuo1"
+      ? p50 !== null
+        ? `${groupPhrase} Mediana del grupo ${formatCLPShort(p50)} (${year}).`
+        : groupPhrase
+      : p50 !== null
+        ? cells.hasRange
+          ? `${head} Mediana ${formatCLPShort(p50)}, rango ${formatCLPShort(cells.p25!)} a ${formatCLPShort(cells.p75!)} según INE (${year}).`
+          : `${head} Mediana ${formatCLPShort(p50)} según INE (${year}).`
+        : head
   const tail = vs ? `${formatSignedPct(vs.pct)} frente al país. Puesto en el ranking regional.` : "Con ocupados y grupos mejor pagados."
-  const description = [`${figure} ${tail}`, figure, head].find((d) => d.length <= 155) ?? head
+  const description = [`${figure} ${tail}`, figure, groupPhrase, head].find((d) => d.length <= 155) ?? head
 
   return withoutDefaultImages(
     buildMetadata({
@@ -78,6 +89,7 @@ export default async function CargoRegionPage({ params }: PageProps<"/sueldos/[c
   if (!cargo || !region || !isRegionalPair(slug, regionSlug)) notFound()
 
   const group = cargo.dataGroup
+  const nivel = cargoDataLevel(cargo)
   const cells = salaryCells(group.code, regionSlug)
   if (!cells || cells.p50 === null) notFound()
 
@@ -139,11 +151,16 @@ export default async function CargoRegionPage({ params }: PageProps<"/sueldos/[c
       />
       <div className="container-page py-10">
         <section aria-labelledby="respuesta" className="rounded-xl border p-6 sm:p-8">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <DataLevelBadge level={nivel} />
+            <span className="text-xs text-muted-foreground">CIUO-08.CL {cargo.ciuo.code}</span>
+          </div>
           <h2 id="respuesta" className="sr-only">
             Sueldo líquido mensual en {region.name}
           </h2>
           <p className="max-w-2xl text-lg">
-            La mediana del sueldo líquido mensual en este grupo, en {region.name}, es{" "}
+            Sueldo del grupo <strong>{group.name}</strong> (INE ESI) en {region.name}, donde se ubica {name}: la mediana
+            líquida mensual es{" "}
             <strong className="text-3xl font-semibold tabular-nums">
               <span className="ink">{formatCLP(p50)}</span>
             </strong>
@@ -162,8 +179,14 @@ export default async function CargoRegionPage({ params }: PageProps<"/sueldos/[c
             {updated && <> Datos actualizados el {longDate(updated)}.</>}
           </p>
           <p className="mt-3 text-sm font-medium">
-            Cifra del grupo {group.name} (CIUO {group.code}), no exclusiva de este cargo: el INE publica el sueldo solo
-            por grupo.
+            Cifra del grupo{" "}
+            <Link
+              href={`/sueldos/grupo/${group.code}`}
+              className="underline decoration-border underline-offset-4 hover:decoration-foreground"
+            >
+              {group.name} (CIUO {group.code})
+            </Link>
+            , no exclusiva de este cargo: el INE publica el sueldo solo por grupo.
           </p>
         </section>
 

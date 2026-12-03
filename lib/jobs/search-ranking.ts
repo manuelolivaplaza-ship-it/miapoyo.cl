@@ -1,3 +1,5 @@
+import { courses } from "@/data/programbi/cursos"
+import type { Course, CourseId } from "@/types"
 import { HIGH_MATCH, JOB_MATCH_VERSION, type CatalogOffer, type PersonalJobs, type SearchProfile } from "./catalog-model"
 import { codeForTitle, containsWords, directRoleMatch, skillKey } from "./catalog-normalize"
 import { normalizeText } from "./match"
@@ -104,16 +106,49 @@ export function scoreJob(profile: SearchProfile, offer: CatalogOffer) {
   const positives = factors.flatMap((factor) => factor.value > 0.65 && factor.positive ? [factor.positive] : [])
   if (presentSkills.length && skillRatio <= 0.65) positives.push(list(presentSkills.slice(0, 3)))
   const differences = factors.flatMap((factor) => factor.value === 0 && factor.negative ? [factor.negative] : [])
+
+  const pros: string[] = [
+    ...positives.slice(0, 2).map((p) => `Calza en ${p}.`),
+    ...(relatedRole ? ["El aviso corresponde a una ocupación relacionada."] : []),
+    ...(experienceFits ? ["Cumples con los años de experiencia solicitados."] : []),
+  ].slice(0, 3)
+
+  const cons: string[] = [
+    ...(missingRequired.length ? [`Faltan habilidades requeridas: ${list(missingRequired.slice(0, 3))}.`] : []),
+    ...(missingMentioned.length ? [`También menciona: ${list(missingMentioned.slice(0, 3))}.`] : []),
+    ...differences.map((d) => `Por revisar: ${d}.`),
+    ...(unverified.length
+      ? [`Faltan datos para comparar ${list(unverified.slice(0, 3))}.`]
+      : !hasEvidence
+        ? ["Falta confirmar experiencia o habilidades para afinar el calce."]
+        : []),
+  ].slice(0, 3)
+
   const reasons = [
     positives.length ? "Calza en " + list(positives) + "." : "",
     relatedRole ? "El aviso corresponde a una ocupación relacionada." : "",
     differences.length ? "Por revisar " + list(differences) + "." : "",
-    missingRequired.length ? "El aviso pide " + list(missingRequired.slice(0, 4)) + " y faltan en tu perfil." : "",
-    missingMentioned.length ? "El aviso también menciona " + list(missingMentioned.slice(0, 4)) + "." : "",
+    missingRequired.length ? "El aviso pide " + list(missingRequired.slice(0, 3)) + " y faltan en tu perfil." : "",
+    missingMentioned.length ? "El aviso también menciona " + list(missingMentioned.slice(0, 3)) + "." : "",
     unverified.length ? "Faltan datos para comparar " + list(unverified) + "." :
       !hasEvidence ? "Falta confirmar experiencia o habilidades para afinar el calce." : "",
-  ].filter(Boolean)
-  return { offer, score, reasons, missing, missingRequired, presentSkills, located, fitsRole, partial, high }
+  ].filter(Boolean).slice(0, 3)
+
+  return {
+    offer,
+    score,
+    reasons,
+    pros,
+    cons,
+    gaps: cons,
+    missing: missing.slice(0, 3),
+    missingRequired,
+    presentSkills,
+    located,
+    fitsRole,
+    partial,
+    high,
+  }
 }
 
 export type RankedJob = ReturnType<typeof scoreJob>
@@ -125,6 +160,29 @@ export function rankJobs(profile: SearchProfile, offers: CatalogOffer[]) {
 }
 
 const programbiCourses = { "power bi": "power-bi", excel: "excel", sql: "sql", python: "python" } as const
+
+const programbiCourseMap: Record<string, CourseId> = {
+  excel: "excel",
+  "power bi": "power-bi",
+  sql: "sql",
+  python: "python",
+  "analisis de datos": "analisis-de-datos",
+}
+
+export function courseRecommendationsForMissing(missingSkills: string[]): Course[] {
+  const seen = new Set<CourseId>()
+  const recommended: Course[] = []
+  for (const skill of missingSkills) {
+    const courseId = programbiCourseMap[skillKey(skill)]
+    if (!courseId || seen.has(courseId)) continue
+    const course = courses.find((c) => c.id === courseId)
+    if (course) {
+      seen.add(courseId)
+      recommended.push(course)
+    }
+  }
+  return recommended
+}
 
 export function courseGap(jobs: RankedJob[]) {
   const high = jobs.filter((job) => job.high)

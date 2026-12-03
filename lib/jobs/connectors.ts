@@ -1,9 +1,30 @@
 import "server-only"
 
 import { z } from "zod"
-import { cargos, getRegion } from "@/lib/data/official"
-import { availabilitySchema, httpsUrl, jobicyIdPattern, offerSchema, type CatalogOffer, type JobAvailability } from "./catalog-model"
-import { cargoForTitle, codeForTitle, detectSkills, listUnique, plainText, publishDay, sanitizeOffer, sourceLink } from "./catalog-normalize"
+import { cargos, getRegion, regions } from "@/lib/data/official"
+import {
+  availabilitySchema,
+  contracts,
+  httpsUrl,
+  jobicyIdPattern,
+  offerSchema,
+  schedules,
+  type CatalogOffer,
+  type JobAvailability,
+} from "./catalog-model"
+import {
+  cargoForTitle,
+  codeForTitle,
+  detectSkills,
+  listUnique,
+  plainText,
+  publishDay,
+  sanitizeOffer,
+  slugifyCompany,
+  sourceLink,
+} from "./catalog-normalize"
+import { normalizeText } from "./match"
+import { applyScamFilterToOffer } from "./scam-filter"
 
 export interface CatalogConnector {
   source: CatalogOffer["source"]
@@ -82,6 +103,11 @@ export function normalizeJobicy(value: unknown) {
     minYears: match && Number(match[1]) <= 40 ? Number(match[1]) : undefined,
     seniority: levels[job.jobLevel?.toLowerCase() ?? ""], skills, requiredSkills, preferredSkills, description: rawDescription.slice(0, 5500),
     datePosted: date, url, source: jobicySource,
+    language: "en",
+    isInternationalRemote: true,
+    fullDescriptionAllowed: true,
+    lastVerifiedAt: new Date().toISOString(),
+    employerSlug: slugifyCompany(company),
   })
 }
 
@@ -163,13 +189,30 @@ const jobicy: CatalogConnector = {
   },
 }
 
-const prohibited = /(?:^|\.)(?:computrabajo\.(?:com|cl)|laborum\.(?:com|cl)|linkedin\.com|chiletrabajos\.cl|trabajando\.(?:com|cl)|indeed\.(?:com|cl)|getonbrd\.com|getonboard\.com)$/i
+const prohibited = /(?:^|\.)(?:computrabajo\.(?:com|cl)|laborum\.(?:com|cl)|linkedin\.com|chiletrabajos\.cl|trabajando\.(?:com|cl)|indeed\.(?:com|cl))$/i
+const getonboardHosts = /(?:^|\.)(?:getonbrd\.com|getonboard\.com)$/i
+const atsAdapters = [
+  "json",
+  "greenhouse",
+  "lever",
+  "ashby",
+  "workable",
+  "smartrecruiters",
+  "teamtailor",
+  "bamboohr",
+  "buk",
+  "getonboard",
+] as const
+type AtsAdapter = (typeof atsAdapters)[number]
+
 const eligibleHost = z.string().toLowerCase().regex(/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/)
   .refine((host) => !prohibited.test(host) && !host.endsWith(".local") && !/^\d+(?:\.\d+){3}$/.test(host))
 
 const connectorConfig = z.object({
   id: z.string().regex(/^[a-z0-9-]{2,40}$/).refine((id) => id !== "jobicy"),
   name: z.string().trim().min(1).max(80),
+  adapter: z.enum(atsAdapters).optional(),
+  companyName: z.string().trim().min(1).max(160).optional(),
   endpoint: z.string().max(700),
   feedHost: eligibleHost,
   applyHosts: z.array(eligibleHost).min(1).max(20),
@@ -178,30 +221,232 @@ const connectorConfig = z.object({
   // El acta debe cubrir visualización, adaptación de CV y avisos dentro de MiApoyo.
   permission: z.literal("catalogo-calce-alertas-cv"),
   aggregates: z.boolean(),
-}).refine((config) => Boolean(sourceLink(config.endpoint, [config.feedHost])))
+  fullDescriptionAllowed: z.boolean().optional(),
+}).refine((config) => {
+  if (!sourceLink(config.endpoint, [config.feedHost])) return false
+  if (config.adapter !== "getonboard" && ([config.feedHost, ...config.applyHosts].some((h) => getonboardHosts.test(h)))) {
+    return false
+  }
+  return true
+})
 
 const suppliedJob = offerSchema.omit({ id: true, source: true }).extend({ id: z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/) })
 
-function authorizedJson(config: z.output<typeof connectorConfig>): CatalogConnector {
+function inferRegionSlug(locationText: string | undefined): string | undefined {
+  if (!locationText) return undefined
+  const norm = normalizeText(locationText)
+  if (norm.includes("santiago") || norm.includes("metropolitana")) return "metropolitana"
+  if (norm.includes("valparaiso") || norm.includes("vina del mar")) return "valparaiso"
+  if (norm.includes("concepcion") || norm.includes("biobio")) return "biobio"
+  const matched = regions.find((r) => norm.includes(normalizeText(r.name)))
+  return matched?.slug
+}
+
+function inferModality(text: string | undefined, isRemoteFlag?: boolean): CatalogOffer["modality"] | undefined {
+  if (isRemoteFlag) return "remoto"
+  if (!text) return undefined
+  const norm = normalizeText(text)
+  if (norm.includes("remoto") || norm.includes("remote") || norm.includes("teletrabajo")) return "remoto"
+  if (norm.includes("hibrido") || norm.includes("hybrid")) return "hibrido"
+  if (norm.includes("presencial") || norm.includes("onsite")) return "presencial"
+  return undefined
+}
+
+interface RawAtsItem {
+  id: string
+  title: string
+  company: string
+  url: string
+  description: string
+  datePosted: string
+  location?: string
+  isRemote?: boolean
+}
+
+function extractAtsItems(adapter: AtsAdapter, payload: unknown, defaultCompany: string): RawAtsItem[] {
+  const obj = (payload && typeof payload === "object" ? payload : {}) as Record<string, unknown>
+  const items: RawAtsItem[] = []
+  const push = (row: Omit<Partial<RawAtsItem>, "id" | "title" | "url"> & { id?: unknown; title?: unknown; url?: unknown }) => {
+    const id = String(row.id ?? "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 100)
+    const title = typeof row.title === "string" ? plainText(row.title).slice(0, 180) : ""
+    const url = typeof row.url === "string" ? row.url : ""
+    if (!id || !title || !url) return
+    items.push({
+      id,
+      title,
+      company: (row.company || defaultCompany).slice(0, 160),
+      url,
+      description: plainText(row.description ?? "").slice(0, 5500),
+      datePosted: publishDay(row.datePosted ?? new Date().toISOString()) ?? new Date().toISOString().slice(0, 10),
+      location: row.location,
+      isRemote: row.isRemote,
+    })
+  }
+
+  if (adapter === "greenhouse" && Array.isArray(obj.jobs)) {
+    for (const j of obj.jobs as Record<string, unknown>[]) {
+      const loc = (j.location as Record<string, unknown> | undefined)?.name
+      push({ id: j.id, title: j.title, url: j.absolute_url, description: String(j.content ?? ""), datePosted: String(j.updated_at ?? ""), location: typeof loc === "string" ? loc : undefined })
+    }
+  } else if (adapter === "lever" && Array.isArray(payload)) {
+    for (const j of payload as Record<string, unknown>[]) {
+      const cat = (j.categories as Record<string, unknown> | undefined) ?? {}
+      push({
+        id: j.id,
+        title: j.text,
+        url: j.hostedUrl ?? j.applyUrl,
+        description: String(j.descriptionPlain ?? j.description ?? ""),
+        datePosted: typeof j.createdAt === "number" ? new Date(j.createdAt).toISOString() : "",
+        location: typeof cat.location === "string" ? cat.location : undefined,
+      })
+    }
+  } else if (adapter === "ashby" && Array.isArray(obj.jobs)) {
+    for (const j of obj.jobs as Record<string, unknown>[]) {
+      push({
+        id: j.id,
+        title: j.title,
+        url: j.jobUrl,
+        description: String(j.descriptionPlain ?? j.descriptionHtml ?? ""),
+        datePosted: String(j.publishedAt ?? ""),
+        location: typeof j.location === "string" ? j.location : undefined,
+        isRemote: Boolean(j.isRemote),
+      })
+    }
+  } else if (adapter === "workable") {
+    const list = Array.isArray(obj.results) ? obj.results : Array.isArray(obj.jobs) ? obj.jobs : []
+    for (const j of list as Record<string, unknown>[]) {
+      const loc = (j.location as Record<string, unknown> | undefined) ?? {}
+      push({
+        id: j.shortcode ?? j.id,
+        title: j.title,
+        url: j.url,
+        description: String(j.description ?? ""),
+        datePosted: String(j.published_on ?? ""),
+        location: [loc.city, loc.country].filter(Boolean).join(", "),
+        isRemote: Boolean(j.remote),
+      })
+    }
+  } else if (adapter === "smartrecruiters" && Array.isArray(obj.content)) {
+    for (const j of obj.content as Record<string, unknown>[]) {
+      const loc = (j.location as Record<string, unknown> | undefined) ?? {}
+      push({
+        id: j.id,
+        title: j.name,
+        url: j.ref,
+        description: String(j.name ?? ""),
+        datePosted: String(j.releasedDate ?? ""),
+        location: [loc.city, loc.country].filter(Boolean).join(", "),
+        isRemote: Boolean(loc.remote),
+      })
+    }
+  } else if ((adapter === "teamtailor" || adapter === "getonboard") && Array.isArray(obj.data)) {
+    for (const j of obj.data as Record<string, unknown>[]) {
+      const attrs = (j.attributes as Record<string, unknown> | undefined) ?? {}
+      const links = (j.links as Record<string, unknown> | undefined) ?? {}
+      push({
+        id: j.id,
+        title: attrs.title,
+        url: links["careersite-job-url"] ?? links.public_url ?? attrs.url,
+        description: String(attrs.body ?? attrs.description ?? ""),
+        datePosted: String(attrs["created-at"] ?? attrs.published_at ?? ""),
+        location: [attrs.city, attrs.country].filter(Boolean).join(", "),
+        isRemote: Boolean(attrs.remote || attrs["remote-status"] === "fully"),
+      })
+    }
+  } else if (adapter === "bamboohr" && Array.isArray(obj.result)) {
+    for (const j of obj.result as Record<string, unknown>[]) {
+      const loc = (j.location as Record<string, unknown> | undefined) ?? {}
+      push({
+        id: j.id,
+        title: j.jobOpeningName,
+        url: j.jobOpeningShareUrl,
+        description: String(j.jobOpeningName ?? ""),
+        datePosted: String(j.datePosted ?? ""),
+        location: [loc.city, loc.state, loc.country].filter(Boolean).join(", "),
+      })
+    }
+  } else if (adapter === "buk") {
+    const list = Array.isArray(obj.data) ? obj.data : Array.isArray(obj.offers) ? obj.offers : []
+    for (const j of list as Record<string, unknown>[]) {
+      push({
+        id: j.id,
+        title: j.title,
+        url: j.url,
+        description: String(j.description ?? ""),
+        datePosted: String(j.published_at ?? j.datePosted ?? ""),
+        location: typeof j.location === "string" ? j.location : undefined,
+      })
+    }
+  }
+  return items
+}
+
+function authorizedFeed(config: z.output<typeof connectorConfig>): CatalogConnector {
   const source = { id: config.id, name: config.name, terms: config.terms, aggregates: config.aggregates }
+  const adapter = config.adapter ?? "json"
+  const fullAllowed = config.fullDescriptionAllowed ?? false
   return {
     source,
     async load() {
-      const payload = z.object({ offers: z.array(z.unknown()).max(1000) }).parse(await fetchJson(config.endpoint))
-      return payload.offers.flatMap((value) => {
-        const parsed = suppliedJob.safeParse(value)
-        if (!parsed.success) return []
-        const raw = parsed.data
-        if (!sourceLink(raw.url, config.applyHosts) || (raw.regionSlug && !getRegion(raw.regionSlug))) return []
-        const statedCargo = tax.find((cargo) => cargo.slug === raw.cargoSlug && (!raw.ciuoCode || cargo.ciuoCode === raw.ciuoCode))
-        const title = plainText(raw.title)
-        const cargo = statedCargo ?? cargoForTitle(title, tax)
+      const rawPayload = await fetchJson(config.endpoint)
+      const nowIso = new Date().toISOString()
+
+      if (adapter === "json") {
+        const payload = z.object({ offers: z.array(z.unknown()).max(1000) }).parse(rawPayload)
+        return payload.offers.flatMap((value) => {
+          const parsed = suppliedJob.safeParse(value)
+          if (!parsed.success) return []
+          const raw = parsed.data
+          if (!sourceLink(raw.url, config.applyHosts) || (raw.regionSlug && !getRegion(raw.regionSlug))) return []
+          const statedCargo = tax.find((cargo) => cargo.slug === raw.cargoSlug && (!raw.ciuoCode || cargo.ciuoCode === raw.ciuoCode))
+          const title = plainText(raw.title)
+          const company = plainText(raw.company)
+          const cargo = statedCargo ?? cargoForTitle(title, tax)
+          const parsedOffer = sanitizeOffer({
+            ...raw,
+            title,
+            company,
+            description: plainText(raw.description),
+            id: config.id + ":" + raw.id,
+            source,
+            cargoSlug: cargo?.slug,
+            ciuoCode: cargo?.ciuoCode ?? raw.ciuoCode ?? codeForTitle(title),
+            skills: listUnique(raw.skills.map(plainText)),
+            requiredSkills: raw.requiredSkills && listUnique(raw.requiredSkills.map(plainText)),
+            preferredSkills: raw.preferredSkills && listUnique(raw.preferredSkills.map(plainText)),
+            language: raw.language ?? "es",
+            fullDescriptionAllowed: raw.fullDescriptionAllowed ?? fullAllowed,
+            lastVerifiedAt: raw.lastVerifiedAt ?? nowIso,
+            employerSlug: raw.employerSlug ?? slugifyCompany(company),
+          })
+          return parsedOffer ? [parsedOffer] : []
+        })
+      }
+
+      const atsItems = extractAtsItems(adapter, rawPayload, config.companyName ?? config.name).slice(0, 1000)
+      return atsItems.flatMap((item) => {
+        if (!sourceLink(item.url, config.applyHosts)) return []
+        const cargo = cargoForTitle(item.title, tax)
+        const skills = detectSkills(item.description)
+        const regionSlug = inferRegionSlug(item.location)
+        const modality = inferModality(item.location, item.isRemote)
         const parsedOffer = sanitizeOffer({
-          ...raw, title, company: plainText(raw.company), description: plainText(raw.description),
-          id: config.id + ":" + raw.id, source, cargoSlug: cargo?.slug, ciuoCode: cargo?.ciuoCode ?? raw.ciuoCode ?? codeForTitle(title),
-          skills: listUnique(raw.skills.map(plainText)),
-          requiredSkills: raw.requiredSkills && listUnique(raw.requiredSkills.map(plainText)),
-          preferredSkills: raw.preferredSkills && listUnique(raw.preferredSkills.map(plainText)),
+          id: config.id + ":" + item.id,
+          title: item.title,
+          company: item.company,
+          cargoSlug: cargo?.slug,
+          ciuoCode: cargo?.ciuoCode ?? codeForTitle(item.title),
+          regionSlug,
+          modality,
+          skills,
+          description: item.description,
+          datePosted: item.datePosted,
+          url: item.url,
+          source,
+          language: "es",
+          fullDescriptionAllowed: fullAllowed,
+          lastVerifiedAt: nowIso,
+          employerSlug: slugifyCompany(item.company),
         })
         return parsedOffer ? [parsedOffer] : []
       })
@@ -219,8 +464,8 @@ const curatedRowSchema = z.object({
   comuna: z.string().nullable().optional(),
   coverage: z.string().nullable().optional(),
   modality: z.enum(["presencial", "hibrido", "remoto"]).nullable().optional(),
-  schedule: z.enum(["completa", "parcial", "turnos", "practica"]).nullable().optional(),
-  contract: z.enum(["contrato", "freelance", "temporal"]).nullable().optional(),
+  schedule: z.enum(schedules).nullable().optional(),
+  contract: z.enum(contracts).nullable().optional(),
   salary: offerSchema.shape.salary.nullable().optional(),
   min_years: z.union([z.number(), z.string()]).nullable().optional(),
   seniority: z.enum(["inicial", "intermedia", "avanzada"]).nullable().optional(),
@@ -235,6 +480,16 @@ const curatedRowSchema = z.object({
   terms_url: z.string().max(700).nullable().optional(),
   source_name: z.string().max(100).nullable().optional(),
   aggregates: z.boolean().nullable().optional(),
+  employer_rut: z.string().nullable().optional(),
+  employer_email_domain: z.string().nullable().optional(),
+  verified_employer: z.boolean().nullable().optional(),
+  weekly_hours: z.number().int().nullable().optional(),
+  inclusion_ley_21015: z.boolean().nullable().optional(),
+  no_experience: z.boolean().nullable().optional(),
+  first_job: z.boolean().nullable().optional(),
+  language: z.string().nullable().optional(),
+  last_verified_at: z.string().nullable().optional(),
+  full_description_allowed: z.boolean().nullable().optional(),
 })
 
 function supabaseRestConfig() {
@@ -279,6 +534,7 @@ export const curatedOffersConnector: CatalogConnector = {
         const rawId = row.id.includes(":") ? row.id : `miapoyo:${row.id}`
         const minYearsNum = row.min_years !== null && row.min_years !== undefined ? Number(row.min_years) : undefined
         const terms = row.terms_url && httpsUrl(row.terms_url) ? row.terms_url : curatedSource.terms
+        const isDirect = rawId.startsWith("publicacion-directa:") || (row.source_name?.toLowerCase().includes("directa") ?? false)
         const offer = sanitizeOffer({
           id: rawId,
           title,
@@ -302,14 +558,29 @@ export const curatedOffersConnector: CatalogConnector = {
           datePosted: publishDay(row.date_posted) ?? row.date_posted,
           validThrough: row.valid_through ? (publishDay(row.valid_through) ?? row.valid_through) : undefined,
           url: applyUrl.href,
+          language: row.language ?? "es",
+          lastVerifiedAt: row.last_verified_at ?? undefined,
+          weeklyHours: row.weekly_hours ?? undefined,
+          inclusionLaw21015: Boolean(row.inclusion_ley_21015),
+          noExperience: Boolean(row.no_experience),
+          firstJob: Boolean(row.first_job),
+          verifiedEmployer: Boolean(row.verified_employer),
+          fullDescriptionAllowed: row.full_description_allowed ?? true,
+          employerSlug: slugifyCompany(company),
           source: {
-            id: curatedSource.id,
+            id: isDirect ? "publicacion-directa" : curatedSource.id,
             name: row.source_name?.trim() || curatedSource.name,
             terms,
             aggregates: Boolean(row.aggregates),
           },
         })
-        if (offer) offers.push(offer)
+        if (offer) {
+          const filtered = applyScamFilterToOffer(offer, {
+            employerRut: row.employer_rut,
+            employerEmailDomain: row.employer_email_domain,
+          })
+          if (filtered) offers.push(filtered)
+        }
       }
       return offers
     } catch {
@@ -327,7 +598,7 @@ export function catalogConnectors(): CatalogConnector[] {
       for (const config of configs.data) {
         if (ids.has(config.id) || config.approvedAt > (publishDay(new Date().toISOString()) ?? "")) continue
         ids.add(config.id)
-        feeds.push(authorizedJson(config))
+        feeds.push(authorizedFeed(config))
       }
     }
   } catch {

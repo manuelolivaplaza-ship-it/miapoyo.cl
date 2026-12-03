@@ -227,7 +227,7 @@ export function SalaryExplorer({
             {matches.length === 1 ? "1 cargo encontrado" : `${matches.length} cargos disponibles`}
           </p>
           <p className="text-xs text-muted-foreground">
-            {currentRegion.name} · Sueldo líquido mensual y rango P25 a P75 del grupo ocupacional
+            {currentRegion.name} · Dato del grupo INE ESI (sueldo líquido mensual y rango P25 a P75)
           </p>
         </div>
         <SalaryMetricPicker metric={metric} onChange={setMetric} />
@@ -353,7 +353,7 @@ export function SalaryExplorer({
                           )}
                         </div>
                         <p className="text-[0.6875rem] text-muted-foreground">
-                          {salaryMetricLabels[metric]} líquida mensual
+                          {salaryMetricLabels[metric]} del grupo INE ESI
                           {region !== "nacional" && !regional ? " · Ficha nacional" : ""}
                         </p>
                       </div>

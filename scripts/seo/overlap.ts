@@ -1,12 +1,12 @@
 /**
- * Control de diferenciación con programbi.com (regla del Prompt 2).
+ * Control de diferenciación con www.programbi.com (regla del Prompt 2).
  * Compara el texto visible de cada página de MiApoyo con su equivalente en ProgramBI
  * usando secuencias de 5 palabras (shingles). Criterio: solapamiento < 20 % y
  * title y H1 distintos.
  *
  *   npx tsx scripts/seo/overlap.ts [http://localhost:3000]
  *
- * Requiere el sitio corriendo (next start) y acceso a internet para leer programbi.com.
+ * Requiere el sitio corriendo (next start) y acceso a internet para leer www.programbi.com.
  */
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -19,17 +19,17 @@ const careerJson = JSON.parse(
 
 const dynamicCareerPairs: [string, string][] = careerJson
   .filter((c): c is { slug: string; programbiSlug: string } => Boolean(c.programbiSlug))
-  .map((c) => [`/carreras/${c.slug}`, `https://programbi.com/datos/carreras/${c.programbiSlug}`])
+  .map((c) => [`/carreras/${c.slug}`, `https://www.programbi.com/datos/carreras/${c.programbiSlug}`])
 
 const pairs: [string, string][] = [
-  ["/carreras", "https://programbi.com/datos/carreras"],
+  ["/carreras", "https://www.programbi.com/datos/carreras"],
   ...dynamicCareerPairs,
-  ["/datos/desempleo", "https://programbi.com/datos/desempleo"],
-  ["/sueldos/analista-de-datos", "https://programbi.com/sueldos-analista-datos-chile"],
-  ["/sueldos/medico", "https://programbi.com/datos/carreras/medicina"],
-  ["/sueldos/enfermero", "https://programbi.com/datos/carreras/enfermeria"],
-  ["/sueldos/psicologo", "https://programbi.com/datos/carreras/psicologia"],
-  ["/sueldos/abogado", "https://programbi.com/datos/carreras/derecho"],
+  ["/datos/desempleo", "https://www.programbi.com/datos/desempleo"],
+  ["/sueldos/analista-de-datos", "https://www.programbi.com/sueldos-analista-datos-chile"],
+  ["/sueldos/medico", "https://www.programbi.com/datos/carreras/medicina"],
+  ["/sueldos/enfermero", "https://www.programbi.com/datos/carreras/enfermeria"],
+  ["/sueldos/psicologo", "https://www.programbi.com/datos/carreras/psicologia"],
+  ["/sueldos/abogado", "https://www.programbi.com/datos/carreras/derecho"],
 ]
 
 const decode = (s: string) =>
@@ -62,10 +62,13 @@ function shingles(text: string, k = 5) {
 async function main() {
   let failed = false
   for (const [ours, theirs] of pairs) {
-    const [a, b] = await Promise.all([
-      fetch(base + ours).then((r) => r.text()),
-      fetch(theirs, { headers: { "User-Agent": "Mozilla/5.0 (compatible; overlap-check)" } }).then((r) => r.text()),
-    ])
+    const a = await fetch(base + ours).then((r) => r.text())
+    const robots = a.match(/<meta[^>]+name="robots"[^>]+content="([^"]*)"/i)?.[1] ?? ""
+    if (ours.startsWith("/carreras") && /noindex/i.test(robots)) {
+      console.log(`skip ${ours.padEnd(47)} noindex`)
+      continue
+    }
+    const b = await fetch(theirs, { headers: { "User-Agent": "Mozilla/5.0 (compatible; overlap-check)" } }).then((r) => r.text())
     const A = extract(a)
     const B = extract(b)
     const sa = shingles(A.text)

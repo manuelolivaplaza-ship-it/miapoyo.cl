@@ -31,8 +31,31 @@ function hasSessionCookie(request: NextRequest) {
   )
 }
 
+function withPreviewHeaders(res: NextResponse, isPreview: boolean) {
+  if (isPreview && !res.headers.has("X-Robots-Tag")) {
+    res.headers.set("X-Robots-Tag", "noindex, follow")
+  }
+  return res
+}
+
+function isGuestAllowedAppPath(pathname: string) {
+  return (
+    pathname === "/app/cv" ||
+    pathname === "/app/cv/editor" ||
+    pathname === "/app/asistente" ||
+    pathname === "/app/empleos"
+  )
+}
+
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
+  const host = (request.headers.get("host") || request.nextUrl.hostname || "").split(":")[0].toLowerCase()
+
+  if (host === "miapoyo-cl.vercel.app" && process.env.MIAPOYO_INDEXING === "on") {
+    return NextResponse.redirect(new URL(`${pathname}${search}`, "https://miapoyo.cl"), 301)
+  }
+
+  const isPreview = host.endsWith(".vercel.app")
 
   const legacyTarget = LEGACY_APP_REDIRECTS[pathname]
   if (legacyTarget) {
@@ -44,7 +67,8 @@ export function proxy(request: NextRequest) {
   }
 
   if (pathname === "/app" || pathname.startsWith("/app/")) {
-    if (!hasSessionCookie(request)) {
+    const requiresAuth = pathname === "/app" || pathname === "/app/perfil" || pathname.startsWith("/app/perfil/")
+    if ((requiresAuth || !isGuestAllowedAppPath(pathname)) && !hasSessionCookie(request)) {
       const loginUrl = new URL("/ingresar", request.url)
       loginUrl.searchParams.set("seguir", `${pathname}${search}`)
       const res = NextResponse.redirect(loginUrl, 307)
@@ -63,7 +87,7 @@ export function proxy(request: NextRequest) {
     res.headers.set("X-Robots-Tag", "noindex, follow")
     return res
   }
-  if (!REMOVED.has(pathname)) return NextResponse.next()
+  if (!REMOVED.has(pathname)) return withPreviewHeaders(NextResponse.next(), isPreview)
   return new NextResponse(
     `<!doctype html><html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Esta página ya no existe · MiApoyo</title></head><body style="font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem"><h1>Esta página ya no existe</h1><p>La retiramos a propósito. Puedes seguir por aquí:</p><ul><li><a href="/">Inicio</a></li><li><a href="/sueldos">Sueldos por cargo</a></li><li><a href="/guias">Guías</a></li><li><a href="/indice">Índice MiApoyo</a></li></ul></body></html>`,
     { status: 410, headers: { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex" } },

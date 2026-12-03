@@ -17,8 +17,14 @@ export const sourceIdSchema = z.enum([
   "bcentral-bde",
   "empleos-publicos",
   "bne",
+  "mdsf-casen",
+  "transparencia-eus",
+  "sp-afc",
 ])
 export type SourceId = z.infer<typeof sourceIdSchema>
+
+export const salaryLevelSchema = z.enum(["grupo-ciuo1", "ocupacion-ciuo4", "cargo-aviso", "cargo-publico"])
+export type SalaryLevel = z.infer<typeof salaryLevelSchema>
 
 /** Registro de licencias: una fuente sin permiso de reutilización no se usa. */
 export const sourceSchema = z.object({
@@ -55,6 +61,8 @@ export const provenanceSchema = z.object({
   downloadedAt: isoDate,
   /** Ancla en /metodologia que explica el cálculo. */
   methodAnchor: z.string().min(2),
+  /** Granularidad de la cifra publicada. */
+  nivel: salaryLevelSchema.default("grupo-ciuo1"),
 })
 export type Provenance = z.infer<typeof provenanceSchema>
 

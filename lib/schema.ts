@@ -81,17 +81,6 @@ export function occupationSchema(role: Role): Schema {
     occupationalCategory: role.area,
     skills: role.skills.map((s) => s.name).join(", "),
     occupationLocation: [{ "@type": "Country", name: "Chile" }],
-    estimatedSalary: [
-      {
-        "@type": "MonetaryAmountDistribution",
-        name: "Sueldo bruto mensual",
-        currency: "CLP",
-        duration: "P1M",
-        percentile25: role.p25,
-        median: role.median,
-        percentile75: role.p75,
-      },
-    ],
     mainEntityOfPage: `${siteConfig.url}/sueldos/${role.slug}`,
   }
 }

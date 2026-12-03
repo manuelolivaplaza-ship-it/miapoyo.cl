@@ -81,6 +81,7 @@ const esiProvenance = {
   referencePeriod: "2025 (octubre a diciembre)",
   downloadedAt: DOWNLOAD_DATE,
   methodAnchor: "sueldos",
+  nivel: "grupo-ciuo1" as const,
 }
 
 type RawStat = { value: number; se: number | null; cv: number | null }
@@ -123,6 +124,7 @@ const eneProvenance = {
   referencePeriod: ene.periods.current as string,
   downloadedAt: DOWNLOAD_DATE,
   methodAnchor: "desempleo",
+  nivel: "grupo-ciuo1" as const,
 }
 const eneCurrent = ene.periods.current as string
 
@@ -250,7 +252,19 @@ for (const cargo of cargos) {
 }
 
 pub({ path: "/sueldos", publicable: true, reason: "Hub con sueldos fiables por gran grupo ocupacional.", warnings: [] })
-pub({ path: "/carreras", publicable: true, reason: "Hub de carreras con cargos y sueldos de sus ocupaciones.", warnings: [] })
+for (const code of ["1", "2", "3", "4", "5", "6", "7", "8", "9"]) {
+  const groupSalary = salaryAt(code, "nacional")
+  const groupOk = groupSalary ? isPublishable(groupSalary.stats.p50.quality) : false
+  pub({
+    path: `/sueldos/grupo/${code}`,
+    publicable: groupOk,
+    reason: groupOk
+      ? `Hogar canónico del gran grupo CIUO ${code} (${majorGroups[code] ?? code}) con mediana fiable (n = ${groupSalary?.n}, CV ${groupSalary?.stats.p50.cv} %).`
+      : `La mediana nacional del gran grupo CIUO ${code} no cumple el estándar.`,
+    warnings: [],
+  })
+}
+pub({ path: "/carreras", publicable: false, reason: "Carreras sin cifras propias en MiApoyo (enlazadas a ProgramBI).", warnings: ["Enlace externo a programbi.com/datos/carreras/{slug}."] })
 
 for (const career of carreras) {
   const withData = career.cargoSlugs.filter((s) => publicacion.find((p) => p.path === `/sueldos/${s}`)?.publicable)

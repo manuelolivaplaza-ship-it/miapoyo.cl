@@ -56,7 +56,7 @@ export function MethodCards() {
       {methodsCopy.map(({ id, title, detail }) => (
         <li key={id}>
           <Link
-            href={"/registro?seguir=" + encodeURIComponent("/app/cv/editor?modo=" + id)}
+            href={`/app/cv/editor?modo=${id}`}
             prefetch={false}
             className="group flex h-full flex-col rounded-[1.5rem] border bg-background p-2 transition-colors hover:border-foreground/30"
           >

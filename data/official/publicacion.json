@@ -6780,11 +6780,85 @@
     "updatedAt": "2026-11-29"
   },
   {
-    "path": "/carreras",
+    "path": "/sueldos/grupo/1",
     "publicable": true,
-    "reason": "Hub de carreras con cargos y sueldos de sus ocupaciones.",
+    "reason": "Hogar canónico del gran grupo CIUO 1 (Directores, gerentes y administradores) con mediana fiable (n = 1483, CV 3.31 %).",
     "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
     "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/grupo/2",
+    "publicable": true,
+    "reason": "Hogar canónico del gran grupo CIUO 2 (Profesionales, científicos e intelectuales) con mediana fiable (n = 5681, CV 2.65 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/grupo/3",
+    "publicable": true,
+    "reason": "Hogar canónico del gran grupo CIUO 3 (Técnicos y profesionales de nivel medio) con mediana fiable (n = 4674, CV 2.2 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/grupo/4",
+    "publicable": true,
+    "reason": "Hogar canónico del gran grupo CIUO 4 (Personal de apoyo administrativo) con mediana fiable (n = 1723, CV 1.82 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/grupo/5",
+    "publicable": true,
+    "reason": "Hogar canónico del gran grupo CIUO 5 (Trabajadores de los servicios y vendedores de comercios y mercados) con mediana fiable (n = 8448, CV 0.33 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/grupo/6",
+    "publicable": true,
+    "reason": "Hogar canónico del gran grupo CIUO 6 (Agricultores y trabajadores calificados agropecuarios, forestales y pesqueros) con mediana fiable (n = 1581, CV 2.39 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/grupo/7",
+    "publicable": true,
+    "reason": "Hogar canónico del gran grupo CIUO 7 (Artesanos y operarios de oficios) con mediana fiable (n = 4723, CV 1 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/grupo/8",
+    "publicable": true,
+    "reason": "Hogar canónico del gran grupo CIUO 8 (Operadores de instalaciones, máquinas y ensambladores) con mediana fiable (n = 3226, CV 2.04 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/sueldos/grupo/9",
+    "publicable": true,
+    "reason": "Hogar canónico del gran grupo CIUO 9 (Ocupaciones elementales) con mediana fiable (n = 7034, CV 0.66 %).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [],
+    "updatedAt": "2026-11-29"
+  },
+  {
+    "path": "/carreras",
+    "publicable": false,
+    "reason": "Carreras sin cifras propias en MiApoyo (enlazadas a ProgramBI).",
+    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
+    "warnings": [
+      "Enlace externo a programbi.com/datos/carreras/{slug}."
+    ],
     "updatedAt": "2026-11-29"
   },
   {

@@ -9,10 +9,11 @@ interface OgCardProps {
   figure: string | null
   range: string | null
   footnote: string
+  levelBadge?: string
 }
 
 /** Imagen OG de las fichas de sueldo. Solo negro, grises y blanco. Se genera al construir. */
-export function salaryOgImage({ kicker, title, figure, range, footnote }: OgCardProps) {
+export function salaryOgImage({ kicker, title, figure, range, footnote, levelBadge }: OgCardProps) {
   return new ImageResponse(
     (
       <div
@@ -28,9 +29,27 @@ export function salaryOgImage({ kicker, title, figure, range, footnote }: OgCard
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", fontSize: 34, fontWeight: 600 }}>
-          <span>Mi</span>
-          <span style={{ background: "#111111", color: "#ffffff", padding: "0 8px", borderRadius: 6 }}>Apoyo</span>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+          <div style={{ display: "flex", alignItems: "center", fontSize: 34, fontWeight: 600 }}>
+            <span>Mi</span>
+            <span style={{ background: "#111111", color: "#ffffff", padding: "0 8px", borderRadius: 6 }}>Apoyo</span>
+          </div>
+          {levelBadge ? (
+            <div
+              style={{
+                display: "flex",
+                fontSize: 22,
+                fontWeight: 500,
+                color: "#111111",
+                background: "#f4f4f5",
+                border: "1px solid #d4d4d8",
+                padding: "8px 18px",
+                borderRadius: 999,
+              }}
+            >
+              {levelBadge}
+            </div>
+          ) : null}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ fontSize: 28, color: "#555555" }}>{kicker}</div>

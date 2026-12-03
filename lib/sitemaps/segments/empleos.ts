@@ -1,11 +1,9 @@
 import type { SitemapUrl } from "../types"
 
-// Segmento «sitemap-empleos.xml»: el hub /empleos y la landing /alertas.
-// No hay URLs de ofertas: ninguna fuente tiene permiso y no existen páginas de oferta.
+// Segmento «sitemap-empleos.xml»: el hub /empleos.
+// Las ofertas activas con permiso de descripción completa y los agregados regionales
+// se agregan dinámicamente en app/sitemap-empleos.xml/route.ts.
 // Los listados filtrados (?q=...) son noindex y no entran.
 export function empleos(): SitemapUrl[] {
-  return [
-    { path: "/empleos", lastmod: "2026-11-29" },
-    { path: "/alertas", lastmod: "2026-11-29" },
-  ]
+  return [{ path: "/empleos", lastmod: "2026-11-29" }]
 }

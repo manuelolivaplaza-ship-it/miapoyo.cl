@@ -3,7 +3,7 @@
  * Calcula la similitud de Jaccard entre secuencias de 5 palabras (shingles) del texto
  * principal de cada par de fichas (sin header, footer, nav, scripts ni estilos).
  *
- * UMBRAL: 0,6. Falla (código de salida 1) si algún par de fichas INDEXABLES supera 0,6.
+ * UMBRAL: 0,3. Falla (código de salida 1) si algún par de fichas INDEXABLES supera 0,3.
  * Los pares con una ficha noindex solo se informan: no compiten en buscadores.
  * Una ficha es indexable si su <meta name="robots"> no contiene noindex. Ojo: con
  * MIAPOYO_INDEXING distinto de "on" todo el sitio sale noindex; para ver el resultado real
@@ -17,7 +17,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "")
-const THRESHOLD = 0.6
+const THRESHOLD = 0.3
 const SHINGLE = 5
 
 const slugs: string[] = (JSON.parse(readFileSync(join(process.cwd(), "data/official/cargos.json"), "utf8")) as { slug: string }[]).map(
@@ -78,10 +78,12 @@ async function main() {
   for (const slug of slugs) pages.push(await load(slug))
 
   const max = new Map<string, { other: string; score: number }>()
+  let globalMax: { a: string; b: string; score: number } | null = null
   const over: { a: Page; b: Page; score: number }[] = []
   for (let i = 0; i < pages.length; i++) {
     for (let j = i + 1; j < pages.length; j++) {
       const score = jaccard(pages[i].set, pages[j].set)
+      if (!globalMax || score > globalMax.score) globalMax = { a: pages[i].slug, b: pages[j].slug, score }
       for (const [p, q] of [
         [pages[i], pages[j]],
         [pages[j], pages[i]],
@@ -92,7 +94,11 @@ async function main() {
     }
   }
 
-  console.log(`Fichas: ${pages.length}. Indexables: ${pages.filter((p) => p.indexable).length}. Umbral: ${THRESHOLD}\n`)
+  console.log(`Fichas: ${pages.length}. Indexables: ${pages.filter((p) => p.indexable).length}. Umbral: ${THRESHOLD}`)
+  if (globalMax) {
+    console.log(`Similitud máxima entre pares: ${globalMax.score.toFixed(2)} (${globalMax.a} y ${globalMax.b})`)
+  }
+  console.log("")
   for (const p of pages) {
     const m = max.get(p.slug)
     console.log(

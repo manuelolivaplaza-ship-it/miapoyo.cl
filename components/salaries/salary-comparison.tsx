@@ -264,7 +264,18 @@ export function SalaryComparison({
                 {isOpen && (
                   <div className="mb-3 rounded-xl border border-black/[0.08] bg-[#FAFAFA] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] pb-3 text-xs">
-                      <p className="font-semibold text-foreground">{row.name}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-semibold text-foreground">{row.name}</p>
+                        <span className="rounded-md border border-black/[0.08] bg-background px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground">
+                          Dato del grupo INE ESI
+                        </span>
+                        <Link
+                          href={`/sueldos/grupo/${row.code}`}
+                          className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                        >
+                          Ver página del grupo
+                        </Link>
+                      </div>
                       {row.employedCount !== null && region === "nacional" && (
                         <span className="inline-flex items-center gap-1.5 text-muted-foreground tabular-nums">
                           <UsersIcon className="size-3.5" aria-hidden="true" />

@@ -13,7 +13,7 @@ const guide: Guide = {
     "Para una entrevista de trabajo, investiga la empresa y relee el aviso, prepara cuatro o cinco historias reales de tu experiencia, practica cómo responder sobre sueldo y define preguntas para hacer tú. Llega con diez minutos de anticipación, responde con ejemplos concretos y escribe un agradecimiento breve después.",
   keywords: ["entrevista de trabajo", "como prepararse para una entrevista de trabajo", "entrevista laboral"],
   readingMinutes: 8,
-  authorSlug: null,
+  authorSlug: "manuel-oliva-plaza",
   reviewerSlug: null,
   datePublished: "2026-11-29",
   dateModified: "2026-11-29",

@@ -42,9 +42,29 @@ Saludos,
 [Nombre, cargo]
 [ProgramBI / MiApoyo.cl, teléfono]
 
-## 3. INE, datos a más de 1 dígito CIUO (opcional, mejora la precisión)
+## 3. INE, datos a más de 1 dígito CIUO (Ley 20.285 de Transparencia)
 
-La base pública de la ESI trae la ocupación solo a 1 dígito (gran grupo). Para publicar sueldos por cargo exacto, MiApoyo necesitaría tabulados por CIUO-08.CL a 2, 3 o 4 dígitos. El INE recibe estas peticiones por Ley de Transparencia o por su sistema de atención ciudadana. Conviene pedir: mediana, percentiles 25 y 75, n, grados de libertad y CV del ingreso de la ocupación principal (ESI 2025), por CIUO-08.CL a 4 dígitos (o 2 dígitos si 4 no es publicable), nacional y por región, para los códigos del piloto (lista en data/official/cargos.json).
+La base pública de la ESI trae la ocupación solo a 1 dígito (gran grupo). Para publicar sueldos por ocupación específica, MiApoyo requiere tabulados especiales por CIUO-08.CL a 2, 3 o 4 dígitos solicitados vía Portal de Transparencia del INE (Ley 20.285).
+
+**Organismo:** Instituto Nacional de Estadísticas (INE)
+**Vía:** Solicitud de acceso a la información pública, Ley N.º 20.285 (portal.ine.cl / Consejo para la Transparencia)
+**Asunto:** Solicitud de tabulado especial de ingresos por ocupación CIUO-08.CL (2 y 4 dígitos), Encuesta Suplementaria de Ingresos (ESI)
+
+Señores Instituto Nacional de Estadísticas:
+
+En virtud de la Ley N.º 20.285 sobre Acceso a la Información Pública, solicito la entrega en formato abierto (CSV o planilla electrónica) de un tabulado especial construido a partir de la Encuesta Suplementaria de Ingresos (ESI) más reciente disponible, con las siguientes especificaciones:
+
+1. **Variable medida:** Ingreso líquido mensual de la ocupación principal (`ing_t_p`), expresado en pesos nominales del periodo de referencia.
+2. **Desagregación ocupacional:** Clasificador CIUO-08.CL a 4 dígitos (grupos primarios) y, como respaldo cuando la muestra no sea publicable a 4 dígitos, a 2 dígitos (subgrupos principales), priorizando las ocupaciones listadas en `data/official/cargos.json`.
+3. **Desagregación geográfica:** Total nacional y desagregado por las 16 regiones de Chile.
+4. **Estadísticos solicitados por celda:** Percentiles 10, 25, 50 (mediana), 75 y 90, promedio, número de registros sin expandir (`n`), grados de libertad (`gdl`), error estándar y coeficiente de variación (`CV`), aplicando la evaluación de calidad según el Estándar para la evaluación de la calidad de las estimaciones en encuestas de hogares (INE, 2020) y suprimiendo o marcando las celdas no fiables conforme al secreto estadístico de la Ley 17.374.
+
+La información se utilizará exclusivamente con fines de orientación laboral gratuita y transparencia estadística en MiApoyo.cl (ProgramBI), citando al INE, la serie exacta, el periodo y las notas de calidad muestral en cada cifra publicada.
+
+Atentamente,
+[Nombre completo y RUT]
+[Correo electrónico de notificación]
+ProgramBI / MiApoyo.cl
 
 ## 4. BNE y Empleos Públicos
 

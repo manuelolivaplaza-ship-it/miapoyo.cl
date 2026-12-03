@@ -13,7 +13,7 @@ const guide: Guide = {
     "Un buen currículum en Chile cabe en una o dos páginas, parte con tus datos de contacto y un perfil breve, ordena tu experiencia del trabajo más reciente al más antiguo y muestra logros concretos en vez de funciones. Adáptalo a cada aviso, revisa que no tenga errores y envíalo en PDF.",
   keywords: ["como hacer un curriculum", "curriculum", "cv", "formato curriculum chile"],
   readingMinutes: 7,
-  authorSlug: null,
+  authorSlug: "manuel-oliva-plaza",
   reviewerSlug: null,
   datePublished: "2026-11-29",
   dateModified: "2026-11-29",

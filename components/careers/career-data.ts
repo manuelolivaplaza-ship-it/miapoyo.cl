@@ -1,11 +1,11 @@
 import "server-only"
 import type { FaqItem } from "@/types"
-import { cargos, getCargo, groupName, isPublishable, pricesMonthLabel, regions } from "@/lib/data/official"
+import { cargos, getCargo, groupName, isPublishable, regions } from "@/lib/data/official"
 import type { Cargo, Career } from "@/lib/data/schema"
-import { employedFor, lowerFirst, salaryCells } from "@/lib/data/views"
-import { formatCLP } from "@/lib/format"
+import { employedFor, lowerFirst } from "@/lib/data/views"
 
 // Lecturas y textos compartidos entre el hub de carreras y la ficha de cada carrera.
+// Sin cifras salariales por carrera: las referencias salariales viven en /sueldos/grupo/[ciuo1] y en ProgramBI.
 
 export const GROUP_CODES = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
@@ -34,28 +34,12 @@ export function careerGroups(cargoItems: Cargo[]): CareerGroup[] {
   return [...map.values()]
 }
 
-/** Año de referencia del dato de sueldo (ESI), para el title. */
-export function salaryYear() {
-  const s = salaryCells("total")
-  return s ? s.estimate.provenance.referencePeriod.slice(0, 4) : null
-}
-
-function pricesMonth() {
-  const s = salaryCells("total")
-  return s ? pricesMonthLabel(s.estimate.pricesMonth) : null
-}
-
-/** Primer title que cabe en 50 caracteres (60 con « · MiApoyo»), del más completo al más corto. */
+/** Primer title que cabe en 50 caracteres (60 con « · MiApoyo»), sin montos salariales. */
 export function careerTitle(career: Career) {
-  const y = salaryYear()
-  const yr = y ? ` ${y}` : ""
   const options = [
-    `Trabajar de ${career.name}: cargos y sueldos por región${yr}`,
-    `Trabajar de ${career.name}: cargos y sueldos${yr}`,
-    `Trabajar de ${career.name}: sueldos${yr}`,
-    `${career.name}: cargos y sueldos${yr}`,
-    `${career.name}: sueldos${yr}`,
-    `${career.name}: sueldos`,
+    `En qué trabaja ${career.name} en Chile`,
+    `Cargos de ${career.name} en Chile`,
+    `${career.name}: campo laboral`,
     career.name,
   ]
   const found = options.find((o) => o.length <= 50)
@@ -63,22 +47,12 @@ export function careerTitle(career: Career) {
   return career.name.slice(0, 49).replace(/[ ,.:]+$/, "") + "…"
 }
 
-function groupFigure(group: CareerGroup) {
-  const cells = salaryCells(group.code)
-  if (!cells || cells.p50 === null) return null
-  return { cells, p50: cells.p50 }
-}
-
 export function careerDescription(cargoItems: Cargo[]) {
-  const first = careerGroups(cargoItems)[0]
-  const fig = first ? groupFigure(first) : null
-  const money = fig ? ` Mediana del grupo: ${formatCLP(fig.p50)} líquidos (INE).` : ""
-  // Meta description ≤ 155: se prueban 3, 2 y 1 cargos, con y sin la frase final.
   for (const count of [3, 2, 1]) {
     const names = cargoItems.slice(0, count).map((c) => lowerFirst(c.name))
     const work = names.length ? `Sus titulados trabajan de ${names.join(", ")}.` : ""
-    for (const tail of [" Sueldo por región y qué piden.", ""]) {
-      const text = `${work}${money}${tail}`.trim()
+    for (const tail of [" Cargos asociados, grupos ocupacionales INE y cómo postular.", ""]) {
+      const text = `${work}${tail}`.trim()
       if (text.length <= 155) return text
     }
   }
@@ -90,35 +64,22 @@ export function careerFaq(career: Career, cargoItems: Cargo[]): FaqItem[] {
   const groups = careerGroups(cargoItems)
   const names = cargoItems.map((c) => c.name)
   const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}` : names[0]
-  const pay = groups.flatMap((g) => {
-    const fig = groupFigure(g)
-    if (!fig) return []
-    const range = fig.cells.hasRange
-      ? `, con un rango típico de ${formatCLP(fig.cells.p25!)} a ${formatCLP(fig.cells.p75!)}`
-      : ""
-    return [
-      `En el grupo «${g.name}» (${g.cargos.map((c) => lowerFirst(c.name)).join(", ")}) la mediana nacional es ${formatCLP(fig.p50)}${range}.`,
-    ]
-  })
-  const month = pricesMonth()
-  const caveat = `Son sueldos líquidos mensuales del grupo ocupacional completo según la ESI del INE${month ? `, en pesos de ${month}` : ""}. No es el sueldo de los titulados de ${career.name}: el INE no publica el ingreso por carrera.`
+  const groupNames = groups.map((g) => `${g.name} (CIUO ${g.code})`).join(", ")
   return [
     {
       question: `¿En qué trabaja un titulado de ${career.name}?`,
-      answer: `En Chile, quienes estudian ${career.name} trabajan en cargos como ${list}. La correspondencia entre carrera y cargos es propia de MiApoyo y se explica en la metodología.`,
+      answer: `En Chile, quienes estudian ${career.name} suelen desempeñarse en cargos como ${list}. La correspondencia entre carrera y cargos es propia de MiApoyo y se explica en la metodología.`,
     },
     {
-      question: `¿Cuánto gana un titulado de ${career.name}?`,
-      answer: pay.length
-        ? `${pay.join(" ")} ${caveat}`
-        : `El INE no publica una cifra suficiente para los grupos de estos cargos. ${caveat}`,
+      question: `¿Dónde revisar cifras salariales y de empleabilidad para ${career.name}?`,
+      answer: `El INE no publica ingresos desagregados por carrera universitaria o técnica, sino por gran grupo ocupacional (${groupNames}). Puedes revisar los datos oficiales del grupo en las fichas de cada cargo o consultar indicadores institucionales de empleabilidad e ingreso en ProgramBI / Mi Futuro.`,
     },
   ]
 }
 
 /**
  * Progresiones de cargo reales (de entrada a senior) dentro de una carrera.
- * Edición propia: solo se muestran si los dos cargos tienen mediana publicable.
+ * Edición propia: solo muestra la ruta ocupacional sin montos inventados.
  */
 const CAREER_PATHS: Record<string, { from: string; to: string }> = {
   "contador-auditor": { from: "asistente-contable", to: "analista-contable" },
@@ -132,8 +93,8 @@ const CAREER_PATHS: Record<string, { from: string; to: string }> = {
 }
 
 export interface CareerPath {
-  from: { cargo: Cargo; p50: number }
-  to: { cargo: Cargo; p50: number }
+  from: { cargo: Cargo }
+  to: { cargo: Cargo }
 }
 
 export function careerPath(career: Career): CareerPath | null {
@@ -142,10 +103,7 @@ export function careerPath(career: Career): CareerPath | null {
   const from = getCargo(def.from)
   const to = getCargo(def.to)
   if (!from || !to) return null
-  const a = salaryCells(from.dataGroup.code)?.p50
-  const b = salaryCells(to.dataGroup.code)?.p50
-  if (a == null || b == null) return null
-  return { from: { cargo: from, p50: a }, to: { cargo: to, p50: b } }
+  return { from: { cargo: from }, to: { cargo: to } }
 }
 
 /** Consejos de postulación por gran grupo. Texto propio, sin cifras. */
@@ -163,13 +121,10 @@ export function careerTips(groups: CareerGroup[]) {
   return groups.flatMap((g) => (GROUP_TIPS[g.code] ? [{ code: g.code, name: g.name, text: GROUP_TIPS[g.code] }] : []))
 }
 
-// Hub: grupos por región.
-
 export interface GroupRow {
   code: string
   name: string
   employed: number | null
-  p50: number | null
   cargos: { slug: string; name: string }[]
 }
 
@@ -177,7 +132,6 @@ export interface RegionRanking {
   slug: string
   name: string
   byEmployed: GroupRow[]
-  byPay: GroupRow[]
 }
 
 const TOP = 5
@@ -191,7 +145,6 @@ export function regionRankings(): RegionRanking[] {
         code,
         name: groupName(code),
         employed: e && isPublishable(e.employed.quality) ? e.employed.value : null,
-        p50: salaryCells(code, slug)?.p50 ?? null,
         cargos: cargos
           .filter((c) => c.dataGroup.code === code)
           .slice(0, 3)
@@ -204,10 +157,6 @@ export function regionRankings(): RegionRanking[] {
       byEmployed: rows
         .filter((r) => r.employed !== null)
         .sort((a, b) => b.employed! - a.employed!)
-        .slice(0, TOP),
-      byPay: rows
-        .filter((r) => r.p50 !== null)
-        .sort((a, b) => b.p50! - a.p50!)
         .slice(0, TOP),
     }
   })

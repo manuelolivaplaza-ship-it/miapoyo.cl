@@ -28,7 +28,8 @@ export function generateStaticParams() {
   return visibleGuides().map((g) => ({ slug: g.slug }))
 }
 
-const isIndexable = (g: NonNullable<ReturnType<typeof getGuide>>) => g.status === "publicada"
+const isIndexable = (g: NonNullable<ReturnType<typeof getGuide>>) =>
+  g.status === "publicada" && Boolean(getAuthor(g.authorSlug))
 
 export async function generateMetadata({ params }: PageProps<"/guias/[slug]">) {
   const { slug } = await params
@@ -167,7 +168,7 @@ export default async function GuidePage({ params }: PageProps<"/guias/[slug]">) 
                       href={`#${s.id}`}
                       className="flex min-h-8 items-start gap-2 rounded-lg px-2 py-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
                     >
-                      <span className="mt-0.5 text-xs font-medium text-muted-foreground/70 tabular-nums">
+                      <span className="mt-0.5 text-xs font-medium text-foreground/75 tabular-nums">
                         {String(idx + 1).padStart(2, "0")}
                       </span>
                       <span className="leading-snug">{s.heading}</span>
@@ -180,7 +181,7 @@ export default async function GuidePage({ params }: PageProps<"/guias/[slug]">) 
                       href="#preguntas-frecuentes"
                       className="flex min-h-8 items-start gap-2 rounded-lg px-2 py-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
                     >
-                      <span className="mt-0.5 text-xs font-medium text-muted-foreground/70 tabular-nums">
+                      <span className="mt-0.5 text-xs font-medium text-foreground/75 tabular-nums">
                         {String(guide.sections.length + 1).padStart(2, "0")}
                       </span>
                       <span className="leading-snug">Preguntas frecuentes</span>
@@ -229,12 +230,12 @@ export default async function GuidePage({ params }: PageProps<"/guias/[slug]">) 
 
             {guide.downloads.length > 0 && (
               <section
-                aria-labelledby="descargas"
+                aria-labelledby="descargas-titulo"
                 id="descargas"
                 className="mt-12 scroll-mt-24 rounded-2xl border border-black/[0.1] bg-[#FAFAFA] p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 id="descargas" className="text-lg font-semibold tracking-tight text-foreground">
+                  <h2 id="descargas-titulo" className="text-lg font-semibold tracking-tight text-foreground">
                     Plantillas y descargas gratuitas
                   </h2>
                   <span className="text-xs text-muted-foreground">Sin registro. Edítalas con tus datos.</span>
@@ -280,7 +281,7 @@ export default async function GuidePage({ params }: PageProps<"/guias/[slug]">) 
                         <a
                           href={programbiUrl("guias", course.path, guide.slug)}
                           target="_blank"
-                          rel="noopener sponsored"
+                          rel="noopener"
                           data-track="click_programbi"
                           data-section="guias"
                           data-course={course.id}

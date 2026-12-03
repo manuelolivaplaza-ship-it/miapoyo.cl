@@ -4,13 +4,13 @@ import { PageHeader } from "@/components/site/page-header"
 import { authors } from "@/content/autores"
 import { buildMetadata } from "@/lib/seo"
 
-// noindex mientras no haya autores reales publicados.
+// noindex solo mientras no haya autores reales publicados.
 export const metadata = buildMetadata({
   title: "Autores",
   description: "Personas que escriben y revisan las guías de MiApoyo.",
   path: "/autores",
   ogKicker: "MiApoyo",
-  noindex: true,
+  noindex: authors.length === 0,
 })
 
 export default function AutoresPage() {

@@ -63,13 +63,13 @@ async function importResume(request: Request) {
 
 export async function POST(request: Request) {
   if (!acceptsMutation(request)) return privateJson({ message: "Solicitud no permitida." }, 403)
-  const auth = await authenticatedAccount(request)
-  if (auth.error) return auth.error
   const length = Number(request.headers.get("content-length") ?? 0)
   if (request.headers.get("content-type")?.startsWith("multipart/form-data")) {
     if (length > maxBytes + 100_000) return reply({ message: "El archivo supera el tamaño permitido." }, 413)
     return importResume(request)
   }
+  const auth = await authenticatedAccount(request)
+  if (auth.error) return auth.error
   if (length > 350_000) return reply({ message: "El contenido es demasiado largo." }, 413)
   const raw = await request.text().catch(() => "")
   if (raw.length > 175_000) return reply({ message: "El contenido es demasiado largo." }, 413)

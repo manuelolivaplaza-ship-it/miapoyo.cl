@@ -1,26 +1,33 @@
 # Conectores de ofertas
 
-Jobicy está habilitado para avisos remotos con cobertura declarada en Chile, Latinoamérica o todo el mundo. Se usa su API pública, se atribuye cada aviso a Jobicy y «Postular» abre la publicación que devuelve el proveedor. BNE, Empleos Públicos y Get on Board siguen pendientes para este buscador. Las bolsas excluidas carecen de conectores. [Permiso de Jobicy](https://jobicy.com/jobs-rss-feed#fair-use)
+Jobicy está habilitado para avisos remotos internacionales en inglés cuya cobertura declarada admite postulaciones desde Chile, Latinoamérica o todo el mundo. En `/empleos` aparece exclusivamente en la pestaña «Remoto internacional (inglés)» y no cuenta como empleos locales en Chile. Se usa su API pública, se atribuye cada aviso a Jobicy y «Postular» abre la publicación que devuelve el proveedor. BNE, Empleos Públicos y Get on Board siguen pendientes para este buscador hasta contar con permiso escrito. Las bolsas excluidas (Computrabajo, Laborum, Chiletrabajos, Trabajando.com, Indeed y LinkedIn) carecen de conectores. [Permiso de Jobicy](https://jobicy.com/jobs-rss-feed#fair-use)
 
-## Añadir una fuente con autorización
+La fuente «Publicación directa de empleadores» (`publicacion-directa`) permite que empleadores con RUT chileno (módulo 11) o dominio corporativo publiquen avisos directamente en `/empleos/publicar`, sujetos a moderación (`availability = pending` hasta revisión) y filtro automático anti-estafa.
 
-Habilita la ingestión cuando el responsable autorice expresamente su uso en el catálogo, el calce, los avisos y la adaptación de CV. Si la autorización también cubre publicar agregados, habilita ese alcance en el conector. Para un feed compatible, define un arreglo JSON en la variable de servidor MIAPOYO_JOB_FEEDS.
+## Añadir una fuente con autorización (JSON o ATS)
+
+Habilita la ingestión cuando el responsable autorice expresamente su uso en el catálogo, el calce, los avisos y la adaptación de CV. Si la autorización también cubre publicar agregados, habilita ese alcance en el conector. Para un feed compatible, define un arreglo JSON en la variable de servidor `MIAPOYO_JOB_FEEDS`.
+
+Adaptadores soportados en el campo opcional `adapter`: `json` (por defecto), `greenhouse`, `lever`, `ashby`, `workable`, `smartrecruiters`, `teamtailor`, `bamboohr`, `buk` y `getonboard` (solo con permiso escrito).
 
     [
       {
         "id": "empleador-ejemplo",
         "name": "Empleador de ejemplo",
-        "endpoint": "https://empleador.example/ofertas.json",
-        "feedHost": "empleador.example",
-        "applyHosts": ["empleador.example"],
+        "adapter": "greenhouse",
+        "companyName": "Empleador de ejemplo",
+        "endpoint": "https://boards-api.greenhouse.io/v1/boards/ejemplo/jobs?content=true",
+        "feedHost": "boards-api.greenhouse.io",
+        "applyHosts": ["boards.greenhouse.io"],
         "terms": "https://empleador.example/permiso",
-        "approvedAt": "2026-11-29",
+        "approvedAt": "2026-12-03",
         "permission": "catalogo-calce-alertas-cv",
-        "aggregates": false
+        "aggregates": false,
+        "fullDescriptionAllowed": false
       }
     ]
 
-El feed responde un objeto con un arreglo offers. Cada entrada sigue offerSchema en lib/jobs/catalog-model.ts, con un id de la fuente y sin el objeto source. Usa URLs HTTPS directas al aviso, slugs regionales de MiApoyo y sueldo, moneda y periodo solo cuando los declare el empleador. Para un contrato de API distinto, crea un CatalogConnector con la misma estructura normalizada. Los feeds se consultan desde el servidor y comparten una caché por instancia de una hora. Los avisos vencidos o sin enlace autorizado quedan fuera del catálogo activo.
+Para `adapter: "json"`, el feed responde un objeto con un arreglo `offers` siguiendo `offerSchema` en `lib/jobs/catalog-model.ts`. Usa URLs HTTPS directas al aviso, slugs regionales de MiApoyo y sueldo, moneda y periodo solo cuando los declare el empleador. Los feeds se consultan desde el servidor y comparten una caché por instancia de una hora. Los avisos con más de 30 días de antigüedad, vencidos, sin enlace autorizado o marcados con riesgo alto en `lib/jobs/scam-filter.ts` quedan fuera del catálogo activo. Los duplicados por empresa, título y comuna dentro de 14 días se fusionan conservando la fuente primaria y registrando `alsoPublishedOn`.
 
 Si el feed declara requisitos y habilidades deseables por separado, usa requiredSkills y preferredSkills. El campo skills acepta habilidades mencionadas en el aviso. Para Jobicy se usan los encabezados que identifican requisitos y habilidades deseables. El calce alto requiere una coincidencia directa de cargo y evidencia de experiencia o habilidades pedidas. Los datos insuficientes producen un calce parcial y quedan fuera de las alertas.
 

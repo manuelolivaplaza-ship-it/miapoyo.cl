@@ -8,6 +8,7 @@ import { hubs } from "./segments/hubs"
 import { indice } from "./segments/indice"
 import { paginas } from "./segments/paginas"
 import { sueldosCargos } from "./segments/sueldos-cargos"
+import { sueldosGrupos } from "./segments/sueldos-grupos"
 import { sueldosRegiones } from "./segments/sueldos-regiones"
 import type { SitemapSegment, SitemapUrl } from "./types"
 
@@ -15,6 +16,7 @@ import type { SitemapSegment, SitemapUrl } from "./types"
 export const segments: Record<string, SitemapSegment> = {
   paginas,
   hubs,
+  "sueldos-grupos": sueldosGrupos,
   "sueldos-cargos": sueldosCargos,
   "sueldos-regiones": sueldosRegiones,
   habilidades,

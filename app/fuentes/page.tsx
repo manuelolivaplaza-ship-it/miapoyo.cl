@@ -21,6 +21,20 @@ const STATUS_LABEL: Record<Source["status"], string> = {
   excluida: "Excluida",
 }
 
+const GRANULARITY_LABEL: Record<Source["id"], string> = {
+  "ine-esi": "Gran grupo ocupacional CIUO (1 dígito) y total regional",
+  "ine-ene": "Gran grupo ocupacional CIUO (1 dígito) y región",
+  "ine-ipc": "Índice nacional mensual",
+  "bcentral-bde": "Índice nacional mensual",
+  "mdsf-casen": "Ocupación CIUO-08 a 4 dígitos (oficio4_08) y región",
+  "empleos-publicos": "Cargo específico público con renta publicada",
+  "transparencia-eus": "Cargo, estamento y grado (Escala Única de Sueldos)",
+  bne: "Aviso individual (renta declarada cuando el empleador la informa)",
+  "sence-sabe": "Ocupación CIUO-08 a 4 dígitos (habilidades y demanda)",
+  "mifuturo-sies": "Carrera genérica e institución de educación superior",
+  "sp-afc": "Rama de actividad, tamaño de empresa y región (sin cargo)",
+}
+
 function statusReason(s: Source) {
   if (s.status === "activa") return "Su licencia permite reutilizar los datos y ya alimenta las cifras publicadas."
   if (s.status === "excluida")
@@ -142,6 +156,10 @@ export default function FuentesPage() {
                     <div>
                       <dt className="font-medium">Próxima publicación</dt>
                       <dd className="mt-1">{s.nextExpectedRelease ?? "sin fecha publicada"}</dd>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <dt className="font-medium">Nivel de granularidad</dt>
+                      <dd className="mt-1">{GRANULARITY_LABEL[s.id]}</dd>
                     </div>
                   </dl>
 

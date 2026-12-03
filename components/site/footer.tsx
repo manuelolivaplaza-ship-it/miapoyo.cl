@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { programbiUrl } from "@/lib/programbi"
 import { siteConfig } from "@/lib/site"
 import { Logo } from "./logo"
 
@@ -11,6 +12,8 @@ const groups = [
       { href: "/curriculum", label: "Creador y análisis de CV" },
       { href: "/asistente", label: "Asistente laboral" },
       { href: "/guias", label: "Guías laborales" },
+      { href: "/herramientas/calculadora-sueldo-liquido", label: "Calculadora de sueldo líquido" },
+      { href: "/herramientas/calculadora-finiquito", label: "Calculadora de finiquito" },
     ],
   },
   {
@@ -31,6 +34,7 @@ const groups = [
       { href: "/quienes-somos", label: "Quiénes somos" },
       { href: "/prensa", label: "Prensa" },
       { href: "/politica-editorial", label: "Política editorial" },
+      { href: "/autores", label: "Autores" },
     ],
   },
   {
@@ -54,9 +58,9 @@ export function SiteFooter() {
           <p className="mt-6 text-sm">
             Una iniciativa de{" "}
             <a
-              href={siteConfig.programbi.url}
+              href={programbiUrl("footer")}
               target="_blank"
-              rel="noopener nofollow"
+              rel="noopener"
               data-track="click_programbi"
               data-section="footer"
               className="font-medium underline underline-offset-4 hover:no-underline"
@@ -65,6 +69,20 @@ export function SiteFooter() {
               <span className="sr-only"> (abre en una pestaña nueva)</span>
             </a>
           </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Entidad responsable: {siteConfig.legalEntity}
+          </p>
+          {siteConfig.contactEmail && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Contacto:{" "}
+              <a
+                href={`mailto:${siteConfig.contactEmail}`}
+                className="underline underline-offset-4 hover:text-foreground"
+              >
+                {siteConfig.contactEmail}
+              </a>
+            </p>
+          )}
         </div>
         {groups.map((group) => (
           <nav key={group.title} aria-label={group.title}>
@@ -86,7 +104,10 @@ export function SiteFooter() {
       </div>
       <div className="border-t">
         <div className="container-page flex flex-col gap-2 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>MiApoyo.cl</p>
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+            <p>MiApoyo.cl</p>
+            <p className="text-xs">Editor de CV basado en Reactive Resume (MIT)</p>
+          </div>
           <ul className="flex gap-5">
             <li>
               <Link href="/privacidad" className="inline-flex min-h-9 items-center hover:text-foreground">

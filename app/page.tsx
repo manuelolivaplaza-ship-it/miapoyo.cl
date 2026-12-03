@@ -41,7 +41,7 @@ export const metadata = {
 }
 
 const linkClass =
-  "inline-flex min-h-9 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+  "inline-flex min-h-10 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
 const cleanName = (name: string) => name.replace(" (TENS)", "")
 
 export default function HomePage() {
@@ -198,12 +198,26 @@ export default function HomePage() {
 
           <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             {national && <SourceNote note={salarySourceNote(national.estimate, false)} className="max-w-2xl" />}
-            <Link
-              href="/sueldos"
-              className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-full border border-black/[0.12] px-4 text-sm font-medium hover:border-foreground/40 hover:bg-muted"
-            >
-              Ver los {cargos.length} cargos <ArrowRightIcon className="size-4" aria-hidden="true" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/herramientas/calculadora-sueldo-liquido"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-black/[0.12] px-4 text-sm font-medium hover:border-foreground/40 hover:bg-muted"
+              >
+                Calculadora sueldo líquido
+              </Link>
+              <Link
+                href="/herramientas/calculadora-finiquito"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-black/[0.12] px-4 text-sm font-medium hover:border-foreground/40 hover:bg-muted"
+              >
+                Calculadora finiquito
+              </Link>
+              <Link
+                href="/sueldos"
+                className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-full border border-black/[0.12] px-4 text-sm font-medium hover:border-foreground/40 hover:bg-muted"
+              >
+                Ver los {cargos.length} cargos <ArrowRightIcon className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </section>
 
@@ -250,7 +264,7 @@ export default function HomePage() {
               </Link>
               <Link
                 href="/guias/entrevista-de-trabajo"
-                className="text-xs font-medium text-neutral-300 underline decoration-white/30 underline-offset-4 hover:text-white"
+                className="inline-flex min-h-10 items-center text-xs font-medium text-neutral-300 underline decoration-white/30 underline-offset-4 hover:text-white"
               >
                 Guía de entrevistas
               </Link>
@@ -298,7 +312,7 @@ export default function HomePage() {
                   <CourseLink
                     courseId={course.id}
                     section="aprender"
-                    className="inline-flex min-h-9 w-fit shrink-0 items-center gap-1 rounded-lg border border-black/[0.1] bg-[#FAFAFA] px-3 text-xs font-medium text-foreground no-underline hover:border-foreground/40 hover:bg-background"
+                    className="inline-flex min-h-10 w-fit shrink-0 items-center gap-1 rounded-lg border border-black/[0.1] bg-[#FAFAFA] px-3 text-xs font-medium text-foreground no-underline hover:border-foreground/40 hover:bg-background"
                   >
                     Curso<span className="sr-only"> de {course.skill}</span> en ProgramBI
                     <ArrowUpRightIcon className="size-3" aria-hidden="true" />

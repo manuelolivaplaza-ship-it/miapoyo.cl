@@ -13,7 +13,7 @@ const guide: Guide = {
     "Si no tienes experiencia laboral, parte el currículum con un perfil breve y tu educación, y suma proyectos, voluntariados, trabajos informales y cursos con una línea de lo que hiciste en cada uno. Usa verbos y hechos, no adjetivos. Una página basta, sin rellenar con datos que no aportan.",
   keywords: ["curriculum sin experiencia", "cv sin experiencia", "como hacer un curriculum sin experiencia"],
   readingMinutes: 7,
-  authorSlug: null,
+  authorSlug: "manuel-oliva-plaza",
   reviewerSlug: null,
   datePublished: "2026-11-29",
   dateModified: "2026-11-29",

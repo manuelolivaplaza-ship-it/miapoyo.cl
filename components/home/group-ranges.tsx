@@ -52,15 +52,20 @@ export function GroupRanges() {
           <li key={r.code} className="grid gap-x-6 gap-y-2 py-3.5 sm:py-5 lg:grid-cols-[17rem_1fr_7rem] lg:items-center">
             <div className="flex items-baseline justify-between gap-4 lg:block">
               <h3 className="text-sm font-medium sm:text-base">
-                {SHORT[r.code]}
-                <span className="sr-only"> ({groupName(r.code)})</span>
+                <Link
+                  href={`/sueldos/grupo/${r.code}`}
+                  className="inline-flex min-h-10 items-center underline-offset-4 hover:underline"
+                >
+                  {SHORT[r.code]}
+                  <span className="sr-only"> ({groupName(r.code)})</span>
+                </Link>
               </h3>
               <p className="text-right text-base font-semibold tabular-nums sm:text-lg lg:hidden">{formatCLPShort(r.p50)}</p>
               <p className="mt-1 hidden text-sm text-muted-foreground lg:block">
                 {r.examples.map((k, i) => (
                   <span key={k.slug}>
                     {i > 0 && ", "}
-                    <Link href={`/sueldos/${k.slug}`} className="underline-offset-4 hover:text-foreground hover:underline">
+                    <Link href={`/sueldos/${k.slug}`} className="inline-flex min-h-7 items-center underline-offset-4 hover:text-foreground hover:underline">
                       {k.name.toLowerCase()}
                     </Link>
                   </span>

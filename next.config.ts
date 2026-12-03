@@ -1,6 +1,7 @@
 import type { NextConfig } from "next"
 
 const isProd = process.env.NODE_ENV === "production"
+const indexingOn = process.env.MIAPOYO_INDEXING === "on"
 const indexNowKey = process.env.INDEXNOW_KEY
 
 const nextConfig: NextConfig = {
@@ -33,6 +34,17 @@ const nextConfig: NextConfig = {
         destination: "https://miapoyo.cl/:path*",
         permanent: true,
       },
+      // En producción con indexación activa, redirige el subdominio de Vercel al dominio canónico.
+      ...(indexingOn
+        ? [
+            {
+              source: "/:path*",
+              has: [{ type: "host" as const, value: "miapoyo-cl.vercel.app" }],
+              destination: "https://miapoyo.cl/:path*",
+              permanent: true,
+            },
+          ]
+        : []),
     ]
   },
   async rewrites() {

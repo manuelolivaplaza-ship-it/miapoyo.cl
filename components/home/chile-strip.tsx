@@ -49,7 +49,7 @@ function Bars({ rows, reference, referenceLabel, unit }: { rows: Row[]; referenc
             >
               <Link
                 href={`/sueldos/region/${r.slug}`}
-                className="group grid min-h-9.5 grid-cols-[6.25rem_1fr_4.25rem] items-center gap-2 rounded-lg px-1.5 py-1.5 text-[0.8125rem] transition-colors hover:bg-muted focus-visible:bg-muted sm:min-h-0 sm:rounded-md sm:py-[3px] sm:grid-cols-[7.25rem_1fr_4.25rem]"
+                className="group grid min-h-10 grid-cols-[6.25rem_1fr_4.25rem] items-center gap-2 rounded-lg px-1.5 py-1.5 text-[0.8125rem] transition-colors hover:bg-muted focus-visible:bg-muted sm:min-h-0 sm:rounded-md sm:py-[3px] sm:grid-cols-[7.25rem_1fr_4.25rem]"
               >
                 <span className="truncate text-muted-foreground group-hover:text-foreground">{r.name}</span>
                 <span className="relative h-2.5 overflow-hidden rounded-full bg-muted group-hover:bg-background" aria-hidden="true">

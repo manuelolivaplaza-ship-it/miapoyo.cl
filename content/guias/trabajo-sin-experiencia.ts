@@ -19,7 +19,7 @@ const guide: Guide = {
     "primer trabajo sin experiencia",
   ],
   readingMinutes: 6,
-  authorSlug: null,
+  authorSlug: "manuel-oliva-plaza",
   reviewerSlug: null,
   datePublished: "2026-11-29",
   dateModified: "2026-11-29",

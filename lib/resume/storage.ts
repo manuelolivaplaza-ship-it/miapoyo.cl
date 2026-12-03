@@ -98,3 +98,87 @@ export async function removeAccountCv(email: string) {
 export function storedToResume(cv: StoredCv): Resume {
   return "format" in cv ? fromReactiveResume(cv.data).resume : cv
 }
+
+const GUEST_KEY_STORAGE = "miapoyo:cv:guest-key:v1"
+const GUEST_CV_STORAGE = "miapoyo:cv:guest:v1"
+
+interface GuestVaultRecord {
+  iv: string
+  ciphertext: string
+  updatedAt: string
+}
+
+async function getOrCreateGuestKey(createIfMissing: boolean): Promise<CryptoKey | null> {
+  if (typeof window === "undefined" || !window.crypto?.subtle) return null
+  try {
+    const existing = window.localStorage.getItem(GUEST_KEY_STORAGE)
+    if (existing) {
+      const raw = decode(existing)
+      if (raw.byteLength === 32) {
+        return await crypto.subtle.importKey("raw", raw, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
+      }
+    }
+    if (!createIfMissing) return null
+    const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"])
+    const exported = new Uint8Array(await crypto.subtle.exportKey("raw", key))
+    window.localStorage.setItem(GUEST_KEY_STORAGE, encode(exported))
+    return key
+  } catch {
+    return null
+  }
+}
+
+export function hasGuestCv(): boolean {
+  if (typeof window === "undefined") return false
+  try {
+    return Boolean(window.localStorage.getItem(GUEST_CV_STORAGE) && window.localStorage.getItem(GUEST_KEY_STORAGE))
+  } catch {
+    return false
+  }
+}
+
+export function clearGuestCv(): void {
+  if (typeof window === "undefined") return
+  try {
+    window.localStorage.removeItem(GUEST_CV_STORAGE)
+    window.localStorage.removeItem(GUEST_KEY_STORAGE)
+  } catch {
+    // Almacenamiento local no disponible.
+  }
+}
+
+export async function saveGuestCv(resume: StoredCv): Promise<void> {
+  if (typeof window === "undefined" || !window.crypto?.subtle) return
+  try {
+    const key = await getOrCreateGuestKey(true)
+    if (!key) return
+    const iv = crypto.getRandomValues(new Uint8Array(12))
+    const bytes = encoder.encode(JSON.stringify(storedSchema.parse(resume)))
+    const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, bytes)
+    const record: GuestVaultRecord = {
+      iv: encode(iv),
+      ciphertext: encode(new Uint8Array(cipher)),
+      updatedAt: new Date().toISOString(),
+    }
+    window.localStorage.setItem(GUEST_CV_STORAGE, JSON.stringify(record))
+  } catch {
+    // Almacenamiento local no disponible o cuota excedida.
+  }
+}
+
+export async function loadGuestCv(): Promise<StoredCv | null> {
+  if (typeof window === "undefined" || !window.crypto?.subtle) return null
+  try {
+    const raw = window.localStorage.getItem(GUEST_CV_STORAGE)
+    if (!raw) return null
+    const record = JSON.parse(raw) as Partial<GuestVaultRecord>
+    if (!record.iv || !record.ciphertext) return null
+    const key = await getOrCreateGuestKey(false)
+    if (!key) return null
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: decode(record.iv) }, key, decode(record.ciphertext))
+    const parsed: unknown = JSON.parse(new TextDecoder().decode(plain))
+    return storedSchema.parse(parsed)
+  } catch {
+    return null
+  }
+}

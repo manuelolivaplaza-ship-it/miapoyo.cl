@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { connection } from "next/server"
 import { z } from "zod"
 import { acceptsMutation, authenticatedAccount, fetchAccountProfile, privateJson } from "@/lib/account/server"
@@ -42,10 +43,16 @@ function fail(status: number, error: string, message: string, extra: Record<stri
   return Response.json({ error, message, ...extra }, { status, headers: { "Cache-Control": "no-store" } })
 }
 
+function deriveGuestHash(request: Request, ip: string): string {
+  const ua = request.headers.get("user-agent") ?? ""
+  const lang = request.headers.get("accept-language") ?? ""
+  return createHash("sha256").update(`${ip}|${ua}|${lang}`).digest("hex")
+}
+
 export async function POST(request: Request) {
   if (!acceptsMutation(request)) return privateJson({ message: "Solicitud no permitida." }, 403)
   const account = await authenticatedAccount(request)
-  if (account.error) return account.error
+  const isSignedIn = !account.error
   if (!aiConfigured()) return fail(503, "ai_unavailable", AI_UNAVAILABLE_MESSAGE)
 
   let parsed: z.infer<typeof bodySchema>
@@ -61,36 +68,55 @@ export async function POST(request: Request) {
   const cargo = parsed.mode === "interview" ? getCargo(parsed.cargo ?? "") : undefined
   if (parsed.mode === "interview" && !cargo) return fail(400, "bad_cargo", "Elige un cargo para simular la entrevista.")
 
-  const limit = await consumePersistent("message", `${account.user.id}:${clientIp(request)}`)
-  if (!limit.ok) return fail(429, "rate_limit", limit.message, { retryAfterSeconds: limit.retryAfterSeconds })
+  const userTurns = parsed.messages.filter((m) => m.role === "user").length
+  if (!isSignedIn && userTurns > 5) {
+    return fail(
+      429,
+      "guest_limit",
+      "Llegaste al límite de 5 mensajes sin cuenta. Crea una cuenta gratuita para seguir conversando y guardar tu historial.",
+    )
+  }
 
-  const [profileRes, resumeMeta] = await Promise.all([
-    fetchAccountProfile(account.supabase, account.user).catch(() => null),
-    (async () => {
-      if (account.devUser) {
-        return account.devUser.resume
-          ? {
-              extractedSkills: account.devUser.resume.extractedSkills,
-              extractedYears: account.devUser.resume.extractedYears,
+  const ip = clientIp(request)
+  const limit = isSignedIn
+    ? await consumePersistent("message", `${account.user.id}:${ip}`)
+    : await consumePersistent("guestMessage", deriveGuestHash(request, ip))
+  if (!limit.ok) {
+    const message = isSignedIn
+      ? limit.message
+      : "Usaste tus 5 mensajes gratuitos sin cuenta. Crea una cuenta gratuita para continuar."
+    return fail(429, "rate_limit", message, { retryAfterSeconds: limit.retryAfterSeconds })
+  }
+
+  const [profileRes, resumeMeta] = isSignedIn
+    ? await Promise.all([
+        fetchAccountProfile(account.supabase, account.user).catch(() => null),
+        (async () => {
+          if (account.devUser) {
+            return account.devUser.resume
+              ? {
+                  extractedSkills: account.devUser.resume.extractedSkills,
+                  extractedYears: account.devUser.resume.extractedYears,
+                }
+              : null
+          }
+          try {
+            const r = await account.supabase
+              .from("miapoyo_resumes")
+              .select("extracted_skills, extracted_years")
+              .eq("user_id", account.user.id)
+              .maybeSingle()
+            if (!r.data) return null
+            return {
+              extractedSkills: Array.isArray(r.data.extracted_skills) ? (r.data.extracted_skills as string[]) : [],
+              extractedYears: r.data.extracted_years !== null ? Number(r.data.extracted_years) : null,
             }
-          : null
-      }
-      try {
-        const r = await account.supabase
-          .from("miapoyo_resumes")
-          .select("extracted_skills, extracted_years")
-          .eq("user_id", account.user.id)
-          .maybeSingle()
-        if (!r.data) return null
-        return {
-          extractedSkills: Array.isArray(r.data.extracted_skills) ? (r.data.extracted_skills as string[]) : [],
-          extractedYears: r.data.extracted_years !== null ? Number(r.data.extracted_years) : null,
-        }
-      } catch {
-        return null
-      }
-    })(),
-  ])
+          } catch {
+            return null
+          }
+        })(),
+      ])
+    : [null, null]
   const profile = profileRes?.profile
   const userProfileBlock = buildUserAiContext(profile, resumeMeta ?? undefined)
   const system = systemPrompt(parsed.mode, cargo?.name ?? null, {

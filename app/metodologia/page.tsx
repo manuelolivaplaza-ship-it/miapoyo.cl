@@ -272,8 +272,17 @@ export default function MetodologiaPage() {
             </p>
             <p>
               Para empleabilidad por carrera, aranceles y cursos, mira{" "}
-              <External href={programbiUrl("metodologia", "/")}>ProgramBI</External>. MiApoyo muestra sueldo por cargo y
-              región, habilidades demandadas, trayectoria y consejos para postular.
+              <a
+                href={programbiUrl("metodologia", "/")}
+                target="_blank"
+                rel="noopener"
+                data-track="click_programbi"
+                data-section="metodologia"
+              >
+                ProgramBI
+                <span className="sr-only"> (abre en una pestaña nueva)</span>
+              </a>
+              . MiApoyo muestra sueldo por cargo y región, habilidades demandadas, trayectoria y consejos para postular.
             </p>
           </Section>
 

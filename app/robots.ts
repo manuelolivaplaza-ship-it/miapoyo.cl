@@ -21,13 +21,17 @@ const PRIVATE = [
 ]
 
 export default function robots(): MetadataRoute.Robots {
-  if (!SITE_INDEXING) {
-    // Antes del lanzamiento (o en staging): nada se rastrea.
-    return { rules: [{ userAgent: "*", disallow: "/" }] }
+  if (SITE_INDEXING) {
+    return {
+      rules: [{ userAgent: "*", allow: "/", disallow: PRIVATE }],
+      sitemap: `${siteConfig.url}/sitemap.xml`,
+      host: siteConfig.url,
+    }
   }
-  return {
-    rules: [{ userAgent: "*", allow: "/", disallow: PRIVATE }],
-    sitemap: `${siteConfig.url}/sitemap.xml`,
-    host: siteConfig.url,
+  if (process.env.VERCEL_ENV === "preview") {
+    // En vistas previas permitimos el rastreo para que Google pueda leer la directiva noindex.
+    return { rules: [{ userAgent: "*", allow: "/" }] }
   }
+  // Antes del lanzamiento (o en staging): nada se rastrea.
+  return { rules: [{ userAgent: "*", disallow: "/" }] }
 }

@@ -24,7 +24,7 @@ import { cargos, groupName, regionName } from "@/lib/data/official"
 import { salaryCells } from "@/lib/data/views"
 import { publishedJobAggregates } from "@/lib/jobs/aggregate-server"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
-import { modalities, schedules } from "@/lib/jobs/catalog-model"
+import { contracts, modalities, schedules } from "@/lib/jobs/catalog-model"
 import { programbiUrl } from "@/lib/programbi"
 import { buildMetadata } from "@/lib/seo"
 import { cn } from "@/lib/utils"
@@ -126,9 +126,8 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Explora avisos verificados, compara cada vacante con la mediana salarial líquida de su grupo ocupacional
-              y evalúa tu calce antes de postular. La cobertura pública actual se concentra en empleos remotos
-              disponibles desde Chile.
+              Explora avisos de fuentes autorizadas y publicación directa, compara cada vacante con la mediana salarial
+              líquida de su grupo ocupacional y evalúa tu calce antes de postular.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -138,6 +137,13 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
               >
                 <span>Activar radar automático gratis</span>
                 <ArrowRightIcon className="size-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/empleos/publicar"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+              >
+                <BriefcaseBusinessIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                <span>Publicar aviso gratis</span>
               </Link>
               <Link
                 href="/alertas"
@@ -262,7 +268,7 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
             <a
               href={programbiUrl("empleos", "/empleos")}
               target="_blank"
-              rel="noopener nofollow"
+              rel="noopener"
               data-track="click_programbi"
               data-section="empleos"
               className="inline-flex min-h-10 shrink-0 items-center gap-1.5 font-medium text-foreground underline underline-offset-4 hover:no-underline"
@@ -337,9 +343,20 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
     requestedRegion && requestedRegion !== "todas" && regions.some(({ slug }) => slug === requestedRegion)
       ? requestedRegion
       : ""
+  const comuna = first(sp.comuna)?.trim() ?? ""
   const modalidad = modalities.find((value) => value === first(sp.modalidad)) ?? ""
   const jornada = schedules.find((value) => value === first(sp.jornada)) ?? ""
-  const filtered = Boolean(q || region || modalidad || jornada)
+  const contrato = contracts.find((value) => value === first(sp.contrato)) ?? ""
+  const rawHoras = first(sp.horas)
+  const horas = rawHoras === "42" || rawHoras === "40" ? rawHoras : ""
+  const inclusion = first(sp.inclusion) === "1"
+  const sinExperiencia = first(sp.sinExperiencia) === "1"
+  const primerEmpleo = first(sp.primerEmpleo) === "1"
+  const rawTab = first(sp.tab)
+  const tab = rawTab === "internacional" ? "internacional" : "chile"
+  const filtered = Boolean(
+    q || region || comuna || modalidad || jornada || contrato || horas || inclusion || sinExperiencia || primerEmpleo,
+  )
 
   const [catalog, aggregation] = await Promise.all([
     getSearchCatalog(),
@@ -369,10 +386,24 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
       minYears: offer.minYears,
       seniority: offer.seniority,
       skills: offer.skills,
+      requiredSkills: offer.requiredSkills,
+      preferredSkills: offer.preferredSkills,
       availability: offer.availability,
       datePosted: offer.datePosted,
       source: offer.source,
       url: offer.url,
+      language: offer.language,
+      lastVerifiedAt: offer.lastVerifiedAt,
+      weeklyHours: offer.weeklyHours,
+      inclusionLaw21015: offer.inclusionLaw21015,
+      noExperience: offer.noExperience,
+      firstJob: offer.firstJob,
+      verifiedEmployer: offer.verifiedEmployer,
+      fullDescriptionAllowed: offer.fullDescriptionAllowed,
+      isInternationalRemote: offer.isInternationalRemote,
+      alsoPublishedOn: offer.alsoPublishedOn,
+      scamFlags: offer.scamFlags,
+      employerSlug: offer.employerSlug,
     }))
 
   const cargosIndex = cargos.map((c) => ({
@@ -383,16 +414,24 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
 
   return (
     <EmpleosHubStudio
-      key={`${q}|${region}|${modalidad}|${jornada}`}
+      key={`${tab}|${q}|${region}|${comuna}|${modalidad}|${jornada}|${contrato}|${horas}|${inclusion}|${sinExperiencia}|${primerEmpleo}`}
+      initialTab={tab}
       initialQuery={q}
       initialRegion={region}
+      initialComuna={comuna}
       initialModality={modalidad}
       initialSchedule={jornada}
+      initialContract={contrato}
+      initialWeeklyHours={horas}
+      initialInclusion={inclusion}
+      initialNoExperience={sinExperiencia}
+      initialFirstJob={primerEmpleo}
       regions={regions}
       offers={serializableOffers}
       salaryMap={salaryMap}
       cargosIndex={cargosIndex}
       aggregation={aggregation}
+      sources={catalog.sources}
       hasSourceError={hasSourceError}
       onlyRemote={onlyRemote}
     />

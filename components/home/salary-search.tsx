@@ -1,6 +1,7 @@
 "use client"
 
 import { ArrowUpRightIcon, SearchIcon } from "lucide-react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { SearchRegionMenu } from "@/components/site/search-region-menu"
@@ -22,6 +23,26 @@ interface SalarySearchProps {
 
 const noCareers: SearchCareer[] = []
 
+function closestCargosFor(normalizedQuery: string, cargos: SearchCargo[], limit = 3): SearchCargo[] {
+  if (!normalizedQuery) return cargos.slice(0, limit)
+  const tokens = normalizedQuery.split(/\s+/).filter((t) => t.length >= 2)
+  const scored = cargos
+    .map((cargo) => {
+      const hay = normalizeText(`${cargo.name} ${cargo.group}`)
+      let score = 0
+      for (const token of tokens) {
+        if (hay.includes(token)) score += 3
+        else if (token.length >= 3 && hay.includes(token.slice(0, 3))) score += 1
+      }
+      if (hay.startsWith(normalizedQuery.slice(0, 3))) score += 1
+      return { cargo, score }
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+  if (scored.length > 0) return scored.slice(0, limit).map((s) => s.cargo)
+  return cargos.slice(0, limit)
+}
+
 export function SalarySearch({ cargos, careers = noCareers, regions, featured, variant = "default", shortcut = true }: SalarySearchProps) {
   const dock = variant === "dock"
   const minLength = dock ? 2 : 1
@@ -42,8 +63,14 @@ export function SalarySearch({ cargos, careers = noCareers, regions, featured, v
     [typedQuery, region, cargos, careers, featured, minLength],
   )
   const showList = open && options.length > 0
-  const showPanel = open && (showList || (dock && normalizedQuery.length >= minLength))
-  const emptyMessage = "No encontramos coincidencias. Prueba con otro cargo o carrera."
+  const showPanel = open && (showList || normalizedQuery.length >= minLength)
+  const closestCargos = useMemo(
+    () => (showPanel && !showList ? closestCargosFor(normalizedQuery, cargos, 3) : []),
+    [showPanel, showList, normalizedQuery, cargos],
+  )
+  const emptyMessage = typedQuery
+    ? `No tenemos ficha de sueldo para «${typedQuery}»`
+    : "No encontramos coincidencias. Prueba con otro cargo o carrera."
 
   useEffect(() => {
     if (!shortcut) return
@@ -75,9 +102,10 @@ export function SalarySearch({ cargos, careers = noCareers, regions, featured, v
     } else if (!typedQuery && region) {
       href = `/sueldos/region/${region}`
       track("search_submit", { query_type: "region", region })
-    } else if (!dock && typedQuery) {
-      href = `/empleos?q=${encodeURIComponent(typedQuery)}`
-      track("search_submit", { query_type: "texto" })
+    } else if (typedQuery) {
+      setOpen(true)
+      inputRef.current?.focus()
+      return
     } else {
       inputRef.current?.focus()
       setOpen(true)
@@ -119,7 +147,7 @@ export function SalarySearch({ cargos, careers = noCareers, regions, featured, v
       method="get"
       onSubmit={(e) => {
         e.preventDefault()
-        go(dock && typedQuery ? options[0] : undefined)
+        go(typedQuery ? options[0] : undefined)
       }}
       className="relative"
     >
@@ -226,7 +254,7 @@ export function SalarySearch({ cargos, careers = noCareers, regions, featured, v
                 <p className={cn(dock && "font-medium text-foreground")}>
                   {relatedCareer ? "Carrera y cargos relacionados" : normalizedQuery ? (dock ? "Coincidencias" : "Cargos con sueldo oficial") : "Cargos más consultados"}
                 </p>
-                <p>{dock && region ? regions.find(({ slug }) => slug === region)?.name : "Mediana líquida del grupo"}</p>
+                <p>{dock && region ? regions.find(({ slug }) => slug === region)?.name : "Mediana del grupo INE"}</p>
               </div>
               <ul id={listId} role="listbox" aria-label={dock ? "Cargos y carreras" : "Cargos"} className={cn("overflow-y-auto overscroll-contain", dock ? "max-h-[min(25rem,55dvh)] p-1.5" : "max-h-80 py-1")}>
                 {options.map((result, i) => {
@@ -266,7 +294,51 @@ export function SalarySearch({ cargos, careers = noCareers, regions, featured, v
               </ul>
             </>
           ) : (
-            <p className="px-4 py-4 text-sm text-muted-foreground">{emptyMessage}</p>
+            <div className="space-y-3 px-4 py-4 text-sm">
+              <p className="font-medium text-foreground">{emptyMessage}</p>
+              {typedQuery && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/empleos?q=${encodeURIComponent(typedQuery)}`}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      setOpen(false)
+                      track("search_submit", { query_type: "texto" })
+                    }}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-foreground px-3 text-xs font-medium text-background transition-colors hover:bg-foreground/85"
+                  >
+                    Buscar ofertas de «{typedQuery}» en Empleos
+                    <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              )}
+              {closestCargos.length > 0 && (
+                <div>
+                  <p className="text-xs text-muted-foreground">Cargos cercanos con ficha INE:</p>
+                  <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                    {closestCargos.map((cargo) => {
+                      const regional = region && cargo.regions.includes(region)
+                      const href = regional ? `/sueldos/${cargo.slug}/${region}` : `/sueldos/${cargo.slug}`
+                      return (
+                        <li key={cargo.slug}>
+                          <Link
+                            href={href}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              setQuery(cargo.name)
+                              setOpen(false)
+                            }}
+                            className="inline-flex min-h-8 items-center rounded-md border border-black/[0.1] bg-muted/40 px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                          >
+                            {cargo.name}
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              )}
+            </div>
           )}
         </div>
       )}

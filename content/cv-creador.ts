@@ -14,12 +14,12 @@ export const examples = [
 
 export const landingFaq = [
   { question: "¿Qué pongo en un currículum sin experiencia laboral?", answer: "Incluye formación, proyectos de estudio, prácticas o voluntariado. Cuenta qué hiciste y qué herramientas usaste. Mantén al comienzo los ejemplos que mejor se relacionen con el cargo." },
-  { question: "¿Qué plantilla conviene para un sistema ATS?", answer: "Elige una columna, títulos de sección estándar y texto seleccionable. Onyx y Bronzor, de Reactive Resume, y las plantillas de MiApoyo siguen esa estructura. La lectura también depende del sistema de selección." },
+  { question: "¿Qué plantilla conviene para un sistema ATS?", answer: "Elige una columna, títulos de sección estándar y texto seleccionable. Clásica una columna, Ejecutiva centrada y las plantillas de MiApoyo siguen esa estructura. La lectura también depende del sistema de selección." },
   { question: "¿Cuándo conviene enviar PDF o Word?", answer: "Sigue el formato que indique el aviso. El PDF conserva el diseño. El DOCX es útil si el portal pide Word o necesita leer sus secciones directamente." },
 ]
 
 export const creatorFaq = [
-  { question: "¿Tiene algún costo crear o descargar mi CV?", answer: "No. Todas las herramientas de MiApoyo son gratuitas al registrarte en la plataforma: puedes crear, guardar en tu cuenta, actualizar y descargar tu CV en PDF o Word sin costo." },
+  { question: "¿Tiene algún costo crear o descargar mi CV?", answer: "No. Puedes crear, editar y descargar tu CV en PDF o Word gratis y sin crear cuenta. Si decides registrarte gratis, además podrás guardarlo en la nube y conectarlo con tu Radar de empleos." },
   { question: "¿Qué archivos se pueden importar?", answer: "Puedes importar un PDF con texto seleccionable o un archivo Word (.docx) de hasta 5 MB. Para un escaneo, usa una versión con texto o completa el editor manualmente." },
   { question: "¿Cómo se calculan el puntaje y el calce?", answer: "El puntaje de MiApoyo revisa si el CV tiene contacto, secciones claras y experiencias descritas. El calce compara términos detectados en la oferta con el texto de tu CV." },
   { question: "¿Cómo usa la IA mis datos?", answer: "Puedes autorizar que nuestro asistente organice tus respuestas o interprete una instrucción de formato y redacción. Enmascaramos RUT, correos y teléfonos antes de procesarlo y te mostramos cada cambio para que lo revises." },
@@ -27,10 +27,10 @@ export const creatorFaq = [
 
 export const sampleResume = {
   ...blankResume(),
-  basics: { name: "Nombre Apellido", role: "Analista de datos", email: "correo@ejemplo.cl", phone: "", location: "Santiago, Chile", url: "" },
+  basics: { name: "Camila Rojas Soto", role: "Analista de datos", email: "camila.rojas@ejemplo.cl", phone: "+56 9 0000 0000", location: "Providencia, Santiago, Chile", url: "" },
   profile: "Organizo y reviso datos para preparar reportes claros para equipos comerciales.",
-  experience: [{ title: "Proyecto de análisis de ventas", organization: "", from: "", to: "", description: examples[0].text }],
-  skills: ["Excel", "SQL", "Reportes"],
+  experience: [{ title: "Proyecto de análisis de ventas", organization: "Comercial Andina Ltda.", from: "2022", to: "Actualidad", description: examples[0].text }],
+  skills: ["Excel avanzado", "SQL", "Power BI"],
 }
 
 // CV ficticio de la demo del editor en /curriculum. La sugerencia solo reordena lo que ya dice el texto
@@ -43,14 +43,14 @@ export const showcaseEdit = {
 
 export const showcaseResume: Resume = {
   ...blankResume(),
-  basics: { name: "Nombre Apellido", role: "Analista de datos", email: "correo@ejemplo.cl", phone: "", location: "Santiago, Chile", url: "" },
+  basics: { name: "Camila Rojas Soto", role: "Analista de datos", email: "camila.rojas@ejemplo.cl", phone: "+56 9 0000 0000", location: "Providencia, Santiago, Chile", url: "" },
   profile: "Analista con experiencia en reportes comerciales. Ordeno datos de ventas en Excel y SQL para que el equipo decida con cifras revisadas.",
   experience: [
-    { title: "Asistente comercial", organization: "Empresa de ejemplo", from: "2022", to: "Actualidad", description: showcaseEdit.before },
-    { title: "Vendedor/a", organization: "Tienda de ejemplo", from: "2020", to: "2022", description: "Atención de clientes y cierre de caja." },
+    { title: "Asistente comercial", organization: "Comercial Andina Ltda.", from: "2022", to: "Actualidad", description: showcaseEdit.before },
+    { title: "Analista junior", organization: "Distribuidora Pacífico SpA", from: "2020", to: "2022", description: "Control semanal de inventario y reportes de sucursales." },
   ],
-  education: [{ title: "Ingeniería en Administración", organization: "Instituto de ejemplo", from: "2016", to: "2020", description: "" }],
-  skills: ["Excel", "SQL", "Power BI", "Reportes", "Atención de clientes"],
+  education: [{ title: "Ingeniería Comercial", organization: "Universidad de ejemplo, Santiago", from: "2016", to: "2020", description: "" }],
+  skills: ["Excel avanzado", "SQL", "Power BI", "Python"],
   languages: [{ title: "Inglés", organization: "Intermedio", from: "", to: "", description: "" }],
 }
 

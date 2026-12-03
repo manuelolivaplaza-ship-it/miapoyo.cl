@@ -4,7 +4,9 @@ Manu pidió avanzar sin preguntas y elegir la opción recomendada. Cada decisió
 
 ## Cuentas y conversaciones
 
-La cuenta de prueba se reemplazó por Supabase Auth. El perfil y los chats que cada persona decide guardar quedan en Supabase. El CV cifrado y las preferencias de empleo conservan el guardado local. La configuración está en [Supabase en MiApoyo](supabase.md).
+La cuenta de prueba se reemplazó por Supabase Auth. El perfil, los chats guardados, las postulaciones y las alertas que cada persona decide guardar quedan en Supabase.
+
+**Decisión confirmada por Manu (3 de diciembre de 2026):** la búsqueda, la barra inferior de búsqueda (`SearchDock`), el análisis/creación de CV y el chat laboral son siempre gratuitos y funcionan sin cuenta (modo invitado). La cuenta se usa únicamente para guardar elementos, activar alertas y mantener seguimiento en la nube. La configuración está en [Supabase en MiApoyo](supabase.md).
 
 ## Datos (Prompt 2)
 | Decisión | Razón |
@@ -65,6 +67,19 @@ La cuenta de prueba se reemplazó por Supabase Auth. El perfil y los chats que c
 | Se elimina el modo oscuro (selector y `next-themes`) | Manu lo consideró innecesario. Las secciones oscuras (hero, cifras, cierre) siguen usando la clase `.dark` de forma local. |
 | Navegación sin banda de fondo: logo, menú y botones en píldoras de vidrio separadas | Pedido de Manu. El vidrio de cada píldora mantiene la lectura sobre cualquier contenido. |
 | Barra de búsqueda fija abajo en todo el sitio, salvo `/asistente`, `/curriculum`, `/ingresar`, `/registro` y `/embed` | Esas páginas tienen su propio campo abajo o son formularios. En el inicio se oculta mientras se ve el buscador del hero, para no mostrar dos. |
-| Escribir en la barra inferior sin cuenta abre un registro simple; el buscador del hero sigue libre | Pedido de Manu. El hero promete «sin registro» y es la entrada desde Google; pedir cuenta ahí bajaría el uso y contradiría el texto. Lo escrito no se pierde y la búsqueda sigue al crear la cuenta. |
+| Escribir en la barra inferior sin cuenta funciona directo; el buscador del hero también es libre | Decisión confirmada por Manu (3 dic 2026): búsqueda, barra inferior, CV/análisis y chat son siempre gratuitos sin cuenta. Las cuentas quedan solo para guardar, recibir alertas y seguimiento en la nube. |
 | Registro en 3 niveles: 1) correo y contraseña; 2) nombre, celular y región; 3) cargo, experiencia, estudios y modalidad | Pedido de Manu: entrar con lo mínimo y completar después en el panel. Los niveles 2 y 3 son opcionales y en orden. Lo que harán esos datos se rotula «próximamente» porque aún no existe. |
 | Cuenta de prueba en el navegador; la contraseña nunca se guarda | No hay base de datos ni autenticación real todavía. «Eliminar mis datos» ahora borra también la cuenta y el perfil. |
+
+## Lanzamiento y reglas consolidadas (3 de diciembre de 2026)
+| Decisión | Razón |
+|---|---|
+| Búsqueda, barra inferior (`SearchDock`), CV, análisis y chat siempre gratuitos sin cuenta | Decisión confirmada por Manu (3 dic 2026). Las cuentas quedan solo para guardar, recibir alertas y seguimiento en la nube. Turnstile protege opcionalmente los endpoints de IA para invitados. |
+| 9 fichas canónicas `/sueldos/grupo/[ciuo1]` (`1` a `9`) con procedencia `nivel` (`grupo-ciuo1`, `ocupacion-ciuo4`, `cargo-aviso`) | Agrupa la información de gran grupo CIUO-08.CL en una URL canónica por grupo (`sitemap-sueldos-grupos.xml`). `audit.ts` falla si una página indexable solo tiene `data-salary-level="grupo-ciuo1"` y muestra un monto monetario en `<title>`. |
+| Carreras (`/carreras` y `/carreras/[slug]`) en `noindex` y fuera de sitemaps | Sin datos propios de mifuturo/SIES quedarían duplicadas o incompletas. `sitemap-carreras.xml` devuelve vacío y `overlap.ts` omite `/carreras*` mientras sigan `noindex`. |
+| Empleos: empleadores directos, conectores ATS y pestaña internacional Jobicy | `sitemap-empleos.xml` incluye `/empleos`, avisos activos `/empleos/aviso/[id]` con `fullDescriptionAllowed: true` y agregados regionales con >= 10 ofertas (`publishedJobAggregates`). `/alertas` pasa a `sitemap-hubs.xml`. |
+| Autor real `Manuel Oliva Plaza` | Permite publicar guías editoriales con autor comprobable y activar `/autores` y `/autores/[slug]` en `sitemap-guias.xml` cuando `authors.length > 0`. |
+| Calculadoras laborales (`/herramientas/calculadora-sueldo-liquido` y `/herramientas/calculadora-finiquito`) | Herramientas utilitarias indexables incluidas en `sitemap-hubs.xml`. |
+| Enlaces a `https://www.programbi.com` sin `sponsored` ni `nofollow` | Referencia editorial normal con dominio canónico `www`. `overlap.ts` compara contra `https://www.programbi.com`. |
+| Redirección `miapoyo-cl.vercel.app` -> `https://miapoyo.cl/:path*` (301) con `MIAPOYO_INDEXING=on`, y `allow: /` en `VERCEL_ENV=preview` | En producción evita duplicidad en el subdominio de Vercel; en preview permite que Google lea la directiva `noindex`. |
+| Umbral de similitud en `similarity.ts` bajado de `0.6` a `0.3` (30 % Jaccard 5-gramas) | Control más estricto contra contenido duplicado antes y después del lanzamiento. |

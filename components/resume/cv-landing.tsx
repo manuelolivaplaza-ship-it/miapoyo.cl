@@ -106,7 +106,7 @@ function StackCard({
       <motion.div style={{ x, rotate }} className="will-change-transform">
         <Image
           src={meta.imageUrl}
-          alt=""
+          alt={`Vista previa de la plantilla ${meta.name} con un CV de ejemplo`}
           width={510}
           height={720}
           priority={card.id === "onyx"}
@@ -170,7 +170,7 @@ function HeroStack() {
 
 export function CvHero() {
   const { profile } = useProfile()
-  const primaryHref = profile ? "/app/cv" : "/registro?seguir=%2Fapp%2Fcv"
+  const primaryHref = profile ? "/app/cv" : "/app/cv/editor"
   const primaryLabel = profile ? "Abrir mi CV en la app" : "Crear mi CV gratis"
 
   const rise = (delay: number) => ({
@@ -194,7 +194,7 @@ export function CvHero() {
             className="inline-flex items-center gap-2 rounded-full border border-black/[0.09] bg-background/90 px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs"
           >
             <span className="size-1.5 rounded-full bg-foreground" aria-hidden="true" />
-            <span>Creador, analizador y 14 plantillas · 100% gratis con tu cuenta</span>
+            <span>Creador, analizador y 14 plantillas · 100% gratis sin registro</span>
           </motion.div>
 
           <h1
@@ -360,13 +360,20 @@ function TemplateItem({ id, metadata }: { id: string; metadata: TemplateEntry[1]
       transition={{ type: "spring", stiffness: 320, damping: 26 }}
     >
       <Link
-        href={`/registro?seguir=${encodeURIComponent(`/app/cv/editor?modo=manual&plantilla=${id}`)}`}
+        href={`/app/cv/editor?modo=manual&plantilla=${id}`}
         prefetch={false}
         tabIndex={-1}
         aria-hidden="true"
         className="relative block aspect-page w-48 overflow-hidden rounded-lg border bg-card shadow-lg transition-shadow duration-300 group-hover:shadow-2xl sm:w-56 md:w-64 lg:w-68"
       >
-        <Image src={metadata.imageUrl} alt="" width={510} height={720} sizes="18rem" className="size-full object-cover" />
+        <Image
+          src={metadata.imageUrl}
+          alt={`Vista previa de la plantilla ${metadata.name} con un CV de ejemplo`}
+          width={510}
+          height={720}
+          sizes="18rem"
+          className="size-full object-cover"
+        />
         <span className="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
         <span className="absolute inset-x-0 bottom-0 translate-y-full p-4 transition-transform duration-300 group-hover:translate-y-0">
           <span className="block text-sm font-semibold text-white">{metadata.name}</span>
@@ -417,9 +424,14 @@ export function CvTemplates({
     <section id="plantillas" aria-labelledby="plantillas-titulo" className="scroll-mt-24 overflow-hidden p-4 py-12 md:p-8 md:py-16 xl:py-20">
       <Reveal className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-3">
-          <h2 id="plantillas-titulo" className={sectionTitle}>
-            {title}
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="plantillas-titulo" className={sectionTitle}>
+              {title}
+            </h2>
+            <span className="inline-flex items-center rounded-full border border-black/[0.1] bg-[#FAFAFA] px-2.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground">
+              Ejemplo ficticio
+            </span>
+          </div>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{text}</p>
         </div>
 
@@ -468,14 +480,14 @@ export function CvTemplates({
             return (
               <Link
                 key={id}
-                href={`/registro?seguir=${encodeURIComponent(`/app/cv/editor?modo=manual&plantilla=${id}`)}`}
+                href={`/app/cv/editor?modo=manual&plantilla=${id}`}
                 prefetch={false}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-black/[0.09] bg-background p-2.5 transition-all hover:-translate-y-0.5 hover:border-foreground/35 hover:shadow-md"
               >
                 <div className="aspect-page overflow-hidden rounded-xl border border-black/[0.06] bg-muted">
                   <Image
                     src={metadata.imageUrl}
-                    alt={`Plantilla ${metadata.name}`}
+                    alt={`Vista previa de la plantilla ${metadata.name} con un CV de ejemplo`}
                     width={510}
                     height={720}
                     sizes="(min-width: 1024px) 22vw, 45vw"
@@ -509,7 +521,7 @@ export function CvTemplates({
         {entries.map(([id, metadata]) => (
           <Link
             key={id}
-            href={`/registro?seguir=${encodeURIComponent(`/app/cv/editor?modo=manual&plantilla=${id}`)}`}
+            href={`/app/cv/editor?modo=manual&plantilla=${id}`}
             prefetch={false}
             className="inline-flex min-h-8 items-center rounded-lg border border-black/[0.07] bg-[#FAFAFA] px-2.5 text-muted-foreground transition-colors hover:border-foreground/30 hover:bg-background hover:text-foreground"
           >

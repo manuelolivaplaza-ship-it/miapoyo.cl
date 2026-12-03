@@ -1,8 +1,28 @@
 import { z } from "zod"
 
 export const modalities = ["presencial", "hibrido", "remoto"] as const
-export const schedules = ["completa", "parcial", "turnos", "practica"] as const
-export const contractLabels = { contrato: "Por contrato", freelance: "Independiente", temporal: "Temporal" } as const
+export const schedules = ["completa", "parcial", "turnos", "4x3", "7x7", "practica"] as const
+export type CatalogSchedule = (typeof schedules)[number]
+export const catalogScheduleLabels: Record<CatalogSchedule, string> = {
+  completa: "Jornada completa",
+  parcial: "Jornada parcial",
+  turnos: "Por turnos",
+  "4x3": "Turnos 4x3",
+  "7x7": "Turnos 7x7",
+  practica: "Práctica profesional",
+} as const
+export const contracts = ["indefinido", "plazo-fijo", "obra", "honorarios", "practica", "contrato", "freelance", "temporal"] as const
+export type CatalogContract = (typeof contracts)[number]
+export const contractLabels: Record<CatalogContract, string> = {
+  indefinido: "Indefinido",
+  "plazo-fijo": "Plazo fijo",
+  obra: "Por obra o faena",
+  honorarios: "Honorarios",
+  practica: "Práctica",
+  contrato: "Por contrato",
+  freelance: "Independiente",
+  temporal: "Temporal",
+} as const
 export const locationModes = ["local", "remoto", "ambas"] as const
 export const seniorities = ["inicial", "intermedia", "avanzada"] as const
 export const seniorityLabels = { inicial: "Inicial", intermedia: "Intermedia", avanzada: "Avanzada" } as const
@@ -30,6 +50,20 @@ export const salarySchema = z.object({
   basis: z.enum(["liquido", "bruto"]).optional(),
 }).refine((salary) => Boolean(salary.min || salary.max) && !(salary.min && salary.max && salary.min > salary.max))
 
+export const scamFlagSchema = z.object({
+  level: z.enum(["medium", "high"]),
+  code: z.string().trim().min(1).max(60),
+  message: z.string().trim().min(1).max(200),
+})
+
+export type ScamFlag = z.infer<typeof scamFlagSchema>
+
+export const alsoPublishedSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  name: z.string().trim().min(1).max(100),
+  url: z.string().max(900).refine((value) => Boolean(httpsUrl(value))),
+})
+
 export const offerSchema = z.object({
   id: z.string().regex(offerIdPattern),
   title: z.string().trim().min(1).max(180),
@@ -41,7 +75,7 @@ export const offerSchema = z.object({
   coverage: optionalLabel,
   modality: z.enum(modalities).optional(),
   schedule: z.enum(schedules).optional(),
-  contract: z.enum(["contrato", "freelance", "temporal"]).optional(),
+  contract: z.enum(contracts).optional(),
   salary: salarySchema.optional(),
   minYears: z.number().min(0).max(40).optional(),
   seniority: z.enum(seniorities).optional(),
@@ -54,6 +88,18 @@ export const offerSchema = z.object({
   validThrough: date.optional(),
   source: z.object({ id: z.string(), name: z.string(), terms: z.string(), aggregates: z.boolean() }),
   url: z.string().max(900).refine((value) => Boolean(httpsUrl(value))),
+  language: z.string().trim().min(2).max(10).optional(),
+  lastVerifiedAt: z.string().max(40).optional(),
+  weeklyHours: z.number().int().min(1).max(60).optional(),
+  inclusionLaw21015: z.boolean().optional(),
+  noExperience: z.boolean().optional(),
+  firstJob: z.boolean().optional(),
+  verifiedEmployer: z.boolean().optional(),
+  fullDescriptionAllowed: z.boolean().optional(),
+  isInternationalRemote: z.boolean().optional(),
+  alsoPublishedOn: z.array(alsoPublishedSchema).max(10).optional(),
+  scamFlags: z.array(scamFlagSchema).max(10).optional(),
+  employerSlug: z.string().regex(/^[a-z0-9-]+$/).optional(),
 })
 
 export type CatalogOffer = z.infer<typeof offerSchema>

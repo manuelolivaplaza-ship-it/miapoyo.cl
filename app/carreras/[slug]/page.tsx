@@ -22,17 +22,14 @@ import {
 import { CvFrame } from "@/components/resume/cv-landing"
 import { JsonLd } from "@/components/site/json-ld"
 import { NoData, SourceNote } from "@/components/site/source-note"
-import { careers, getCareer, isIndexable, isPublishable, lastUpdated, longDate } from "@/lib/data/official"
+import { careers, getCareer, isPublishable, lastUpdated, longDate } from "@/lib/data/official"
 import {
   employedFor,
   employedSourceNote,
   formatSignedNumber,
   formatSignedPct,
-  regionList,
-  salaryCells,
-  salarySourceNote,
 } from "@/lib/data/views"
-import { formatCLP, formatCLPShort, formatNumber } from "@/lib/format"
+import { formatNumber } from "@/lib/format"
 import { buildMetadata } from "@/lib/seo"
 import { careerLd } from "@/lib/structured-data/carreras"
 
@@ -48,8 +45,7 @@ export async function generateMetadata({ params }: PageProps<"/carreras/[slug]">
     title: careerTitle(career),
     description: careerDescription(careerCargos(career)),
     path: `/carreras/${career.slug}`,
-    // Indexable solo si la publicación (≥ 2 cargos con dato publicable) lo permite.
-    noindex: !isIndexable(`/carreras/${career.slug}`),
+    noindex: true,
     ogKicker: "Carreras",
   })
 }
@@ -63,16 +59,14 @@ export default async function CareerPage({ params }: PageProps<"/carreras/[slug]
 
   const cargoItems = careerCargos(career)
   const groups = careerGroups(cargoItems)
-  const national = salaryCells(groups[0]?.code ?? "total")
   const path = careerPath(career)
   const tips = careerTips(groups)
   const faq = careerFaq(career, cargoItems)
   const updated = lastUpdated(["/carreras"])
   const firstCargo = cargoItems[0]
   const programbiHref = career.programbiSlug
-    ? `https://programbi.com/datos/carreras/${career.programbiSlug}`
+    ? `https://www.programbi.com/datos/carreras/${career.programbiSlug}`
     : null
-  const tableRows = [{ slug: "nacional", name: "Chile" }, ...regionList.map((r) => ({ slug: r.slug, name: r.name }))]
 
   return (
     <>
@@ -102,19 +96,19 @@ export default async function CareerPage({ params }: PageProps<"/carreras/[slug]
             <div>
               <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-black/[0.09] bg-background/90 px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs">
                 <GraduationCapIcon className="size-3.5 text-foreground" aria-hidden="true" />
-                <span>Salidas laborales y sueldos INE</span>
+                <span>Salidas laborales y campo ocupacional</span>
               </div>
 
               <h1
                 id="carrera-titulo"
                 className="display mt-4 text-[clamp(2.25rem,5.6vw,3.95rem)] leading-[0.98] tracking-[-0.025em] text-foreground"
               >
-                Trabajar de {career.name} en Chile: cargos, sueldos por región y qué piden
+                Trabajar de {career.name} en Chile: cargos y qué piden
               </h1>
 
               {updated && (
                 <p className="mt-4 text-sm text-muted-foreground">
-                  Actualizado el {longDate(updated)}. Datos salariales y ocupacionales por gran grupo CIUO del INE.
+                  Actualizado el {longDate(updated)}. Correspondencia propia entre carrera, cargos y grupos ocupacionales del INE.
                 </p>
               )}
             </div>
@@ -132,12 +126,26 @@ export default async function CareerPage({ params }: PageProps<"/carreras/[slug]
                   </dd>
                 </div>
                 <div className="border-l border-white/12 pl-4">
-                  <dt className="text-xs text-neutral-400">Referencia nacional</dt>
-                  <dd className="mt-1 text-2xl font-semibold tabular-nums sm:text-3xl">
-                    {national?.p50 != null ? formatCLPShort(national.p50) : "Sin dato"}
+                  <dt className="text-xs text-neutral-400">Empleabilidad e ingresos</dt>
+                  <dd className="mt-1.5 text-sm font-medium text-neutral-100">
+                    {programbiHref ? (
+                      <a
+                        href={programbiHref}
+                        target="_blank"
+                        rel="noopener"
+                        data-track="click_programbi"
+                        data-section="carreras"
+                        className="inline-flex items-center gap-1 underline decoration-white/35 underline-offset-4 hover:decoration-white"
+                      >
+                        Ver ficha en ProgramBI
+                        <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      "Según grupos CIUO"
+                    )}
                   </dd>
-                  <dd className="mt-0.5 text-[0.6875rem] text-neutral-400">
-                    Mediana del grupo principal
+                  <dd className="mt-1 text-[0.6875rem] text-neutral-400">
+                    Datos institucionales Mi Futuro
                   </dd>
                 </div>
               </dl>
@@ -159,33 +167,36 @@ export default async function CareerPage({ params }: PageProps<"/carreras/[slug]
             <p className="mt-3 text-muted-foreground">Todavía no tenemos cargos asociados a esta carrera.</p>
           ) : (
             <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {cargoItems.map((cargo) => {
-                const p50 = salaryCells(cargo.dataGroup.code)?.p50 ?? null
-                return (
-                  <li key={cargo.slug}>
-                    <Link
-                      href={`/sueldos/${cargo.slug}`}
-                      className="group flex h-full flex-col justify-between rounded-2xl border border-black/[0.09] bg-background p-5 transition-colors hover:border-foreground/45 hover:bg-[#FAFAFA]"
-                    >
-                      <div>
-                        <p className="text-xs text-muted-foreground">{cargo.dataGroup.name}</p>
-                        <p className="mt-1.5 text-base font-semibold tracking-tight text-foreground group-hover:underline underline-offset-4">
-                          Sueldo de {cargo.name.toLowerCase()}
-                        </p>
-                      </div>
-                      <div className="mt-4 flex items-center justify-between border-t border-black/[0.06] pt-3 text-sm tabular-nums">
-                        <span className="font-medium text-foreground">
-                          {p50 !== null ? `Mediana del grupo ${formatCLPShort(p50)}` : <NoData />}
-                        </span>
-                        <ArrowUpRightIcon
-                          className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </Link>
-                  </li>
-                )
-              })}
+              {cargoItems.map((cargo) => (
+                <li key={cargo.slug}>
+                  <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.09] bg-background p-5 transition-colors hover:border-foreground/45 hover:bg-[#FAFAFA]">
+                    <div>
+                      <p className="text-xs text-muted-foreground">
+                        <Link
+                          href={`/sueldos/grupo/${cargo.dataGroup.code}`}
+                          className="underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
+                        >
+                          Grupo {cargo.dataGroup.name} (CIUO {cargo.dataGroup.code})
+                        </Link>
+                      </p>
+                      <p className="mt-1.5 text-base font-semibold tracking-tight text-foreground">
+                        <Link href={`/sueldos/${cargo.slug}`} className="hover:underline underline-offset-4">
+                          {cargo.name}
+                        </Link>
+                      </p>
+                    </div>
+                    <div className="mt-4 flex items-center justify-between border-t border-black/[0.06] pt-3 text-sm">
+                      <Link
+                        href={`/sueldos/${cargo.slug}`}
+                        className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                      >
+                        Ver perfil del cargo
+                      </Link>
+                      <ArrowUpRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                    </div>
+                  </div>
+                </li>
+              ))}
             </ul>
           )}
           <p className="mt-4 text-sm text-muted-foreground">
@@ -208,15 +219,14 @@ export default async function CareerPage({ params }: PageProps<"/carreras/[slug]
               Ruta de carrera: de {path.from.cargo.name.toLowerCase()} a {path.to.cargo.name.toLowerCase()}
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
-              Es un paso habitual dentro de esta carrera. Las medianas son las de cada grupo ocupacional, no las del
-              cargo exacto.
+              Es un paso habitual dentro de esta carrera. Puedes revisar las tareas y el grupo ocupacional de cada cargo en su ficha.
             </p>
 
             <div className="mt-6 grid items-stretch gap-4 lg:grid-cols-[1fr_auto_1fr]">
               {[
                 { step: "01", label: "Cargo de entrada", ...path.from },
                 { step: "02", label: "Cargo senior", ...path.to },
-              ].map(({ step, label, cargo, p50 }, idx) => (
+              ].map(({ step, label, cargo }, idx) => (
                 <div key={cargo.slug} className="contents">
                   <div className="flex flex-col justify-between rounded-2xl border border-black/[0.09] bg-[#FAFAFA] p-5 sm:p-6">
                     <div>
@@ -233,9 +243,14 @@ export default async function CareerPage({ params }: PageProps<"/carreras/[slug]
                       </p>
                     </div>
                     <div className="mt-5 border-t border-black/[0.07] pt-3">
-                      <p className="text-2xl font-semibold text-foreground tabular-nums sm:text-3xl">{formatCLP(p50)}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        Mediana líquida mensual, {cargo.dataGroup.name.toLowerCase()}
+                      <p className="text-xs text-muted-foreground">
+                        Grupo:{" "}
+                        <Link
+                          href={`/sueldos/grupo/${cargo.dataGroup.code}`}
+                          className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                        >
+                          {cargo.dataGroup.name} (CIUO {cargo.dataGroup.code})
+                        </Link>
                       </p>
                     </div>
                   </div>
@@ -253,58 +268,41 @@ export default async function CareerPage({ params }: PageProps<"/carreras/[slug]
         )}
 
         {groups.length > 0 && (
-          <section aria-labelledby="sueldos" className="p-4 py-10 md:p-8 md:py-14">
-            <h2 id="sueldos" className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              Sueldo por región de esos cargos
+          <section aria-labelledby="grupos-asociados" className="p-4 py-10 md:p-8 md:py-14">
+            <h2 id="grupos-asociados" className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+              Grupos ocupacionales donde se insertan
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
-              Mediana del sueldo líquido mensual. Es el dato del grupo ocupacional, no del cargo exacto.
+              El INE mide los sueldos e indicadores laborales por gran grupo ocupacional CIUO, no por carrera. Consulta cada grupo oficial o revisa las cifras institucionales de la carrera en ProgramBI.
             </p>
             <ul className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground">
               {groups.map((g) => (
                 <li key={g.code} className="rounded-xl border border-black/[0.08] bg-[#FAFAFA] px-3 py-2">
-                  <span className="font-semibold text-foreground">{g.name}</span> (CIUO {g.code}):{" "}
-                  {g.cargos.map((c) => c.name).join(", ")}.
+                  <Link
+                    href={`/sueldos/grupo/${g.code}`}
+                    className="font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                  >
+                    {g.name} (CIUO {g.code})
+                  </Link>
+                  : {g.cargos.map((c) => c.name).join(", ")}.
                 </li>
               ))}
             </ul>
-            <div className="mt-5 overflow-x-auto rounded-2xl border border-black/[0.09]">
-              <table className="w-full min-w-[480px] text-sm">
-                <caption className="sr-only">
-                  Mediana del sueldo líquido mensual por región, para cada grupo ocupacional
-                </caption>
-                <thead>
-                  <tr className="border-b bg-muted/40 text-left">
-                    <th scope="col" className={th}>
-                      Región
-                    </th>
-                    {groups.map((g) => (
-                      <th key={g.code} scope="col" className={`${th} text-right`}>
-                        Grupo {g.code}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="tabular-nums">
-                  {tableRows.map((r) => (
-                    <tr key={r.slug} className="border-b last:border-0 hover:bg-muted/20">
-                      <th scope="row" className="px-4 py-3 text-left font-normal">
-                        {r.name}
-                      </th>
-                      {groups.map((g) => {
-                        const p50 = salaryCells(g.code, r.slug)?.p50
-                        return (
-                          <td key={g.code} className="px-4 py-3 text-right font-medium">
-                            {p50 != null ? formatCLP(p50) : <NoData />}
-                          </td>
-                        )
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {national && <SourceNote note={salarySourceNote(national.estimate, groups.length === 1)} className="mt-3" />}
+            {programbiHref && (
+              <div className="mt-5">
+                <a
+                  href={programbiHref}
+                  target="_blank"
+                  rel="noopener"
+                  data-track="click_programbi"
+                  data-section="carreras"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-4 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                >
+                  <span>Ver empleabilidad e ingresos de {career.name} en ProgramBI</span>
+                  <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            )}
           </section>
         )}
 

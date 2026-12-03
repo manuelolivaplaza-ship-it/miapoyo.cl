@@ -24,6 +24,20 @@ export interface Author {
   worksFor: string
 }
 
-export const authors: Author[] = []
+export const authors: Author[] = [
+  {
+    slug: "manuel-oliva-plaza",
+    name: "Manuel Oliva Plaza",
+    jobTitle: "Fundador de ProgramBI y responsable editorial de MiApoyo.cl",
+    bio: "Fundador de ProgramBI y responsable editorial de MiApoyo.cl. Coordina la publicación y verificación de las guías laborales y herramientas gratuitas usando fuentes oficiales de Chile.",
+    experience: [
+      "Fundador de ProgramBI, plataforma de formación en herramientas de datos y análisis para el mercado laboral chileno.",
+      "Responsable editorial de MiApoyo.cl: revisión de guías laborales contra fuentes oficiales (DT, SII, AFC, SENCE, INE y BCN).",
+    ],
+    sameAs: ["https://www.programbi.com"],
+    role: "autor",
+    worksFor: "ProgramBI",
+  },
+]
 
 export const getAuthor = (slug: string | null) => (slug ? authors.find((a) => a.slug === slug) : undefined)

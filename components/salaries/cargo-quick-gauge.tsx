@@ -98,7 +98,7 @@ export function CargoQuickGauge({ cargoName, p10, p25, p50, p75, p90 }: CargoQui
     <div className="mt-5 rounded-2xl border border-white/12 bg-white/[0.04] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={inputId} className="text-xs font-medium text-neutral-200">
-          Compara tu sueldo u oferta líquida:
+          Compara tu sueldo frente al grupo (INE ESI):
         </label>
         <div className="flex flex-wrap gap-1">
           {presets.map((amt) => (

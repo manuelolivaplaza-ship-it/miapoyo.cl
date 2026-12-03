@@ -24,6 +24,7 @@ interface PageInfo {
   jsonLdErrors: number
   emDash: boolean
   sample: boolean
+  salaryLevelViolation: boolean
   links: string[]
 }
 
@@ -45,6 +46,9 @@ async function inspect(path: string): Promise<PageInfo> {
       errors++
     }
   }
+  const title = decode(attr(html, /<title>([^<]*)<\/title>/))
+  const hasGrupoCiuo1 = /data-salary-level="grupo-ciuo1"/.test(html)
+  const hasSpecificSalaryLevel = /data-salary-level="(?:ocupacion-ciuo4|cargo-aviso)"/.test(html)
   const links = [...html.matchAll(/<a[^>]+href="(\/[^"#?]*)/g)].map((m) => m[1].replace(/\/$/, "") || "/")
   return {
     path,
@@ -52,12 +56,13 @@ async function inspect(path: string): Promise<PageInfo> {
     robots: attr(html, /<meta name="robots" content="([^"]+)"/),
     canonical: attr(html, /<link rel="canonical" href="([^"]+)"/),
     h1: (html.match(/<h1[\s>]/g) ?? []).length,
-    title: decode(attr(html, /<title>([^<]*)<\/title>/)),
+    title,
     description: decode(attr(html, /<meta name="description" content="([^"]*)"/)),
     jsonLdTypes: types,
     jsonLdErrors: errors,
     emDash: text.includes("—"),
     sample: /Datos de ejemplo/.test(text),
+    salaryLevelViolation: hasGrupoCiuo1 && !hasSpecificSalaryLevel && /\$\s?[\d.,]+|\bCLP\b/i.test(title),
     links: [...new Set(links)],
   }
 }
@@ -89,6 +94,9 @@ async function main() {
     if (p.jsonLdErrors) problems.push(`${tag}: ${p.jsonLdErrors} JSON-LD inválidos`)
     if (p.emDash) problems.push(`${tag}: contiene «—»`)
     if (p.sample) problems.push(`${tag}: contiene «Datos de ejemplo»`)
+    if (p.robots.startsWith("index") && p.salaryLevelViolation) {
+      problems.push(`${tag}: indexable con data-salary-level="grupo-ciuo1" y monto en <title>`)
+    }
     titles.set(p.title, [...(titles.get(p.title) ?? []), tag])
     descs.set(p.description, [...(descs.get(p.description) ?? []), tag])
   }

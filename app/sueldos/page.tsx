@@ -13,7 +13,7 @@ import { cargos, getSalary, isPublishable, majorGroups, pricesMonthLabel } from 
 import { employedFor, regionList, salaryCells, salarySourceNote, unemploymentFor } from "@/lib/data/views"
 import { FEATURED_CARGOS, searchCareers } from "@/lib/search-cargos"
 import { buildMetadata } from "@/lib/seo"
-import { isRegionalPair } from "@/lib/seo/publicacion"
+import { GROUP_CODES, isRegionalPair } from "@/lib/seo/publicacion"
 import { sueldosDatasetLd } from "@/lib/structured-data/sueldos"
 
 export const metadata = buildMetadata({
@@ -222,6 +222,24 @@ export default function SueldosPage() {
             <SalaryComparison groups={groups} regions={regions} totals={totals} noData={<NoData />} />
           </Reveal>
 
+          <nav aria-label="Páginas canónicas por gran grupo ocupacional" className="mt-6 border-t border-black/[0.07] pt-5">
+            <p className="mb-2.5 text-xs font-medium text-muted-foreground">
+              Páginas canónicas con distribución P10 a P90 y 16 regiones por gran grupo CIUO:
+            </p>
+            <ul className="flex flex-wrap gap-2 text-xs">
+              {GROUP_CODES.map((code) => (
+                <li key={code}>
+                  <Link
+                    href={`/sueldos/grupo/${code}`}
+                    className="inline-flex min-h-8 items-center rounded-lg border border-black/[0.09] bg-[#FAFAFA] px-3 py-1 font-medium text-foreground transition-colors hover:border-foreground"
+                  >
+                    {code}. {shortNames[code] ?? majorGroups[code]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           <SourceNote note={note} className="mt-4" />
         </section>
 
@@ -313,7 +331,7 @@ export default function SueldosPage() {
               href="/carreras"
               className="inline-flex min-h-10 items-center gap-1.5 font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
             >
-              Explorar sueldos por carrera
+              Explorar carreras y cargos asociados
               <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
             </Link>
             <Link

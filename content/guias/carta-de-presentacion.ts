@@ -13,7 +13,7 @@ const guide: Guide = {
     "Una carta de presentación es un texto de media página que acompaña tu currículum y explica por qué postulas a ese cargo y a esa empresa. Tiene tres párrafos: quién eres y a qué postulas, qué evidencia tienes que responde al aviso, y qué puedes aportar. Se adapta en cada postulación.",
   keywords: ["carta de presentacion", "carta de presentacion ejemplo", "como hacer una carta de presentacion"],
   readingMinutes: 6,
-  authorSlug: null,
+  authorSlug: "manuel-oliva-plaza",
   reviewerSlug: null,
   datePublished: "2026-11-29",
   dateModified: "2026-11-29",

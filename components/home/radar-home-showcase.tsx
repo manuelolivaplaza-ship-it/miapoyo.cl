@@ -154,10 +154,10 @@ export function RadarHomeShowcase({
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <Link
-              href="/registro?seguir=%2Fapp%2Fempleos"
+              href="/empleos"
               className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
             >
-              Activar mi Radar gratis
+              Explorar empleos y Radar
               <ArrowRightIcon
                 className="size-4 transition-transform group-hover:translate-x-0.5"
                 aria-hidden="true"

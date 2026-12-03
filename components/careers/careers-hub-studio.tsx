@@ -3,7 +3,6 @@
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
-  BanknoteIcon,
   BriefcaseBusinessIcon,
   CheckIcon,
   ChevronDownIcon,
@@ -18,7 +17,7 @@ import {
 import Link from "next/link"
 import { Popover as PopoverPrimitive } from "radix-ui"
 import { useId, useMemo, useRef, useState } from "react"
-import { formatCLP, formatCLPShort, formatNumber } from "@/lib/format"
+import { formatNumber } from "@/lib/format"
 import { normalizeText } from "@/lib/jobs/match"
 import { cn } from "@/lib/utils"
 
@@ -28,9 +27,6 @@ export interface HubRegionOption {
 }
 
 export interface HubGroupMetrics {
-  p25: number | null
-  p50: number | null
-  p75: number | null
   employed: number | null
 }
 
@@ -57,6 +53,7 @@ export interface HubCareerItem {
   name: string
   area: "salud" | "negocios" | "ingenieria" | "sociales"
   areaLabel: string
+  programbiSlug?: string | null
   synonyms: string[]
   cargos: HubCareerCargo[]
   progression: { fromSlug: string; fromName: string; toSlug: string; toName: string } | null
@@ -268,9 +265,6 @@ function summarizeCareerStats(
   region: string,
 ) {
   const uniqueCodes = [...new Set(career.cargos.map((c) => c.groupCode))]
-  const medians: number[] = []
-  let minP25: number | null = null
-  let maxP75: number | null = null
   let totalEmployed = 0
   let hasEmployed = false
 
@@ -278,11 +272,6 @@ function summarizeCareerStats(
     const grp = groupsMap.get(code)
     const regStats = grp?.byRegion[region]
     const fallbackStats = grp?.byRegion.nacional
-    const stats = regStats?.p50 != null ? regStats : fallbackStats
-    if (stats?.p50 != null) medians.push(stats.p50)
-    if (stats?.p25 != null) minP25 = minP25 === null ? stats.p25 : Math.min(minP25, stats.p25)
-    if (stats?.p75 != null) maxP75 = maxP75 === null ? stats.p75 : Math.max(maxP75, stats.p75)
-
     const emp = regStats?.employed ?? (region === "nacional" ? fallbackStats?.employed : null) ?? null
     if (emp !== null) {
       totalEmployed += emp
@@ -290,16 +279,8 @@ function summarizeCareerStats(
     }
   }
 
-  medians.sort((a, b) => a - b)
-  const topMedian = medians.at(-1) ?? null
-  const lowMedian = medians[0] ?? null
-
   return {
     uniqueCodes,
-    lowMedian,
-    topMedian,
-    minP25,
-    maxP75,
     totalEmployed: hasEmployed ? totalEmployed : null,
   }
 }
@@ -478,14 +459,12 @@ export function CareersInteractiveCatalog({
                       </button>
 
                       <div className="text-right tabular-nums">
-                        {stats.topMedian !== null ? (
+                        {stats.totalEmployed !== null ? (
                           <>
                             <p className="text-sm font-bold text-foreground sm:text-base">
-                              {stats.lowMedian && stats.lowMedian !== stats.topMedian
-                                ? `${formatCLPShort(stats.lowMedian)} a ${formatCLPShort(stats.topMedian)}`
-                                : formatCLP(stats.topMedian)}
+                              {formatNumber(Math.round(stats.totalEmployed))}
                             </p>
-                            <p className="text-[0.6875rem] text-muted-foreground">Mediana grupo INE</p>
+                            <p className="text-[0.6875rem] text-muted-foreground">Ocupados en sus grupos</p>
                           </>
                         ) : (
                           <span className="text-xs text-muted-foreground">Ver detalle</span>
@@ -555,54 +534,57 @@ export function CareersInteractiveCatalog({
                   <h3 className="display mt-2 text-3xl leading-none text-foreground sm:text-4xl">
                     {activeCareer.name}
                   </h3>
-                  {activeSummary?.minP25 != null && activeSummary?.maxP75 != null && (
+                  {activeSummary?.totalEmployed != null && (
                     <p className="mt-2 text-xs text-muted-foreground tabular-nums">
-                      Rango central de sus grupos ocupacionales:{" "}
+                      Personas ocupadas en sus grupos ({regionName}):{" "}
                       <strong className="font-semibold text-foreground">
-                        {formatCLP(activeSummary.minP25)} a {formatCLP(activeSummary.maxP75)}
-                      </strong>{" "}
-                      líquidos al mes.
+                        {formatNumber(Math.round(activeSummary.totalEmployed))}
+                      </strong>
                     </p>
                   )}
                 </div>
 
-                {/* Cargos donde ejercen sus titulados con sueldos INE */}
+                {/* Cargos donde ejercen sus titulados */}
                 <div className="space-y-2.5">
                   <p className="text-xs font-semibold text-foreground">
-                    ¿En qué puestos se trabaja y cuánto gana ese grupo?
+                    ¿En qué puestos se trabaja con esta carrera?
                   </p>
                   <ul className="space-y-2">
-                    {activeCareer.cargos.map((cg) => {
-                      const grp = groupsMap.get(cg.groupCode)
-                      const regSt = grp?.byRegion[region]
-                      const st = regSt?.p50 != null ? regSt : grp?.byRegion.nacional
-                      return (
-                        <li key={cg.slug}>
-                          <Link
-                            href={`/sueldos/${cg.slug}`}
-                            className="group flex items-center justify-between gap-3 rounded-xl border border-black/[0.08] bg-[#FAFAFA] px-3.5 py-2.5 transition-colors hover:border-foreground/35 hover:bg-background"
-                          >
-                            <div className="min-w-0">
-                              <p className="truncate text-xs font-semibold text-foreground group-hover:underline">
-                                {cg.name}
-                              </p>
-                              <p className="truncate text-[0.6875rem] text-muted-foreground">
-                                Grupo: {cg.groupShortName}
-                              </p>
-                            </div>
-                            <div className="flex shrink-0 items-center gap-2 tabular-nums">
-                              {st?.p50 != null ? (
-                                <span className="text-xs font-bold text-foreground">{formatCLP(st.p50)}</span>
-                              ) : (
-                                <span className="text-xs text-muted-foreground">Sin muestra</span>
-                              )}
-                              <ArrowUpRightIcon className="size-3.5 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
-                            </div>
-                          </Link>
-                        </li>
-                      )
-                    })}
+                    {activeCareer.cargos.map((cg) => (
+                      <li key={cg.slug}>
+                        <Link
+                          href={`/sueldos/${cg.slug}`}
+                          className="group flex items-center justify-between gap-3 rounded-xl border border-black/[0.08] bg-[#FAFAFA] px-3.5 py-2.5 transition-colors hover:border-foreground/35 hover:bg-background"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-foreground group-hover:underline">
+                              {cg.name}
+                            </p>
+                            <p className="truncate text-[0.6875rem] text-muted-foreground">
+                              Grupo: {cg.groupShortName} (CIUO {cg.groupCode})
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground group-hover:text-foreground">
+                            <span>Ver cargo</span>
+                            <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                          </div>
+                        </Link>
+                      </li>
+                    ))}
                   </ul>
+                  {activeCareer.programbiSlug && (
+                    <p className="pt-1 text-xs text-muted-foreground">
+                      <a
+                        href={`https://www.programbi.com/datos/carreras/${activeCareer.programbiSlug}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="inline-flex items-center gap-1 font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                      >
+                        <span>Ver ingresos y empleabilidad de titulados en ProgramBI</span>
+                        <ArrowUpRightIcon className="size-3" aria-hidden="true" />
+                      </a>
+                    </p>
+                  )}
                 </div>
 
                 {/* Ruta de progresión cuando existe */}
@@ -682,8 +664,6 @@ export function CareerHeadToHead({
     return careerA.cargos.filter((c) => setB.has(c.slug))
   }, [careerA, careerB])
 
-  const scaleMax = Math.max(2_500_000, statsA.maxP75 ?? 0, statsB.maxP75 ?? 0, statsA.topMedian ?? 0, statsB.topMedian ?? 0) * 1.1
-
   return (
     <div className="overflow-hidden rounded-2xl border border-black/[0.1] bg-background">
       <div className="grid gap-4 border-b border-black/[0.08] bg-[#FAFAFA] p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)]">
@@ -714,43 +694,12 @@ export function CareerHeadToHead({
               </Link>
             </div>
 
-            <div className="rounded-xl border border-black/[0.07] bg-[#FAFAFA] p-4">
-              <p className="text-xs text-muted-foreground">Mediana líquida de su grupo principal</p>
-              <p className="mt-1 text-2xl font-bold tracking-tight text-foreground tabular-nums sm:text-3xl">
-                {st.topMedian !== null ? formatCLP(st.topMedian) : "Sin muestra regional"}
-              </p>
-
-              {st.topMedian !== null && (
-                <div className="mt-3 space-y-1.5">
-                  <div className="relative h-2.5 rounded-full bg-black/8" aria-hidden="true">
-                    {st.minP25 != null && st.maxP75 != null && st.maxP75 > st.minP25 && (
-                      <span
-                        className="absolute inset-y-0 rounded-full bg-foreground/22"
-                        style={{
-                          left: `${(st.minP25 / scaleMax) * 100}%`,
-                          width: `${Math.max(4, ((st.maxP75 - st.minP25) / scaleMax) * 100)}%`,
-                        }}
-                      />
-                    )}
-                    <span
-                      className="absolute -top-0.5 h-3.5 w-1.5 -translate-x-1/2 rounded-full bg-foreground"
-                      style={{ left: `${Math.min(97, (st.topMedian / scaleMax) * 100)}%` }}
-                    />
-                  </div>
-                  <div className="flex justify-between text-[0.6875rem] text-muted-foreground tabular-nums">
-                    <span>{st.minP25 != null ? `P25: ${formatCLPShort(st.minP25)}` : ""}</span>
-                    <span>{st.maxP75 != null ? `P75: ${formatCLPShort(st.maxP75)}` : ""}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-xl border border-black/[0.07] p-3">
+              <div className="rounded-xl border border-black/[0.07] bg-[#FAFAFA] p-3">
                 <p className="text-muted-foreground">Cargos mapeados</p>
                 <p className="mt-1 text-lg font-bold text-foreground tabular-nums">{car.cargos.length}</p>
               </div>
-              <div className="rounded-xl border border-black/[0.07] p-3">
+              <div className="rounded-xl border border-black/[0.07] bg-[#FAFAFA] p-3">
                 <p className="text-muted-foreground">Ocupados en sus grupos</p>
                 <p className="mt-1 text-lg font-bold text-foreground tabular-nums">
                   {st.totalEmployed !== null ? formatNumber(Math.round(st.totalEmployed)) : "Ver nacional"}
@@ -792,7 +741,7 @@ export function CareerHeadToHead({
   )
 }
 
-/** Matriz interactiva de Demanda vs. Sueldo por Región (reemplaza las 2 listas estáticas antiguas). */
+/** Matriz interactiva de Demanda ocupacional por Región. */
 export function RegionalDemandMatrix({
   groups,
   regions,
@@ -801,7 +750,6 @@ export function RegionalDemandMatrix({
   regions: HubRegionOption[]
 }) {
   const [region, setRegion] = useState("nacional")
-  const [orderBy, setOrderBy] = useState<"empleo" | "sueldo">("empleo")
 
   const rows = useMemo(() => {
     return groups
@@ -810,21 +758,13 @@ export function RegionalDemandMatrix({
         return {
           ...grp,
           employed: st?.employed ?? null,
-          p50: st?.p50 ?? null,
-          p25: st?.p25 ?? null,
-          p75: st?.p75 ?? null,
         }
       })
-      .filter((r) => r.employed !== null || r.p50 !== null)
-      .sort((a, b) =>
-        orderBy === "empleo"
-          ? (b.employed ?? -1) - (a.employed ?? -1)
-          : (b.p50 ?? -1) - (a.p50 ?? -1),
-      )
-  }, [groups, orderBy, region])
+      .filter((r) => r.employed !== null)
+      .sort((a, b) => (b.employed ?? -1) - (a.employed ?? -1))
+  }, [groups, region])
 
   const maxEmp = Math.max(1, ...rows.map((r) => r.employed ?? 0))
-  const maxPay = Math.max(1, ...rows.map((r) => r.p50 ?? 0))
   const totalRegionalEmp = rows.reduce((acc, r) => acc + (r.employed ?? 0), 0)
 
   const quickRegions = ["nacional", "metropolitana", "valparaiso", "biobio", "antofagasta", "los-lagos"]
@@ -865,40 +805,16 @@ export function RegionalDemandMatrix({
           </div>
         </div>
 
-        <div className="inline-flex w-fit items-center gap-1 rounded-xl border border-black/[0.09] bg-background p-1" role="group" aria-label="Ordenar grupos por">
-          <button
-            type="button"
-            aria-pressed={orderBy === "empleo"}
-            onClick={() => setOrderBy("empleo")}
-            className={cn(
-              "inline-flex min-h-8.5 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors",
-              orderBy === "empleo" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <UsersRoundIcon className="size-3.5" aria-hidden="true" />
-            Más puestos de trabajo
-          </button>
-          <button
-            type="button"
-            aria-pressed={orderBy === "sueldo"}
-            onClick={() => setOrderBy("sueldo")}
-            className={cn(
-              "inline-flex min-h-8.5 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors",
-              orderBy === "sueldo" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <BanknoteIcon className="size-3.5" aria-hidden="true" />
-            Mayor sueldo mediano
-          </button>
-        </div>
+        <p className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <UsersRoundIcon className="size-3.5" aria-hidden="true" />
+          Ordenado por personas ocupadas (INE ENE)
+        </p>
       </div>
 
-      {/* Tabla / Matriz visual de doble eje: Volumen de ocupados vs. Mediana líquida */}
       <div className="divide-y divide-black/[0.06]">
-        <div className="hidden grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)] gap-6 bg-[#FAFAFA]/60 px-6 py-2.5 text-[0.6875rem] font-semibold text-muted-foreground uppercase lg:grid">
+        <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-6 bg-[#FAFAFA]/60 px-6 py-2.5 text-[0.6875rem] font-semibold text-muted-foreground uppercase lg:grid">
           <span>Grupo ocupacional y cargos</span>
           <span>Personas trabajando (INE ENE)</span>
-          <span>Ingreso líquido mediano (INE ESI)</span>
         </div>
 
         {rows.map((row) => {
@@ -910,13 +826,18 @@ export function RegionalDemandMatrix({
           return (
             <div
               key={row.code}
-              className="grid items-center gap-4 p-4 transition-colors hover:bg-[#FAFAFA] sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-6"
+              className="grid items-center gap-4 p-4 transition-colors hover:bg-[#FAFAFA] sm:px-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-6"
             >
               {/* Columna 1: Grupo + cargos clicables */}
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <LayersIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  <h3 className="truncate text-sm font-semibold text-foreground">{row.shortName}</h3>
+                  <Link
+                    href={`/sueldos/grupo/${row.code}`}
+                    className="truncate text-sm font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                  >
+                    {row.shortName}
+                  </Link>
                 </div>
                 {row.sampleCargos.length > 0 && (
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -949,29 +870,6 @@ export function RegionalDemandMatrix({
                     <div
                       className="h-full rounded-full bg-foreground/70 transition-all duration-300"
                       style={{ width: `${Math.max(3, (row.employed / maxEmp) * 100)}%` }}
-                    />
-                  )}
-                </div>
-              </div>
-
-              {/* Columna 3: Mediana líquida mensual */}
-              <div className="space-y-1.5">
-                <div className="flex items-baseline justify-between text-xs tabular-nums">
-                  <span className="text-muted-foreground lg:sr-only">Sueldo líquido mediano</span>
-                  <strong className="text-sm font-bold text-foreground">
-                    {row.p50 !== null ? formatCLP(row.p50) : "Muestra insuficiente"}
-                  </strong>
-                  {row.p25 !== null && row.p75 !== null && (
-                    <span className="text-[0.6875rem] text-muted-foreground">
-                      {formatCLPShort(row.p25)} a {formatCLPShort(row.p75)}
-                    </span>
-                  )}
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-[#EFEFED]" aria-hidden="true">
-                  {row.p50 !== null && (
-                    <div
-                      className="h-full rounded-full bg-foreground transition-all duration-300"
-                      style={{ width: `${Math.max(4, (row.p50 / maxPay) * 100)}%` }}
                     />
                   )}
                 </div>

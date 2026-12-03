@@ -16,11 +16,13 @@ export default async function Image({ params }: { params: Promise<{ cargo: strin
   const { cargo: slug } = await params
   const cargo = getCargo(slug)
   const cells = cargo ? salaryCells(cargo.dataGroup.code) : null
+  const groupLabel = cargo ? `Dato del grupo ${cargo.dataGroup.name} (INE ESI)` : "Dato del grupo ocupacional (INE ESI)"
   return salaryOgImage({
-    kicker: "Sueldo en Chile",
+    kicker: cargo ? `Grupo ${cargo.dataGroup.name}` : "Sueldo en Chile",
+    levelBadge: "Dato del grupo",
     title: cargo ? `Sueldo de ${lowerFirst(cargo.name)}` : "Sueldos en Chile",
-    figure: cells?.p50 != null ? `${formatCLP(cells.p50)} mediana` : null,
+    figure: cells?.p50 != null ? `${formatCLP(cells.p50)} mediana del grupo` : null,
     range: cells?.hasRange ? `Entre ${formatCLP(cells.p25!)} y ${formatCLP(cells.p75!)} al mes` : null,
-    footnote: cells ? `Líquido mensual. INE, ESI ${dataYear(cells.estimate)}. Dato del grupo ocupacional` : "INE, ESI",
+    footnote: cells ? `Líquido mensual. ${groupLabel} · ${dataYear(cells.estimate)}` : groupLabel,
   })
 }

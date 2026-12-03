@@ -13,8 +13,8 @@ export const sectionLabels = {
 } satisfies Record<string, Record<Section, string>>
 
 export const templates = {
-  onyx: { label: "Onyx", detail: "Reactive Resume · una columna", font: "Arial", name: 25, size: 10.5, margin: 42, gap: 13, rule: false },
-  bronzor: { label: "Bronzor", detail: "Reactive Resume · encabezado centrado", font: "Georgia", name: 24, size: 10.5, margin: 42, gap: 12, rule: true },
+  onyx: { label: "Clásica una columna", detail: "Una columna · estructura ATS", font: "Arial", name: 25, size: 10.5, margin: 42, gap: 13, rule: false },
+  bronzor: { label: "Ejecutiva centrada", detail: "Encabezado centrado · clásica", font: "Georgia", name: 24, size: 10.5, margin: 42, gap: 12, rule: true },
   clasica: { label: "Clásica", detail: "Serif y divisores", font: "Georgia", name: 27, size: 11, margin: 48, gap: 12, rule: true },
   moderna: { label: "Moderna", detail: "Sans serif y más aire", font: "Arial", name: 30, size: 11, margin: 52, gap: 15, rule: false },
   compacta: { label: "Compacta", detail: "Más contenido por página", font: "Arial", name: 23, size: 10, margin: 40, gap: 8, rule: true },

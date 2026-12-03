@@ -76,12 +76,12 @@ const DIAGNOSTIC_SAMPLES: Record<string, BulletDiagnosticSample> = {
       "Administré cartera activa de clientes empresas en CRM, gestionando cotizaciones, renovación de contratos y seguimiento postventa.",
     fixes: ["Especialidad B2B explícita", "Rango de inicio y término consistente", "Proceso completo descrito con claridad"],
   },
-  "contador-auditor": {
+  "analista-contable": {
     roleLabel: "Contabilidad",
     beforeRole: "Asistente contable",
     beforeDates: "2020 - presente",
     beforeBullet: "Declaración de impuestos mensuales, conciliaciones y balances.",
-    afterRole: "Contador/a general y tributario",
+    afterRole: "Analista contable y tributario",
     afterDates: "Mar 2020 - Actualidad",
     afterBullet:
       "Preparé declaraciones mensuales F29, conciliaciones bancarias y análisis de cuentas en ERP para el cierre de estados financieros.",
@@ -228,6 +228,9 @@ export function CvInteractiveLab({ cargos }: { cargos: CvLabCargoSalary[] }) {
                   <span className="rounded-md bg-black/[0.06] px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground tabular-nums">
                     {optimizedView ? "94 / 100" : "58 / 100"}
                   </span>
+                  <span className="rounded-full border border-black/[0.08] bg-background px-2 py-0.5 text-[0.625rem] font-medium text-muted-foreground">
+                    Ejemplo ficticio
+                  </span>
                 </div>
 
                 <div className="inline-flex rounded-lg border border-black/[0.09] bg-background p-0.5" role="group" aria-label="Comparar versión">
@@ -298,10 +301,10 @@ export function CvInteractiveLab({ cargos }: { cargos: CvLabCargoSalary[] }) {
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.07] bg-[#FAFAFA] px-5 py-3.5">
                 <span className="text-xs text-muted-foreground">
-                  Acepta PDF, Word (.docx) o texto pegado en tu cuenta.
+                  Acepta PDF, Word (.docx) o texto pegado directo en el editor.
                 </span>
                 <Button asChild size="sm" className="min-h-9 rounded-full px-4 text-xs">
-                  <Link href="/registro?seguir=/app/cv">
+                  <Link href="/app/cv/editor">
                     Revisar mi propio CV gratis
                     <ArrowRightIcon className="size-3.5" aria-hidden="true" />
                   </Link>
@@ -547,7 +550,7 @@ export function CvInteractiveLab({ cargos }: { cargos: CvLabCargoSalary[] }) {
               <div className="mt-4 space-y-2 rounded-xl border border-black/[0.08] bg-[#FAFAFA] p-3.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-foreground">
-                    {simLevel >= 2 ? "Camila Rojas · +56 9 8412 3090" : "correo@ejemplo.cl"}
+                    {simLevel >= 2 ? "Camila Rojas · +56 9 0000 0000" : "camila.rojas@ejemplo.cl"}
                   </span>
                   <span className="text-[0.625rem] text-muted-foreground">Nivel {simLevel}/4</span>
                 </div>
@@ -609,23 +612,23 @@ export function CvInteractiveLab({ cargos }: { cargos: CvLabCargoSalary[] }) {
               </p>
 
               <div className="mt-4 rounded-xl border border-black/[0.08] bg-[#FAFAFA] p-3.5 font-mono text-[0.72rem] leading-relaxed">
-                <p className="text-foreground">Camila Rojas Soto</p>
+                <p className="text-foreground">Camila Rojas Soto (ejemplo ficticio)</p>
                 <p className="mt-1 text-muted-foreground">
                   RUT:{" "}
                   <span className={cn("rounded px-1 py-0.5 font-semibold", maskedPrivacy ? "bg-foreground text-background" : "bg-muted text-foreground")}>
-                    {maskedPrivacy ? "[RUT PROTEGIDO]" : "19.482.110-K"}
+                    {maskedPrivacy ? "[RUT PROTEGIDO]" : "19.000.000-K"}
                   </span>
                 </p>
                 <p className="mt-1 text-muted-foreground">
                   Tel:{" "}
                   <span className={cn("rounded px-1 py-0.5 font-semibold", maskedPrivacy ? "bg-foreground text-background" : "bg-muted text-foreground")}>
-                    {maskedPrivacy ? "[TELÉFONO PROTEGIDO]" : "+56 9 8412 3090"}
+                    {maskedPrivacy ? "[TELÉFONO PROTEGIDO]" : "+56 9 0000 0000"}
                   </span>
                 </p>
                 <p className="mt-1 text-muted-foreground">
                   Email:{" "}
                   <span className={cn("rounded px-1 py-0.5 font-semibold", maskedPrivacy ? "bg-foreground text-background" : "bg-muted text-foreground")}>
-                    {maskedPrivacy ? "[CORREO PROTEGIDO]" : "camila@correo.cl"}
+                    {maskedPrivacy ? "[CORREO PROTEGIDO]" : "camila.rojas@ejemplo.cl"}
                   </span>
                 </p>
               </div>
@@ -678,7 +681,7 @@ export function CvInteractiveLab({ cargos }: { cargos: CvLabCargoSalary[] }) {
             </div>
 
             <p className="mt-4 text-[0.6875rem] text-muted-foreground">
-              Exportación ilimitada y sin marcas de agua dentro de tu cuenta gratuita.
+              Exportación ilimitada y sin marcas de agua, gratis y sin registro.
             </p>
           </article>
         </div>

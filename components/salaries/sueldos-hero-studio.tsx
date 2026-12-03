@@ -16,6 +16,7 @@ import { formatCLP, formatCLPShort } from "@/lib/format"
 import { normalizeText } from "@/lib/jobs/match"
 import { salaryMatchRank, type SearchCareer, type SearchRegion } from "@/lib/salary-search"
 import { cn } from "@/lib/utils"
+import { DataLevelBadge } from "./data-level-badge"
 import type { SalaryGroup, SalaryStats } from "./explorer-filters"
 
 export interface HeroCargoItem {
@@ -342,11 +343,16 @@ export function SueldosHeroStudio({
             {/* Cabecera del instrumento con selector flotante de región */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12 px-5 py-4 sm:px-6">
               <div className="min-w-0">
-                <p className="text-[0.6875rem] font-medium tracking-wide text-neutral-400 uppercase">
-                  Termómetro salarial en vivo
-                </p>
-                <p className="mt-0.5 truncate text-sm font-semibold text-white sm:text-base">
-                  {selectedCargo ? selectedCargo.name : "Total de personas ocupadas"}
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[0.6875rem] font-medium tracking-wide text-neutral-400 uppercase">
+                    Termómetro salarial · Dato del grupo INE ESI
+                  </p>
+                  <DataLevelBadge level="grupo-ciuo1" dark />
+                </div>
+                <p className="mt-1 truncate text-sm font-semibold text-white sm:text-base">
+                  {selectedCargo
+                    ? `${selectedCargo.name}${activeGroup ? ` (Grupo ${activeGroup.shortName})` : ""}`
+                    : "Total de personas ocupadas"}
                 </p>
               </div>
 
@@ -406,7 +412,7 @@ export function SueldosHeroStudio({
                       <dd className="mt-1 text-[clamp(1.5rem,5vw,2.35rem)] leading-none font-semibold tracking-tight text-white tabular-nums">
                         {formatCLP(activeStats.p50)}
                       </dd>
-                      <p className="mt-1 text-[0.6875rem] text-neutral-400">Divide al grupo en dos mitades</p>
+                      <dd className="mt-1 text-[0.6875rem] text-neutral-400">Divide al grupo en dos mitades</dd>
                     </div>
                     <div className="border-l border-white/12 pl-4 sm:pl-5">
                       <dt className="text-xs text-neutral-400">Promedio líquido</dt>
@@ -414,9 +420,9 @@ export function SueldosHeroStudio({
                         {activeStats.media !== null ? formatCLP(activeStats.media) : "Sin muestra"}
                       </dd>
                       {activeStats.media !== null && activeStats.media > activeStats.p50 && (
-                        <p className="mt-1 text-[0.6875rem] text-neutral-400 tabular-nums">
+                        <dd className="mt-1 text-[0.6875rem] text-neutral-400 tabular-nums">
                           +{Math.round(((activeStats.media - activeStats.p50) / activeStats.p50) * 100)}% por sueldos altos
-                        </p>
+                        </dd>
                       )}
                     </div>
                   </dl>
@@ -518,22 +524,32 @@ export function SueldosHeroStudio({
             {/* Pie de acción del instrumento */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/12 bg-white/[0.03] px-5 py-3.5 text-xs sm:px-6">
               {selectedCargo ? (
-                <Link
-                  href={`/sueldos/${selectedCargo.slug}`}
-                  className="inline-flex items-center gap-1 font-medium text-neutral-200 underline-offset-4 hover:text-white hover:underline"
-                >
-                  Abrir ficha de {selectedCargo.name}
-                  <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
-                </Link>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href={`/sueldos/${selectedCargo.slug}`}
+                    className="inline-flex items-center gap-1 font-medium text-neutral-200 underline-offset-4 hover:text-white hover:underline"
+                  >
+                    Abrir ficha de {selectedCargo.name}
+                    <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                  </Link>
+                  {activeGroup && (
+                    <Link
+                      href={`/sueldos/grupo/${activeGroup.code}`}
+                      className="text-neutral-400 underline-offset-4 hover:text-white hover:underline"
+                    >
+                      Ver grupo {activeGroup.shortName}
+                    </Link>
+                  )}
+                </div>
               ) : (
                 <span className="text-neutral-400">Gran grupo CIUO · Datos oficiales INE</span>
               )}
 
               <Link
-                href="/registro?seguir=%2Fapp%2Fempleos"
+                href="/empleos"
                 className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-950 transition-colors hover:bg-neutral-200"
               >
-                Cruzar con ofertas reales
+                Explorar ofertas de empleo
                 <ArrowRightIcon className="size-3" aria-hidden="true" />
               </Link>
             </div>

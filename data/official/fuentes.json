@@ -166,5 +166,68 @@
     "nextExpectedRelease": null,
     "status": "excluida",
     "notes": null
+  },
+  {
+    "id": "mdsf-casen",
+    "name": "Encuesta de Caracterización Socioeconómica Nacional (CASEN)",
+    "publisher": "Ministerio de Desarrollo Social y Familia (MDSF) / BIDAT",
+    "url": "https://observatorio.ministeriodesarrollosocial.gob.cl/encuesta-casen",
+    "termsUrl": "https://bidat.gob.cl/",
+    "license": {
+      "name": "CC BY 4.0 (Creative Commons Atribución)",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "reuseAllowed": true,
+      "attribution": "Fuente: Ministerio de Desarrollo Social y Familia, Encuesta CASEN (vía BIDAT)",
+      "conditions": "Citar fuente y periodo de referencia. Aplicar umbrales mínimos de n y CV antes de publicar.",
+      "relicensable": true
+    },
+    "cadence": "Bianual",
+    "lastDownload": null,
+    "latestPeriod": "CASEN 2022",
+    "nextExpectedRelease": null,
+    "status": "pendiente",
+    "notes": "Permite cruce de ingreso de la ocupación principal (y1) por oficio CIUO-08 a 4 dígitos (oficio4_08) y región, deflactado con IPC."
+  },
+  {
+    "id": "transparencia-eus",
+    "name": "Transparencia Activa / Escala Única de Sueldos",
+    "publisher": "Estado de Chile / datos.gob.cl",
+    "url": "https://datos.gob.cl",
+    "termsUrl": "https://www.bcn.cl/leychile/navegar?idNorma=276363",
+    "license": {
+      "name": "Pendiente de verificación por dataset",
+      "url": null,
+      "reuseAllowed": false,
+      "attribution": "Fuente: Portal de Datos Abiertos / Transparencia Activa (Ley 20.285)",
+      "conditions": "Revisar licencia específica de cada dataset en datos.gob.cl antes de integrar.",
+      "relicensable": false
+    },
+    "cadence": "Anual",
+    "lastDownload": null,
+    "latestPeriod": null,
+    "nextExpectedRelease": null,
+    "status": "pendiente",
+    "notes": "Útil para cargos públicos (médico, enfermero/a, TENS, administrativo/a) por estamento y grado."
+  },
+  {
+    "id": "sp-afc",
+    "name": "Remuneración imponible por sector económico",
+    "publisher": "Superintendencia de Pensiones / AFC Chile",
+    "url": "https://www.spensiones.cl",
+    "termsUrl": "https://www.spensiones.cl",
+    "license": {
+      "name": "Pendiente de verificación",
+      "url": null,
+      "reuseAllowed": false,
+      "attribution": "Fuente: Superintendencia de Pensiones / AFC",
+      "conditions": "Solo contexto sectorial o de actividad económica. Nunca usar como sueldo de cargo.",
+      "relicensable": false
+    },
+    "cadence": "Mensual",
+    "lastDownload": null,
+    "latestPeriod": null,
+    "nextExpectedRelease": null,
+    "status": "pendiente",
+    "notes": "Referencia sectorial únicamente; no desagrega por ocupación."
   }
 ]

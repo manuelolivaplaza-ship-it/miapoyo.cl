@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { connection } from "next/server"
 import { acceptsMutation, authenticatedAccount } from "@/lib/account/server"
 import { AnalysisError, analyzeCv } from "@/lib/ai/cv-analysis"
@@ -26,6 +27,12 @@ function fail(status: number, error: string, message: string, extra: Partial<Api
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } })
 }
 
+function deriveGuestHash(request: Request, ip: string): string {
+  const ua = request.headers.get("user-agent") ?? ""
+  const lang = request.headers.get("accept-language") ?? ""
+  return createHash("sha256").update(`${ip}|${ua}|${lang}`).digest("hex")
+}
+
 /**
  * Analiza un CV. El archivo se procesa en memoria y se descarta al terminar: no se guarda
  * el archivo, el texto ni el resultado. Los errores se registran sin contenido del CV.
@@ -33,7 +40,7 @@ function fail(status: number, error: string, message: string, extra: Partial<Api
 export async function POST(request: Request) {
   if (!acceptsMutation(request)) return fail(403, "forbidden", "Solicitud no permitida.")
   const auth = await authenticatedAccount(request)
-  if (auth.error) return fail(auth.error.status, "unauthorized", "Ingresa a tu cuenta gratis para analizar tu CV.")
+  const isSignedIn = !auth.error
   if (!aiConfigured()) return fail(503, "ai_unavailable", AI_UNAVAILABLE_MESSAGE)
 
   const length = Number(request.headers.get("content-length") ?? 0)
@@ -78,9 +85,14 @@ export async function POST(request: Request) {
     if (!ok) return fail(403, "bot_check_failed", "No pudimos verificar que eres una persona. Recarga la página e inténtalo de nuevo.")
   }
 
-  const limit = await consumePersistent("analysis", ip)
+  const limit = isSignedIn
+    ? await consumePersistent("analysis", auth.user.id)
+    : await consumePersistent("guestAnalysis", deriveGuestHash(request, ip))
   if (!limit.ok) {
-    return fail(429, "rate_limit", limit.message, { retryAfterSeconds: limit.retryAfterSeconds })
+    const message = isSignedIn
+      ? limit.message
+      : "Como invitado puedes analizar 1 currículum al día. Crea una cuenta gratuita para analizar hasta 3 al día."
+    return fail(429, "rate_limit", message, { retryAfterSeconds: limit.retryAfterSeconds })
   }
 
   let rawText: string

@@ -5,6 +5,19 @@ import { cn } from "@/lib/utils"
 
 type VideoMode = "desktop" | "mobile"
 
+interface NetworkInformationLike {
+  saveData?: boolean
+  effectiveType?: string
+}
+
+function isSlowOrSaveDataConnection(): boolean {
+  if (typeof navigator === "undefined") return false
+  const conn = (navigator as Navigator & { connection?: NetworkInformationLike }).connection
+  if (!conn) return false
+  if (conn.saveData) return true
+  return conn.effectiveType === "slow-2g" || conn.effectiveType === "2g" || conn.effectiveType === "3g"
+}
+
 const DESKTOP_VIDEO = "/media/hero-home.mp4"
 const MOBILE_VIDEO = "/media/hero-home-mobile.mp4"
 const DESKTOP_POSTER = "/media/hero-home-poster.webp"
@@ -21,6 +34,7 @@ export function HeroBackgroundVideo() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [mode, setMode] = useState<VideoMode | null>(null)
   const [reducedMotion, setReducedMotion] = useState(false)
+  const [skipVideo, setSkipVideo] = useState(false)
 
   useEffect(() => {
     const mqDesktop = window.matchMedia("(min-width: 768px)")
@@ -28,13 +42,16 @@ export function HeroBackgroundVideo() {
 
     const syncMode = () => setMode(mqDesktop.matches ? "desktop" : "mobile")
     const syncMotion = () => setReducedMotion(mqMotion.matches)
-
-    syncMode()
-    syncMotion()
+    const frame = requestAnimationFrame(() => {
+      setSkipVideo(isSlowOrSaveDataConnection())
+      syncMode()
+      syncMotion()
+    })
 
     mqDesktop.addEventListener("change", syncMode)
     mqMotion.addEventListener("change", syncMotion)
     return () => {
+      cancelAnimationFrame(frame)
       mqDesktop.removeEventListener("change", syncMode)
       mqMotion.removeEventListener("change", syncMotion)
     }
@@ -72,7 +89,7 @@ export function HeroBackgroundVideo() {
       </picture>
 
       {/* Se monta una sola fuente de video según el viewport; sin loop para congelar el último cuadro */}
-      {mode && (
+      {mode && !skipVideo && (
         <video
           ref={videoRef}
           key={mode}

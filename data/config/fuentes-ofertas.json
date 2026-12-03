@@ -45,7 +45,19 @@
     "attribution": "Mostrar Jobicy como fuente y enlazar cada aviso a la publicación de Jobicy devuelta por la API gratuita.",
     "fullDescriptionAllowed": true,
     "maxFrequency": "Catálogo en caché durante una hora; respetar Retry-After.",
-    "notes": "Su API pública autoriza buscadores personalizados y análisis con atribución. MiApoyo solo muestra avisos cuya cobertura declarada incluye Chile, Latinoamérica o todo el mundo."
+    "notes": "Su API pública autoriza buscadores personalizados y análisis con atribución. Aparece solo en la pestaña «Remoto internacional (inglés)» y no cuenta como empleos en Chile."
+  },
+  {
+    "id": "publicacion-directa",
+    "name": "Publicación directa de empleadores",
+    "url": "https://miapoyo.cl/empleos/publicar",
+    "termsUrl": "https://miapoyo.cl/terminos#empleadores",
+    "status": "activa",
+    "termsAcceptedAt": "2026-12-03",
+    "attribution": "Publicado directamente por el empleador en MiApoyo.cl",
+    "fullDescriptionAllowed": true,
+    "maxFrequency": "Actualización inmediata tras moderación.",
+    "notes": "Empleadores con RUT chileno o dominio corporativo publican avisos directamente en MiApoyo.cl con moderación previa y filtro anti-estafa."
   },
   {
     "id": "feeds-empleadores",
@@ -57,7 +69,7 @@
     "attribution": null,
     "fullDescriptionAllowed": false,
     "maxFrequency": null,
-    "notes": "Solo con acuerdo escrito de cada empleador. Ninguno firmado."
+    "notes": "Adaptadores ATS soportados con permiso escrito: Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Teamtailor, BambooHR y Buk. Pendiente hasta configurar empresas con acuerdo firmado."
   },
   {
     "id": "computrabajo",

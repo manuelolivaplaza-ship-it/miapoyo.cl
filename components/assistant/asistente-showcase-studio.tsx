@@ -188,10 +188,10 @@ export function AsistenteShowcaseStudio({ cargos }: { cargos: AssistantShowcaseC
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
-                  href="/registro?seguir=%2Fapp%2Fasistente"
+                  href="/app/asistente"
                   className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#121210] px-6 text-sm font-medium text-white transition-colors hover:bg-[#121210]/85"
                 >
-                  <span>Abrir el asistente gratis</span>
+                  <span>Probar el asistente sin cuenta</span>
                   <ArrowRightIcon className="size-4" aria-hidden="true" />
                 </Link>
                 <Link
@@ -228,7 +228,7 @@ export function AsistenteShowcaseStudio({ cargos }: { cargos: AssistantShowcaseC
                   </p>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-2.5 py-0.5 text-[0.6875rem] font-medium text-neutral-200">
                     <ShieldCheckIcon className="size-3" aria-hidden="true" />
-                    Datos verificados
+                    Datos INE con fuente
                   </span>
                 </div>
 
@@ -467,10 +467,10 @@ export function AsistenteShowcaseStudio({ cargos }: { cargos: AssistantShowcaseC
                   {activeCargo ? `${activeCargo.officialName} · Grupo CIUO ${activeCargo.groupCode}` : "MiApoyo IA"}
                 </span>
                 <Link
-                  href="/registro?seguir=%2Fapp%2Fasistente"
+                  href="/app/asistente"
                   className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-neutral-950 transition-colors hover:bg-neutral-200"
                 >
-                  <span>Probar con mi perfil</span>
+                  <span>Probar el asistente sin cuenta</span>
                   <ArrowRightIcon className="size-3" aria-hidden="true" />
                 </Link>
               </div>

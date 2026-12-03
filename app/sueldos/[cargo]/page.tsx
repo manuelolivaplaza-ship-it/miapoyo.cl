@@ -14,6 +14,7 @@ import { ChartFigure } from "@/components/charts/chart-figure"
 import { LazyBarChart } from "@/components/charts/lazy"
 import { CvFrame } from "@/components/resume/cv-landing"
 import { CargoQuickGauge } from "@/components/salaries/cargo-quick-gauge"
+import { DataLevelBadge } from "@/components/salaries/data-level-badge"
 import { Distribution } from "@/components/salaries/distribution"
 import { FaqList } from "@/components/salaries/faq-list"
 import { JsonLd } from "@/components/site/json-ld"
@@ -36,6 +37,7 @@ import { formatCLP, formatCLPShort, formatNumber, formatRate } from "@/lib/forma
 import { programbiUrl } from "@/lib/programbi"
 import { buildMetadata } from "@/lib/seo"
 import {
+  cargoDataLevel,
   cargoIndexable,
   cargoRegionalIndexable,
   cargosSharingData,
@@ -57,24 +59,34 @@ export async function generateMetadata({ params }: PageProps<"/sueldos/[cargo]">
   const item = getCargo(cargo)
   if (!item) return {}
   const name = lowerFirst(item.name)
+  const nivel = cargoDataLevel(item)
   const cells = salaryCells(item.dataGroup.code)
   const year = cells ? dataYear(cells.estimate) : null
   const p50 = cells?.p50 ?? null
 
-  const title = fitTitle([
-    ...(year && p50 !== null ? [`Sueldo de ${name} en Chile ${year}: ${formatCLPShort(p50)}`] : []),
-    ...(year ? [`Sueldo de ${name} en Chile ${year}`] : []),
-    `Sueldo de ${name} en Chile`,
-  ])
+  const title =
+    nivel === "grupo-ciuo1"
+      ? fitTitle([`Sueldo de ${name} en Chile`, `${item.name} en Chile`])
+      : fitTitle([
+          ...(year && p50 !== null ? [`Sueldo de ${name} en Chile ${year}: ${formatCLPShort(p50)}`] : []),
+          ...(year ? [`Sueldo de ${name} en Chile ${year}`] : []),
+          `Sueldo de ${name} en Chile`,
+        ])
+
   const tail = "Por región, tareas y cómo postular."
   const head = `¿Cuánto gana un ${name} en Chile?`
+  const groupPhrase = `Sueldo del grupo ${item.dataGroup.name} (INE ESI), donde se ubica ${name}.`
   const withFigure =
-    year && p50 !== null
-      ? cells?.hasRange
-        ? `${head} Mediana ${formatCLPShort(p50)}, rango ${formatCLPShort(cells.p25!)} a ${formatCLPShort(cells.p75!)} según INE (${year}).`
-        : `${head} Mediana ${formatCLPShort(p50)} según INE (${year}).`
-      : `${head} Sueldo líquido mensual del grupo ocupacional, con datos oficiales del INE.`
-  const description = [`${withFigure} ${tail}`, withFigure, head].find((d) => d.length <= 155) ?? head
+    nivel === "grupo-ciuo1"
+      ? year && p50 !== null
+        ? `${groupPhrase} Mediana del grupo ${formatCLPShort(p50)} (${year}).`
+        : `${groupPhrase} ${tail}`
+      : year && p50 !== null
+        ? cells?.hasRange
+          ? `${head} Mediana ${formatCLPShort(p50)}, rango ${formatCLPShort(cells.p25!)} a ${formatCLPShort(cells.p75!)} según INE (${year}).`
+          : `${head} Mediana ${formatCLPShort(p50)} según INE (${year}).`
+        : `${head} Sueldo líquido mensual con datos oficiales del INE.`
+  const description = [`${withFigure} ${tail}`, withFigure, groupPhrase, head].find((d) => d.length <= 155) ?? head
 
   return withoutDefaultImages(
     buildMetadata({
@@ -82,7 +94,7 @@ export async function generateMetadata({ params }: PageProps<"/sueldos/[cargo]">
       description,
       path: `/sueldos/${item.slug}`,
       noindex: !cargoIndexable(item.slug),
-      ogKicker: "Sueldos por cargo",
+      ogKicker: nivel === "grupo-ciuo1" ? `Grupo ${item.dataGroup.name}` : "Sueldos por cargo",
     }),
   )
 }
@@ -93,6 +105,8 @@ export default async function CargoPage({ params }: PageProps<"/sueldos/[cargo]"
   if (!cargo) notFound()
 
   const group = cargo.dataGroup
+  const nivel = cargoDataLevel(cargo)
+  const isGroupOnly = nivel === "grupo-ciuo1"
   const national = salaryCells(group.code)
   if (!national) notFound()
 
@@ -106,6 +120,10 @@ export default async function CargoPage({ params }: PageProps<"/sueldos/[cargo]"
     .filter((r) => r.cells?.p50 != null)
     .map((r) => ({ label: r.region.name, value: r.cells!.p50! }))
     .sort((a, b) => b.value - a.value)
+  const topThreeRegions = regional
+    .filter((r) => r.cells?.p50 != null)
+    .sort((a, b) => b.cells!.p50! - a.cells!.p50!)
+    .slice(0, 3)
   const ocupados = employedFor(group.code)
   const relatedCareers = careers.filter((c) => c.cargoSlugs.includes(cargo.slug))
   const related = relatedCargos(cargo)
@@ -181,9 +199,12 @@ export default async function CargoPage({ params }: PageProps<"/sueldos/[cargo]"
 
           <div className="mt-5 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-12">
             <div>
-              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-black/[0.09] bg-background/90 px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs">
-                <span className="size-1.5 rounded-full bg-foreground" aria-hidden="true" />
-                <span>CIUO-08.CL {cargo.ciuo.code} · {group.name}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <DataLevelBadge level={nivel} />
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-black/[0.09] bg-background/90 px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs">
+                  <span className="size-1.5 rounded-full bg-foreground" aria-hidden="true" />
+                  <span>CIUO-08.CL {cargo.ciuo.code} · {group.name}</span>
+                </div>
               </div>
 
               <h1 className="display mt-4 text-[clamp(2.35rem,6.4vw,4.35rem)] leading-[0.96] tracking-[-0.025em] text-foreground">
@@ -196,8 +217,18 @@ export default async function CargoPage({ params }: PageProps<"/sueldos/[cargo]"
 
               {p50 !== null ? (
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                  La mediana del sueldo líquido mensual en este grupo es{" "}
-                  <strong className="font-semibold text-foreground tabular-nums">{formatCLP(p50)}</strong>
+                  {isGroupOnly ? (
+                    <>
+                      Sueldo del grupo <strong className="font-semibold text-foreground">{group.name}</strong> (INE ESI),
+                      donde se ubica {name}: la mediana líquida mensual es{" "}
+                      <strong className="font-semibold text-foreground tabular-nums">{formatCLP(p50)}</strong>
+                    </>
+                  ) : (
+                    <>
+                      La mediana del sueldo líquido mensual en este cargo es{" "}
+                      <strong className="font-semibold text-foreground tabular-nums">{formatCLP(p50)}</strong>
+                    </>
+                  )}
                   {national.hasRange && (
                     <>
                       . La mitad de las personas gana entre{" "}
@@ -214,7 +245,14 @@ export default async function CargoPage({ params }: PageProps<"/sueldos/[cargo]"
               )}
 
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
-                Clasificación oficial: CIUO-08.CL {cargo.ciuo.code} ({cargo.ciuo.name}), medida salarialmente dentro del gran grupo {group.name} (CIUO {group.code}).
+                Clasificación oficial: CIUO-08.CL {cargo.ciuo.code} ({cargo.ciuo.name}), dentro del gran grupo{" "}
+                <Link
+                  href={`/sueldos/grupo/${group.code}`}
+                  className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                >
+                  {group.name} (CIUO {group.code})
+                </Link>
+                .
               </p>
 
               <p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-foreground">
@@ -249,27 +287,30 @@ export default async function CargoPage({ params }: PageProps<"/sueldos/[cargo]"
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12 px-5 py-4 sm:px-6">
                 <div>
                   <p className="text-[0.6875rem] font-medium tracking-wide text-neutral-400 uppercase">
-                    Consola salarial oficial INE
+                    {isGroupOnly ? `Sueldo del grupo ${group.name} (INE ESI)` : "Consola salarial oficial INE"}
                   </p>
                   <p className="mt-0.5 text-sm font-semibold text-white">
                     {cargo.name} · Pesos de {month}
                   </p>
                 </div>
-                <span className="rounded-lg border border-white/15 bg-white/8 px-2.5 py-1 text-xs font-medium text-neutral-200 tabular-nums">
-                  CIUO-08.CL {cargo.ciuo.code}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <DataLevelBadge level={nivel} dark />
+                  <span className="rounded-lg border border-white/15 bg-white/8 px-2.5 py-1 text-xs font-medium text-neutral-200 tabular-nums">
+                    CIUO-08.CL {cargo.ciuo.code}
+                  </span>
+                </div>
               </div>
 
               <div className="p-5 sm:p-6">
                 <dl className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <dt className="text-xs text-neutral-400">Mediana líquida (P50)</dt>
+                    <dt className="text-xs text-neutral-400">Mediana líquida del grupo (P50)</dt>
                     <dd className="mt-1 text-[clamp(1.65rem,4.5vw,2.35rem)] leading-none font-semibold tracking-tight text-white tabular-nums">
                       {p50 !== null ? formatCLP(p50) : "Sin dato suficiente"}
                     </dd>
-                    <p className="mt-1.5 text-[0.6875rem] text-neutral-400">
+                    <dd className="mt-1.5 text-[0.6875rem] text-neutral-400">
                       Grupo {group.name} (CIUO {group.code})
-                    </p>
+                    </dd>
                   </div>
                   <div className="border-white/12 sm:border-l sm:pl-5">
                     <dt className="text-xs text-neutral-400">Rango típico (P25 a P75)</dt>
@@ -278,9 +319,9 @@ export default async function CargoPage({ params }: PageProps<"/sueldos/[cargo]"
                         ? `${formatCLP(national.p25!)} a ${formatCLP(national.p75!)}`
                         : "No disponible"}
                     </dd>
-                    <p className="mt-1.5 text-[0.6875rem] text-neutral-400">
+                    <dd className="mt-1.5 text-[0.6875rem] text-neutral-400">
                       50 % central de las personas ocupadas
-                    </p>
+                    </dd>
                   </div>
                 </dl>
 
@@ -371,102 +412,170 @@ export default async function CargoPage({ params }: PageProps<"/sueldos/[cargo]"
           </section>
         )}
 
-        <section aria-labelledby="distribucion" className="p-4 py-10 md:p-8 md:py-14">
-          <h2 id="distribucion" className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            Cómo se reparten los sueldos del grupo
-          </h2>
-          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
-            El percentil 10 es el sueldo bajo el cual gana el 10 % de las personas; el percentil 90, el sueldo sobre el
-            cual gana el 10 % mejor pagado.
-            {sharing > 0 && ` Otros ${sharing} cargos de esta lista pertenecen a este mismo gran grupo ocupacional.`}
-          </p>
-          <Distribution estimate={national.estimate} monthLabel={month} />
-        </section>
+        {isGroupOnly ? (
+          <section aria-labelledby="resumen-grupo" className="p-4 py-10 md:p-8 md:py-14">
+            <div className="rounded-2xl border border-black/[0.09] bg-[#FAFAFA] p-5 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 id="resumen-grupo" className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                    Resumen salarial del grupo {group.name}
+                  </h2>
+                  <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+                    El INE publica el ingreso a nivel de gran grupo ocupacional (CIUO {group.code}).
+                    {sharing > 0 && ` Otros ${sharing} cargos de esta lista comparten esta misma referencia.`}
+                  </p>
+                </div>
+                <DataLevelBadge level="grupo-ciuo1" />
+              </div>
 
-        <section aria-labelledby="regiones" className="p-4 py-10 md:p-8 md:py-14">
-          <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-start">
-            <div>
-              <h2 id="regiones" className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                Sueldo de {name} por región
-              </h2>
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                Sueldo líquido mensual del grupo {group.name}. Selecciona cualquier región para revisar su panorama completo.
-              </p>
-              <div className="mt-4 overflow-x-auto rounded-2xl border border-black/[0.09]">
-                <table className="w-full min-w-[480px] text-sm">
-                  <caption className="sr-only">Sueldo líquido mensual del grupo ocupacional por región</caption>
-                  <thead>
-                    <tr className="border-b bg-muted/40 text-left">
-                      <th scope="col" className="px-4 py-3 font-medium">
-                        Región
-                      </th>
-                      <th scope="col" className="px-4 py-3 text-right font-medium">
-                        Mediana
-                      </th>
-                      <th scope="col" className="px-4 py-3 text-right font-medium">
-                        Rango típico (p25 a p75)
-                      </th>
-                      <th scope="col" className="px-4 py-3 text-right font-medium">
-                        Frente al país
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="tabular-nums">
-                    {regional.map(({ region, cells }) => (
-                      <tr key={region.slug} className="border-b last:border-0 hover:bg-muted/20">
-                        <th scope="row" className="px-4 py-3 text-left font-normal">
-                          {hasRegionalSubpages && isRegionalPair(cargo.slug, region.slug) ? (
-                            <Link
-                              href={`/sueldos/${cargo.slug}/${region.slug}`}
-                              aria-label={`Sueldo de ${name} en ${region.name}`}
-                              className="inline-flex min-h-6 items-center underline underline-offset-4 hover:no-underline"
-                            >
-                              {region.name}
-                            </Link>
-                          ) : (
-                            <Link
-                              href={`/sueldos/region/${region.slug}`}
-                              aria-label={`Sueldos en ${region.name}`}
-                              className="inline-flex min-h-6 items-center underline underline-offset-4 hover:no-underline"
-                            >
-                              {region.name}
-                            </Link>
-                          )}
-                        </th>
-                        <td className="px-4 py-3 text-right font-medium">
-                          {cells?.p50 != null ? formatCLP(cells.p50) : <NoData />}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          {cells?.hasRange ? `${formatCLP(cells.p25!)} a ${formatCLP(cells.p75!)}` : <NoData />}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          {cells?.p50 != null && p50 !== null ? (
-                            formatSignedPct(((cells.p50 - p50) / p50) * 100)
-                          ) : (
-                            <NoData label="Sin dato" />
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                <div className="rounded-xl border border-black/[0.08] bg-background p-4 sm:p-5">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                    Mediana nacional del grupo (pesos de {month})
+                  </p>
+                  <p className="mt-2 text-2xl font-semibold text-foreground tabular-nums">
+                    {p50 !== null ? formatCLP(p50) : <NoData />}
+                  </p>
+                  {national.hasRange && (
+                    <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+                      Rango típico (P25 a P75): {formatCLP(national.p25!)} a {formatCLP(national.p75!)}
+                    </p>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-black/[0.08] bg-background p-4 sm:p-5">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                    3 regiones con mayor mediana en el grupo
+                  </p>
+                  {topThreeRegions.length > 0 ? (
+                    <ul className="mt-2.5 space-y-2 text-sm tabular-nums">
+                      {topThreeRegions.map(({ region, cells }) => (
+                        <li key={region.slug} className="flex items-center justify-between gap-3">
+                          <Link
+                            href={`/sueldos/region/${region.slug}`}
+                            className="underline decoration-border underline-offset-4 hover:decoration-foreground"
+                          >
+                            {region.name}
+                          </Link>
+                          <span className="font-semibold text-foreground">{formatCLP(cells!.p50!)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-sm text-muted-foreground">Sin regiones con dato suficiente.</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <Button asChild size="lg" className="rounded-full">
+                  <Link href={`/sueldos/grupo/${group.code}`}>
+                    Ver distribución P10 a P90 y las 16 regiones del grupo {group.name}
+                    <ArrowRightIcon aria-hidden="true" />
+                  </Link>
+                </Button>
               </div>
             </div>
+          </section>
+        ) : (
+          <>
+            <section aria-labelledby="distribucion" className="p-4 py-10 md:p-8 md:py-14">
+              <h2 id="distribucion" className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                Cómo se reparten los sueldos de {name}
+              </h2>
+              <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+                El percentil 10 es el sueldo bajo el cual gana el 10 % de las personas; el percentil 90, el sueldo sobre el
+                cual gana el 10 % mejor pagado.
+              </p>
+              <Distribution estimate={national.estimate} monthLabel={month} />
+            </section>
 
-            <ChartFigure
-              title="Mediana por región"
-              description={`Sueldo líquido mensual, pesos de ${month}. Solo regiones con dato suficiente.`}
-              className="rounded-2xl border-black/[0.09]"
-              table={{
-                caption: `Sueldo mediano del grupo ${group.name} por región`,
-                columns: ["Región", "Mediana"],
-                rows: chartData.map((d) => [d.label, formatCLP(d.value)]),
-              }}
-            >
-              <LazyBarChart data={chartData} format="clp" seriesLabel="Mediana" labelWidth={128} />
-            </ChartFigure>
-          </div>
-        </section>
+            <section aria-labelledby="regiones" className="p-4 py-10 md:p-8 md:py-14">
+              <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+                <div>
+                  <h2 id="regiones" className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                    Sueldo de {name} por región
+                  </h2>
+                  <p className="mt-1.5 text-sm text-muted-foreground">
+                    Sueldo líquido mensual en pesos de {month}. Selecciona cualquier región para revisar su panorama completo.
+                  </p>
+                  <div className="mt-4 overflow-x-auto rounded-2xl border border-black/[0.09]">
+                    <table className="w-full min-w-[480px] text-sm">
+                      <caption className="sr-only">Sueldo líquido mensual por región</caption>
+                      <thead>
+                        <tr className="border-b bg-muted/40 text-left">
+                          <th scope="col" className="px-4 py-3 font-medium">
+                            Región
+                          </th>
+                          <th scope="col" className="px-4 py-3 text-right font-medium">
+                            Mediana
+                          </th>
+                          <th scope="col" className="px-4 py-3 text-right font-medium">
+                            Rango típico (p25 a p75)
+                          </th>
+                          <th scope="col" className="px-4 py-3 text-right font-medium">
+                            Frente al país
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="tabular-nums">
+                        {regional.map(({ region, cells }) => (
+                          <tr key={region.slug} className="border-b last:border-0 hover:bg-muted/20">
+                            <th scope="row" className="px-4 py-3 text-left font-normal">
+                              {hasRegionalSubpages && isRegionalPair(cargo.slug, region.slug) ? (
+                                <Link
+                                  href={`/sueldos/${cargo.slug}/${region.slug}`}
+                                  aria-label={`Sueldo de ${name} en ${region.name}`}
+                                  className="inline-flex min-h-6 items-center underline underline-offset-4 hover:no-underline"
+                                >
+                                  {region.name}
+                                </Link>
+                              ) : (
+                                <Link
+                                  href={`/sueldos/region/${region.slug}`}
+                                  aria-label={`Sueldos en ${region.name}`}
+                                  className="inline-flex min-h-6 items-center underline underline-offset-4 hover:no-underline"
+                                >
+                                  {region.name}
+                                </Link>
+                              )}
+                            </th>
+                            <td className="px-4 py-3 text-right font-medium">
+                              {cells?.p50 != null ? formatCLP(cells.p50) : <NoData />}
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              {cells?.hasRange ? `${formatCLP(cells.p25!)} a ${formatCLP(cells.p75!)}` : <NoData />}
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              {cells?.p50 != null && p50 !== null ? (
+                                formatSignedPct(((cells.p50 - p50) / p50) * 100)
+                              ) : (
+                                <NoData label="Sin dato" />
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <ChartFigure
+                  title="Mediana por región"
+                  description={`Sueldo líquido mensual, pesos de ${month}. Solo regiones con dato suficiente.`}
+                  className="rounded-2xl border-black/[0.09]"
+                  table={{
+                    caption: `Sueldo mediano del grupo ${group.name} por región`,
+                    columns: ["Región", "Mediana"],
+                    rows: chartData.map((d) => [d.label, formatCLP(d.value)]),
+                  }}
+                >
+                  <LazyBarChart data={chartData} format="clp" seriesLabel="Mediana" labelWidth={128} />
+                </ChartFigure>
+              </div>
+            </section>
+          </>
+        )}
 
         {ocupados && (
           <section aria-labelledby="ocupados" className="p-4 py-10 md:p-8 md:py-14">
@@ -538,7 +647,7 @@ export default async function CargoPage({ params }: PageProps<"/sueldos/[cargo]"
                       <a
                         href={programbiUrl(section, course.path, cargo.slug)}
                         target="_blank"
-                        rel="noopener sponsored"
+                        rel="noopener"
                         data-track="click_programbi"
                         data-section={section}
                         data-course={course.id}

@@ -182,21 +182,72 @@ export function sanitizeOffer(candidate: unknown): CatalogOffer | null {
   return result.success ? result.data : null
 }
 
+export function slugifyCompany(name: string): string | undefined {
+  const slug = normalizeText(name)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+  return slug || undefined
+}
+
 export function deduplicate(offers: CatalogOffer[]) {
-  const seen = new Set<string>()
+  const seenIds = new Set<string>()
+  const seenUrls = new Set<string>()
   const ordered = [...offers].sort((a, b) =>
     Number(a.source.id === "jobicy") - Number(b.source.id === "jobicy") ||
-    b.datePosted.localeCompare(a.datePosted) || a.id.localeCompare(b.id))
-  return ordered.filter((offer) => {
+    Number(a.source.aggregates) - Number(b.source.aggregates) ||
+    b.datePosted.localeCompare(a.datePosted) ||
+    a.id.localeCompare(b.id))
+
+  const result: CatalogOffer[] = []
+  const bySignature = new Map<string, CatalogOffer[]>()
+
+  for (const offer of ordered) {
     const url = new URL(offer.url)
-    const keys = ["id:" + offer.id, "url:" + url.hostname.replace(/^www\./, "") + url.pathname.replace(/\/$/, "")]
+    const idKey = "id:" + offer.id
+    const urlKey = "url:" + url.hostname.replace(/^www\./, "") + url.pathname.replace(/\/$/, "")
+    if (seenIds.has(idKey) || seenUrls.has(urlKey)) continue
+
     if (offer.company) {
-      keys.push("job:" + [offer.title, offer.company, offer.modality ?? "", offer.regionSlug ?? "", offer.comuna ?? "", offer.coverage ?? ""].map(normalizeText).join("|"))
+      const sig = [offer.company, offer.title, offer.comuna ?? ""].map(normalizeText).join("|")
+      const offerMs = Date.parse(`${offer.datePosted}T12:00:00Z`)
+      const group = bySignature.get(sig) ?? []
+      const match = group.find((primary) => {
+        const primaryMs = Date.parse(`${primary.datePosted}T12:00:00Z`)
+        return Number.isFinite(offerMs) && Number.isFinite(primaryMs) && Math.abs(primaryMs - offerMs) <= 14 * 86_400_000
+      })
+
+      if (match) {
+        seenIds.add(idKey)
+        seenUrls.add(urlKey)
+        const existing = match.alsoPublishedOn ?? []
+        if (
+          offer.source.id !== match.source.id &&
+          !existing.some((item) => item.id === offer.source.id && item.url === offer.url)
+        ) {
+          match.alsoPublishedOn = [
+            ...existing,
+            { id: offer.source.id, name: offer.source.name, url: offer.url },
+          ].slice(0, 10)
+        }
+        continue
+      }
+
+      seenIds.add(idKey)
+      seenUrls.add(urlKey)
+      const cloned: CatalogOffer = { ...offer }
+      group.push(cloned)
+      bySignature.set(sig, group)
+      result.push(cloned)
+      continue
     }
-    if (keys.some((key) => seen.has(key))) return false
-    keys.forEach((key) => seen.add(key))
-    return true
-  })
+
+    seenIds.add(idKey)
+    seenUrls.add(urlKey)
+    result.push(offer)
+  }
+
+  return result
 }
 
 const clp = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 0 })
