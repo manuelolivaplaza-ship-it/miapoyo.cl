@@ -1,0 +1,57 @@
+name: Actualizacion mensual de parametros laborales
+
+on:
+  schedule:
+    # Dia 2 de cada mes a las 09:00 UTC (06:00 CLST / 05:00 CLT)
+    - cron: "0 9 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  actualizar-parametros:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Consultar fuentes oficiales y actualizar parametros
+        run: npm run data:parametros
+
+      - name: Validar esquema y frescura de datos oficiales
+        run: npm run data:validate
+
+      - name: Verificar cambios y generar diff
+        id: git-diff
+        run: |
+          git diff -- data/official/parametros-laborales.json > params.diff
+          if [ -s params.diff ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Crear Pull Request de revision (sin auto-merge)
+        if: steps.git-diff.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(data): actualizar parametros laborales oficiales"
+          title: "chore(data): actualizacion mensual de parametros laborales"
+          branch: "chore/parametros-mensuales"
+          delete-branch: true
+          body: |
+            Actualizacion automatica mensual de `data/official/parametros-laborales.json` desde fuentes oficiales (SII, Banco Central, Superintendencia de Pensiones y Direccion del Trabajo).
+
+            - Validacion ejecutada con `npm run data:validate`.
+            - Revision humana obligatoria antes de hacer merge (este flujo nunca hace auto-merge).

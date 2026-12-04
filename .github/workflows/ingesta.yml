@@ -1,0 +1,63 @@
+name: Ingesta de ofertas Chile
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Ejecutar sin escribir snapshot ni Supabase"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+jobs:
+  ingesta:
+    runs-on: ubuntu-latest
+    if: ${{ vars.MIAPOYO_INGESTA != 'off' }}
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar worker de ingesta
+        env:
+          MIAPOYO_INGESTA: ${{ vars.MIAPOYO_INGESTA || 'on' }}
+          MIAPOYO_BOT_UA: ${{ vars.MIAPOYO_BOT_UA || 'MiApoyoBot/1.0 (+https://miapoyo.cl/bot)' }}
+          INGESTA_MAX_HOSTS: ${{ vars.INGESTA_MAX_HOSTS || '4' }}
+          INGESTA_MIN_DELAY_MS: ${{ vars.INGESTA_MIN_DELAY_MS || '1000' }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://miapoyo.cl' }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            npm run ingesta:dry-run
+          else
+            npm run ingesta:run
+          fi
+
+      - name: Actualizar snapshot generado si cambió
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          if [ -f data/generated/jobs-snapshot.json ] && ! git diff --quiet data/generated/jobs-snapshot.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/generated/jobs-snapshot.json
+            git commit -m "chore(ingesta): actualizar snapshot de empleos [skip ci]"
+            git push
+          fi
