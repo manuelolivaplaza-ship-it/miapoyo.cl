@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import { FacetPageView, filterActiveChileOffers, fitFacetTitle } from "@/components/jobs/facet-page-view"
+import { PageHeader } from "@/components/site/page-header"
 import { LoadingRows } from "@/components/site/states"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
 import type { CatalogOffer } from "@/lib/jobs/catalog-model"
@@ -40,6 +41,9 @@ export async function generateMetadata() {
   })
 }
 
+const DESCRIPTION =
+  "Ofertas laborales vigentes en Chile para primer empleo, nivel inicial o postulaciones sin experiencia previa."
+
 async function SinExperienciaContent() {
   const catalog = await getSearchCatalog()
   const matching = filterSinExperiencia(catalog.offers)
@@ -47,12 +51,13 @@ async function SinExperienciaContent() {
 
   return (
     <FacetPageView
+      omitPageHeader
       title={
         matching.length > 0
           ? `Empleos sin experiencia en Chile (${matching.length} avisos)`
           : "Empleos sin experiencia en Chile"
       }
-      description="Ofertas laborales vigentes en Chile para primer empleo, nivel inicial o postulaciones sin experiencia previa."
+      description={DESCRIPTION}
       intro="Esta selección reúne vacantes activas en Chile que no exigen experiencia laboral previa o están orientadas a un primer empleo. Aquí puedes revisar qué comunas concentran más vacantes, qué porcentaje informa sueldo y cuál es la referencia salarial oficial del INE."
       path={PATH}
       crumbLabel="Sin experiencia"
@@ -88,8 +93,24 @@ async function SinExperienciaContent() {
 
 export default function SinExperienciaPage() {
   return (
-    <Suspense fallback={<LoadingRows rows={6} label="Cargando empleos sin experiencia" />}>
-      <SinExperienciaContent />
-    </Suspense>
+    <>
+      <PageHeader
+        title="Empleos sin experiencia en Chile"
+        description={DESCRIPTION}
+        crumbs={[
+          { href: "/", label: "Inicio" },
+          { href: "/empleos", label: "Empleos" },
+        ]}
+      />
+      <Suspense
+        fallback={
+          <div className="container-page min-h-[1400px] py-8">
+            <LoadingRows rows={6} label="Cargando empleos sin experiencia" />
+          </div>
+        }
+      >
+        <SinExperienciaContent />
+      </Suspense>
+    </>
   )
 }

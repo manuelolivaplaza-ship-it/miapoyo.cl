@@ -19,7 +19,6 @@ import type { JobCardOffer, JobSalaryReference } from "@/components/jobs/empleos
 import { catalogScheduleLabels, contractLabels, type JobStatus } from "@/lib/jobs/catalog-model"
 import { salaryLabel } from "@/lib/jobs/catalog-normalize"
 import { classifyOfferSource, formatSourceChipLabel, isConsultoraOffer } from "@/lib/jobs/search-engine"
-import { modalityLabels } from "@/lib/jobs/types"
 import { cn } from "@/lib/utils"
 
 const rtf = new Intl.RelativeTimeFormat("es-CL", { numeric: "auto" })
@@ -87,7 +86,15 @@ export function JobCardV5({
       ? offer.isInternationalRemote
         ? "Remoto internacional"
         : "Remoto (acepta Chile)"
-      : [offer.comuna, regionName].filter(Boolean).join(", ") || "Chile"
+      : [offer.comuna, regionName].filter(Boolean).join(", ") || "Ubicación por confirmar"
+  const modalityLabel =
+    offer.modality === "remoto"
+      ? "Remoto"
+      : offer.modality === "hibrido"
+        ? "Híbrido"
+        : offer.modality === "presencial"
+          ? "Presencial"
+          : "Modalidad no informada"
 
   const publishedSalary = offer.salary ? salaryLabel(offer.salary) : null
   const estimatedSalary = !publishedSalary && salaryRef ? `Estimado · grupo INE (${formatCLP(salaryRef.p50)})` : null
@@ -130,7 +137,7 @@ export function JobCardV5({
 
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground/90">
-                  {offer.company.trim() || "Empresa por confirmar"}
+                  {offer.company.trim() || `Fuente: ${offer.source.name}`}
                 </span>
                 {offer.verifiedEmployer && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-black/[0.12] bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground">
@@ -233,7 +240,7 @@ export function JobCardV5({
 
             {offer.modality && (
               <span className="inline-flex items-center rounded-full border border-black/[0.1] bg-background px-2.5 py-0.5 text-xs text-foreground">
-                {modalityLabels[offer.modality]}
+                {modalityLabel}
               </span>
             )}
             {offer.schedule && (

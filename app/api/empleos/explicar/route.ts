@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { acceptsMutation, authenticatedAccount, privateJson } from "@/lib/account/server"
-import { reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
-import { completeStructured, isProviderBusy, logAiError } from "@/lib/ai/client"
+import { requireGuestAiReady, reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
+import { completeStructuredWithUsage, isProviderBusy, logAiError } from "@/lib/ai/client"
 import { AI_UNAVAILABLE_MESSAGE, aiConfigured } from "@/lib/ai/config"
 import { applyGuestCookie, resolveGuestIdentity } from "@/lib/ai/guest-identity"
 import { requireTurnstile } from "@/lib/ai/turnstile"
@@ -78,6 +78,10 @@ export async function POST(request: Request) {
   const respond = (res: Response) => applyGuestCookie(res, guest?.cookieToSet)
 
   if (guest) {
+    const ready = requireGuestAiReady()
+    if (!ready.ok) {
+      return respond(privateJson({ message: ready.message }, ready.status))
+    }
     const turnstile = await requireTurnstile(aiParsed.data.turnstileToken ?? null, guest.ipPrefix)
     if (!turnstile.ok) {
       return respond(privateJson({ message: turnstile.error }, turnstile.status))
@@ -94,7 +98,16 @@ export async function POST(request: Request) {
     return respond(privateJson({ message: budget.message }, budget.status))
   }
 
-  let succeeded = false
+  let settlementUsage:
+    | {
+        promptTokens?: number
+        completionTokens?: number
+        reasoningTokens?: number
+        inputChars?: number
+        outputChars?: number
+        allowanceUsd?: number | null
+      }
+    | undefined
   try {
     const payload = {
       cargo: aiParsed.data.offerTitle,
@@ -104,16 +117,25 @@ export async function POST(request: Request) {
       te_falta: aiParsed.data.teFalta,
       no_sabemos: aiParsed.data.noSabemos,
     }
-    const out = await completeStructured({
+    const userContent = redactPersonalData(JSON.stringify(payload)).text
+    const res = await completeStructuredWithUsage({
       schema: aiOutputSchema,
       schemaHint: '{"summary": "explicación breve", "nextStep": "acción concreta recomendada"}',
       system: SYSTEM,
-      userContent: redactPersonalData(JSON.stringify(payload)).text,
+      userContent,
       maxTokens: 320,
       effort: "low",
       signal: request.signal,
     })
-    succeeded = true
+    const out = res.data
+    settlementUsage = {
+      promptTokens: res.usage?.promptTokens,
+      completionTokens: res.usage?.completionTokens,
+      reasoningTokens: res.usage?.reasoningTokens,
+      inputChars: SYSTEM.length + userContent.length,
+      outputChars: JSON.stringify(out).length,
+      allowanceUsd: res.usage?.allowanceUsd,
+    }
     return respond(
       privateJson({
         summary: out.summary.replaceAll("\u2014", ",").trim(),
@@ -134,6 +156,6 @@ export async function POST(request: Request) {
       ),
     )
   } finally {
-    await settleAiBudget(budget.logIds, succeeded ? { estimatedUsdFallback: 0.001 } : undefined)
+    await settleAiBudget(budget.logIds, settlementUsage)
   }
 }

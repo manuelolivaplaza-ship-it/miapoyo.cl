@@ -1,5 +1,6 @@
 import "server-only"
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto"
+import { isProductionRuntime } from "./config"
 
 export const GUEST_COOKIE_NAME = "miapoyo_guest"
 const COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60
@@ -102,18 +103,25 @@ export function extractIpPrefix(request: Request): string {
   return normalizeIpPrefix(raw)
 }
 
-function getSigningSecret(): string {
+export function hasGuestSigningSecret(): boolean {
+  return Boolean(process.env.GUEST_IDENTITY_SECRET?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim())
+}
+
+export function getGuestSigningSecret(): string {
   const explicit = process.env.GUEST_IDENTITY_SECRET?.trim()
   if (explicit) return explicit
   const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
   if (serviceRole) {
     return createHash("sha256").update(`miapoyo-guest:${serviceRole}`).digest("hex")
   }
+  if (isProductionRuntime()) {
+    throw new Error("Missing guest signing secret in production runtime.")
+  }
   return "miapoyo-dev-guest-secret"
 }
 
 function signGuestId(guestId: string): string {
-  const sig = createHmac("sha256", getSigningSecret()).update(guestId).digest("base64url")
+  const sig = createHmac("sha256", getGuestSigningSecret()).update(guestId).digest("base64url")
   return `${guestId}.${sig}`
 }
 
@@ -125,7 +133,7 @@ function verifySignedCookie(value: string): string | null {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(guestId)) {
     return null
   }
-  const expectedSig = createHmac("sha256", getSigningSecret()).update(guestId).digest("base64url")
+  const expectedSig = createHmac("sha256", getGuestSigningSecret()).update(guestId).digest("base64url")
   const a = Buffer.from(providedSig)
   const b = Buffer.from(expectedSig)
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null

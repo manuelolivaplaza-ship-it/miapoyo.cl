@@ -1,7 +1,7 @@
 import "server-only"
 
 import type { z } from "zod"
-import { completeStructured } from "@/lib/ai/client"
+import { completeStructuredWithUsage, type AiUsageMetadata } from "@/lib/ai/client"
 import type { ReasoningEffort } from "@/lib/ai/config"
 import { redactPersonalData } from "@/lib/privacy/redact"
 import { contentSchema, type Guide } from "./model"
@@ -22,6 +22,13 @@ const EDIT_PLAN_HINT = `{
   "focus": ["clave_campo_opcional"]
 }`
 
+export interface StructuredAiResult<T> {
+  data: T
+  usage?: AiUsageMetadata
+  inputChars: number
+  outputChars: number
+}
+
 async function run<T extends z.ZodType>(
   schema: T,
   schemaHint: string,
@@ -30,16 +37,23 @@ async function run<T extends z.ZodType>(
   maxTokens: number,
   effort: ReasoningEffort,
   signal: AbortSignal,
-): Promise<z.output<T>> {
-  return completeStructured({
+): Promise<StructuredAiResult<z.output<T>>> {
+  const userContent = redactPersonalData(JSON.stringify(content)).text
+  const res = await completeStructuredWithUsage({
     schema,
     schemaHint,
     system,
-    userContent: redactPersonalData(JSON.stringify(content)).text,
+    userContent,
     maxTokens,
     effort,
     signal,
   })
+  return {
+    data: res.data,
+    usage: res.usage,
+    inputChars: system.length + userContent.length,
+    outputChars: JSON.stringify(res.data).length,
+  }
 }
 
 export function structureResume(source: string | Guide, signal: AbortSignal) {
@@ -64,7 +78,7 @@ export function planResumeEdit(
   fields: { key: string; label: string; text: string }[],
   hasOffer: boolean,
   signal: AbortSignal,
-): Promise<EditPlan> {
+): Promise<StructuredAiResult<EditPlan>> {
   return run(
     editPlanSchema,
     EDIT_PLAN_HINT,

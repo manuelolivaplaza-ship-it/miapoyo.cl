@@ -1,6 +1,7 @@
 "use client"
 
 import { ChevronDownIcon, MapPinIcon } from "lucide-react"
+import { useId } from "react"
 import type { SearchRegion } from "@/lib/salary-search"
 import { cn } from "@/lib/utils"
 
@@ -15,6 +16,7 @@ export function SearchRegionMenu({
   onChange: (value: string) => void
   variant?: "dock" | "hero"
 }) {
+  const selectId = useId()
   const name = regions.find(({ slug }) => slug === value)?.name ?? "Todo Chile"
   const hero = variant === "hero"
 
@@ -36,6 +38,8 @@ export function SearchRegionMenu({
         className={cn("pointer-events-none size-4 shrink-0 text-muted-foreground", !hero && "hidden sm:block")}
       />
       <select
+        id={selectId}
+        name="region"
         aria-label="Región"
         value={value}
         onChange={(e) => onChange(e.target.value)}

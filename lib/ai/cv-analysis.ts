@@ -8,7 +8,7 @@ import { salaryCells, salarySourceNote, type SalaryCells } from "@/lib/data/view
 import { programbiUrl } from "@/lib/programbi"
 import type { RedactionCounts } from "@/lib/privacy/redact"
 import { runAtsChecks } from "./ats-checks"
-import { completeStructured } from "./client"
+import { completeStructuredWithUsage, type AiUsageMetadata } from "./client"
 import { ia } from "./config"
 import type { CvAnalysisResult, SalaryBlock } from "./cv-types"
 import { normalize } from "./match"
@@ -127,28 +127,43 @@ export class AnalysisError extends Error {
   }
 }
 
-async function callModel(cargo: Cargo, cvText: string): Promise<ModelOutput> {
+async function callModel(
+  cargo: Cargo,
+  cvText: string,
+  maxTokens: number,
+): Promise<{ output: ModelOutput; usage?: AiUsageMetadata; inputChars: number; outputChars: number; cached: boolean }> {
   const safeText = cvText.replaceAll("cv_texto_no_confiable", "")
   const key = cacheKey(cargo.slug, safeText)
   const now = Date.now()
   const hit = analysisCache.get(key)
-  if (hit && hit.expiresAt > now) return hit.value
+  if (hit && hit.expiresAt > now) {
+    return { output: hit.value, inputChars: 0, outputChars: 0, cached: true }
+  }
+
+  const userContent = `Cargo objetivo: ${cargo.name}\n\n<cv_texto_no_confiable>\n${safeText}\n</cv_texto_no_confiable>`
+  const inputChars = SYSTEM_PROMPT.length + SCHEMA_HINT.length + userContent.length
 
   try {
-    const output = await completeStructured({
+    const res = await completeStructuredWithUsage({
       schema: modelOutputSchema,
       schemaHint: SCHEMA_HINT,
       system: SYSTEM_PROMPT,
-      userContent: `Cargo objetivo: ${cargo.name}\n\n<cv_texto_no_confiable>\n${safeText}\n</cv_texto_no_confiable>`,
-      maxTokens: ia.modelo.cvMaxTokens,
+      userContent,
+      maxTokens,
       effort: "medium",
     })
     if (analysisCache.size >= MAX_CACHE_ENTRIES) {
       const oldest = analysisCache.keys().next().value
       if (oldest) analysisCache.delete(oldest)
     }
-    analysisCache.set(key, { value: output, expiresAt: now + CACHE_TTL_MS })
-    return output
+    analysisCache.set(key, { value: res.data, expiresAt: now + CACHE_TTL_MS })
+    return {
+      output: res.data,
+      usage: res.usage,
+      inputChars,
+      outputChars: JSON.stringify(res.data).length,
+      cached: false,
+    }
   } catch (err) {
     if (err instanceof Error && err.message === "invalid-model-output") {
       throw new AnalysisError("truncated", "La respuesta quedó incompleta.")
@@ -167,11 +182,28 @@ export interface AnalyzeInput {
   text: string
   counts: RedactionCounts
   pages: number | null
+  maxTokens?: number
 }
 
-export async function analyzeCv({ cargo, regionSlug, text, counts, pages }: AnalyzeInput): Promise<CvAnalysisResult> {
+export interface AnalyzeCvWithUsage {
+  result: CvAnalysisResult
+  usage?: AiUsageMetadata
+  inputChars: number
+  outputChars: number
+  cached: boolean
+}
+
+export async function analyzeCv({
+  cargo,
+  regionSlug,
+  text,
+  counts,
+  pages,
+  maxTokens = ia.modelo.cvMaxTokens,
+}: AnalyzeInput): Promise<AnalyzeCvWithUsage> {
   const ats = runAtsChecks({ text, counts, cargo, pages })
-  const model = await callModel(cargo, text)
+  const modelRes = await callModel(cargo, text, maxTokens)
+  const model = modelRes.output
   if (!model.esCurriculum) throw new AnalysisError("no_cv", "El texto no parece un currículum.")
 
   const code = cargo.dataGroup.code
@@ -179,33 +211,39 @@ export async function analyzeCv({ cargo, regionSlug, text, counts, pages }: Anal
   const cargoUrlSlug = cargo.slug
 
   return {
-    cargo: { slug: cargo.slug, name: cargo.name, sueldoHref: `/sueldos/${cargo.slug}` },
-    regionName: regionLabel,
-    ats: { checks: ats.checks, keywords: ats.keywords, words: ats.words, pages },
-    achievements: validateAchievements(model, text),
-    improvements: model.mejoras.slice(0, 5).map((m) => ({ area: m.area, suggestion: m.sugerencia.trim() })),
-    flags: { hiddenInstructions: model.instruccionesOcultas, redacted: counts },
-    salary: {
-      groupName: cargo.dataGroup.name,
-      national: salaryBlock(code, "nacional", "Chile"),
-      region: regionSlug && regionLabel ? salaryBlock(code, regionSlug, regionLabel) : null,
+    result: {
+      cargo: { slug: cargo.slug, name: cargo.name, sueldoHref: `/sueldos/${cargo.slug}` },
+      regionName: regionLabel,
+      ats: { checks: ats.checks, keywords: ats.keywords, words: ats.words, pages },
+      achievements: validateAchievements(model, text),
+      improvements: model.mejoras.slice(0, 5).map((m) => ({ area: m.area, suggestion: m.sugerencia.trim() })),
+      flags: { hiddenInstructions: model.instruccionesOcultas, redacted: counts },
+      salary: {
+        groupName: cargo.dataGroup.name,
+        national: salaryBlock(code, "nacional", "Chile"),
+        region: regionSlug && regionLabel ? salaryBlock(code, regionSlug, regionLabel) : null,
+      },
+      skills: {
+        status: "no-determinable",
+        message: "No se puede determinar: aún no tenemos los datos de avisos (SENCE SABE)",
+        href: "/metodologia#habilidades",
+      },
+      learn: {
+        label: "Cursos de ProgramBI relacionados con este cargo (no son habilidades que piden los avisos)",
+        courses: cargo.courses.map((id) => {
+          const c = getCourse(id)
+          return { id: c.id, title: c.title, skill: c.skill, useCase: c.useCase, href: programbiUrl("cv", c.path, cargoUrlSlug) }
+        }),
+      },
+      links: {
+        guideHref: "/guias/como-hacer-un-curriculum",
+        guideLabel: "Cómo hacer un currículum",
+        sueldoHref: `/sueldos/${cargo.slug}`,
+      },
     },
-    skills: {
-      status: "no-determinable",
-      message: "No se puede determinar: aún no tenemos los datos de avisos (SENCE SABE)",
-      href: "/metodologia#habilidades",
-    },
-    learn: {
-      label: "Cursos de ProgramBI relacionados con este cargo (no son habilidades que piden los avisos)",
-      courses: cargo.courses.map((id) => {
-        const c = getCourse(id)
-        return { id: c.id, title: c.title, skill: c.skill, useCase: c.useCase, href: programbiUrl("cv", c.path, cargoUrlSlug) }
-      }),
-    },
-    links: {
-      guideHref: "/guias/como-hacer-un-curriculum",
-      guideLabel: "Cómo hacer un currículum",
-      sueldoHref: `/sueldos/${cargo.slug}`,
-    },
+    usage: modelRes.usage,
+    inputChars: modelRes.inputChars,
+    outputChars: modelRes.outputChars,
+    cached: modelRes.cached,
   }
 }

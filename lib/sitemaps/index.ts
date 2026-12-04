@@ -1,9 +1,11 @@
 import "server-only"
+import type { CatalogOffer } from "@/lib/jobs/catalog-model"
+import { getSearchCatalog } from "@/lib/jobs/catalog"
 import { siteConfig } from "@/lib/site"
 import { carreras } from "./segments/carreras"
 import { empleos } from "./segments/empleos"
 import { empleosFacetas } from "./segments/empleos-facetas"
-import { empresas } from "./segments/empresas"
+import { empresas, empresasFromOffers } from "./segments/empresas"
 import { guias } from "./segments/guias"
 import { habilidades } from "./segments/habilidades"
 import { herramientas } from "./segments/herramientas"
@@ -42,9 +44,25 @@ export function urlsetXml(urls: SitemapUrl[]) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
 }
 
-export function sitemapIndexXml() {
-  const entries = Object.entries(segments)
-    .map(([name, fn]) => ({ name, urls: fn() }))
+export async function buildSitemapIndexXmlFromOffers(offers: CatalogOffer[]) {
+  const chileOffers = offers.filter(
+    (o) => o.availability !== "closed" && o.source.id !== "jobicy" && !o.isInternationalRemote,
+  )
+
+  const dynamicResolvers: Record<string, () => Promise<SitemapUrl[]> | SitemapUrl[]> = {
+    "empleos-facetas": () => empleosFacetas(chileOffers),
+    empresas: () => empresasFromOffers(chileOffers),
+  }
+
+  const resolved = await Promise.all(
+    Object.entries(segments).map(async ([name, fn]) => {
+      const resolver = dynamicResolvers[name]
+      const urls = resolver ? await resolver() : fn()
+      return { name, urls }
+    }),
+  )
+
+  const entries = resolved
     .filter((s) => s.urls.length > 0)
     .map((s) => {
       const lastmod = s.urls.map((u) => u.lastmod).sort().at(-1)
@@ -52,6 +70,11 @@ export function sitemapIndexXml() {
     })
     .join("\n")
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</sitemapindex>\n`
+}
+
+export async function sitemapIndexXml() {
+  const { offers } = await getSearchCatalog({ includeInternational: false })
+  return buildSitemapIndexXmlFromOffers(offers)
 }
 
 export function xmlResponse(xml: string) {

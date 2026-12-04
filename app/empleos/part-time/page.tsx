@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import { FacetPageView, filterActiveChileOffers, fitFacetTitle } from "@/components/jobs/facet-page-view"
+import { PageHeader } from "@/components/site/page-header"
 import { LoadingRows } from "@/components/site/states"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
 import type { CatalogOffer } from "@/lib/jobs/catalog-model"
@@ -38,6 +39,9 @@ export async function generateMetadata() {
   })
 }
 
+const DESCRIPTION =
+  "Ofertas laborales de jornada parcial vigentes en Chile, con comunas activas, empresas y referencia salarial."
+
 async function PartTimeContent() {
   const catalog = await getSearchCatalog()
   const matching = filterPartTime(catalog.offers)
@@ -45,12 +49,13 @@ async function PartTimeContent() {
 
   return (
     <FacetPageView
+      omitPageHeader
       title={
         matching.length > 0
           ? `Empleos part time en Chile (${matching.length} avisos)`
           : "Empleos part time en Chile"
       }
-      description="Ofertas laborales de jornada parcial vigentes en Chile, con comunas activas, empresas y referencia salarial."
+      description={DESCRIPTION}
       intro="Las vacantes part time o de jornada parcial permiten compatibilizar trabajo con estudios o responsabilidades familiares. Revisa aquí los avisos vigentes en Chile, las comunas con mayor oferta y la proporción de avisos con sueldo publicado."
       path={PATH}
       crumbLabel="Part time"
@@ -86,8 +91,24 @@ async function PartTimeContent() {
 
 export default function PartTimePage() {
   return (
-    <Suspense fallback={<LoadingRows rows={6} label="Cargando empleos part time" />}>
-      <PartTimeContent />
-    </Suspense>
+    <>
+      <PageHeader
+        title="Empleos part time en Chile"
+        description={DESCRIPTION}
+        crumbs={[
+          { href: "/", label: "Inicio" },
+          { href: "/empleos", label: "Empleos" },
+        ]}
+      />
+      <Suspense
+        fallback={
+          <div className="container-page min-h-[1400px] py-8">
+            <LoadingRows rows={6} label="Cargando empleos part time" />
+          </div>
+        }
+      >
+        <PartTimeContent />
+      </Suspense>
+    </>
   )
 }

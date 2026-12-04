@@ -285,7 +285,7 @@ export function snapshotFromOffer(offer: CatalogOffer): OfferSnapshot {
     company: offer.company,
     cargoSlug: offer.cargoSlug,
     regionSlug: offer.regionSlug,
-    modality: offer.modality,
+    modality: offer.modality === "no_informada" ? undefined : offer.modality,
     schedule: offer.schedule,
     seniority: offer.seniority,
     salary: offer.salary,

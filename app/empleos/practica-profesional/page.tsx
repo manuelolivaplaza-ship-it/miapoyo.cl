@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import { FacetPageView, filterActiveChileOffers, fitFacetTitle } from "@/components/jobs/facet-page-view"
+import { PageHeader } from "@/components/site/page-header"
 import { LoadingRows } from "@/components/site/states"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
 import type { CatalogOffer } from "@/lib/jobs/catalog-model"
@@ -40,6 +41,9 @@ export async function generateMetadata() {
   })
 }
 
+const DESCRIPTION =
+  "Convocatorias vigentes de práctica profesional y técnico-profesional en empresas e instituciones de Chile."
+
 async function PracticaProfesionalContent() {
   const catalog = await getSearchCatalog()
   const matching = filterPracticas(catalog.offers)
@@ -47,12 +51,13 @@ async function PracticaProfesionalContent() {
 
   return (
     <FacetPageView
+      omitPageHeader
       title={
         matching.length > 0
           ? `Prácticas profesionales en Chile (${matching.length} avisos)`
           : "Prácticas profesionales en Chile"
       }
-      description="Convocatorias vigentes de práctica profesional y técnico-profesional en empresas e instituciones de Chile."
+      description={DESCRIPTION}
       intro="Reunimos en un solo lugar las prácticas profesionales activas en Chile publicadas por empresas y fuentes autorizadas. Revisa qué comunas concentran más cupos, qué empresas están recibiendo practicantes y la referencia salarial del grupo ocupacional."
       path={PATH}
       crumbLabel="Práctica profesional"
@@ -88,8 +93,24 @@ async function PracticaProfesionalContent() {
 
 export default function PracticaProfesionalPage() {
   return (
-    <Suspense fallback={<LoadingRows rows={6} label="Cargando prácticas profesionales" />}>
-      <PracticaProfesionalContent />
-    </Suspense>
+    <>
+      <PageHeader
+        title="Prácticas profesionales en Chile"
+        description={DESCRIPTION}
+        crumbs={[
+          { href: "/", label: "Inicio" },
+          { href: "/empleos", label: "Empleos" },
+        ]}
+      />
+      <Suspense
+        fallback={
+          <div className="container-page min-h-[1400px] py-8">
+            <LoadingRows rows={6} label="Cargando prácticas profesionales" />
+          </div>
+        }
+      >
+        <PracticaProfesionalContent />
+      </Suspense>
+    </>
   )
 }

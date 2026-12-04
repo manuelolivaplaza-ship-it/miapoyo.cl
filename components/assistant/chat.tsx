@@ -116,6 +116,7 @@ function ChatWorkspace({
   const [dismissedOfferId, setDismissedOfferId] = useState<string | null>(null)
   const [guestChats, setGuestChats] = useState<GuestChat[]>([])
   const [activeGuestChatId, setActiveGuestChatIdState] = useState<string | null>(null)
+  const [activeGuestServerToken, setActiveGuestServerToken] = useState<string | null>(null)
   const [guestDailyCount, setGuestDailyCount] = useState<number>(() => readGuestDailyTurnCount())
   const [pendingImportChats, setPendingImportChats] = useState<GuestChat[]>([])
   const [importingChats, setImportingChats] = useState(false)
@@ -222,6 +223,7 @@ function ChatWorkspace({
         const active = vault.chats.find((c) => c.id === vault.activeChatId)
         if (active && active.messages.length > 0) {
           setActiveGuestChatIdState(active.id)
+          setActiveGuestServerToken(active.serverToken ?? null)
           setMessages(active.messages)
           setInterviewCargo(cargos.find(({ slug }) => slug === active.cargo) ?? null)
         }
@@ -235,6 +237,7 @@ function ChatWorkspace({
   function selectGuestChat(chat: GuestChat) {
     if (busy || requestRef.current) return
     setActiveGuestChatIdState(chat.id)
+    setActiveGuestServerToken(chat.serverToken ?? null)
     setMessages(chat.messages)
     setInterviewCargo(cargos.find(({ slug }) => slug === chat.cargo) ?? null)
     setPickingOverride(false)
@@ -250,6 +253,7 @@ function ChatWorkspace({
     if (activeGuestChatId === chatId) {
       const fallback = nextVault.chats.find((c) => c.id === nextVault.activeChatId) ?? null
       setActiveGuestChatIdState(fallback?.id ?? null)
+      setActiveGuestServerToken(fallback?.serverToken ?? null)
       setMessages(fallback?.messages ?? [])
       setInterviewCargo(fallback ? (cargos.find(({ slug }) => slug === fallback.cargo) ?? null) : null)
       setError(null)
@@ -381,7 +385,7 @@ function ChatWorkspace({
       { id: crypto.randomUUID(), role: "user", content, shown: opts.display },
     ]
     const maxTurns = signedIn ? chatMaxTurns : GUEST_CHAT_TURNS_LIMIT
-    const context = history.slice(-maxTurns)
+    const context = history.slice(-(maxTurns * 2))
     if (context[0]?.role === "assistant") context.shift()
     if (messages.length === 0) track("chat_start")
     if (opts.interview) track("interview_sim_start", { cargo: opts.interview.slug })
@@ -431,6 +435,9 @@ function ChatWorkspace({
             skills: activeOfferSnapshot.skills.slice(0, 16),
           }
         : undefined
+      const conversationToken = !signedIn
+        ? (activeGuestServerToken ?? guestChats.find((c) => c.id === activeGuestChatId)?.serverToken ?? null)
+        : null
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(owner ? { "X-Miapoyo-Account": owner } : {}) },
@@ -441,6 +448,7 @@ function ChatWorkspace({
           cargo: cargo?.slug,
           reasoning,
           ...(turnstileToken ? { turnstileToken } : {}),
+          ...(conversationToken ? { conversationToken } : {}),
           ...(offerContext ? { offerContext } : {}),
         }),
       })
@@ -457,6 +465,7 @@ function ChatWorkspace({
         return
       }
 
+      let nextServerToken = response.headers.get("X-MiApoyo-Conversation-Token") || conversationToken
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
       let buffer = ""
@@ -467,13 +476,16 @@ function ChatWorkspace({
         const lines = buffer.split("\n")
         buffer = lines.pop() ?? ""
         for (const line of lines) {
-          let event: { t?: string; v?: string; message?: string } | null
+          let event: { t?: string; v?: string; message?: string; conversationToken?: string } | null
           try {
             event = JSON.parse(line)
           } catch {
             continue
           }
-          if (event?.t === "text" && event.v && !failed) {
+          if (event?.t === "meta" && typeof event.conversationToken === "string" && event.conversationToken) {
+            nextServerToken = event.conversationToken
+            setActiveGuestServerToken(event.conversationToken)
+          } else if (event?.t === "text" && event.v && !failed) {
             answer = (answer + event.v).slice(0, 12_000)
             const content = answer
             setMessages((current) => current.map((msg) =>
@@ -497,12 +509,14 @@ function ChatWorkspace({
           setGuestDailyCount(nextDaily)
           const guestChatId = activeGuestChatId ?? crypto.randomUUID()
           setActiveGuestChatIdState(guestChatId)
+          if (nextServerToken) setActiveGuestServerToken(nextServerToken)
           const vault = await saveGuestChat({
             id: guestChatId,
             title: deriveGuestChatTitle(finalThread),
             cargo: cargo?.slug ?? null,
             messages: finalThread,
             updatedAt: new Date().toISOString(),
+            ...(nextServerToken ? { serverToken: nextServerToken } : {}),
           })
           setGuestChats(vault.chats)
         }
@@ -529,6 +543,7 @@ function ChatWorkspace({
     followBottom.current = true
     setMessages([])
     setActiveGuestChatIdState(null)
+    setActiveGuestServerToken(null)
     if (!signedIn) void setActiveGuestChatId(null)
     setBudgetExhausted(false)
     setInput("")

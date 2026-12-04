@@ -1,6 +1,8 @@
 import { z } from "zod"
 
 export const modalities = ["presencial", "hibrido", "remoto"] as const
+export const catalogModalities = ["presencial", "hibrido", "remoto", "no_informada"] as const
+export type CatalogModality = (typeof catalogModalities)[number]
 export const schedules = ["completa", "parcial", "turnos", "4x3", "7x7", "practica"] as const
 export type CatalogSchedule = (typeof schedules)[number]
 export const catalogScheduleLabels: Record<CatalogSchedule, string> = {
@@ -73,7 +75,7 @@ export const offerSchema = z.object({
   regionSlug: z.string().regex(/^[a-z0-9-]+$/).optional(),
   comuna: optionalLabel,
   coverage: optionalLabel,
-  modality: z.enum(modalities).optional(),
+  modality: z.enum(catalogModalities).optional(),
   schedule: z.enum(schedules).optional(),
   contract: z.enum(contracts).optional(),
   salary: salarySchema.optional(),

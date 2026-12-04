@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import { FacetPageView, filterActiveChileOffers, fitFacetTitle } from "@/components/jobs/facet-page-view"
+import { PageHeader } from "@/components/site/page-header"
 import { LoadingRows } from "@/components/site/states"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
 import type { CatalogOffer } from "@/lib/jobs/catalog-model"
@@ -38,6 +39,9 @@ export async function generateMetadata() {
   })
 }
 
+const DESCRIPTION =
+  "Vacantes de teletrabajo vigentes para postular desde Chile, en fuentes autorizadas y publicaciones directas."
+
 async function RemotoContent() {
   const catalog = await getSearchCatalog()
   const matching = filterRemotoChile(catalog.offers)
@@ -45,12 +49,13 @@ async function RemotoContent() {
 
   return (
     <FacetPageView
+      omitPageHeader
       title={
         matching.length > 0
           ? `Empleos remotos en Chile (${matching.length} avisos)`
           : "Empleos remotos en Chile"
       }
-      description="Vacantes de teletrabajo vigentes para postular desde Chile, en fuentes autorizadas y publicaciones directas."
+      description={DESCRIPTION}
       intro="Aquí reunimos únicamente ofertas de teletrabajo vigentes con alcance en Chile, excluyendo avisos internacionales fuera del país. Puedes revisar qué empresas están contratando en remoto, qué porcentaje publica sueldo y su referencia oficial INE."
       path={PATH}
       crumbLabel="Remoto"
@@ -86,8 +91,24 @@ async function RemotoContent() {
 
 export default function RemotoPage() {
   return (
-    <Suspense fallback={<LoadingRows rows={6} label="Cargando empleos remotos en Chile" />}>
-      <RemotoContent />
-    </Suspense>
+    <>
+      <PageHeader
+        title="Empleos remotos en Chile"
+        description={DESCRIPTION}
+        crumbs={[
+          { href: "/", label: "Inicio" },
+          { href: "/empleos", label: "Empleos" },
+        ]}
+      />
+      <Suspense
+        fallback={
+          <div className="container-page min-h-[1400px] py-8">
+            <LoadingRows rows={6} label="Cargando empleos remotos en Chile" />
+          </div>
+        }
+      >
+        <RemotoContent />
+      </Suspense>
+    </>
   )
 }

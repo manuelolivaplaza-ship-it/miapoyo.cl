@@ -1,6 +1,8 @@
 # Conectores de ofertas
 
-Jobicy está habilitado para avisos remotos internacionales en inglés cuya cobertura declarada admite postulaciones desde Chile, Latinoamérica o todo el mundo. En `/empleos` aparece exclusivamente en la pestaña «Remoto internacional (inglés)» y no cuenta como empleos locales en Chile. Se usa su API pública, se atribuye cada aviso a Jobicy y «Postular» abre la publicación que devuelve el proveedor. BNE, Empleos Públicos y Get on Board siguen pendientes para este buscador hasta contar con permiso escrito. Las bolsas excluidas (Computrabajo, Laborum, Chiletrabajos, Trabajando.com, Indeed y LinkedIn) carecen de conectores. [Permiso de Jobicy](https://jobicy.com/jobs-rss-feed#fair-use)
+Jobicy está habilitado para avisos remotos internacionales en inglés cuya cobertura declarada admite postulaciones desde Chile, Latinoamérica o todo el mundo. En `/empleos` aparece exclusivamente en la pestaña «Remoto internacional (inglés)» y no cuenta como empleos locales en Chile. Se usa su API pública, se atribuye cada aviso a Jobicy y «Postular» abre la publicación que devuelve el proveedor. [Permiso de Jobicy](https://jobicy.com/jobs-rss-feed#fair-use)
+
+Get on Board está activo en nivel `publico` mediante su API pública sin clave bajo Términos v1.3 (§7.1): se atribuye la empresa real que contrata y la fuente «Get on Board» con enlace directo al `public_url` original, se actualiza al menos cada 24 horas y el bloque de cursos de ProgramBI permanece **apagado** (`MIAPOYO_PROGRAMBI_GETONBOARD_COURSES=off`) hasta resolver la consulta legal pendiente sobre el alcance de «cobrar» y la exhibición de cursos junto a sus avisos. BNE y Empleos Públicos siguen en estado `pendiente` hasta contar con permiso escrito de reutilización. Las bolsas privadas excluidas (Computrabajo, Laborum, Chiletrabajos, Trabajando.com, Indeed y LinkedIn) carecen de conectores.
 
 La fuente «Publicación directa de empleadores» (`publicacion-directa`) permite que empleadores con RUT chileno (módulo 11) o dominio corporativo publiquen avisos directamente en `/empleos/publicar`, sujetos a moderación (`availability = pending` hasta revisión) y filtro automático anti-estafa.
 
@@ -8,7 +10,7 @@ La fuente «Publicación directa de empleadores» (`publicacion-directa`) permit
 
 Habilita la ingestión cuando el responsable autorice expresamente su uso en el catálogo, el calce, los avisos y la adaptación de CV. Si la autorización también cubre publicar agregados, habilita ese alcance en el conector. Para un feed compatible, define un arreglo JSON en la variable de servidor `MIAPOYO_JOB_FEEDS`.
 
-Adaptadores soportados en el campo opcional `adapter`: `json` (por defecto), `greenhouse`, `lever`, `ashby`, `workable`, `smartrecruiters`, `teamtailor`, `bamboohr`, `buk` y `getonboard` (solo con permiso escrito).
+Adaptadores soportados en el campo opcional `adapter`: `json` (por defecto), `greenhouse`, `lever`, `ashby`, `workable`, `smartrecruiters`, `teamtailor`, `bamboohr`, `buk` y `getonboard` (API pública v1.3 en nivel `publico`, o `autorizado` si existe acuerdo escrito adicional).
 
     [
       {
@@ -35,33 +37,26 @@ Jobicy confirma la vigencia por lote. La consulta se guarda una hora por instanc
 
 El sitemap solo publica combinaciones de cargo y región con al menos diez avisos vigentes con permiso para agregarlos. La mediana de sueldo requiere al menos cinco avisos comparables en CLP mensuales.
 
-En la versión actual el perfil y las notificaciones se guardan en el navegador con la cuenta local de prueba. La bandeja se actualiza cuando se abre o mientras MiApoyo está abierto. Correo y push quedan pendientes.
-
-## Activar avisos del lado del servidor
-
-Requiere identidad verificada y una base persistente. El perfil se registra por el identificador de la sesión de servidor, con consentimiento para guardar la búsqueda y una preferencia de avisos por separado. La cuenta local de prueba solo identifica una sesión en el navegador. Las búsquedas de esa cuenta se pueden ofrecer para importar después de verificar la sesión y pedir consentimiento.
-
-El proceso programado deberá consultar el catálogo autorizado una vez por ejecución y aplicar las reglas de discoverJobs para cada perfil consentido. La inserción de avisos requiere una clave única por usuario y oferta para que un reintento sea seguro. La bandeja, el badge y el borrado deberán usar esa misma base. Pueden seguir usando el estado local mientras el almacenamiento de servidor esté desactivado.
-
-## Niveles de conectores (`publico` vs `autorizado`) e ingesta v5
-
-En la arquitectura v5 existen dos niveles de conectores además de la publicación directa (`directo`):
-
-1. **Nivel `publico` (endpoints públicos de ATS y API pública de Get on Board v1.3):**
-   - Consulta únicamente endpoints JSON o RSS que la propia empresa publica para sus vacantes (Greenhouse, Lever, Ashby, Teamtailor RSS, Workable) o APIs públicas licenciadas como Get on Board (Términos v1.3, §7.1).
-   - Almacena únicamente metadatos estructurados y un extracto limpio de hasta 280 caracteres (`excerpt`) con limpieza previa de datos personales (PII: correos, teléfonos, RUT y nombres de reclutadores).
-   - No reexpone la descripción completa (`full_description_allowed = false`), marca la vista de detalle en `noindex` sin `JobPosting` y enlaza siempre al sitio oficial de la empresa o `public_url` original para postular.
-   - En tarjetas provenientes de Get on Board no se muestran bloques comerciales ni cursos de ProgramBI.
-2. **Nivel `autorizado` (acuerdos escritos y feeds configurados por el empleador):**
-   - Requiere autorización expresa o conexión verificada en `/empresas/conectar` (incluye ATS privados o con `robots.txt` restrictivo como SmartRecruiters o Buk).
-   - Puede habilitar descripción completa (`fullDescriptionAllowed: true`) y `JobPosting` en Chile cuando el empleador lo autoriza.
+El perfil guardado, las postulaciones y las alertas por correo/push funcionan con cuenta verificada en Supabase Auth (`miapoyo_profiles`, `miapoyo_job_alerts`), mientras que la búsqueda, el calce y el asistente también operan en modo invitado sin cuenta.
 
 ### Worker de ingesta fuera de Vercel (`workers/ingesta`)
 
-La consulta a endpoints externos de ATS no se ejecuta dentro de `app/api/**` ni en funciones de Vercel. Toda la recolección se realiza fuera de Vercel mediante `workers/ingesta` (`npm run ingesta:run` y `npm run ingesta:dry-run`), configurado con `MIAPOYO_INGESTA`, `MIAPOYO_BOT_UA` (`MiApoyoBot/1.0 (+https://miapoyo.cl/bot)`), `INGESTA_MAX_HOSTS`, `INGESTA_MIN_DELAY_MS` y `REVALIDATE_SECRET`.
+La consulta a endpoints externos de ATS no se ejecuta dentro de `app/api/**` ni en funciones de Vercel. Toda la recolección se realiza fuera de Vercel mediante `workers/ingesta` (`npm run ingesta:run` y `npm run ingesta:dry-run`), configurado con `MIAPOYO_INGESTA`, `MIAPOYO_BOT_UA` (`MiApoyoBot/1.0 (+https://miapoyo.cl/bot)`), `INGESTA_MAX_HOSTS` (por defecto `4`, máximo `8`), `INGESTA_MIN_DELAY_MS` (por defecto `1000`) y `REVALIDATE_SECRET`.
 
-El worker verifica `robots.txt` y `Crawl-delay` antes de consultar un host, respeta los retiros inmediatos registrados en `/empresas/retirar` (`miapoyo_source_optouts`), deduplica por URL canónica y similitud de trigramas (`>= 0.8`) priorizando fuentes directas y autorizadas, y actualiza `miapoyo_jobs` en Supabase.
+El worker verifica `robots.txt` y `Crawl-delay` antes de consultar un host, respeta los retiros inmediatos registrados en `/empresas/retirar` (`miapoyo_source_optouts`), deduplica por URL canónica y similitud de trigramas (`>= 0.8`) priorizando fuentes directas y autorizadas, aplica vigencia máxima de 30 días, mide métricas de ubicación y actualiza `data/generated/jobs-snapshot.json` + `miapoyo_jobs` en Supabase.
+
+### Workflows de GitHub Actions
+
+1. **Ingesta automática (`.github/workflows/ingesta.yml`)**:
+   - **Frecuencia**: cada 6 horas (`0 */6 * * *` UTC) y manual (`workflow_dispatch`, con opción `dry_run: true|false`).
+   - **Qué hace**: ejecuta `npm run ingesta:run`, escribe `data/generated/jobs-snapshot.json` solo si cambiaron los avisos (sin marcas de tiempo volátiles), y hace commit/push a `master` sin `[skip ci]` (con tope de 4 deploys cada 24 h) para disparar el despliegue en Vercel.
+   - **Secretos y variables**: secretos `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `REVALIDATE_SECRET`; variables `MIAPOYO_INGESTA` (`off` para pausar), `MIAPOYO_BOT_UA`, `INGESTA_MAX_HOSTS` (`4`), `INGESTA_MIN_DELAY_MS` (`1000`), `NEXT_PUBLIC_SITE_URL`.
+   - **Cómo pausar o lanzar**: en GitHub -> Settings -> Variables -> Actions fija `MIAPOYO_INGESTA=off` para pausar; o usa Actions -> «Ingesta de empleos» -> «Run workflow» para lanzar a mano.
+2. **Parámetros laborales mensuales (`.github/workflows/parametros-mensuales.yml`)**:
+   - **Frecuencia**: día 2 de cada mes a las 09:00 UTC (`0 9 2 * *`) y manual (`workflow_dispatch`).
+   - **Qué hace**: ejecuta `npm run data:parametros` y `npm run data:validate`; si cambió `data/official/parametros-laborales.json`, abre un Pull Request (`chore/parametros-mensuales`) sin auto-merge para revisión humana.
+   - **Secretos opcionales**: `BCCH_API_USER`, `BCCH_API_PASS`, `CMF_API_KEY`.
 
 ### Descubrimiento de fuentes (`npm run fuentes:descubrir`)
 
-El comando `npm run fuentes:descubrir` (`workers/ingesta/discover.ts`) audita la lista semilla de empresas y tableros ATS en Chile (`data/config/fuentes-empresas.seed.json`), valida que el dominio no corresponda a bolsas excluidas, verifica `robots.txt`, mide cuántas vacantes corresponden a Chile o remoto con cobertura en Chile y clasifica cada fuente como `activa` o `bloqueada` (dejando constancia del motivo para invitarlas a `/empresas/conectar` si corresponde).
+El comando `npm run fuentes:descubrir` (`workers/ingesta/discover.ts`) audita la lista semilla de empresas y tableros ATS en Chile (`data/config/fuentes-empresas.seed.json`), valida que el dominio no corresponda a bolsas excluidas, verifica `robots.txt`, mide cuántas vacantes corresponden a Chile o remoto con cobertura en Chile y clasifica cada fuente como `activa`, `pendiente` o `bloqueada` (dejando constancia del motivo para invitarlas a `/empresas/conectar` si corresponde).

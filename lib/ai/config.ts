@@ -70,6 +70,27 @@ export const aiApiKey = () => getAiConfig().apiKey
 
 export const aiConfigured = () => getAiConfig().configured
 
+export function isProductionRuntime(): boolean {
+  return (
+    process.env.NODE_ENV === "production" ||
+    process.env.VERCEL_ENV === "production" ||
+    process.env.VERCEL_ENV === "preview"
+  )
+}
+
+export function hasValidAiPricing(cfg: AiRuntimeConfig = getAiConfig()): boolean {
+  return (
+    Number.isFinite(cfg.pricing.inputPerMtokUsd) &&
+    cfg.pricing.inputPerMtokUsd > 0 &&
+    Number.isFinite(cfg.pricing.outputPerMtokUsd) &&
+    cfg.pricing.outputPerMtokUsd > 0
+  )
+}
+
+export function estimateTokensFromChars(chars: number): number {
+  return Math.max(1, Math.ceil(Math.max(0, chars) / 3))
+}
+
 export const AI_UNAVAILABLE_MESSAGE = "El servicio de asistencia no está disponible en este momento"
 
 export const turnstileEnabled = () =>
@@ -108,6 +129,8 @@ export interface ComputeCostInput {
   promptTokens?: number
   completionTokens?: number
   reasoningTokens?: number
+  inputChars?: number
+  outputChars?: number
   allowanceUsd?: number | null
   now?: Date
 }
@@ -116,6 +139,8 @@ export function computeCostUsd({
   promptTokens = 0,
   completionTokens = 0,
   reasoningTokens = 0,
+  inputChars = 0,
+  outputChars = 0,
   allowanceUsd,
   now = new Date(),
 }: ComputeCostInput): { costUsd: number; source: "allowance" | "usage" | "estimate" } {
@@ -123,19 +148,26 @@ export function computeCostUsd({
     return { costUsd: Number(allowanceUsd.toFixed(6)), source: "allowance" }
   }
 
-  const { pricing } = getAiConfig()
+  const cfg = getAiConfig()
+  const { pricing } = cfg
   const safePrompt = Math.max(0, promptTokens)
   const safeCompletion = Math.max(0, completionTokens)
   const safeReasoning = Math.max(0, reasoningTokens)
-  const billableOutputTokens = safeCompletion > 0 ? safeCompletion : safeReasoning
+  const billableOutputTokens = safeCompletion + safeReasoning
+  const hasRealUsage = safePrompt > 0 || billableOutputTokens > 0
+
+  const effectivePromptTokens = hasRealUsage ? safePrompt : estimateTokensFromChars(inputChars)
+  const effectiveOutputTokens = hasRealUsage ? billableOutputTokens : estimateTokensFromChars(outputChars)
 
   const baseCost =
-    (safePrompt / 1_000_000) * pricing.inputPerMtokUsd +
-    (billableOutputTokens / 1_000_000) * pricing.outputPerMtokUsd
+    (effectivePromptTokens / 1_000_000) * pricing.inputPerMtokUsd +
+    (effectiveOutputTokens / 1_000_000) * pricing.outputPerMtokUsd
 
   const multiplier = isPeakWindowUtc(now, pricing.peakWindowsUtc) ? pricing.peakMultiplier : 1
-  const costUsd = Number((baseCost * multiplier).toFixed(6))
-  const source = pricing.inputPerMtokUsd > 0 || pricing.outputPerMtokUsd > 0 ? "usage" : "estimate"
+  const rawCost = Number((baseCost * multiplier).toFixed(6))
+  const hasPricing = pricing.inputPerMtokUsd > 0 || pricing.outputPerMtokUsd > 0
+  const costUsd = hasPricing && rawCost <= 0 ? 0.000001 : rawCost
+  const source = hasRealUsage && hasPricing ? "usage" : "estimate"
   return { costUsd, source }
 }
 

@@ -208,7 +208,8 @@ export function getBuiltInPublicApiSources(offerSourcesRaw: unknown = fuentesOfe
       nombre: getonboard.name?.trim() || "Get on Board",
       tipo: "api-publica",
       ats: "getonboard",
-      endpoint: "https://www.getonbrd.com/api/v0/search/jobs?country_code=CL&per_page=100",
+      endpoint:
+        "https://www.getonbrd.com/api/v0/search/jobs?country_code=CL&per_page=100&expand=%5B%22company%22%2C%22modality%22%2C%22seniority%22%2C%22location_cities%22%2C%22location_regions%22%5D",
       dominioEmpresa: "getonbrd.com",
       consultora: false,
       estado,

@@ -27,6 +27,8 @@ import { getSearchCatalog } from "@/lib/jobs/catalog"
 import { contracts, modalities, schedules } from "@/lib/jobs/catalog-model"
 import { programbiUrl } from "@/lib/programbi"
 import { buildMetadata } from "@/lib/seo"
+import { empleosFacetas } from "@/lib/sitemaps/segments/empleos-facetas"
+import { empresasFromOffers } from "@/lib/sitemaps/segments/empresas"
 import { cn } from "@/lib/utils"
 
 const base = {
@@ -41,7 +43,7 @@ const base = {
 // la cabecera X-Robots-Tag «noindex, follow» desde proxy.ts y su canonical apunta al hub.
 export const metadata: Metadata = {
   ...buildMetadata(base),
-  title: { absolute: "Ofertas de empleo en Chile con sueldos reales | MiApoyo.cl" },
+  title: { absolute: "Ofertas de empleo en Chile con sueldos reales · MiApoyo" },
 }
 
 function first(value: string | string[] | undefined) {
@@ -473,28 +475,85 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
     synonyms: c.synonyms,
   }))
 
+  const chileOnlyOffers = catalog.offers.filter(
+    (o) => o.availability !== "closed" && !o.isInternationalRemote && o.source.id !== "jobicy",
+  )
+  const indexableFacets = empleosFacetas(chileOnlyOffers)
+  const indexableEmpresas = await empresasFromOffers(chileOnlyOffers)
+
   return (
-    <EmpleosHubStudio
-      key={`${tab}|${q}|${region}|${comuna}|${modalidad}|${jornada}|${contrato}|${horas}|${inclusion}|${sinExperiencia}|${primerEmpleo}`}
-      initialTab={tab}
-      initialQuery={q}
-      initialRegion={region}
-      initialComuna={comuna}
-      initialModality={modalidad}
-      initialSchedule={jornada}
-      initialContract={contrato}
-      initialWeeklyHours={horas}
-      initialInclusion={inclusion}
-      initialNoExperience={sinExperiencia}
-      initialFirstJob={primerEmpleo}
-      regions={regions}
-      offers={serializableOffers}
-      salaryMap={salaryMap}
-      cargosIndex={cargosIndex}
-      aggregation={aggregation}
-      sources={catalog.sources}
-      hasSourceError={hasSourceError}
-      onlyRemote={onlyRemote}
-    />
+    <>
+      <EmpleosHubStudio
+        key={`${tab}|${q}|${region}|${comuna}|${modalidad}|${jornada}|${contrato}|${horas}|${inclusion}|${sinExperiencia}|${primerEmpleo}`}
+        initialTab={tab}
+        initialQuery={q}
+        initialRegion={region}
+        initialComuna={comuna}
+        initialModality={modalidad}
+        initialSchedule={jornada}
+        initialContract={contrato}
+        initialWeeklyHours={horas}
+        initialInclusion={inclusion}
+        initialNoExperience={sinExperiencia}
+        initialFirstJob={primerEmpleo}
+        regions={regions}
+        offers={serializableOffers}
+        salaryMap={salaryMap}
+        cargosIndex={cargosIndex}
+        aggregation={aggregation}
+        sources={catalog.sources}
+        hasSourceError={hasSourceError}
+        onlyRemote={onlyRemote}
+      />
+
+      {(indexableFacets.length > 0 || indexableEmpresas.length > 0) && (
+        <nav
+          aria-label="Explorar empleos por faceta y empresa"
+          className="mt-8 rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-4 sm:p-5"
+        >
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            Directorios activos en Chile
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {aggregation.map((agg) => (
+              <Link
+                key={`${agg.cargoSlug}/${agg.regionSlug}`}
+                href={`/empleos/${agg.cargoSlug}/${agg.regionSlug}`}
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground"
+              >
+                {agg.cargoSlug} · {agg.regionSlug}
+              </Link>
+            ))}
+            {Array.from(new Set(aggregation.map((agg) => agg.cargoSlug))).map((cSlug) => (
+              <Link
+                key={cSlug}
+                href={`/empleos/${cSlug}`}
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground"
+              >
+                {cSlug}
+              </Link>
+            ))}
+            {indexableFacets.map((f) => (
+              <Link
+                key={f.path}
+                href={f.path}
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground"
+              >
+                {f.path.replace(/^\/empleos\//, "").replace(/\//g, " · ")}
+              </Link>
+            ))}
+            {indexableEmpresas.map((e) => (
+              <Link
+                key={e.path}
+                href={e.path}
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground"
+              >
+                {e.path.replace(/^\/empresas\//, "")}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
+    </>
   )
 }

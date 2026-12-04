@@ -1,5 +1,5 @@
 import { sitemapIndexXml, xmlResponse } from "@/lib/sitemaps"
 
-export function GET() {
-  return xmlResponse(sitemapIndexXml())
+export async function GET() {
+  return xmlResponse(await sitemapIndexXml())
 }

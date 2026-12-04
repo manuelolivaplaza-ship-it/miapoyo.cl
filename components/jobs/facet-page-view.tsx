@@ -30,6 +30,7 @@ interface FacetPageViewProps {
   childFacets: FacetChildLink[]
   faqs: FaqItem[]
   defaultGroupCode?: string
+  omitPageHeader?: boolean
 }
 
 export function filterActiveChileOffers(offers: CatalogOffer[]): CatalogOffer[] {
@@ -71,6 +72,7 @@ export function FacetPageView({
   childFacets,
   faqs,
   defaultGroupCode = "2",
+  omitPageHeader = false,
 }: FacetPageViewProps) {
   const totalCount = offers.length
   const listed = offers.slice(0, 20)
@@ -179,14 +181,16 @@ export function FacetPageView({
         ]}
       />
 
-      <PageHeader
-        title={title}
-        description={description}
-        crumbs={[
-          { href: "/", label: "Inicio" },
-          { href: "/empleos", label: "Empleos" },
-        ]}
-      />
+      {!omitPageHeader && (
+        <PageHeader
+          title={title}
+          description={description}
+          crumbs={[
+            { href: "/", label: "Inicio" },
+            { href: "/empleos", label: "Empleos" },
+          ]}
+        />
+      )}
 
       <div className="container-page space-y-10 py-8">
         <section className="max-w-3xl space-y-3">
@@ -333,10 +337,14 @@ export function FacetPageView({
                         {offer.title}
                       </Link>
                       <p className="text-sm text-muted-foreground">
-                        {offer.company || "Empresa publicada en el aviso"}
-                        {offer.comuna ? ` · ${offer.comuna}` : regionText ? ` · ${regionText}` : ""}
-                        {offer.modality ? ` · ${modalityLabels[offer.modality]}` : ""}
-                        {salaryText ? ` · ${salaryText}` : ""}
+                        {[
+                          offer.company?.trim() || `Fuente: ${offer.source.name}`,
+                          offer.comuna || regionText,
+                          offer.modality ? modalityLabels[offer.modality] : undefined,
+                          salaryText,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </p>
                     </div>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">

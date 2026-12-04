@@ -194,16 +194,16 @@ function fromConnector(connector: CatalogConnector) {
   return request
 }
 
-export async function getSearchCatalog(): Promise<SearchCatalog> {
+export async function getSearchCatalog(options?: { includeInternational?: boolean }): Promise<SearchCatalog> {
   await connection()
   const now = new Date()
   const today = publishDay(now.toISOString()) ?? now.toISOString().slice(0, 10)
+  const thirtyDaysAgoDate = new Date(now.getTime() - 30 * 86_400_000)
+  const thirtyDaysAgo = publishDay(thirtyDaysAgoDate.toISOString()) ?? thirtyDaysAgoDate.toISOString().slice(0, 10)
   const sixtyDaysAgoDate = new Date(now.getTime() - 60 * 86_400_000)
   const sixtyDaysAgo = publishDay(sixtyDaysAgoDate.toISOString()) ?? sixtyDaysAgoDate.toISOString().slice(0, 10)
-  const ninetyDaysAgoDate = new Date(now.getTime() - 90 * 86_400_000)
-  const ninetyDaysAgo = publishDay(ninetyDaysAgoDate.toISOString()) ?? ninetyDaysAgoDate.toISOString().slice(0, 10)
 
-  const connectors = catalogConnectors()
+  const connectors = catalogConnectors(options)
   const [results, rules] = await Promise.all([
     Promise.all(connectors.map(fromConnector)),
     loadExclusionRules(),
@@ -213,7 +213,7 @@ export async function getSearchCatalog(): Promise<SearchCatalog> {
   for (const { offers } of results) {
     for (const offer of offers) {
       if (offer.availability === "closed") continue
-      if (offer.datePosted > today || offer.datePosted < ninetyDaysAgo) continue
+      if (offer.datePosted > today || offer.datePosted < thirtyDaysAgo) continue
       if (offer.validThrough && offer.validThrough < today) continue
       if (isExcludedOffer(offer.url, rules)) continue
 

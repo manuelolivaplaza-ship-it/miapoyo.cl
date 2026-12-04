@@ -2,7 +2,6 @@
 
 import {
   ArrowRightIcon,
-  ArrowUpRightIcon,
   BellPlusIcon,
   ChevronDownIcon,
   ExternalLinkIcon,
@@ -17,19 +16,25 @@ import {
 } from "lucide-react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { JobCardV5, formatRelativeTimeEs } from "@/components/jobs/job-card-v5"
-import { JobDetailSheet } from "@/components/jobs/job-detail-sheet"
 import { JobFilters, type FilterCounts, type JobFilterState } from "@/components/jobs/job-filters"
 import { JobSearchBar } from "@/components/jobs/job-search-bar"
 import comunasJson from "@/data/official/comunas.json"
 import { track } from "@/lib/analytics"
-import type { CatalogContract, CatalogOffer, CatalogSchedule, JobStatus, ScamFlag, SearchProfile } from "@/lib/jobs/catalog-model"
+import type {
+  CatalogContract,
+  CatalogModality,
+  CatalogOffer,
+  CatalogSchedule,
+  JobStatus,
+  ScamFlag,
+  SearchProfile,
+} from "@/lib/jobs/catalog-model"
 import { emptySearchProfile } from "@/lib/jobs/catalog-model"
 import { upsertLocalKanbanItem } from "@/lib/jobs/personal-store"
 import {
   analyzeSearchQuery,
-  classifyOfferSource,
   createJobSearchIndex,
   getAutocompleteSuggestions,
   isConsultoraOffer,
@@ -41,6 +46,10 @@ import { scoreJob } from "@/lib/jobs/search-ranking"
 import type { Modality } from "@/lib/jobs/types"
 import { usePlatformStore } from "@/lib/platform/client-store"
 import { cn } from "@/lib/utils"
+
+const JobDetailSheet = dynamic(() => import("@/components/jobs/job-detail-sheet").then((m) => m.JobDetailSheet), {
+  ssr: false,
+})
 
 const JobMap = dynamic(() => import("@/components/jobs/job-map").then((m) => m.JobMap), {
   ssr: false,
@@ -64,7 +73,7 @@ export interface JobCardOffer {
   regionSlug?: string
   comuna?: string
   coverage?: string
-  modality?: Modality
+  modality?: CatalogModality
   schedule?: CatalogSchedule
   contract?: CatalogContract
   salary?: CatalogOffer["salary"]
@@ -315,19 +324,27 @@ export function EmpleosHubStudio({
       } catch {}
     })
 
-    fetch("/api/empleos/catalogo")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { offers?: JobCardOffer[] } | null) => {
-        if (!active || !data?.offers?.length) return
-        setAllOffers(data.offers)
-      })
-      .catch(() => undefined)
+    const fetchTimer = window.setTimeout(
+      () => {
+        fetch("/api/empleos/catalogo")
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data: { offers?: JobCardOffer[] } | null) => {
+            if (!active || !data?.offers?.length) return
+            startTransition(() => {
+              setAllOffers(data.offers!)
+            })
+          })
+          .catch(() => undefined)
+      },
+      offers.length > 0 ? 1200 : 0,
+    )
 
     return () => {
       active = false
+      window.clearTimeout(fetchTimer)
       cancelAnimationFrame(frame)
     }
-  }, [])
+  }, [offers.length])
 
   const regionNames = useMemo(() => new Map(regions.map((r) => [r.slug, r.name])), [regions])
   const dismissedSet = useMemo(() => new Set(dismissedIds), [dismissedIds])
@@ -526,7 +543,9 @@ export function EmpleosHubStudio({
 
     for (const o of activePool) {
       const meta = searchIndex.offersById.get(o.id)
-      if (matchesOfferWithFilters(o, "modalidad") && o.modality) counts.modality[o.modality] += 1
+      if (matchesOfferWithFilters(o, "modalidad") && o.modality && o.modality !== "no_informada") {
+        counts.modality[o.modality] += 1
+      }
       if (matchesOfferWithFilters(o, "jornada") && o.schedule) counts.schedule[o.schedule] += 1
       if (matchesOfferWithFilters(o, "contrato") && o.contract) {
         counts.contract[o.contract] = (counts.contract[o.contract] ?? 0) + 1
@@ -668,7 +687,7 @@ export function EmpleosHubStudio({
         company: offer.company,
         cargoSlug: offer.cargoSlug,
         regionSlug: offer.regionSlug,
-        modality: offer.modality,
+        modality: offer.modality === "no_informada" ? undefined : offer.modality,
         schedule: offer.schedule,
         seniority: offer.seniority,
         salary: offer.salary,
@@ -717,7 +736,7 @@ export function EmpleosHubStudio({
         company: offer.company,
         cargoSlug: offer.cargoSlug,
         regionSlug: offer.regionSlug,
-        modality: offer.modality,
+        modality: offer.modality === "no_informada" ? undefined : offer.modality,
         schedule: offer.schedule,
         seniority: offer.seniority,
         salary: offer.salary,
@@ -986,21 +1005,25 @@ export function EmpleosHubStudio({
       {/* Barra secundaria: orden, guardar búsqueda y Empleos Públicos */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <JobFilters
-            tab={tab}
-            state={filters}
-            counts={filterCounts}
-            activeFilterCount={activeFilterCount}
-            resultCount={results.length}
-            mobileOpen={mobileFiltersOpen}
-            onMobileOpenChange={setMobileFiltersOpen}
-            onChange={handleFilterChange}
-            onResetAll={resetAllFilters}
-          />
+          <div className="lg:hidden">
+            <JobFilters
+              tab={tab}
+              state={filters}
+              counts={filterCounts}
+              activeFilterCount={activeFilterCount}
+              resultCount={results.length}
+              mobileOpen={mobileFiltersOpen}
+              onMobileOpenChange={setMobileFiltersOpen}
+              onChange={handleFilterChange}
+              onResetAll={resetAllFilters}
+            />
+          </div>
 
-          <label className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-3 text-xs">
+          <label htmlFor="empleos-orden" className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-3 text-xs">
             <span className="text-muted-foreground">Orden:</span>
             <select
+              id="empleos-orden"
+              name="orden"
               value={orden}
               onChange={(e) => setOrden(e.target.value as SortOrder)}
               aria-label="Ordenar avisos"
@@ -1418,9 +1441,11 @@ export function EmpleosHubStudio({
               </button>
             </div>
             <div className="mt-4 grid gap-3">
-              <label className="grid gap-1 text-xs">
+              <label htmlFor="report-reason" className="grid gap-1 text-xs">
                 <span className="font-medium text-foreground">Motivo</span>
                 <select
+                  id="report-reason"
+                  name="reportReason"
                   value={reportReason}
                   onChange={(e) => setReportReason(e.target.value as typeof reportReason)}
                   className="h-10 rounded-lg border border-black/[0.14] bg-background px-2.5 text-sm"
@@ -1432,9 +1457,11 @@ export function EmpleosHubStudio({
                   <option value="otro">Otro motivo</option>
                 </select>
               </label>
-              <label className="grid gap-1 text-xs">
+              <label htmlFor="report-details" className="grid gap-1 text-xs">
                 <span className="font-medium text-foreground">Detalle opcional</span>
                 <textarea
+                  id="report-details"
+                  name="reportDetails"
                   rows={3}
                   value={reportDetails}
                   onChange={(e) => setReportDetails(e.target.value)}
@@ -1493,9 +1520,11 @@ export function EmpleosHubStudio({
                 </li>
               ))}
             </ul>
-            <label className="mt-4 flex cursor-pointer items-center justify-between border-t border-black/[0.08] pt-3 text-xs">
+            <label htmlFor="shortcuts-enabled-checkbox" className="mt-4 flex cursor-pointer items-center justify-between border-t border-black/[0.08] pt-3 text-xs">
               <span className="font-medium text-foreground">Activar atajos de teclado</span>
               <input
+                id="shortcuts-enabled-checkbox"
+                name="shortcutsEnabled"
                 type="checkbox"
                 checked={shortcutsEnabled}
                 onChange={(e) => {

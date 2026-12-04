@@ -1,4 +1,4 @@
-import type { CatalogContract, CatalogOffer, CatalogSchedule, OfferSalary, ScamFlag } from "../../lib/jobs/catalog-model"
+import type { CatalogContract, CatalogModality, CatalogOffer, CatalogSchedule, OfferSalary, ScamFlag } from "../../lib/jobs/catalog-model"
 
 export type SourceTipo =
   | "ats-publico"
@@ -88,7 +88,7 @@ export interface IngestedJob {
   comuna?: string
   comunaSlug?: string
   coverage?: string
-  modality: "presencial" | "hibrido" | "remoto"
+  modality: CatalogModality
   schedule: CatalogSchedule
   contract?: CatalogContract
   weeklyHours?: number
@@ -125,7 +125,7 @@ export interface RawAdapterJob {
   locationText?: string
   countryCode?: string
   isRemote?: boolean
-  modalityHint?: "presencial" | "hibrido" | "remoto"
+  modalityHint?: CatalogModality
   scheduleHint?: CatalogSchedule
   contractHint?: CatalogContract
   weeklyHours?: number
@@ -165,6 +165,16 @@ export interface SourceRunSummary {
   errorMessage?: string
 }
 
+export interface LocationQualityMetrics {
+  nonRemoteTotal: number
+  nonRemoteWithRegion: number
+  pctNonRemoteWithRegion: number
+  nonRemoteWithRecognizableCity: number
+  nonRemoteWithComuna: number
+  pctNonRemoteWithComuna: number
+  unresolvedTop20: Array<{ locationText: string; count: number }>
+}
+
 export interface IngestionRunResult {
   runAt: string
   dryRun: boolean
@@ -179,6 +189,8 @@ export interface IngestionRunResult {
   totalAfterDedup: number
   snapshotSizeBytes?: number
   snapshotGzipBytes?: number
+  snapshotWritten?: boolean
+  locationMetrics?: LocationQualityMetrics
   revalidated: boolean
   sourceResults: SourceRunSummary[]
 }
@@ -195,7 +207,7 @@ export interface SnapshotOfferCard {
   comuna?: string
   comunaSlug?: string
   coverage?: string
-  modality: "presencial" | "hibrido" | "remoto"
+  modality: CatalogModality
   schedule: CatalogSchedule
   contract?: CatalogContract
   salary?: OfferSalary
@@ -230,6 +242,7 @@ export interface SnapshotPayload {
     chileActiveCount: number
     lastRunAt: string
   }[]
+  locationMetrics?: LocationQualityMetrics
 }
 
 export type CatalogOfferAdapter = CatalogOffer

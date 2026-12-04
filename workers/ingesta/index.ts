@@ -9,11 +9,12 @@ import { applyScamFilterToOffer } from "../../lib/jobs/scam-filter"
 import { BLOCKED_ATS, getBuiltInPublicApiSources, normalizeSeedCatalog } from "../../lib/jobs/seed-sources"
 import { fetchFromSourceAdapter } from "./adapters"
 import { deduplicateJobs } from "./dedup"
-import { isProhibitedAggregator, normalizeChileLocation } from "./location"
+import { detectSecondaryChileGeo, isProhibitedAggregator, normalizeChileLocation } from "./location"
 import { buildExcerpt, computeContentHash, scrubPii, stripHtml } from "./pii"
 import type {
   IngestedJob,
   IngestionRunResult,
+  LocationQualityMetrics,
   RawAdapterJob,
   SeedSource,
   SnapshotOfferCard,
@@ -131,6 +132,17 @@ async function mergeDbSources(seedSources: SeedSource[], supabase: SupabaseClien
   return [...byId.values()]
 }
 
+const MAX_AGE_DAYS = 30
+
+function santiagoDateIso(now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Santiago",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now)
+}
+
 function normalizeAndFilterJob(
   raw: RawAdapterJob,
   source: SeedSource,
@@ -140,8 +152,10 @@ function normalizeAndFilterJob(
     return { reason: "invalid_url" }
   }
 
-  const company = (raw.company || source.nombre).trim().slice(0, 160)
-  if (!company) return { reason: "missing_company" }
+  const isGetOnBoard = source.id === "getonboard"
+  const rawCompany = raw.company !== undefined ? raw.company.trim() : source.nombre.trim()
+  const company = (isGetOnBoard && /^get on board$/i.test(rawCompany) ? "" : rawCompany).slice(0, 160)
+  if (!company && !isGetOnBoard) return { reason: "missing_company" }
 
   if (
     isProhibitedAggregator({
@@ -165,18 +179,34 @@ function normalizeAndFilterJob(
     return { reason: loc.rejectedReason ?? "not_chile" }
   }
 
-  const todayIso = now.toISOString().slice(0, 10)
-  const datePosted = raw.datePosted && /^\d{4}-\d{2}-\d{2}$/.test(raw.datePosted) ? raw.datePosted : todayIso
+  if (!loc.isInternationalRemote && (!loc.regionSlug || !loc.comuna)) {
+    const secondaryText = `${raw.title} ${(raw.rawDescription ?? "").replace(/<[^>]+>/g, " ").slice(0, 700)}`
+    const secondaryGeo = detectSecondaryChileGeo(secondaryText)
+    if (!loc.comuna && secondaryGeo.comuna) {
+      loc.comuna = secondaryGeo.comuna
+      loc.comunaSlug = secondaryGeo.comunaSlug
+      loc.regionSlug = loc.regionSlug ?? secondaryGeo.regionSlug
+    } else if (!loc.regionSlug && secondaryGeo.regionSlug) {
+      loc.regionSlug = secondaryGeo.regionSlug
+    }
+  }
+
+  const todayIso = santiagoDateIso(now)
+  const rawDatePosted = raw.datePosted && /^\d{4}-\d{2}-\d{2}$/.test(raw.datePosted) ? raw.datePosted : todayIso
+  const datePosted = rawDatePosted > todayIso ? todayIso : rawDatePosted
 
   const postedMs = Date.parse(`${datePosted}T12:00:00Z`)
-  if (Number.isFinite(postedMs) && now.getTime() - postedMs > 90 * 86_400_000) {
-    return { reason: "older_than_90_days" }
+  if (Number.isFinite(postedMs) && now.getTime() - postedMs > MAX_AGE_DAYS * 86_400_000) {
+    return { reason: "older_than_30_days" }
   }
 
   const validThrough =
     raw.validThrough && /^\d{4}-\d{2}-\d{2}$/.test(raw.validThrough)
       ? raw.validThrough
-      : addDaysIso(datePosted, 45)
+      : addDaysIso(datePosted, MAX_AGE_DAYS)
+  if (validThrough < todayIso) {
+    return { reason: "expired_valid_through" }
+  }
 
   const fullDescriptionAllowed = Boolean(source.fullDescriptionAllowed)
   const plainForMemory = scrubPii(stripHtml(raw.rawDescription ?? ""))
@@ -188,15 +218,15 @@ function normalizeAndFilterJob(
 
   const cargo = cargoForTitle(title, cargoTax)
   const ciuoCode = cargo?.ciuoCode ?? codeForTitle(title)
-  const modality = raw.modalityHint ?? (loc.isInternationalRemote || raw.isRemote ? "remoto" : "presencial")
+  const modality = raw.modalityHint ?? (loc.isInternationalRemote || raw.isRemote ? "remoto" : "no_informada")
   const schedule = raw.scheduleHint ?? "completa"
   const sourceTipo = inferSourceTipo(source)
   const nivel: IngestedJob["nivel"] =
     sourceTipo === "directa" ? "directo" : sourceTipo === "autorizada" ? "autorizado" : "publico"
 
   const id = makeJobId(source.id, raw.externalId)
-  const companySlug = slugifyCompany(company) || slugifyCompany(source.nombre) || "empresa"
-  const clientCompanyDeclared = source.consultora ? Boolean(raw.clientCompanyDeclared) : true
+  const companySlug = company ? slugifyCompany(company) || "empresa" : ""
+  const clientCompanyDeclared = source.consultora ? Boolean(raw.clientCompanyDeclared) : Boolean(company)
 
   const catalogOfferForScam: CatalogOffer = {
     id,
@@ -319,11 +349,89 @@ function toSnapshotCard(job: IngestedJob): SnapshotOfferCard {
   }
 }
 
+export function computeLocationQualityMetrics(
+  jobs: IngestedJob[],
+  rawLocationById: Map<string, string>,
+): LocationQualityMetrics {
+  const nonRemote = jobs.filter((j) => !j.isInternationalRemote && j.modality !== "remoto")
+  const nonRemoteTotal = nonRemote.length
+  const nonRemoteWithRegion = nonRemote.filter((j) => Boolean(j.regionSlug)).length
+
+  let nonRemoteWithRecognizableCity = 0
+  let nonRemoteWithComuna = 0
+  const unresolvedCounts = new Map<string, number>()
+
+  for (const job of nonRemote) {
+    const rawLoc = (rawLocationById.get(job.id) ?? "").trim()
+    const geoFromRaw = rawLoc ? detectSecondaryChileGeo(rawLoc) : {}
+    const hasRecognizableCity = Boolean(job.comuna || geoFromRaw.comuna)
+    if (hasRecognizableCity) {
+      nonRemoteWithRecognizableCity++
+      if (job.comuna) nonRemoteWithComuna++
+    }
+    if (!job.regionSlug || !job.comuna) {
+      const label = rawLoc || "(sin ubicacion)"
+      unresolvedCounts.set(label, (unresolvedCounts.get(label) ?? 0) + 1)
+    }
+  }
+
+  const pct = (num: number, den: number) => (den > 0 ? Math.round((num / den) * 1000) / 10 : 100)
+  const unresolvedTop20 = [...unresolvedCounts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 20)
+    .map(([locationText, count]) => ({ locationText, count }))
+
+  return {
+    nonRemoteTotal,
+    nonRemoteWithRegion,
+    pctNonRemoteWithRegion: pct(nonRemoteWithRegion, nonRemoteTotal),
+    nonRemoteWithRecognizableCity,
+    nonRemoteWithComuna,
+    pctNonRemoteWithComuna: pct(nonRemoteWithComuna, nonRemoteWithRecognizableCity),
+    unresolvedTop20,
+  }
+}
+
+function normalizeSnapshotForSemanticCompare(payload: SnapshotPayload): unknown {
+  return {
+    version: payload.version,
+    totalOffers: payload.totalOffers,
+    offers: [...payload.offers]
+      .map((o) => ({
+        ...o,
+        lastVerifiedAt: undefined,
+      }))
+      .sort((a, b) => b.datePosted.localeCompare(a.datePosted) || a.id.localeCompare(b.id)),
+    sources: [...payload.sources]
+      .map((s) => ({
+        id: s.id,
+        name: s.name,
+        tipo: s.tipo,
+        chileActiveCount: s.chileActiveCount,
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id)),
+  }
+}
+
+export function hasSnapshotSemanticChanges(prevRaw: string | null, nextPayload: SnapshotPayload): boolean {
+  if (!prevRaw || !prevRaw.trim()) return true
+  try {
+    const prevParsed = JSON.parse(prevRaw) as SnapshotPayload
+    return (
+      JSON.stringify(normalizeSnapshotForSemanticCompare(prevParsed)) !==
+      JSON.stringify(normalizeSnapshotForSemanticCompare(nextPayload))
+    )
+  } catch {
+    return true
+  }
+}
+
 function buildCompactSnapshot(
   jobs: IngestedJob[],
   summaries: SourceRunSummary[],
   sources: SeedSource[],
   nowIso: string,
+  locationMetrics?: LocationQualityMetrics,
 ): { payload: SnapshotPayload; json: string; gzipBytes: number } {
   const sourceById = new Map(sources.map((s) => [s.id, s]))
   const activeCountBySource = new Map<string, number>()
@@ -343,17 +451,19 @@ function buildCompactSnapshot(
         lastRunAt: nowIso,
       }
     })
+    .sort((a, b) => a.id.localeCompare(b.id))
 
-  let cards = jobs
-    .sort((a, b) => b.datePosted.localeCompare(a.datePosted))
+  let cards = [...jobs]
+    .sort((a, b) => b.datePosted.localeCompare(a.datePosted) || a.id.localeCompare(b.id))
     .map(toSnapshotCard)
 
-  let payload: SnapshotPayload = {
+  let payload: SnapshotPayload & { locationMetrics?: LocationQualityMetrics } = {
     version: 1,
     generatedAt: nowIso,
     totalOffers: cards.length,
     offers: cards,
     sources: sourceList,
+    ...(locationMetrics ? { locationMetrics } : {}),
   }
   let json = JSON.stringify(payload)
   let gzipBytes = gzipSync(Buffer.from(json, "utf8")).length
@@ -611,6 +721,7 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
 
   const maxConcurrency = Math.max(1, Math.min(8, Number(process.env.INGESTA_MAX_HOSTS ?? 4)))
   const collectedJobs: IngestedJob[] = []
+  const rawLocationById = new Map<string, string>()
   let cursor = 0
 
   async function workerLoop(): Promise<void> {
@@ -648,6 +759,7 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
         if (result.job) {
           chileValidCount++
           afterScamFilterCount++
+          rawLocationById.set(result.job.id, rawJob.locationText ?? "")
           collectedJobs.push(result.job)
         } else if (result.reason === "scam_filter_high_risk") {
           chileValidCount++
@@ -671,17 +783,23 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
   await Promise.all(Array.from({ length: Math.min(maxConcurrency, Math.max(1, activeQueue.length)) }, () => workerLoop()))
 
   const deduped = deduplicateJobs(collectedJobs)
+  const locationMetrics = computeLocationQualityMetrics(deduped, rawLocationById)
 
   let snapshotSizeBytes: number | undefined
   let snapshotGzipBytes: number | undefined
+  let snapshotChanged = false
   let revalidated = false
 
   if (!dryRun) {
-    const { json, gzipBytes } = buildCompactSnapshot(deduped, summaries, allSources, nowIso)
+    const { payload, json, gzipBytes } = buildCompactSnapshot(deduped, summaries, allSources, nowIso, locationMetrics)
     const snapshotPath = resolve(process.cwd(), "data/generated/jobs-snapshot.json")
-    const dir = dirname(snapshotPath)
-    if (!existsSync(dir)) mkdirSync(dir, { recursive: true })
-    writeFileSync(snapshotPath, json, "utf8")
+    const prevRaw = existsSync(snapshotPath) ? readFileSync(snapshotPath, "utf8") : null
+    snapshotChanged = hasSnapshotSemanticChanges(prevRaw, payload)
+    if (snapshotChanged) {
+      const dir = dirname(snapshotPath)
+      if (!existsSync(dir)) mkdirSync(dir, { recursive: true })
+      writeFileSync(snapshotPath, json, "utf8")
+    }
     snapshotSizeBytes = Buffer.byteLength(json, "utf8")
     snapshotGzipBytes = gzipBytes
 
@@ -689,7 +807,7 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
       await persistToSupabase(supabase, allSources, summaries, deduped, now)
     }
 
-    revalidated = await triggerRevalidation()
+    revalidated = snapshotChanged ? await triggerRevalidation() : false
   }
 
   const result: IngestionRunResult = {
@@ -724,8 +842,10 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
         totalChileValid: result.totalChileValid,
         totalAfterScamFilter: result.totalAfterScamFilter,
         totalAfterDedup: result.totalAfterDedup,
+        snapshotChanged,
         snapshotGzipBytes: result.snapshotGzipBytes,
         revalidated: result.revalidated,
+        locationMetrics,
       },
       null,
       2,

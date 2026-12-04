@@ -21,7 +21,12 @@ import { track } from "@/lib/analytics"
 import { formatCLP } from "@/lib/format"
 import { catalogScheduleLabels, contractLabels, type JobStatus } from "@/lib/jobs/catalog-model"
 import { salaryLabel } from "@/lib/jobs/catalog-normalize"
-import { classifyOfferSource, formatSourceChipLabel, isConsultoraOffer } from "@/lib/jobs/search-engine"
+import {
+  classifyOfferSource,
+  formatSourceChipLabel,
+  isConsultoraOffer,
+  isProgramBiGetOnBoardCoursesEnabled,
+} from "@/lib/jobs/search-engine"
 import { courseRecommendationsForMissing, type RankedJob } from "@/lib/jobs/search-ranking"
 import { modalityLabels } from "@/lib/jobs/types"
 import { programbiUrl } from "@/lib/programbi"
@@ -66,11 +71,12 @@ function DetailBody({
       ? offer.isInternationalRemote
         ? "Remoto internacional"
         : "Remoto (acepta Chile)"
-      : [offer.comuna, regionName].filter(Boolean).join(", ") || "Chile"
+      : [offer.comuna, regionName].filter(Boolean).join(", ") || "Ubicación por confirmar"
 
-  // Regla estricta: NO mostrar bloque de cursos ProgramBI en ofertas de Get on Board.
+  // Regla estricta: bloque de cursos ProgramBI apagado en Get on Board salvo interruptor explícito.
+  const allowCoursesForOffer = sourceKind !== "getonboard" || isProgramBiGetOnBoardCoursesEnabled()
   const recommendedCourses =
-    sourceKind !== "getonboard" && matchInfo && matchInfo.missingRequired.length > 0
+    allowCoursesForOffer && matchInfo && matchInfo.missingRequired.length > 0
       ? courseRecommendationsForMissing(matchInfo.missingRequired).slice(0, 2)
       : []
 
@@ -78,7 +84,9 @@ function DetailBody({
     <div className="grid gap-5">
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">{offer.company.trim() || "Empresa por confirmar"}</span>
+          <span className="font-medium text-foreground">
+            {offer.company.trim() || `Fuente: ${offer.source.name}`}
+          </span>
           {offer.verifiedEmployer && (
             <span className="inline-flex items-center gap-1 rounded-full border border-black/[0.12] bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground">
               <ShieldCheckIcon className="size-3" aria-hidden="true" />

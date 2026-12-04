@@ -23,8 +23,14 @@ export function PersonalizedOfferCard({ job, state, regionName, onState, showSco
   const [busy, setBusy] = useState(false)
   const [seen, setSeen] = useState(false)
   const detail = [
-    offer.modality ? modalityLabels[offer.modality] : undefined,
-    offer.modality === "remoto" ? offer.coverage : [offer.comuna, regionName].filter(Boolean).join(", "),
+    offer.modality === "no_informada"
+      ? "Modalidad no informada"
+      : offer.modality
+        ? modalityLabels[offer.modality]
+        : undefined,
+    offer.modality === "remoto"
+      ? offer.coverage
+      : [offer.comuna, regionName].filter(Boolean).join(", ") || "Ubicación por confirmar",
     offer.schedule ? scheduleLabels[offer.schedule] : offer.contract ? contractLabels[offer.contract] : "Jornada sin informar",
     offer.minYears !== undefined
       ? `${offer.minYears} ${offer.minYears === 1 ? "año" : "años"} de experiencia`
@@ -61,7 +67,9 @@ export function PersonalizedOfferCard({ job, state, regionName, onState, showSco
     <article id={"oferta-" + offer.id} tabIndex={-1} className="scroll-mt-24 rounded-2xl border bg-background p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-muted-foreground wrap-anywhere">{offer.company || "Empresa sin informar"}</p>
+          <p className="text-sm font-medium text-muted-foreground wrap-anywhere">
+            {offer.company.trim() || `Fuente: ${offer.source.name}`}
+          </p>
           <h3 className="mt-1 text-lg font-semibold wrap-anywhere sm:text-xl">{offer.title}</h3>
           <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{detail.join(" · ")}</p>
         </div>

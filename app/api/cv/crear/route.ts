@@ -1,9 +1,11 @@
 import { connection } from "next/server"
 import { z } from "zod"
 import { acceptsMutation, authenticatedAccount, privateJson } from "@/lib/account/server"
+import { isGuestAiAvailable, requireGuestAiReady, reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
 import { logAiError } from "@/lib/ai/client"
 import { aiConfigured, ia } from "@/lib/ai/config"
 import { cleanText, detectKind, ExtractError, extractText } from "@/lib/ai/extract"
+import { applyGuestCookie, resolveGuestIdentity } from "@/lib/ai/guest-identity"
 import { clientIp, consumePersistent } from "@/lib/ai/rate-limit"
 import { redactPersonalData } from "@/lib/privacy/redact"
 import { planResumeEdit, structureResume } from "@/lib/resume/ai"
@@ -25,12 +27,12 @@ function reply(value: unknown, status = 200) {
 
 export async function GET() {
   await connection()
-  return reply({ available: aiConfigured() })
+  return reply({ available: isGuestAiAvailable() })
 }
 
 async function importResume(request: Request) {
   const limit = await consumePersistent("resume", clientIp(request))
-  if (!limit.ok) return reply({ message: limit.message }, 429)
+  if (!limit.ok) return reply({ message: limit.message }, limit.unavailable ? 503 : 429)
 
   const form = await request.formData().catch(() => null)
   const file = form?.get("file")
@@ -50,14 +52,58 @@ async function importResume(request: Request) {
 
   const baseline = resumeFromText(text)
   if (form?.get("consent") !== "true") return reply({ resume: baseline, ai: false })
-  if (!aiConfigured()) return reply({ resume: baseline, ai: false, notice: "La IA está temporalmente sin servicio. Organizamos el texto con reglas locales. Revisa los campos antes de exportar." })
+
+  const auth = await authenticatedAccount(request).catch(() => null)
+  const isSignedIn = Boolean(auth && !("error" in auth))
+  const guest = isSignedIn ? null : resolveGuestIdentity(request)
+  const respond = (res: Response) => applyGuestCookie(res, guest?.cookieToSet)
+
+  if (!isSignedIn) {
+    const ready = requireGuestAiReady()
+    if (!ready.ok) {
+      return respond(reply({ message: ready.message }, ready.status))
+    }
+  } else if (!aiConfigured()) {
+    return reply({ resume: baseline, ai: false, notice: "La IA está temporalmente sin servicio. Organizamos el texto con reglas locales. Revisa los campos antes de exportar." })
+  }
+
+  const budget = await reserveAiBudget({
+    actorType: isSignedIn ? "user" : "guest",
+    actorId: isSignedIn && auth && !("error" in auth) ? auth.user.id : guest!.guestId,
+    route: "/api/cv/crear",
+    estimatedUsd: 0.005,
+  })
+  if (!budget.ok) {
+    return respond(reply({ message: budget.message }, budget.status))
+  }
+
   const redacted = redactPersonalData(text).text
+  let settlementUsage:
+    | {
+        promptTokens?: number
+        completionTokens?: number
+        reasoningTokens?: number
+        inputChars?: number
+        outputChars?: number
+        allowanceUsd?: number | null
+      }
+    | undefined
   try {
-    const model = await structureResume(redacted, request.signal)
-    return reply({ resume: groundModel(model, baseline, redacted), ai: true })
+    const out = await structureResume(redacted, request.signal)
+    settlementUsage = {
+      promptTokens: out.usage?.promptTokens,
+      completionTokens: out.usage?.completionTokens,
+      reasoningTokens: out.usage?.reasoningTokens,
+      inputChars: out.inputChars,
+      outputChars: out.outputChars,
+      allowanceUsd: out.usage?.allowanceUsd,
+    }
+    return respond(reply({ resume: groundModel(out.data, baseline, redacted), ai: true }))
   } catch (error) {
     logAiError("resume-import", error)
-    return reply({ resume: baseline, ai: false, notice: "La IA no pudo organizar este archivo. Conservamos los campos detectados para que los revises." })
+    return respond(reply({ resume: baseline, ai: false, notice: "La IA no pudo organizar este archivo. Conservamos los campos detectados para que los revises." }))
+  } finally {
+    await settleAiBudget(budget.logIds, settlementUsage)
   }
 }
 
@@ -80,15 +126,51 @@ export async function POST(request: Request) {
   const data = parsed.data
   if (!aiConfigured()) return reply({ message: "La IA está temporalmente sin servicio. Puedes continuar con las reglas locales." }, 503)
   const limit = await consumePersistent("resume", clientIp(request))
-  if (!limit.ok) return reply({ message: limit.message }, 429)
+  if (!limit.ok) return reply({ message: limit.message }, limit.unavailable ? 503 : 429)
+
+  const budget = await reserveAiBudget({
+    actorType: "user",
+    actorId: auth.user.id,
+    route: "/api/cv/crear",
+    estimatedUsd: data.action === "guide" ? 0.005 : 0.002,
+  })
+  if (!budget.ok) return reply({ message: budget.message }, budget.status)
+
+  let settlementUsage:
+    | {
+        promptTokens?: number
+        completionTokens?: number
+        reasoningTokens?: number
+        inputChars?: number
+        outputChars?: number
+        allowanceUsd?: number | null
+      }
+    | undefined
   try {
     if (data.action === "guide") {
       const { guide } = data
-      const model = await structureResume(guide, request.signal)
-      return reply({ resume: groundModel(model, resumeFromGuide(guide), guide), ai: true })
+      const out = await structureResume(guide, request.signal)
+      settlementUsage = {
+        promptTokens: out.usage?.promptTokens,
+        completionTokens: out.usage?.completionTokens,
+        reasoningTokens: out.usage?.reasoningTokens,
+        inputChars: out.inputChars,
+        outputChars: out.outputChars,
+        allowanceUsd: out.usage?.allowanceUsd,
+      }
+      return reply({ resume: groundModel(out.data, resumeFromGuide(guide), guide), ai: true })
     }
     const fields = editableProse(data.resume)
-    const plan = await planResumeEdit(data.instruction, fields, Boolean(data.offer.trim()), request.signal)
+    const out = await planResumeEdit(data.instruction, fields, Boolean(data.offer.trim()), request.signal)
+    settlementUsage = {
+      promptTokens: out.usage?.promptTokens,
+      completionTokens: out.usage?.completionTokens,
+      reasoningTokens: out.usage?.reasoningTokens,
+      inputChars: out.inputChars,
+      outputChars: out.outputChars,
+      allowanceUsd: out.usage?.allowanceUsd,
+    }
+    const plan = out.data
     if (data.focus && fields.some(({ key }) => key === data.focus)) plan.focus = [data.focus]
     return reply({ ...applyEdit(data.resume, plan, data.offer), ai: true })
   } catch (error) {
@@ -99,5 +181,7 @@ export async function POST(request: Request) {
       return reply({ ...applyEdit(data.resume, plan, data.offer), ai: false })
     }
     return reply({ message: "La IA no pudo organizar las respuestas. Puedes reintentar o usar la opción sin IA." }, 502)
+  } finally {
+    await settleAiBudget(budget.logIds, settlementUsage)
   }
 }

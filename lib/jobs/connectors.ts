@@ -674,13 +674,15 @@ export const snapshotConnector: CatalogConnector = {
         const rec = rawItem as Record<string, unknown>
         const sourceId = typeof rec.sourceId === "string" ? rec.sourceId : undefined
         const sourceName = typeof rec.sourceName === "string" ? rec.sourceName : undefined
+        const company = typeof rec.company === "string" ? rec.company.trim() : ""
         const normalized = rec.source
           ? rec
           : {
               ...rec,
+              company,
               url: rec.url ?? rec.applyUrl,
               description: rec.description ?? rec.excerpt ?? "",
-              employerSlug: rec.employerSlug ?? rec.companySlug,
+              employerSlug: company ? (rec.employerSlug ?? rec.companySlug) : "",
               source: {
                 id: sourceId ?? "ats-publicos",
                 name: sourceName ?? "Fuente pública",
@@ -854,8 +856,9 @@ const dbAtsFeedsConnector: CatalogConnector = {
   },
 }
 
-export function catalogConnectors(): CatalogConnector[] {
-  const connectors: CatalogConnector[] = [snapshotConnector, jobicy]
+export function catalogConnectors(options?: { includeInternational?: boolean }): CatalogConnector[] {
+  const connectors: CatalogConnector[] =
+    options?.includeInternational === false ? [snapshotConnector] : [snapshotConnector, jobicy]
 
   if (supabaseRestConfig()) {
     connectors.unshift(publicJobsConnector)

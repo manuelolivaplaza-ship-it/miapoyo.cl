@@ -10,21 +10,37 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
+import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import { JsonLd } from "@/components/site/json-ld"
 import { LoadingRows } from "@/components/site/states"
+import indexacion from "@/data/config/indexacion.json"
 import { regionName } from "@/lib/data/official"
-import { getOffersByCompanySlug } from "@/lib/jobs/catalog"
+import { publishedJobAggregates } from "@/lib/jobs/aggregate-server"
+import { getOffersByCompanySlug, getSearchCatalog } from "@/lib/jobs/catalog"
+import type { CatalogOffer } from "@/lib/jobs/catalog-model"
 import { salaryLabel } from "@/lib/jobs/catalog-normalize"
+import { EXCLUDED_COMPANY_SLUGS, isEligibleCompanyProfileOffer } from "@/lib/jobs/company-eligibility"
 import { computeCompanyMetrics } from "@/lib/jobs/company-metrics"
 import { modalityLabels } from "@/lib/jobs/types"
 import { buildMetadata } from "@/lib/seo"
 import { siteConfig } from "@/lib/site"
+import { empleosFacetas } from "@/lib/sitemaps/segments/empleos-facetas"
+import { empresasFromOffers } from "@/lib/sitemaps/segments/empresas"
 
 type Props = { params: Promise<{ slug: string }> }
 
 export const instant = false
 
 const RESERVED_SLUGS = new Set(["publicar", "conectar", "panel"])
+
+function formatCompanySeoTitle(companyName: string): string {
+  const full = `Empleos en ${companyName.trim()}`
+  if (full.length <= 48) return full
+  const slice = full.slice(0, 48)
+  const lastSpace = slice.lastIndexOf(" ")
+  const cut = lastSpace >= 20 ? slice.slice(0, lastSpace) : slice
+  return cut.replace(/\s+en\s*$/i, "").replace(/[ ,.;:|-]+$/g, "").trim()
+}
 
 interface CompanyProfileMeta {
   industry?: string | null
@@ -71,23 +87,33 @@ async function fetchCompanyMeta(companyName: string): Promise<CompanyProfileMeta
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  if (RESERVED_SLUGS.has(slug)) {
+  if (RESERVED_SLUGS.has(slug) || EXCLUDED_COMPANY_SLUGS.has(slug)) {
     return buildMetadata({
       title: "Página no encontrada",
-      description: "Ruta reservada.",
+      description: "Ruta reservada o no disponible.",
       path: `/empresas/${slug}`,
       noindex: true,
     })
   }
 
-  const offers = await getOffersByCompanySlug(slug)
-  const activeOffers = offers.filter((o) => o.availability === "active")
-  const companyName = offers[0]?.company ?? slug
-  const metrics = offers.length > 0 ? await computeCompanyMetrics(slug, companyName, offers) : null
-  const indexable = Boolean(activeOffers.length >= 3 && metrics?.hasAnyMetricAboveThreshold)
+  const offers = (await getOffersByCompanySlug(slug)).filter(isEligibleCompanyProfileOffer)
+  if (offers.length === 0) {
+    return buildMetadata({
+      title: "Empresa no encontrada",
+      description: "Este perfil de empresa no tiene avisos vigentes en Chile.",
+      path: `/empresas/${slug}`,
+      noindex: true,
+    })
+  }
+
+  const companyName = offers[0].company
+  const minActive = indexacion.minCompanyActiveOffers ?? 3
+  const isVerified = offers.some((o) => o.verifiedEmployer)
+  const metrics = await computeCompanyMetrics(slug, companyName, offers)
+  const indexable = isVerified || Boolean(offers.length >= minActive && metrics.hasAnyMetricAboveThreshold)
 
   return buildMetadata({
-    title: `Empleos en ${companyName}`.slice(0, 48),
+    title: formatCompanySeoTitle(companyName),
     description: `Avisos vigentes, transparencia salarial y métricas medidas para trabajar en ${companyName}.`,
     path: `/empresas/${slug}`,
     noindex: !indexable,
@@ -97,17 +123,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function CompanyProfileContent({ params }: Props) {
   const { slug } = await params
-  if (RESERVED_SLUGS.has(slug)) notFound()
+  if (RESERVED_SLUGS.has(slug) || EXCLUDED_COMPANY_SLUGS.has(slug)) notFound()
 
-  const offers = await getOffersByCompanySlug(slug)
+  const offers = (await getOffersByCompanySlug(slug)).filter(isEligibleCompanyProfileOffer)
   if (offers.length === 0) notFound()
 
   const companyName = offers[0].company || slug
-  const activeOffers = offers.filter((o) => o.availability !== "closed")
-  const [meta, metrics] = await Promise.all([
+  const activeOffers = offers
+  const isPublico = offers.some((o) => (o as CatalogOffer & { nivel?: string }).nivel === "publico")
+  const [meta, metrics, catalog] = await Promise.all([
     fetchCompanyMeta(companyName),
     computeCompanyMetrics(slug, companyName, offers),
+    getSearchCatalog({ includeInternational: false }),
   ])
+  const chileOffers = catalog.offers.filter(
+    (o) => o.availability !== "closed" && !o.isInternationalRemote && o.source.id !== "jobicy",
+  )
+  const indexableFacets = empleosFacetas(chileOffers)
+  const aggs = await publishedJobAggregates()
+  const seenFacets = new Set(indexableFacets.map((f) => f.path))
+  for (const agg of aggs) {
+    for (const p of [`/empleos/${agg.cargoSlug}`, `/empleos/${agg.cargoSlug}/${agg.regionSlug}`]) {
+      if (!seenFacets.has(p)) {
+        seenFacets.add(p)
+        indexableFacets.push({ path: p, lastmod: agg.through })
+      }
+    }
+  }
+  const indexableEmpresas = (await empresasFromOffers(chileOffers)).filter((e) => e.path !== `/empresas/${slug}`)
   const isVerified = meta.verifiedEmployer || offers.some((o) => o.verifiedEmployer)
 
   const sameAs: string[] = []
@@ -168,7 +211,9 @@ async function CompanyProfileContent({ params }: Props) {
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Datos provenientes de publicaciones directas o fuentes autorizadas ({offers[0].source.name}).
+          {isPublico
+            ? `Datos provenientes de convocatorias públicas oficiales (${offers[0].source.name}).`
+            : `Datos provenientes de publicaciones directas o fuentes autorizadas (${offers[0].source.name}).`}
         </p>
       </header>
 
@@ -300,6 +345,40 @@ async function CompanyProfileContent({ params }: Props) {
           ))}
         </ul>
       </section>
+
+      <nav aria-label="Búsquedas relacionadas en Chile" className="mt-10 flex flex-wrap gap-2">
+        {[
+          { href: "/empleos/region/metropolitana", label: "Empleos en Región Metropolitana" },
+          { href: "/empleos/comuna/santiago", label: "Empleos en Santiago" },
+          { href: "/empleos/comuna/las-condes", label: "Empleos en Las Condes" },
+          { href: "/empresas", label: "Directorio de empresas" },
+          ...indexableFacets
+            .filter(
+              (f) =>
+                f.path !== "/empleos/region/metropolitana" &&
+                f.path !== "/empleos/comuna/santiago" &&
+                f.path !== "/empleos/comuna/las-condes",
+            )
+            .map((f) => ({
+              href: f.path,
+              label: f.path.replace(/^\/empleos\//, "").replace(/\//g, " · "),
+            })),
+          ...indexableEmpresas.map((e) => ({
+            href: e.path,
+            label: e.path.replace(/^\/empresas\//, ""),
+          })),
+        ].map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-[#FAFAFA] px-3 text-xs text-foreground hover:border-foreground"
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+
+      <ContextualLinksBar title="Explorar empleos y referencias salariales en Chile" />
     </main>
   )
 }

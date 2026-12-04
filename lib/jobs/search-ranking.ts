@@ -1,6 +1,7 @@
 import { courses } from "@/data/programbi/cursos"
 import type { Course, CourseId } from "@/types"
 import { JOB_MATCH_VERSION, type CatalogOffer, type PersonalJobs, type SearchProfile } from "./catalog-model"
+import { classifyOfferSource, isProgramBiGetOnBoardCoursesEnabled } from "./search-engine"
 import { codeForTitle, containsWords, directRoleMatch } from "./catalog-normalize"
 import {
   allowedOfferLocation,
@@ -128,7 +129,8 @@ export function courseRecommendationsForMissing(missingSkills: string[]): Course
 }
 
 export function courseGap(jobs: RankedJob[]) {
-  const high = jobs.filter((job) => job.high)
+  const allowGetOnBoard = isProgramBiGetOnBoardCoursesEnabled()
+  const high = jobs.filter((job) => job.high && (allowGetOnBoard || classifyOfferSource(job.offer) !== "getonboard"))
   if (high.length === 0) return undefined
   const counts = new Map<string, number>()
   for (const job of high) {

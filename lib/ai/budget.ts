@@ -1,5 +1,13 @@
 import "server-only"
-import { AI_UNAVAILABLE_MESSAGE, computeCostUsd, getAiConfig, santiagoDay } from "./config"
+import {
+  AI_UNAVAILABLE_MESSAGE,
+  computeCostUsd,
+  getAiConfig,
+  hasValidAiPricing,
+  isProductionRuntime,
+  santiagoDay,
+} from "./config"
+import { hasGuestSigningSecret } from "./guest-identity"
 
 export interface ReserveAiBudgetInput {
   actorType: "guest" | "user"
@@ -35,6 +43,40 @@ function supabaseServiceCredentials(): { url: string; key: string } | null {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
   if (!url || !key) return null
   return { url, key }
+}
+
+let devReadinessWarned = false
+
+export function isGuestAiAvailable(): boolean {
+  const cfg = getAiConfig()
+  if (!cfg.configured) return false
+  const hasPricing = hasValidAiPricing(cfg)
+  const hasSecret = hasGuestSigningSecret()
+  const hasSupabase = Boolean(supabaseServiceCredentials())
+  if (isProductionRuntime()) {
+    return hasPricing && hasSecret && hasSupabase
+  }
+  if (!devReadinessWarned && (!hasPricing || !hasSecret || !hasSupabase)) {
+    devReadinessWarned = true
+    console.warn("[ai-budget] Configuración incompleta en desarrollo (precios, secreto o Supabase service role); permitiendo paso solo fuera de producción.")
+  }
+  return true
+}
+
+export type GuestAiReadyResult =
+  | { ok: true }
+  | { ok: false; status: 503; error: "ai_unavailable"; message: string }
+
+export function requireGuestAiReady(): GuestAiReadyResult {
+  if (!isGuestAiAvailable()) {
+    return {
+      ok: false,
+      status: 503,
+      error: "ai_unavailable",
+      message: AI_UNAVAILABLE_MESSAGE,
+    }
+  }
+  return { ok: true }
 }
 
 async function callReserveRpc(
@@ -105,6 +147,7 @@ async function callSettleRpc(
       p_reasoning_tokens: params.reasoningTokens,
       p_tool_rounds: params.toolRounds,
       p_source: params.source,
+      p_cost_source: params.source,
     }),
     cache: "no-store",
     signal: AbortSignal.timeout(4000),
@@ -118,7 +161,7 @@ export async function reserveAiBudget({
   estimatedUsd = 0.005,
 }: ReserveAiBudgetInput): Promise<ReserveAiBudgetResult> {
   const creds = supabaseServiceCredentials()
-  const isProd = process.env.NODE_ENV === "production"
+  const isProd = isProductionRuntime()
 
   if (!creds) {
     if (isProd) {
@@ -241,6 +284,8 @@ export interface SettleAiBudgetUsage {
   promptTokens?: number
   completionTokens?: number
   reasoningTokens?: number
+  inputChars?: number
+  outputChars?: number
   allowanceUsd?: number | null
   toolRounds?: number
   estimatedUsdFallback?: number
@@ -254,21 +299,25 @@ export async function settleAiBudget(logIds: string[], usage?: SettleAiBudgetUsa
   const promptTokens = Math.max(0, Math.floor(usage?.promptTokens ?? 0))
   const completionTokens = Math.max(0, Math.floor(usage?.completionTokens ?? 0))
   const reasoningTokens = Math.max(0, Math.floor(usage?.reasoningTokens ?? 0))
+  const inputChars = Math.max(0, Math.floor(usage?.inputChars ?? 0))
+  const outputChars = Math.max(0, Math.floor(usage?.outputChars ?? 0))
   const toolRounds = Math.max(0, Math.floor(usage?.toolRounds ?? 0))
 
   let actualUsd = 0
-  let source = "estimate"
+  let source: "usage" | "estimate" | "allowance" = "estimate"
 
   if (usage) {
     const computed = computeCostUsd({
       promptTokens,
       completionTokens,
       reasoningTokens,
+      inputChars,
+      outputChars,
       allowanceUsd: usage.allowanceUsd,
     })
     actualUsd = computed.costUsd
     source = computed.source
-    if (actualUsd <= 0 && typeof usage.estimatedUsdFallback === "number" && usage.estimatedUsdFallback > 0) {
+    if (!isProductionRuntime() && actualUsd <= 0 && typeof usage.estimatedUsdFallback === "number" && usage.estimatedUsdFallback > 0) {
       actualUsd = Number(usage.estimatedUsdFallback.toFixed(6))
       source = "estimate"
     }

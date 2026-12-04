@@ -234,45 +234,34 @@ export function JobSearchBar({
 
         {/* Campo Comuna o región */}
         <div ref={locationContainerRef} className="relative">
-          <button
-            id={locationId}
-            type="button"
-            aria-expanded={locationOpen}
-            onClick={() => setLocationOpen((prev) => !prev)}
-            className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-transparent bg-muted/40 px-3 text-left text-sm transition-colors hover:bg-muted/70 focus-visible:border-foreground/40 focus-visible:outline-none"
-          >
-            <span className="flex min-w-0 items-center gap-2">
+          <div className="flex min-h-11 w-full items-center justify-between gap-1 rounded-xl border border-transparent bg-muted/40 pr-1.5 transition-colors hover:bg-muted/70 focus-within:border-foreground/40">
+            <button
+              id={locationId}
+              type="button"
+              aria-expanded={locationOpen}
+              onClick={() => setLocationOpen((prev) => !prev)}
+              className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-3 text-left text-sm focus-visible:outline-none"
+            >
               <MapPinIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className={cn("truncate", selectedRegion || selectedComuna ? "font-medium text-foreground" : "text-muted-foreground")}>
                 {locationLabel || "Comuna o región"}
               </span>
-            </span>
+            </button>
             {(selectedRegion || selectedComuna) && (
-              <span
-                role="button"
-                tabIndex={0}
+              <button
+                type="button"
                 aria-label="Limpiar ubicación"
-                onClick={(e) => {
-                  e.stopPropagation()
+                onClick={() => {
                   onSelectRegion("")
                   onSelectComuna("")
                   setLocationQuery("")
                 }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    onSelectRegion("")
-                    onSelectComuna("")
-                    setLocationQuery("")
-                  }
-                }}
                 className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
               >
                 <XIcon className="size-3.5" aria-hidden="true" />
-              </span>
+              </button>
             )}
-          </button>
+          </div>
 
           {locationOpen && (
             <div className="absolute inset-x-0 top-full z-40 mt-1.5 overflow-hidden rounded-2xl border border-black/[0.12] bg-popover text-popover-foreground shadow-[0_20px_48px_-14px_rgb(0_0_0/0.22)]">

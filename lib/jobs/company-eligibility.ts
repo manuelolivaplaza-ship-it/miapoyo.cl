@@ -1,0 +1,33 @@
+import type { CatalogOffer } from "./catalog-model"
+import { slugifyCompany } from "./catalog-normalize"
+
+export const EXCLUDED_COMPANY_SLUGS = new Set([
+  "get-on-board",
+  "getonboard",
+  "jobicy",
+  "miapoyo",
+])
+
+const RESERVED_COMPANY_SLUGS = new Set(["publicar", "conectar", "panel"])
+
+export function resolveCompanyProfileSlug(offer: CatalogOffer): string | undefined {
+  const name = offer.company?.trim()
+  if (!name) return undefined
+  const slug = offer.employerSlug ?? slugifyCompany(name)
+  return slug || undefined
+}
+
+export function isEligibleCompanyProfileOffer(offer: CatalogOffer): boolean {
+  if (offer.availability === "closed") return false
+  if (offer.isInternationalRemote) return false
+  if (offer.source.id === "jobicy") return false
+
+  const companyName = offer.company?.trim()
+  if (!companyName || companyName.toLowerCase() === "get on board") return false
+
+  const slug = resolveCompanyProfileSlug(offer)
+  if (!slug) return false
+  if (EXCLUDED_COMPANY_SLUGS.has(slug) || RESERVED_COMPANY_SLUGS.has(slug)) return false
+
+  return true
+}

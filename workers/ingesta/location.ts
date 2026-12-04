@@ -51,16 +51,97 @@ const REGION_ALIASES: Record<string, string> = {
   "santiago metropolitan region": "metropolitana",
   "metropolitana de santiago": "metropolitana",
   "gran santiago": "metropolitana",
+  "v region": "valparaiso",
+  "quinta region": "valparaiso",
+  "region de valparaiso": "valparaiso",
   "valparaiso region": "valparaiso",
   "vina del mar": "valparaiso",
+  "viii region": "biobio",
+  "octava region": "biobio",
+  "region del biobio": "biobio",
+  "region del bio bio": "biobio",
   concepcion: "biobio",
+  biobio: "biobio",
   "bio bio": "biobio",
   "bio-bio": "biobio",
+  "iv region": "coquimbo",
+  "vi region": "ohiggins",
+  "vii region": "maule",
+  "ix region": "araucania",
   araucania: "araucania",
+  "x region": "los-lagos",
+  "xiv region": "los-rios",
+  "xv region": "arica-y-parinacota",
+  "xvi region": "nuble",
   "o higgins": "ohiggins",
   ohiggins: "ohiggins",
   "los lagos": "los-lagos",
   "los rios": "los-rios",
+  nuble: "nuble",
+  tarapaca: "tarapaca",
+  atacama: "atacama",
+  magallanes: "magallanes",
+  aysen: "aysen",
+}
+
+const COMUNA_ALIASES: Record<string, string> = {
+  stgo: "santiago",
+  "santiago centro": "santiago",
+  "ciudad empresarial": "huechuraba",
+  "el golf": "las condes",
+  "nueva las condes": "las condes",
+  chicureo: "colina",
+  curauma: "valparaiso",
+  placilla: "valparaiso",
+  renaca: "vina del mar",
+  "san pedro de la paz": "san pedro de la paz",
+  "puerto varas": "puerto varas",
+  "puerto montt": "puerto montt",
+  osorno: "osorno",
+  valdivia: "valdivia",
+  temuco: "temuco",
+  chillan: "chillan",
+  talcahuano: "talcahuano",
+  concepcion: "concepcion",
+  rancagua: "rancagua",
+  "vina del mar": "vina del mar",
+  valparaiso: "valparaiso",
+  antofagasta: "antofagasta",
+  calama: "calama",
+  iquique: "iquique",
+  "la serena": "la serena",
+  coquimbo: "coquimbo",
+  "punta arenas": "punta arenas",
+  copiapo: "copiapo",
+  talca: "talca",
+  curico: "curico",
+  linares: "linares",
+  ovalle: "ovalle",
+  arica: "arica",
+  castro: "castro",
+  ancud: "ancud",
+  coyhaique: "coyhaique",
+  providencia: "providencia",
+  "las condes": "las condes",
+  vitacura: "vitacura",
+  nunoa: "nunoa",
+  huechuraba: "huechuraba",
+  quilicura: "quilicura",
+  maipu: "maipu",
+  pudahuel: "pudahuel",
+  "san bernardo": "san bernardo",
+  "puente alto": "puente alto",
+  "lo barnechea": "lo barnechea",
+  "la florida": "la florida",
+  renca: "renca",
+  lampa: "lampa",
+  colina: "colina",
+  "los angeles": "los angeles",
+  "san antonio": "san antonio",
+  quillota: "quillota",
+  quilpue: "quilpue",
+  "villa alemana": "villa alemana",
+  concon: "concon",
 }
 
 const NON_CHILE_COUNTRY_TOKENS = [
@@ -142,12 +223,40 @@ function hasWordToken(haystack: string, token: string): boolean {
   return padded.includes(` ${token} `)
 }
 
+export function detectSecondaryChileGeo(text: string): {
+  regionSlug?: string
+  comuna?: string
+  comunaSlug?: string
+} {
+  const norm = normalizeGeoText(text)
+  if (!norm) return {}
+  const geo = detectComunaAndRegion(norm)
+  if (geo.comuna) {
+    return {
+      regionSlug: geo.regionSlug,
+      comuna: geo.comuna.nombre,
+      comunaSlug: geo.comuna.slug,
+    }
+  }
+  return { regionSlug: geo.regionSlug }
+}
+
 function detectComunaAndRegion(normText: string): {
   comuna?: ComunaEntry
   regionSlug?: string
 } {
   let matchedComuna: ComunaEntry | undefined
   let bestLen = 0
+
+  for (const [alias, targetNorm] of Object.entries(COMUNA_ALIASES)) {
+    if (hasWordToken(normText, alias) && alias.length > bestLen) {
+      const entry = comunaByNorm.get(targetNorm)
+      if (entry) {
+        matchedComuna = entry
+        bestLen = alias.length
+      }
+    }
+  }
 
   for (const [normName, entry] of comunaByNorm) {
     if (normName.length < 4) continue
@@ -211,7 +320,13 @@ export function normalizeChileLocation(input: {
     normCountry === "cl" ||
     normCountry === "chile" ||
     hasWordToken(norm, "chile") ||
-    /\bcl\b/.test(norm)
+    /\bcl\b/.test(norm) ||
+    hasWordToken(norm, "rm") ||
+    hasWordToken(norm, "stgo") ||
+    hasWordToken(norm, "region metropolitana") ||
+    hasWordToken(norm, "ciudad empresarial") ||
+    hasWordToken(norm, "el golf") ||
+    hasWordToken(norm, "chicureo")
 
   const mentionsOtherCountry = NON_CHILE_COUNTRY_TOKENS.some((c) => hasWordToken(norm, c))
   const mentionsLatam =

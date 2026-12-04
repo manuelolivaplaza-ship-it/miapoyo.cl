@@ -1,6 +1,6 @@
 import { connection } from "next/server"
 import { acceptsMutation, authenticatedAccount } from "@/lib/account/server"
-import { reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
+import { isGuestAiAvailable, requireGuestAiReady, reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
 import { isProviderBusy, logAiError } from "@/lib/ai/client"
 import { AI_UNAVAILABLE_MESSAGE, aiConfigured, ia } from "@/lib/ai/config"
 import { AnalysisError, analyzeCv } from "@/lib/ai/cv-analysis"
@@ -18,7 +18,7 @@ export const maxDuration = 90
 /** Dice si el análisis con IA está disponible (hay clave y modelo configurados). */
 export async function GET() {
   await connection()
-  return Response.json({ available: aiConfigured() }, { headers: { "Cache-Control": "no-store" } })
+  return Response.json({ available: isGuestAiAvailable() }, { headers: { "Cache-Control": "no-store" } })
 }
 
 const MAX_BYTES = ia.limits.cvMaxMb * 1024 * 1024
@@ -36,7 +36,12 @@ export async function POST(request: Request) {
   if (!acceptsMutation(request)) return fail(403, "forbidden", "Solicitud no permitida.")
   const auth = await authenticatedAccount(request)
   const isSignedIn = !auth.error
-  if (!aiConfigured()) return fail(503, "ai_unavailable", AI_UNAVAILABLE_MESSAGE)
+  if (!isSignedIn) {
+    const ready = requireGuestAiReady()
+    if (!ready.ok) return fail(ready.status, ready.error, ready.message)
+  } else if (!aiConfigured()) {
+    return fail(503, "ai_unavailable", AI_UNAVAILABLE_MESSAGE)
+  }
 
   const length = Number(request.headers.get("content-length") ?? 0)
   if (length > MAX_BYTES + 200_000) {
@@ -155,9 +160,28 @@ export async function POST(request: Request) {
   const { text: redacted, counts } = redactPersonalData(text)
 
   try {
-    const result = await analyzeCv({ cargo, regionSlug: region?.slug ?? null, text: redacted, counts, pages })
-    await settleAiBudget(budget.logIds, { estimatedUsdFallback: 0.002 })
-    return respond(Response.json(result, { headers: { "Cache-Control": "no-store" } }))
+    const analysis = await analyzeCv({
+      cargo,
+      regionSlug: region?.slug ?? null,
+      text: redacted,
+      counts,
+      pages,
+      maxTokens: isSignedIn ? ia.modelo.cvMaxTokens : ia.guest.cvMaxTokens,
+    })
+    await settleAiBudget(
+      budget.logIds,
+      analysis.cached
+        ? undefined
+        : {
+            promptTokens: analysis.usage?.promptTokens,
+            completionTokens: analysis.usage?.completionTokens,
+            reasoningTokens: analysis.usage?.reasoningTokens,
+            allowanceUsd: analysis.usage?.allowanceUsd,
+            inputChars: analysis.inputChars,
+            outputChars: analysis.outputChars,
+          },
+    )
+    return respond(Response.json(analysis.result, { headers: { "Cache-Control": "no-store" } }))
   } catch (err) {
     await settleAiBudget(budget.logIds)
     if (err instanceof AnalysisError) {

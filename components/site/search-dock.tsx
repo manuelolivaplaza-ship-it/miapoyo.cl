@@ -83,13 +83,21 @@ export function SearchDock() {
   // Evita superponerse a sheets de filtros o detalle de postulación ([role="dialog"][aria-modal="true"]).
   useEffect(() => {
     if (excluded) return
+    let rafId = 0
     const checkModal = () => {
-      setModalOpen(Boolean(document.querySelector('[role="dialog"][aria-modal="true"]')))
+      if (rafId) return
+      rafId = requestAnimationFrame(() => {
+        rafId = 0
+        setModalOpen(Boolean(document.querySelector('[role="dialog"][aria-modal="true"]')))
+      })
     }
     checkModal()
     const observer = new MutationObserver(checkModal)
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true })
-    return () => observer.disconnect()
+    observer.observe(document.body, { childList: true })
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId)
+      observer.disconnect()
+    }
   }, [excluded])
 
   useEffect(() => {

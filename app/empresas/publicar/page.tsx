@@ -39,14 +39,14 @@ const baseMeta = buildMetadata({
 
 export const metadata: Metadata = {
   ...baseMeta,
-  title: { absolute: "Publicar empleo gratis en Chile | MiApoyo" },
+  title: { absolute: "Publicar empleo gratis en Chile · MiApoyo" },
   openGraph: {
     ...baseMeta.openGraph,
-    title: "Publicar empleo gratis en Chile | MiApoyo",
+    title: "Publicar empleo gratis en Chile · MiApoyo",
   },
   twitter: {
     ...baseMeta.twitter,
-    title: "Publicar empleo gratis en Chile | MiApoyo",
+    title: "Publicar empleo gratis en Chile · MiApoyo",
   },
 }
 

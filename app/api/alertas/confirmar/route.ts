@@ -22,7 +22,7 @@ function renderHtml(title: string, body: string, status = 200) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
-  <title>${title} | MiApoyo</title>
+  <title>${title} · MiApoyo</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #fafaf9; color: #121210; margin: 0; padding: 32px 16px; }
     main { max-width: 520px; margin: 40px auto; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 16px; padding: 28px; }

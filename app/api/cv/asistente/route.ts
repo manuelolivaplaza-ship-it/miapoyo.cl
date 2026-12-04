@@ -58,7 +58,16 @@ export async function POST(incoming: Request) {
     return reply({ message: budget.message }, budget.status)
   }
 
-  let succeeded = false
+  let settlementUsage:
+    | {
+        promptTokens?: number
+        completionTokens?: number
+        reasoningTokens?: number
+        inputChars?: number
+        outputChars?: number
+        allowanceUsd?: number | null
+      }
+    | undefined
   try {
     const profileRes = await fetchAccountProfile(auth.supabase, auth.user).catch(() => null)
     const userProfileSummary = buildUserAiContext(profileRes?.profile)
@@ -67,12 +76,19 @@ export async function POST(incoming: Request) {
       { message, history, design, fields, score, improvements, hasOffer, userProfileSummary: userProfileSummary || undefined },
       incoming.signal,
     )
-    succeeded = true
-    return reply({ ...result, ai: true })
+    settlementUsage = {
+      promptTokens: result.usage?.promptTokens,
+      completionTokens: result.usage?.completionTokens,
+      reasoningTokens: result.usage?.reasoningTokens,
+      inputChars: result.inputChars,
+      outputChars: result.outputChars,
+      allowanceUsd: result.usage?.allowanceUsd,
+    }
+    return reply({ reply: result.reply, ops: result.ops, edit: result.edit, ai: true })
   } catch (error) {
     logAiError("cv-assistant", error)
     return reply({ message: "La IA no pudo responder esta vez. Sigo con las órdenes que entiendo sin IA." }, 502)
   } finally {
-    await settleAiBudget(budget.logIds, succeeded ? { estimatedUsdFallback: 0.001 } : undefined)
+    await settleAiBudget(budget.logIds, settlementUsage)
   }
 }

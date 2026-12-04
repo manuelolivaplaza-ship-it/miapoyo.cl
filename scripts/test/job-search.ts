@@ -42,7 +42,7 @@ assert.equal(normalizeJobicy({ ...external, url: "https://linkedin.com/jobs/17" 
 assert.equal(codeForTitle("Creative (Graphic Designer)"), "2166")
 assert.equal(codeForTitle("Engineering Manager - Ubuntu Core"), "1330")
 assert.equal(codeForTitle("Engineer unspecified"), undefined)
-assert.equal(plainText("<p>&lt;ejemplo&gt; &amp; <b>SQL</b></p><script>alert('x')</script>"), "<ejemplo> & SQL")
+assert.equal(plainText("<p>&lt;ejemplo&gt; &amp; <b>SQL</b></p><script>alert('x')</script>"), "& SQL")
 
 const profile = { ...emptySearchProfile(), roles: ["Desarrollador de software"], locationMode: "remoto" as const, years: 4, skills: ["Excel", "PostgreSQL"] }
 const fit = scoreJob(profile, live)

@@ -44,12 +44,28 @@ const ATS_PROVIDERS: Record<string, string> = {
 const CONSULTORA_PATTERN =
   /\b(consultora|adecco|randstad|manpower|michael page|hays|robert half|kibernum|acl|grupo expro|xinerlink|alternattiva|cygnus|ecrgroup|ecr|selección|seleccion|headhunter|confidencial|empresa confidencial)\b/i
 
+export function isProgramBiGetOnBoardCoursesEnabled(): boolean {
+  if (typeof process === "undefined") return false
+  return process.env.MIAPOYO_PROGRAMBI_GETONBOARD_COURSES?.trim().toLowerCase() === "on"
+}
+
 export function classifyOfferSource(
-  offer: Pick<SearchableOffer, "source" | "company" | "employerSlug">,
+  offer: Pick<SearchableOffer, "source" | "company" | "employerSlug"> & { id?: string; applyUrl?: string; url?: string },
 ): SourceKind {
   const sid = offer.source.id.toLowerCase()
   const sname = offer.source.name.toLowerCase()
-  if (sid === "getonboard" || sid.includes("getonboard") || sname.includes("get on board")) {
+  const oid = (offer.id ?? "").toLowerCase()
+  const link = (offer.applyUrl ?? offer.url ?? "").toLowerCase()
+  if (
+    sid === "getonboard" ||
+    sid.includes("getonboard") ||
+    sid.startsWith("gob-") ||
+    oid.startsWith("getonboard:") ||
+    oid.startsWith("gob-") ||
+    sname.includes("get on board") ||
+    link.includes("getonbrd.com") ||
+    link.includes("getonboard.com")
+  ) {
     return "getonboard"
   }
   if (

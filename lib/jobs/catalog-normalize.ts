@@ -60,21 +60,78 @@ export function listUnique(values: string[]) {
   })
 }
 
-const entity: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "-", mdash: "-", rsquo: "’", lsquo: "‘" }
+const entity: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  ndash: "-",
+  mdash: "-",
+  rsquo: "'",
+  lsquo: "'",
+  ldquo: '"',
+  rdquo: '"',
+  laquo: '"',
+  raquo: '"',
+  bull: "-",
+  middot: " ",
+  hellip: "...",
+  iquest: "¿",
+  iexcl: "¡",
+  aacute: "á",
+  eacute: "é",
+  iacute: "í",
+  oacute: "ó",
+  uacute: "ú",
+  ntilde: "ñ",
+  uuml: "ü",
+  Aacute: "Á",
+  Eacute: "É",
+  Iacute: "Í",
+  Oacute: "Ó",
+  Uacute: "Ú",
+  Ntilde: "Ñ",
+  Uuml: "Ü",
+  ccedil: "ç",
+  Ccedil: "Ç",
+  ordm: "º",
+  ordf: "ª",
+  deg: "°",
+  copy: "©",
+  reg: "®",
+  trade: "™",
+  euro: "€",
+}
+
+function decodeEntities(input: string): string {
+  let current = input
+  for (let pass = 0; pass < 3; pass++) {
+    const next = current.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
+      if (code[0] !== "#") return entity[code] ?? entity[code.toLowerCase()] ?? whole
+      const point = code[1]?.toLowerCase() === "x" ? Number.parseInt(code.slice(2), 16) : Number(code.slice(1))
+      return Number.isFinite(point) && point > 31 && point <= 0x10ffff ? String.fromCodePoint(point) : " "
+    })
+    if (next === current) break
+    current = next
+  }
+  return current
+}
 
 export function plainText(value: string) {
-  return value
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
-    .replace(/<\s*\/?\s*(?:p|div|li|h[1-6]|br|section|ul|ol)\b[^>]*>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
-      if (code[0] !== "#") return entity[code.toLowerCase()] ?? whole
-      const point = code[1]?.toLowerCase() === "x" ? Number.parseInt(code.slice(2), 16) : Number(code.slice(1))
-      return point > 31 && point <= 0x10ffff ? String.fromCodePoint(point) : " "
-    })
+  if (!value) return ""
+  const decodedBefore = decodeEntities(value)
+  const stripped = decodedBefore
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
+    .replace(/<\s*\/?\s*(?:p|div|li|h[1-6]|br|section|article|ul|ol|tr|td|th)\b[^>]*>/gi, "\n")
+    .replace(/<[^>]*>/g, " ")
+  return decodeEntities(stripped)
+    .replace(/[<>]/g, " ")
+    .replace(/&(?:#x[\da-f]+|#\d+|[a-z]{2,12});/gi, " ")
     .replace(/[\u0000-\u0008\u000b-\u001f]/g, " ")
     .replace(/[ \t\u00a0]+/g, " ")
-    .replace(/\n\s*\n/g, "\n")
+    .replace(/\n\s*\n+/g, "\n")
     .trim()
 }
 

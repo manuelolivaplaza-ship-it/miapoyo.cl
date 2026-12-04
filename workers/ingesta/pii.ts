@@ -14,16 +14,45 @@ const HTML_ENTITIES: Record<string, string> = {
   lsquo: "'",
   ldquo: '"',
   rdquo: '"',
+  laquo: '"',
+  raquo: '"',
+  bull: "-",
+  middot: " ",
+  hellip: "...",
+  iquest: "¿",
+  iexcl: "¡",
+  aacute: "á",
+  eacute: "é",
+  iacute: "í",
+  oacute: "ó",
+  uacute: "ú",
+  ntilde: "ñ",
+  uuml: "ü",
+  Aacute: "Á",
+  Eacute: "É",
+  Iacute: "Í",
+  Oacute: "Ó",
+  Uacute: "Ú",
+  Ntilde: "Ñ",
+  Uuml: "Ü",
+  ccedil: "ç",
+  Ccedil: "Ç",
+  ordm: "º",
+  ordf: "ª",
+  deg: "°",
+  copy: "©",
+  reg: "®",
+  trade: "™",
+  euro: "€",
 }
 
-export function stripHtml(raw: string): string {
-  if (!raw) return ""
-  return raw
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
-    .replace(/<\s*\/?\s*(?:p|div|li|h[1-6]|br|section|article|ul|ol|tr)\b[^>]*>/gi, "\n")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
-      if (code[0] !== "#") return HTML_ENTITIES[code.toLowerCase()] ?? whole
+function decodeHtmlEntities(input: string): string {
+  let current = input
+  for (let pass = 0; pass < 3; pass++) {
+    const next = current.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
+      if (code[0] !== "#") {
+        return HTML_ENTITIES[code] ?? HTML_ENTITIES[code.toLowerCase()] ?? whole
+      }
       const point =
         code[1]?.toLowerCase() === "x"
           ? Number.parseInt(code.slice(2), 16)
@@ -32,6 +61,24 @@ export function stripHtml(raw: string): string {
         ? String.fromCodePoint(point)
         : " "
     })
+    if (next === current) break
+    current = next
+  }
+  return current
+}
+
+export function stripHtml(raw: string): string {
+  if (!raw) return ""
+  const unwrapped = raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, "$1")
+  const decodedBefore = decodeHtmlEntities(unwrapped)
+  const stripped = decodedBefore
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
+    .replace(/<\s*\/?\s*(?:p|div|li|h[1-6]|br|section|article|ul|ol|tr|td|th)\b[^>]*>/gi, "\n")
+    .replace(/<[^>]*>/g, " ")
+  return decodeHtmlEntities(stripped)
+    .replace(/[<>]/g, " ")
+    .replace(/&(?:#x[\da-f]+|#\d+|[a-z]{2,12});/gi, " ")
+    .replace(/\u2014/g, " - ")
     .replace(/[\u0000-\u0008\u000b-\u001f]/g, " ")
     .replace(/[ \t\u00a0]+/g, " ")
     .replace(/\n\s*\n+/g, "\n")
@@ -75,10 +122,14 @@ export function buildExcerpt(
   if (!scrubbed) return ""
   if (scrubbed.length <= limit) return scrubbed
 
-  const slice = scrubbed.slice(0, Math.max(0, limit - 3))
+  const maxCut = Math.max(0, limit - 3)
+  if (/\s/.test(scrubbed[maxCut] ?? "")) {
+    return `${scrubbed.slice(0, maxCut).trimEnd()}...`
+  }
+  const slice = scrubbed.slice(0, maxCut)
   const lastSpace = slice.lastIndexOf(" ")
-  const cut = lastSpace > limit * 0.6 ? slice.slice(0, lastSpace) : slice
-  return `${cut.trimEnd()}...`
+  const cut = lastSpace > 0 ? slice.slice(0, lastSpace).trimEnd() : slice.trimEnd()
+  return `${cut}...`
 }
 
 export function computeContentHash(text: string): string {

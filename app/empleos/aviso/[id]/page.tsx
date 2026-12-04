@@ -21,6 +21,7 @@ import { formatCLP } from "@/lib/format"
 import { getOfferById, getSearchCatalog } from "@/lib/jobs/catalog"
 import { catalogScheduleLabels, contractLabels, type CatalogOffer } from "@/lib/jobs/catalog-model"
 import { salaryLabel } from "@/lib/jobs/catalog-normalize"
+import { formatOfferSeoTitle } from "@/lib/jobs/offer-title"
 import { modalityLabels } from "@/lib/jobs/types"
 import { buildMetadata } from "@/lib/seo"
 import { isPublicoOrGetonboard, jobPostingLd } from "@/lib/structured-data/empleos"
@@ -112,13 +113,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       offer.source.id !== "jobicy" &&
       !offer.isInternationalRemote,
   )
-  return buildMetadata({
-    title: `${offer.title}${offer.company ? ` en ${offer.company}` : ""}`.slice(0, 48),
+  const { pageTitle, fullTitle } = formatOfferSeoTitle(offer.title, offer.company)
+  const meta = buildMetadata({
+    title: pageTitle,
     description: `Revisa sueldo, requisitos, modalidad y origen del aviso ${offer.title} en MiApoyo.cl.`,
     path: `/empleos/aviso/${encodeURIComponent(offer.id)}`,
     noindex: !indexable,
     ogKicker: "Empleo",
   })
+  return {
+    ...meta,
+    openGraph: {
+      ...meta.openGraph,
+      title: fullTitle,
+    },
+    twitter: {
+      ...meta.twitter,
+      title: fullTitle,
+    },
+  }
 }
 
 async function OfferDetailContent({ params }: Props) {
@@ -207,18 +220,18 @@ async function OfferDetailContent({ params }: Props) {
           </h1>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-            {offer.employerSlug ? (
+            {offer.company?.trim() && offer.employerSlug ? (
               <Link
                 href={`/empresas/${offer.employerSlug}`}
                 className="inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4 hover:no-underline"
               >
                 <Building2Icon className="size-4" aria-hidden="true" />
-                <span>{offer.company || "Empresa publicada en el aviso"}</span>
+                <span>{offer.company}</span>
               </Link>
             ) : (
               <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
                 <Building2Icon className="size-4" aria-hidden="true" />
-                <span>{offer.company || "Empresa publicada en el aviso"}</span>
+                <span>{offer.company?.trim() ? offer.company : `Fuente: ${offer.source.name}`}</span>
               </span>
             )}
             {(offer.comuna || regionLabel || offer.coverage) && (

@@ -18,13 +18,13 @@ const baseMeta = buildMetadata({
 
 export const metadata: Metadata = {
   ...baseMeta,
-  title: { absolute: "Nuestra promesa | MiApoyo" },
+  title: { absolute: "Nuestra promesa · MiApoyo" },
 }
 
 const webPageSchema = {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  name: "Nuestra promesa | MiApoyo",
+  name: "Nuestra promesa · MiApoyo",
   url: `${siteConfig.url}/nuestra-promesa`,
   inLanguage: "es-CL",
   description:

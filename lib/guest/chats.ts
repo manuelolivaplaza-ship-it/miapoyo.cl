@@ -30,6 +30,7 @@ const guestChatSchema = z.object({
   cargo: z.string().min(1).max(80).nullable(),
   messages: z.array(guestChatMessageSchema).max(iaConfig.guest.chatMaxTurns * 2 + 2),
   updatedAt: z.string(),
+  serverToken: z.string().max(300).optional(),
 })
 
 const guestVaultPayloadSchema = z.object({
@@ -43,6 +44,7 @@ export type GuestChat = {
   cargo: string | null
   messages: ChatMessage[]
   updatedAt: string
+  serverToken?: string
 }
 
 export interface GuestChatsVault {

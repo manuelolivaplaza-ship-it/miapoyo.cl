@@ -5,9 +5,10 @@ import { Suspense } from "react"
 import { LoadingRows } from "@/components/site/states"
 import indexacion from "@/data/config/indexacion.json"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
-import { slugifyCompany } from "@/lib/jobs/catalog-normalize"
+import { isEligibleCompanyProfileOffer, resolveCompanyProfileSlug } from "@/lib/jobs/company-eligibility"
 import { computeCompanyMetrics } from "@/lib/jobs/company-metrics"
 import { buildMetadata } from "@/lib/seo"
+import { empleosFacetas } from "@/lib/sitemaps/segments/empleos-facetas"
 
 export const instant = false
 
@@ -23,6 +24,7 @@ interface DirectoryCompany {
 async function buildCompanyDirectory(): Promise<{
   companies: DirectoryCompany[]
   indexableCount: number
+  indexableFacets: { path: string; lastmod: string }[]
 }> {
   const catalog = await getSearchCatalog()
   const groups = new Map<
@@ -36,11 +38,10 @@ async function buildCompanyDirectory(): Promise<{
   >()
 
   for (const offer of catalog.offers) {
-    if (offer.availability === "closed") continue
+    if (!isEligibleCompanyProfileOffer(offer)) continue
     const name = offer.company?.trim()
-    if (!name) continue
-    const slug = offer.employerSlug ?? slugifyCompany(name)
-    if (!slug || ["publicar", "conectar", "panel"].includes(slug)) continue
+    const slug = resolveCompanyProfileSlug(offer)
+    if (!name || !slug) continue
 
     const entry = groups.get(slug) ?? {
       name,
@@ -58,8 +59,8 @@ async function buildCompanyDirectory(): Promise<{
   const list: DirectoryCompany[] = []
 
   for (const [slug, group] of groups.entries()) {
-    let isIndexable = false
-    if (group.offers.length >= minActive) {
+    let isIndexable = group.verified
+    if (!isIndexable && group.offers.length >= minActive) {
       const metrics = await computeCompanyMetrics(slug, group.name, group.offers)
       isIndexable = metrics.hasAnyMetricAboveThreshold
     }
@@ -75,8 +76,12 @@ async function buildCompanyDirectory(): Promise<{
 
   list.sort((a, b) => b.activeCount - a.activeCount || a.name.localeCompare(b.name, "es-CL"))
   const indexableCount = list.filter((c) => c.indexable).length
+  const chileOffers = catalog.offers.filter(
+    (o) => o.availability !== "closed" && !o.isInternationalRemote && o.source.id !== "jobicy",
+  )
+  const indexableFacets = empleosFacetas(chileOffers)
 
-  return { companies: list, indexableCount }
+  return { companies: list, indexableCount, indexableFacets }
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -95,7 +100,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function CompaniesDirectoryContent() {
-  const { companies, indexableCount } = await buildCompanyDirectory()
+  const { companies, indexableCount, indexableFacets } = await buildCompanyDirectory()
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
@@ -190,6 +195,28 @@ async function CompaniesDirectoryContent() {
           </ul>
         )}
       </section>
+
+      {indexableFacets.length > 0 && (
+        <nav
+          aria-label="Explorar empleos por faceta"
+          className="mt-8 rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-4 sm:p-5"
+        >
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            Búsquedas destacadas en Chile
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {indexableFacets.map((f) => (
+              <Link
+                key={f.path}
+                href={f.path}
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground"
+              >
+                {f.path.replace(/^\/empleos\//, "").replace(/\//g, " · ")}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
     </main>
   )
 }

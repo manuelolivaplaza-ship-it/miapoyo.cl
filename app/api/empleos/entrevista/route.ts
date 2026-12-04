@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { acceptsMutation, authenticatedAccount, fetchAccountProfile, privateJson } from "@/lib/account/server"
-import { reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
-import { completeStructured, isProviderBusy, logAiError } from "@/lib/ai/client"
+import { requireGuestAiReady, reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
+import { completeStructuredWithUsage, isProviderBusy, logAiError } from "@/lib/ai/client"
 import { AI_UNAVAILABLE_MESSAGE, aiConfigured } from "@/lib/ai/config"
 import { applyGuestCookie, resolveGuestIdentity } from "@/lib/ai/guest-identity"
 import { requireTurnstile } from "@/lib/ai/turnstile"
@@ -100,6 +100,10 @@ export async function POST(request: Request) {
   const turnstileToken = starData ? starData.turnstileToken : prepData!.turnstileToken
 
   if (guest) {
+    const ready = requireGuestAiReady()
+    if (!ready.ok) {
+      return respond(privateJson({ message: ready.message }, ready.status))
+    }
     const turnstile = await requireTurnstile(turnstileToken ?? null, guest.ipPrefix)
     if (!turnstile.ok) {
       return respond(privateJson({ message: turnstile.error }, turnstile.status))
@@ -116,28 +120,46 @@ export async function POST(request: Request) {
     return respond(privateJson({ message: budget.message }, budget.status))
   }
 
-  let succeeded = false
+  let settlementUsage:
+    | {
+        promptTokens?: number
+        completionTokens?: number
+        reasoningTokens?: number
+        inputChars?: number
+        outputChars?: number
+        allowanceUsd?: number | null
+      }
+    | undefined
   try {
     if (starData) {
       const d = starData
-      const out = await completeStructured({
+      const userContent = redactPersonalData(
+        JSON.stringify({
+          cargo: d.title,
+          empresa: d.company || "la empresa",
+          pregunta: d.question,
+          respuesta_candidato: d.answer,
+        }),
+      ).text
+      const res = await completeStructuredWithUsage({
         schema: starOutputSchema,
         schemaHint:
           '{"starBreakdown": {"situation": "...", "task": "...", "action": "...", "result": "..."}, "strengths": ["..."], "improvements": ["..."], "revisedTip": "..."}',
         system: STAR_SYSTEM,
-        userContent: redactPersonalData(
-          JSON.stringify({
-            cargo: d.title,
-            empresa: d.company || "la empresa",
-            pregunta: d.question,
-            respuesta_candidato: d.answer,
-          }),
-        ).text,
+        userContent,
         maxTokens: 900,
         effort: "low",
         signal: request.signal,
       })
-      succeeded = true
+      const out = res.data
+      settlementUsage = {
+        promptTokens: res.usage?.promptTokens,
+        completionTokens: res.usage?.completionTokens,
+        reasoningTokens: res.usage?.reasoningTokens,
+        inputChars: STAR_SYSTEM.length + userContent.length,
+        outputChars: JSON.stringify(out).length,
+        allowanceUsd: res.usage?.allowanceUsd,
+      }
       return respond(
         privateJson({
           mode: "star_feedback",
@@ -169,27 +191,36 @@ export async function POST(request: Request) {
       }
     }
 
-    const out = await completeStructured({
+    const userContent = redactPersonalData(
+      JSON.stringify({
+        cargo: d.title,
+        empresa: d.company || "No especificada",
+        descripcion_aviso: d.description.slice(0, 1800),
+        habilidades_aviso: d.skills,
+        habilidades_coincidentes: d.matchedSkills,
+        brechas_detectadas: d.missingSkills,
+        perfil_real: candidateContext,
+      }),
+    ).text
+    const res = await completeStructuredWithUsage({
       schema: prepareOutputSchema,
       schemaHint:
         '{"questions": [{"category": "tecnica", "question": "...", "whatTheyEvaluate": "...", "hint": "..."}], "questionsToAskCompany": ["..."]}',
       system: PREPARE_SYSTEM,
-      userContent: redactPersonalData(
-        JSON.stringify({
-          cargo: d.title,
-          empresa: d.company || "No especificada",
-          descripcion_aviso: d.description.slice(0, 1800),
-          habilidades_aviso: d.skills,
-          habilidades_coincidentes: d.matchedSkills,
-          brechas_detectadas: d.missingSkills,
-          perfil_real: candidateContext,
-        }),
-      ).text,
+      userContent,
       maxTokens: 1600,
       effort: "low",
       signal: request.signal,
     })
-    succeeded = true
+    const out = res.data
+    settlementUsage = {
+      promptTokens: res.usage?.promptTokens,
+      completionTokens: res.usage?.completionTokens,
+      reasoningTokens: res.usage?.reasoningTokens,
+      inputChars: PREPARE_SYSTEM.length + userContent.length,
+      outputChars: JSON.stringify(out).length,
+      allowanceUsd: res.usage?.allowanceUsd,
+    }
 
     return respond(
       privateJson({
@@ -217,6 +248,6 @@ export async function POST(request: Request) {
       ),
     )
   } finally {
-    await settleAiBudget(budget.logIds, succeeded ? { estimatedUsdFallback: 0.002 } : undefined)
+    await settleAiBudget(budget.logIds, settlementUsage)
   }
 }

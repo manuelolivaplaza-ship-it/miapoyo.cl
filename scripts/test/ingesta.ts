@@ -12,8 +12,10 @@ import {
   type SearchableCargo,
   type SearchableOffer,
 } from "../../lib/jobs/search-engine"
+import { parseGetOnBoardPayload } from "../../workers/ingesta/adapters"
 import { deduplicateJobs, canonicalizeApplyUrl, trigramJaccard } from "../../workers/ingesta/dedup"
-import { isProhibitedAggregator, normalizeChileLocation } from "../../workers/ingesta/location"
+import { hasSnapshotSemanticChanges } from "../../workers/ingesta/index"
+import { detectSecondaryChileGeo, isProhibitedAggregator, normalizeChileLocation } from "../../workers/ingesta/location"
 import { buildExcerpt, scrubPii } from "../../workers/ingesta/pii"
 import {
   checkRobotsPolicy,
@@ -349,6 +351,120 @@ function testSeedSources() {
   assert.ok(withApis.some((s) => s.id === "getonboard" && s.estado === "activa"), "Get on Board debe seguir activo")
 }
 
+function testExcerptsAllAtsAndLocationV6() {
+  const samples = [
+    { ats: "greenhouse", raw: '&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;&amp;nbsp;Buscamos Analista &amp;amp; Desarrollador en Santiago.&lt;/p&gt;&lt;/div&gt;' },
+    { ats: "lever", raw: "<p>Equipo de ingenier&iacute;a en Providencia&#44; Chile.</p>" },
+    { ats: "ashby", raw: "<h1>Rol H&iacute;brido</h1><p>Trabaja con nosotros&nbsp;en Las Condes.</p>" },
+    { ats: "teamtailor", raw: "<![CDATA[<p>Analista comercial &ndash; Ciudad Empresarial, Santiago.</p>]]>" },
+    { ats: "workable", raw: "<ul><li>Soporte TI &quot;nivel 2&quot; en Vi&ntilde;a del Mar</li></ul>" },
+    { ats: "getonboard", raw: "<p>Data Engineer &amp; Cloud Lead &#8211; Santiago, Chile.</p>" },
+  ]
+
+  for (const s of samples) {
+    const excerpt = buildExcerpt(s.raw, 280, { fullDescriptionAllowed: false })
+    assert.ok(excerpt.length > 0 && excerpt.length <= 280, `${s.ats}: largo inválido (${excerpt.length})`)
+    assert.ok(!/[<>]/.test(excerpt), `${s.ats}: quedó HTML residual en "${excerpt}"`)
+    assert.ok(!/&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);/.test(excerpt), `${s.ats}: quedó entidad HTML en "${excerpt}"`)
+  }
+
+  const geoBarrio = detectSecondaryChileGeo("Oficina en El Golf, Stgo, RM")
+  assert.equal(geoBarrio.comuna, "Las Condes")
+  assert.equal(geoBarrio.regionSlug, "metropolitana")
+
+  const geoHuechuraba = detectSecondaryChileGeo("Presencial en Ciudad Empresarial")
+  assert.equal(geoHuechuraba.comuna, "Huechuraba")
+}
+
+function testGetOnBoardAndSnapshotDiff() {
+  const jobs = parseGetOnBoardPayload({
+    data: [
+      {
+        id: "gob-1",
+        attributes: {
+          title: "Senior Data Engineer",
+          remote_modality: "hybrid",
+          remote: false,
+          published_at: "2026-12-03T15:00:00Z",
+          public_url: "https://www.getonbrd.com/jobs/senior-data-engineer-merapar-santiago",
+          company: { data: { attributes: { name: "Merapar" } } },
+          location_cities: { data: [{ attributes: { name: "Santiago", country: "Chile" } }] },
+          location_regions: { data: [{ attributes: { name: "Región Metropolitana" } }] },
+        },
+      },
+      {
+        id: "gob-2",
+        attributes: {
+          title: "Backend Engineer",
+          remote_modality: "remote_local",
+          remote: true,
+          published_at: "2026-12-03T15:00:00Z",
+          public_url: "https://www.getonbrd.com/jobs/backend-engineer-remote",
+          company: { data: { id: 99 } },
+        },
+      },
+    ],
+  })
+
+  assert.equal(jobs.length, 2)
+  assert.equal(jobs[0]?.company, "Merapar", "Debe extraer empresa real desde expand company")
+  assert.equal(jobs[0]?.modalityHint, "hibrido", "Debe mapear remote_modality=hybrid a hibrido")
+  assert.ok(jobs[0]?.locationText?.includes("Santiago"))
+  assert.equal(jobs[1]?.company, "", "Sin empresa en GoB debe quedar vacío, nunca 'Get on Board'")
+  assert.equal(jobs[1]?.modalityHint, "remoto")
+
+  const basePayload = {
+    version: 1 as const,
+    generatedAt: "2026-12-04T01:00:00.000Z",
+    totalOffers: 1,
+    offers: [
+      {
+        id: "gh:1",
+        sourceId: "greenhouse-demo",
+        sourceName: "Demo",
+        sourceTipo: "ats-publico" as const,
+        nivel: "publico" as const,
+        title: "Analista",
+        company: "Demo",
+        companySlug: "demo",
+        modality: "hibrido" as const,
+        schedule: "completa" as const,
+        skills: ["SQL"],
+        excerpt: "Texto limpio",
+        applyUrl: "https://boards.greenhouse.io/demo/jobs/1",
+        fullDescriptionAllowed: false,
+        isConsultora: false,
+        clientCompanyDeclared: true,
+        isInternationalRemote: false,
+        availability: "active" as const,
+        datePosted: "2026-12-03",
+        validThrough: "2027-01-02",
+        lastVerifiedAt: "2026-12-04T01:00:00.000Z",
+      },
+    ],
+    sources: [
+      {
+        id: "greenhouse-demo",
+        name: "Demo",
+        tipo: "ats-publico" as const,
+        chileActiveCount: 1,
+        lastRunAt: "2026-12-04T01:00:00.000Z",
+      },
+    ],
+  }
+  const sameDifferentTimestamps = {
+    ...basePayload,
+    generatedAt: "2026-12-04T07:00:00.000Z",
+    offers: [{ ...basePayload.offers[0]!, lastVerifiedAt: "2026-12-04T07:00:00.000Z" }],
+    sources: [{ ...basePayload.sources[0]!, lastRunAt: "2026-12-04T07:00:00.000Z" }],
+  }
+  assert.equal(
+    hasSnapshotSemanticChanges(JSON.stringify(basePayload), sameDifferentTimestamps),
+    false,
+    "Dos corridas sin cambios reales no deben marcar cambio semántico",
+  )
+}
+
 async function main() {
   await testRobots()
   testPii()
@@ -356,6 +472,8 @@ async function main() {
   testDedupAndProhibitedDomains()
   testSearchEngine()
   testSeedSources()
+  testExcerptsAllAtsAndLocationV6()
+  testGetOnBoardAndSnapshotDiff()
   console.log("ingesta.ts: todas las pruebas pasaron.")
 }
 

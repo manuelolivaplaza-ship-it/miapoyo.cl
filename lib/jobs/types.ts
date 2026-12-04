@@ -1,12 +1,15 @@
 // Oferta normalizada. Hoy ninguna fuente alimenta este tipo: no hay fuente con permiso escrito.
 
+import type { CatalogModality } from "./catalog-model"
+
 export type Modality = "presencial" | "hibrido" | "remoto"
 export type Schedule = "completa" | "parcial" | "turnos" | "4x3" | "7x7" | "practica"
 
-export const modalityLabels: Record<Modality, string> = {
+export const modalityLabels: Record<CatalogModality, string> = {
   presencial: "Presencial",
   hibrido: "Híbrida",
   remoto: "Remota",
+  no_informada: "Modalidad no informada",
 }
 
 export const scheduleLabels: Record<Schedule, string> = {

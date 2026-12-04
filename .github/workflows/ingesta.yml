@@ -17,9 +17,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ingesta-snapshot
+  cancel-in-progress: true
+
 jobs:
   ingesta:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     if: ${{ vars.MIAPOYO_INGESTA != 'off' }}
     steps:
       - name: Checkout repositorio
@@ -51,13 +56,18 @@ jobs:
             npm run ingesta:run
           fi
 
-      - name: Actualizar snapshot generado si cambió
+      - name: Actualizar snapshot generado si cambió (máximo 4 deploys por día)
         if: ${{ github.event.inputs.dry_run != 'true' }}
         run: |
           if [ -f data/generated/jobs-snapshot.json ] && ! git diff --quiet data/generated/jobs-snapshot.json; then
+            DEPLOYS_24H=$(git log --since="24 hours ago" --grep="chore(ingesta): actualizar snapshot" --oneline | wc -l | tr -d ' ')
+            if [ "${DEPLOYS_24H}" -ge 4 ]; then
+              echo "Tope diario de 4 deploys de snapshot alcanzado (${DEPLOYS_24H}/4 en 24h). Se agrupa hasta el próximo ciclo."
+              exit 0
+            fi
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/generated/jobs-snapshot.json
-            git commit -m "chore(ingesta): actualizar snapshot de empleos [skip ci]"
+            git commit -m "chore(ingesta): actualizar snapshot de empleos"
             git push
           fi

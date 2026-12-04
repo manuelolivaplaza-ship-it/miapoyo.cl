@@ -11,6 +11,8 @@ const suites = [
   "scripts/test/job-search.ts",
   "scripts/test/calculators.ts",
   "scripts/test/ingesta.ts",
+  "scripts/test/ai-security.ts",
+  "scripts/test/seo.ts",
 ]
 
 for (const suite of suites) {

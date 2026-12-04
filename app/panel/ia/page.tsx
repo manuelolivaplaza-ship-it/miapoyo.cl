@@ -34,6 +34,7 @@ interface UsageLogRow {
   completion_tokens: number
   reasoning_tokens: number
   actual_usd: number | string
+  cost_source?: string | null
   status: string
 }
 
@@ -101,15 +102,27 @@ async function AiSpendDashboardContent() {
 
   const [budgets, logs] = await Promise.all([
     fetchServiceTable<DailyBudgetRow>(
-      `miapoyo_ai_daily_budgets?budget_day=gte.${since30d}&order=budget_day.desc,scope.asc&limit=500`,
+      `miapoyo_ai_daily_budgets?budget_day=gte.${since30d}&scope=in.(guest,users_global)&order=budget_day.desc,scope.asc&limit=200`,
     ),
     fetchServiceTable<UsageLogRow>(
-      `miapoyo_ai_usage_logs?budget_day=gte.${since30d}&select=budget_day,scope,actor_type,route,prompt_tokens,completion_tokens,reasoning_tokens,actual_usd,status&limit=5000`,
+      `miapoyo_ai_usage_logs?budget_day=gte.${since30d}&select=budget_day,scope,actor_type,route,prompt_tokens,completion_tokens,reasoning_tokens,actual_usd,cost_source,status&order=created_at.desc&limit=5000`,
     ),
   ])
 
   const settledLogs = logs.filter((row) => row.status !== "released")
-  const todayLogs = settledLogs.filter((row) => row.budget_day === today)
+  const primaryLogs = settledLogs.filter((row) => row.scope !== "users_global")
+  const todayLogs = primaryLogs.filter((row) => row.budget_day === today)
+  const estimateLogsToday = todayLogs.filter((row) => row.cost_source === "estimate")
+  const estimateLogs30d = primaryLogs.filter((row) => row.cost_source === "estimate")
+  const usageLogsToday = todayLogs.filter((row) => row.cost_source !== "estimate")
+  const activeCostSourceLabel =
+    todayLogs.length === 0
+      ? "Sin registros hoy"
+      : estimateLogsToday.length > 0 && usageLogsToday.length === 0
+        ? "estimate"
+        : estimateLogsToday.length > 0
+          ? "mixta (usage + estimate)"
+          : "usage"
 
   const sumUsd = (rows: UsageLogRow[]) =>
     rows.reduce((acc, row) => acc + Number(row.actual_usd || 0), 0)
@@ -120,19 +133,26 @@ async function AiSpendDashboardContent() {
     )
 
   const todayGuestUsd = sumUsd(todayLogs.filter((r) => r.actor_type === "guest"))
-  const todayUserUsd = sumUsd(todayLogs.filter((r) => r.actor_type === "user" && r.scope !== "users_global"))
+  const todayUserUsd = sumUsd(todayLogs.filter((r) => r.actor_type === "user"))
   const todayTotalUsd = todayGuestUsd + todayUserUsd
 
-  const monthGuestUsd = sumUsd(settledLogs.filter((r) => r.actor_type === "guest"))
-  const monthUserUsd = sumUsd(settledLogs.filter((r) => r.actor_type === "user" && r.scope !== "users_global"))
+  const monthGuestUsd = sumUsd(primaryLogs.filter((r) => r.actor_type === "guest"))
+  const monthUserUsd = sumUsd(primaryLogs.filter((r) => r.actor_type === "user"))
   const monthTotalUsd = monthGuestUsd + monthUserUsd
 
   const routeMap = new Map<
     string,
-    { route: string; requests: number; promptTokens: number; completionTokens: number; reasoningTokens: number; usd: number }
+    {
+      route: string
+      requests: number
+      promptTokens: number
+      completionTokens: number
+      reasoningTokens: number
+      usd: number
+      estimateCount: number
+    }
   >()
-  for (const row of settledLogs) {
-    if (row.scope === "users_global") continue
+  for (const row of primaryLogs) {
     const current = routeMap.get(row.route) ?? {
       route: row.route,
       requests: 0,
@@ -140,12 +160,14 @@ async function AiSpendDashboardContent() {
       completionTokens: 0,
       reasoningTokens: 0,
       usd: 0,
+      estimateCount: 0,
     }
     current.requests += 1
     current.promptTokens += Number(row.prompt_tokens || 0)
     current.completionTokens += Number(row.completion_tokens || 0)
     current.reasoningTokens += Number(row.reasoning_tokens || 0)
     current.usd += Number(row.actual_usd || 0)
+    if (row.cost_source === "estimate") current.estimateCount += 1
     routeMap.set(row.route, current)
   }
   const routeRows = [...routeMap.values()].sort((a, b) => b.usd - a.usd)
@@ -173,6 +195,18 @@ async function AiSpendDashboardContent() {
           </Link>
         </div>
 
+        {estimateLogsToday.length > 0 && (
+          <div
+            role="alert"
+            className="mt-6 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
+          >
+            <strong className="font-semibold">Alerta de contabilidad por estimación:</strong>{" "}
+            {formatInt(estimateLogsToday.length)} solicitud(es) de hoy ({formatInt(estimateLogs30d.length)} en 30 días)
+            se registraron con <code className="font-mono text-xs">cost_source = estimate</code> porque el proveedor no
+            entregó conteo de tokens.
+          </div>
+        )}
+
         <section aria-label="Resumen de gasto" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-border bg-background p-4">
             <p className="text-xs font-medium text-muted-foreground">Hoy total</p>
@@ -189,10 +223,10 @@ async function AiSpendDashboardContent() {
             </p>
           </div>
           <div className="rounded-xl border border-border bg-background p-4">
-            <p className="text-xs font-medium text-muted-foreground">Tokens hoy</p>
+            <p className="text-xs font-medium text-muted-foreground">Tokens y fuente hoy</p>
             <p className="mt-1 text-2xl font-semibold text-foreground">{formatInt(sumTokens(todayLogs))}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {formatInt(todayLogs.filter((r) => r.scope !== "users_global").length)} solicitudes hoy
+              {formatInt(todayLogs.length)} solicitudes · fuente: {activeCostSourceLabel}
             </p>
           </div>
           <div className="rounded-xl border border-border bg-background p-4">
@@ -214,6 +248,7 @@ async function AiSpendDashboardContent() {
                 <tr>
                   <th className="px-4 py-3 font-medium">Ruta</th>
                   <th className="px-4 py-3 font-medium text-right">Solicitudes</th>
+                  <th className="px-4 py-3 font-medium text-right">Fuente</th>
                   <th className="px-4 py-3 font-medium text-right">Prompt</th>
                   <th className="px-4 py-3 font-medium text-right">Completion</th>
                   <th className="px-4 py-3 font-medium text-right">Reasoning</th>
@@ -223,7 +258,7 @@ async function AiSpendDashboardContent() {
               <tbody className="divide-y divide-border">
                 {routeRows.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
+                    <td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">
                       Sin registros de consumo en los últimos 30 días.
                     </td>
                   </tr>
@@ -232,6 +267,15 @@ async function AiSpendDashboardContent() {
                     <tr key={row.route}>
                       <td className="px-4 py-3 font-mono text-xs text-foreground">{row.route}</td>
                       <td className="px-4 py-3 text-right">{formatInt(row.requests)}</td>
+                      <td className="px-4 py-3 text-right font-mono text-xs">
+                        {row.estimateCount > 0 ? (
+                          <span className="text-red-700 dark:text-red-300">
+                            {row.estimateCount === row.requests ? "estimate" : `estimate (${row.estimateCount})`}
+                          </span>
+                        ) : (
+                          "usage"
+                        )}
+                      </td>
                       <td className="px-4 py-3 text-right">{formatInt(row.promptTokens)}</td>
                       <td className="px-4 py-3 text-right">{formatInt(row.completionTokens)}</td>
                       <td className="px-4 py-3 text-right">{formatInt(row.reasoningTokens)}</td>

@@ -1,6 +1,7 @@
 import "server-only"
 
 import { z } from "zod"
+import type { AiUsageMetadata } from "@/lib/ai/client"
 import { completeChat } from "@/lib/ai/client"
 import { redactPersonalData } from "@/lib/privacy/redact"
 import { assistantOpSchema, type AssistantOp } from "./assistant-ops"
@@ -16,6 +17,9 @@ export type AssistantAiResult = {
   reply: string
   ops: AssistantOp[]
   edit: { action: (typeof editActions)[number]; focus: string[] }
+  usage?: AiUsageMetadata
+  inputChars: number
+  outputChars: number
 }
 
 const SYSTEM = [
@@ -71,6 +75,7 @@ export async function runAssistant(
   ]
   while (messages.length > 1 && messages[0].role !== "user") messages.shift()
 
+  const inputChars = SYSTEM.length + messages.reduce((acc, m) => acc + m.content.length, 0)
   const out = await completeChat({
     system: SYSTEM,
     messages,
@@ -96,5 +101,8 @@ export async function runAssistant(
     reply: typeof raw.reply === "string" && raw.reply.trim() ? raw.reply.trim().slice(0, 900) : "Listo.",
     ops,
     edit: edit.success ? edit.data : { action: "none", focus: [] },
+    usage: out.usage,
+    inputChars,
+    outputChars: out.text.length,
   }
 }

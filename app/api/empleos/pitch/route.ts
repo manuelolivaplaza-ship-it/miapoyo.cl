@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { acceptsMutation, authenticatedAccount, fetchAccountProfile, privateJson } from "@/lib/account/server"
-import { reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
-import { completeStructured, isProviderBusy, logAiError } from "@/lib/ai/client"
+import { requireGuestAiReady, reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
+import { completeStructuredWithUsage, isProviderBusy, logAiError } from "@/lib/ai/client"
 import { AI_UNAVAILABLE_MESSAGE, aiConfigured } from "@/lib/ai/config"
 import { applyGuestCookie, resolveGuestIdentity } from "@/lib/ai/guest-identity"
 import { requireTurnstile } from "@/lib/ai/turnstile"
@@ -93,7 +93,16 @@ export async function POST(request: Request) {
     })
     if (!budget.ok) return privateJson({ message: budget.message }, budget.status)
 
-    let succeeded = false
+    let settlementUsage:
+      | {
+          promptTokens?: number
+          completionTokens?: number
+          reasoningTokens?: number
+          inputChars?: number
+          outputChars?: number
+          allowanceUsd?: number | null
+        }
+      | undefined
     try {
       const profileRes = await fetchAccountProfile(auth.supabase, auth.user).catch(() => null)
       const profile = profileRes?.profile
@@ -112,17 +121,27 @@ export async function POST(request: Request) {
         experiencias_recientes_reales: recentRoles,
       }
 
-      const out = await completeStructured({
+      const systemPrompt = buildSystemPrompt(data.tone)
+      const userContent = redactPersonalData(JSON.stringify(userPayload)).text
+      const res = await completeStructuredWithUsage({
         schema: outputSchema,
         schemaHint:
           '{"pitch": "carta de 150 a 250 palabras", "cvDiffSuggestions": [{"section": "Resumen", "suggestion": "...", "reason": "..."}]}',
-        system: buildSystemPrompt(data.tone),
-        userContent: redactPersonalData(JSON.stringify(userPayload)).text,
+        system: systemPrompt,
+        userContent,
         maxTokens: 900,
         effort: "low",
         signal: request.signal,
       })
-      succeeded = true
+      const out = res.data
+      settlementUsage = {
+        promptTokens: res.usage?.promptTokens,
+        completionTokens: res.usage?.completionTokens,
+        reasoningTokens: res.usage?.reasoningTokens,
+        inputChars: systemPrompt.length + userContent.length,
+        outputChars: JSON.stringify(out).length,
+        allowanceUsd: res.usage?.allowanceUsd,
+      }
 
       const cleanPitch = out.pitch.replaceAll("\u2014", ",").trim()
       const cleanDiffs = out.cvDiffSuggestions.map((d) => ({
@@ -149,11 +168,15 @@ export async function POST(request: Request) {
         502,
       )
     } finally {
-      await settleAiBudget(budget.logIds, succeeded ? { estimatedUsdFallback: 0.002 } : undefined)
+      await settleAiBudget(budget.logIds, settlementUsage)
     }
   }
 
-  // Modo invitado: Turnstile + presupuesto atómico, cero persistencia en servidor.
+  // Modo invitado: precios obligatorios, Turnstile + presupuesto atómico, cero persistencia en servidor.
+  const ready = requireGuestAiReady()
+  if (!ready.ok) {
+    return respond(privateJson({ message: ready.message }, ready.status))
+  }
   const turnstile = await requireTurnstile(data.turnstileToken ?? null, guest!.ipPrefix)
   if (!turnstile.ok) {
     return respond(privateJson({ message: turnstile.error }, turnstile.status))
@@ -170,7 +193,16 @@ export async function POST(request: Request) {
   }
 
   const guestSummary = data.guestCvSummary
-  let succeeded = false
+  let settlementUsage:
+    | {
+        promptTokens?: number
+        completionTokens?: number
+        reasoningTokens?: number
+        inputChars?: number
+        outputChars?: number
+        allowanceUsd?: number | null
+      }
+    | undefined
   try {
     const userPayload = {
       cargo_del_aviso: data.title,
@@ -184,17 +216,27 @@ export async function POST(request: Request) {
       experiencias_recientes_reales: guestSummary?.recentRoles ?? [],
     }
 
-    const out = await completeStructured({
+    const systemPrompt = buildSystemPrompt(data.tone)
+    const userContent = redactPersonalData(JSON.stringify(userPayload)).text
+    const res = await completeStructuredWithUsage({
       schema: outputSchema,
       schemaHint:
         '{"pitch": "carta de 150 a 250 palabras", "cvDiffSuggestions": [{"section": "Resumen", "suggestion": "...", "reason": "..."}]}',
-      system: buildSystemPrompt(data.tone),
-      userContent: redactPersonalData(JSON.stringify(userPayload)).text,
+      system: systemPrompt,
+      userContent,
       maxTokens: 900,
       effort: "low",
       signal: request.signal,
     })
-    succeeded = true
+    const out = res.data
+    settlementUsage = {
+      promptTokens: res.usage?.promptTokens,
+      completionTokens: res.usage?.completionTokens,
+      reasoningTokens: res.usage?.reasoningTokens,
+      inputChars: systemPrompt.length + userContent.length,
+      outputChars: JSON.stringify(out).length,
+      allowanceUsd: res.usage?.allowanceUsd,
+    }
 
     const cleanPitch = out.pitch.replaceAll("\u2014", ",").trim()
     const cleanDiffs = out.cvDiffSuggestions.map((d) => ({
@@ -217,6 +259,6 @@ export async function POST(request: Request) {
       ),
     )
   } finally {
-    await settleAiBudget(budget.logIds, succeeded ? { estimatedUsdFallback: 0.002 } : undefined)
+    await settleAiBudget(budget.logIds, settlementUsage)
   }
 }

@@ -1,11 +1,12 @@
 import { connection } from "next/server"
 import { z } from "zod"
 import { acceptsMutation, authenticatedAccount, fetchAccountProfile, privateJson } from "@/lib/account/server"
-import { reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
+import { isGuestAiAvailable, requireGuestAiReady, reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
 import { systemPrompt } from "@/lib/ai/chat-prompt"
 import { runTool, TOOLS } from "@/lib/ai/chat-tools"
 import { type ChatTurn, isProviderBusy, logAiError, streamChat } from "@/lib/ai/client"
 import { AI_UNAVAILABLE_MESSAGE, aiConfigured, ia } from "@/lib/ai/config"
+import { consumeGuestConversationTurn } from "@/lib/ai/guest-conversations"
 import { applyGuestCookie, extractIpPrefix, resolveGuestIdentity } from "@/lib/ai/guest-identity"
 import { consumePersistent } from "@/lib/ai/rate-limit"
 import { requireTurnstile } from "@/lib/ai/turnstile"
@@ -16,7 +17,7 @@ export const maxDuration = 90
 
 export async function GET() {
   await connection()
-  return Response.json({ available: aiConfigured() }, { headers: { "Cache-Control": "no-store" } })
+  return Response.json({ available: isGuestAiAvailable() }, { headers: { "Cache-Control": "no-store" } })
 }
 
 const bodySchema = z.object({
@@ -28,11 +29,12 @@ const bodySchema = z.object({
       ]),
     )
     .min(1)
-    .max(ia.limits.chatMaxTurns),
+    .max(ia.limits.chatMaxTurns * 2),
   mode: z.enum(["chat", "interview"]).default("chat"),
   cargo: z.string().max(80).optional(),
   reasoning: z.enum(["low", "medium"]).default("low"),
   turnstileToken: z.string().max(4000).nullable().optional(),
+  conversationToken: z.string().max(300).nullable().optional(),
   offerContext: z
     .object({
       title: z.string().max(180),
@@ -50,7 +52,12 @@ export async function POST(request: Request) {
   if (!acceptsMutation(request)) return privateJson({ message: "Solicitud no permitida." }, 403)
   const account = await authenticatedAccount(request)
   const isSignedIn = !account.error
-  if (!aiConfigured()) return fail(503, "ai_unavailable", AI_UNAVAILABLE_MESSAGE)
+  if (!isSignedIn) {
+    const ready = requireGuestAiReady()
+    if (!ready.ok) return fail(ready.status, ready.error, ready.message)
+  } else if (!aiConfigured()) {
+    return fail(503, "ai_unavailable", AI_UNAVAILABLE_MESSAGE)
+  }
 
   const guest = isSignedIn ? null : resolveGuestIdentity(request)
   const respond = (res: Response) => applyGuestCookie(res, guest?.cookieToSet)
@@ -118,6 +125,18 @@ export async function POST(request: Request) {
       ? limit.message
       : `Usaste tus ${ia.guest.messagesPerDay} mensajes gratuitos diarios sin cuenta. Crea una cuenta gratuita para continuar.`
     return respond(fail(429, "rate_limit", message, { retryAfterSeconds: limit.retryAfterSeconds }))
+  }
+
+  const guestTurn = guest
+    ? await consumeGuestConversationTurn({
+        guestId: guest.guestId,
+        conversationToken: parsed.conversationToken,
+        maxTurns: ia.guest.chatMaxTurns,
+        maxConversations: ia.guest.maxConversations,
+      })
+    : null
+  if (guestTurn && !guestTurn.ok) {
+    return respond(fail(guestTurn.status, guestTurn.error, guestTurn.message))
   }
 
   const budget = await reserveAiBudget({
@@ -195,6 +214,17 @@ export async function POST(request: Request) {
       let allowanceUsd: number | null = null
       let roundsUsed = 0
       let hadUsage = false
+      let inputChars = system.length + messages.reduce((sum, m) => sum + (typeof m.content === "string" ? m.content.length : 0), 0)
+      let outputChars = 0
+
+      if (guestTurn && guestTurn.ok) {
+        send({
+          t: "meta",
+          conversationToken: guestTurn.conversationToken,
+          turnsUsed: guestTurn.turnsUsed,
+          maxTurns: guestTurn.maxTurns,
+        })
+      }
 
       try {
         let finished = false
@@ -214,6 +244,7 @@ export async function POST(request: Request) {
               if (firstOfRound && emitted) send({ t: "text", v: "\n\n" })
               firstOfRound = false
               emitted = true
+              outputChars += delta.length
               send({ t: "text", v: delta })
             },
           )
@@ -232,6 +263,9 @@ export async function POST(request: Request) {
             send({ t: "error", message: "No puedo ayudarte con eso. Prueba con otra pregunta sobre empleo o carrera." })
             finished = true
           } else if (out.toolCalls.length > 0) {
+            for (const call of out.toolCalls) {
+              outputChars += call.function.arguments.length
+            }
             messages.push({ role: "assistant", content: out.text || null, tool_calls: out.toolCalls })
             for (const call of out.toolCalls) {
               let args: unknown = {}
@@ -241,6 +275,7 @@ export async function POST(request: Request) {
                 args = {}
               }
               const result = runTool(call.function.name, args)
+              inputChars += result.content.length
               messages.push({ role: "tool", tool_call_id: call.id, content: result.content })
             }
           } else {
@@ -270,7 +305,8 @@ export async function POST(request: Request) {
                 reasoningTokens,
                 allowanceUsd,
                 toolRounds: roundsUsed,
-                estimatedUsdFallback: emitted ? 0.001 : 0,
+                inputChars,
+                outputChars,
               }
             : undefined,
         )
@@ -286,9 +322,13 @@ export async function POST(request: Request) {
     },
   })
 
-  return respond(
-    new Response(stream, {
-      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store, no-transform" },
-    }),
-  )
+  const headers: Record<string, string> = {
+    "Content-Type": "application/x-ndjson; charset=utf-8",
+    "Cache-Control": "no-store, no-transform",
+  }
+  if (guestTurn && guestTurn.ok) {
+    headers["X-MiApoyo-Conversation-Token"] = guestTurn.conversationToken
+  }
+
+  return respond(new Response(stream, { headers }))
 }
