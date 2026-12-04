@@ -29,12 +29,33 @@ const UNIT_TEXT_MAP: Record<string, string> = {
   semana: "WEEK",
 }
 
+function defaultValidThrough(datePosted: string): string {
+  const parsed = Date.parse(datePosted)
+  const base = Number.isFinite(parsed) ? parsed : Date.now()
+  return new Date(base + 30 * 86_400_000).toISOString().slice(0, 10)
+}
+
+export function isPublicoOrGetonboard(offer: CatalogOffer): boolean {
+  const nivel = (offer as CatalogOffer & { nivel?: string }).nivel
+  return nivel === "publico" || offer.source.id === "getonboard"
+}
+
 /**
- * Emite JobPosting JSON-LD SOLO cuando fullDescriptionAllowed es true y availability === "active".
- * Incluye baseSalary UNICAMENTE si fue declarado por el empleador (nunca referencia INE).
+ * Emite JobPosting JSON-LD SOLO para ofertas directas en Chile o ATS autorizados
+ * donde fullDescriptionAllowed === true y availability === "active" (nunca jobicy, remoto internacional, nivel publico ni getonboard).
+ * Incluye validThrough siempre, y baseSalary UNICAMENTE si fue declarado por el empleador.
  */
 export function jobPostingLd(offer: CatalogOffer, regionLabel?: string): Ld | null {
   if (!offer.fullDescriptionAllowed || offer.availability !== "active") {
+    return null
+  }
+  if (offer.source.id === "jobicy" || offer.isInternationalRemote || isPublicoOrGetonboard(offer)) {
+    return null
+  }
+
+  const today = new Date().toISOString().slice(0, 10)
+  const validThrough = offer.validThrough ?? defaultValidThrough(offer.datePosted)
+  if (validThrough < today) {
     return null
   }
 
@@ -43,13 +64,15 @@ export function jobPostingLd(offer: CatalogOffer, regionLabel?: string): Ld | nu
     (offer.contract && EMPLOYMENT_TYPE_MAP[offer.contract]) ||
     undefined
 
+  const isDirectOffer = offer.source.id === "publicacion-directa" || offer.source.id === "miapoyo"
+
   const ld: Ld = {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: offer.title,
     description: offer.description,
     datePosted: offer.datePosted,
-    ...(offer.validThrough ? { validThrough: offer.validThrough } : {}),
+    validThrough,
     ...(employmentType ? { employmentType } : {}),
     inLanguage: offer.language ?? "es",
     hiringOrganization: {
@@ -57,7 +80,7 @@ export function jobPostingLd(offer: CatalogOffer, regionLabel?: string): Ld | nu
       name: offer.company || "Empresa publicada en el aviso",
       ...(offer.employerSlug ? { sameAs: `${siteConfig.url}/empresas/${offer.employerSlug}` } : {}),
     },
-    directApply: offer.source.id === "publicacion-directa" || offer.source.id === "miapoyo",
+    ...(isDirectOffer ? { directApply: true } : {}),
     identifier: {
       "@type": "PropertyValue",
       name: offer.source.name,
@@ -85,7 +108,7 @@ export function jobPostingLd(offer: CatalogOffer, regionLabel?: string): Ld | nu
   }
 
   // Solo sueldo declarado por el empleador, nunca referencia INE.
-  if (offer.salary) {
+  if (offer.salary && (offer.salary.min !== undefined || offer.salary.max !== undefined)) {
     const { min, max, currency, period } = offer.salary
     const unitText = UNIT_TEXT_MAP[period] ?? "MONTH"
     ld.baseSalary = {

@@ -1,6 +1,6 @@
 import { ArrowUpRightIcon, ScaleIcon, ShieldCheckIcon, TrendingUpIcon } from "lucide-react"
 import Link from "next/link"
-import { CvFrame, Reveal, sectionTitle } from "@/components/resume/cv-landing"
+import { CvFrame, Reveal, sectionTitle } from "@/components/site/editorial-frame"
 import { ChileTerritoryAtlas, type Macrozone, type TerritoryRegionRow } from "@/components/salaries/chile-territory-atlas"
 import type { SalaryGroup, SalaryStats } from "@/components/salaries/explorer-filters"
 import { SalaryComparison } from "@/components/salaries/salary-comparison"

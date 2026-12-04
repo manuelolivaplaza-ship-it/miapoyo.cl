@@ -1,9 +1,11 @@
 import { connection } from "next/server"
 import { z } from "zod"
 import { acceptsMutation, authenticatedAccount, fetchAccountProfile, privateJson } from "@/lib/account/server"
+import { reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
 import { logAiError } from "@/lib/ai/client"
 import { aiConfigured } from "@/lib/ai/config"
-import { clientIp, consumePersistent } from "@/lib/ai/rate-limit"
+import { extractIpPrefix } from "@/lib/ai/guest-identity"
+import { consumePersistent } from "@/lib/ai/rate-limit"
 import { buildUserAiContext } from "@/lib/ai/user-context"
 import { runAssistant } from "@/lib/resume/assistant-ai"
 
@@ -39,8 +41,24 @@ export async function POST(incoming: Request) {
   const parsed = request.safeParse(await incoming.json().catch(() => null))
   if (!parsed.success) return reply({ message: "Revisa el mensaje y el permiso para usar IA." }, 400)
   if (!aiConfigured()) return reply({ message: "La IA no está disponible ahora. Sigo con las órdenes que entiendo sin IA." }, 503)
-  const limit = await consumePersistent("message", clientIp(incoming))
-  if (!limit.ok) return reply({ message: limit.message }, 429)
+
+  const ipPrefix = extractIpPrefix(incoming)
+  const limit = await consumePersistent("message", `${auth.user.id}:${ipPrefix}`)
+  if (!limit.ok) {
+    return reply({ message: limit.message }, limit.unavailable ? 503 : 429)
+  }
+
+  const budget = await reserveAiBudget({
+    actorType: "user",
+    actorId: auth.user.id,
+    route: "/api/cv/asistente",
+    estimatedUsd: 0.003,
+  })
+  if (!budget.ok) {
+    return reply({ message: budget.message }, budget.status)
+  }
+
+  let succeeded = false
   try {
     const profileRes = await fetchAccountProfile(auth.supabase, auth.user).catch(() => null)
     const userProfileSummary = buildUserAiContext(profileRes?.profile)
@@ -49,9 +67,12 @@ export async function POST(incoming: Request) {
       { message, history, design, fields, score, improvements, hasOffer, userProfileSummary: userProfileSummary || undefined },
       incoming.signal,
     )
+    succeeded = true
     return reply({ ...result, ai: true })
   } catch (error) {
     logAiError("cv-assistant", error)
     return reply({ message: "La IA no pudo responder esta vez. Sigo con las órdenes que entiendo sin IA." }, 502)
+  } finally {
+    await settleAiBudget(budget.logIds, succeeded ? { estimatedUsdFallback: 0.001 } : undefined)
   }
 }

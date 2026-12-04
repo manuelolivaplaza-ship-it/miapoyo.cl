@@ -1,5 +1,7 @@
 import "server-only"
 
+import fs from "node:fs/promises"
+import path from "node:path"
 import { z } from "zod"
 import { cargos, getRegion, regions } from "@/lib/data/official"
 import {
@@ -25,14 +27,35 @@ import {
 } from "./catalog-normalize"
 import { normalizeText } from "./match"
 import { applyScamFilterToOffer } from "./scam-filter"
+import { buildAtsEndpoint, fetchActiveAtsFeedsFromDb } from "./ats-connections"
 
 export interface CatalogConnector {
   source: CatalogOffer["source"]
   load: () => Promise<CatalogOffer[]>
 }
 
+export const PROHIBITED_HOSTS_RE =
+  /(?:^|\.)(?:computrabajo\.[a-z.]+|laborum\.[a-z.]+|chiletrabajos\.[a-z.]+|trabajando\.[a-z.]+|indeed\.[a-z.]+|linkedin\.[a-z.]+|jooble\.[a-z.]+|jobrapido\.[a-z.]+|opcionempleo\.[a-z.]+|glassdoor\.[a-z.]+|trabajo\.org|jobgether\.[a-z.]+)$/i
+
+export function isProhibitedDomain(hostOrUrl: string): boolean {
+  const raw = hostOrUrl.trim()
+  if (!raw) return false
+  let host = raw.toLowerCase()
+  if (raw.includes("://")) {
+    try {
+      host = new URL(raw).hostname.toLowerCase()
+    } catch {
+      return false
+    }
+  }
+  return PROHIBITED_HOSTS_RE.test(host)
+}
+
 export const jobicySource = { id: "jobicy", name: "Jobicy", terms: "https://jobicy.com/jobs-rss-feed#fair-use", aggregates: true }
 const curatedSource = { id: "miapoyo", name: "Empresas verificadas MiApoyo", terms: "https://miapoyo.cl/fuentes", aggregates: false }
+const snapshotSource = { id: "snapshot-catalogo", name: "Catálogo verificado MiApoyo", terms: "https://miapoyo.cl/fuentes", aggregates: true }
+const publicJobsSource = { id: "ats-publicos", name: "Portales oficiales de empresas", terms: "https://miapoyo.cl/fuentes", aggregates: true }
+
 const tax = cargos.map((cargo) => ({ slug: cargo.slug, name: cargo.name, synonyms: cargo.synonyms, ciuoCode: cargo.ciuo.code }))
 const jobicyPage = z.object({ jobs: z.array(z.unknown()).max(100), nextCursor: z.string().max(600).nullable().optional() })
 const jobicyItem = z.object({
@@ -189,7 +212,6 @@ const jobicy: CatalogConnector = {
   },
 }
 
-const prohibited = /(?:^|\.)(?:computrabajo\.(?:com|cl)|laborum\.(?:com|cl)|linkedin\.com|chiletrabajos\.cl|trabajando\.(?:com|cl)|indeed\.(?:com|cl))$/i
 const getonboardHosts = /(?:^|\.)(?:getonbrd\.com|getonboard\.com)$/i
 const atsAdapters = [
   "json",
@@ -206,7 +228,7 @@ const atsAdapters = [
 type AtsAdapter = (typeof atsAdapters)[number]
 
 const eligibleHost = z.string().toLowerCase().regex(/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/)
-  .refine((host) => !prohibited.test(host) && !host.endsWith(".local") && !/^\d+(?:\.\d+){3}$/.test(host))
+  .refine((host) => !isProhibitedDomain(host) && !host.endsWith(".local") && !/^\d+(?:\.\d+){3}$/.test(host))
 
 const connectorConfig = z.object({
   id: z.string().regex(/^[a-z0-9-]{2,40}$/).refine((id) => id !== "jobicy"),
@@ -506,6 +528,7 @@ export const curatedOffersConnector: CatalogConnector = {
     try {
       const endpoint = new URL(`${config.url}/rest/v1/miapoyo_curated_offers`)
       endpoint.searchParams.set("availability", "eq.active")
+      endpoint.searchParams.set("moderation_status", "eq.approved")
       endpoint.searchParams.set("limit", "250")
       const response = await fetch(endpoint, {
         cache: "no-store",
@@ -526,7 +549,7 @@ export const curatedOffersConnector: CatalogConnector = {
         if (!parsed.success) continue
         const row = parsed.data
         const applyUrl = httpsUrl(row.url)
-        if (!applyUrl || prohibited.test(applyUrl.hostname)) continue
+        if (!applyUrl || isProhibitedDomain(applyUrl.hostname)) continue
         const regionSlug = row.region_slug && getRegion(row.region_slug) ? row.region_slug : undefined
         const title = plainText(row.title).slice(0, 180)
         const company = plainText(row.company).slice(0, 160)
@@ -589,22 +612,273 @@ export const curatedOffersConnector: CatalogConnector = {
   },
 }
 
-export function catalogConnectors(): CatalogConnector[] {
-  const feeds: CatalogConnector[] = []
-  try {
-    const configs = z.array(connectorConfig).max(12).safeParse(JSON.parse(process.env.MIAPOYO_JOB_FEEDS ?? "[]"))
-    if (configs.success) {
-      const ids = new Set<string>()
-      for (const config of configs.data) {
-        if (ids.has(config.id) || config.approvedAt > (publishDay(new Date().toISOString()) ?? "")) continue
-        ids.add(config.id)
-        feeds.push(authorizedFeed(config))
-      }
-    }
-  } catch {
-    // No se contacta ningún feed con configuración inválida.
+const publicJobRowSchema = z.object({
+  id: z.string().trim().min(1).max(140),
+  source_id: z.string().trim().min(1).max(80),
+  nivel: z.enum(["publico", "autorizado", "directo"]).default("publico"),
+  title: z.string().trim().min(1).max(180),
+  company: z.string().trim().max(160),
+  company_slug: z.string().nullable().optional(),
+  region_slug: z.string().nullable().optional(),
+  comuna: z.string().nullable().optional(),
+  modality: z.enum(["presencial", "hibrido", "remoto"]).nullable().optional(),
+  schedule: z.enum(schedules).nullable().optional(),
+  contract: z.enum(contracts).nullable().optional(),
+  weekly_hours: z.number().int().nullable().optional(),
+  salary_min: z.number().int().positive().nullable().optional(),
+  salary_max: z.number().int().positive().nullable().optional(),
+  salary_currency: z.string().nullable().optional(),
+  salary_period: z.enum(["mes", "ano", "hora", "dia", "semana"]).nullable().optional(),
+  salary_basis: z.enum(["liquido", "bruto"]).nullable().optional(),
+  cargo_slug: z.string().nullable().optional(),
+  ciuo_code: z.string().nullable().optional(),
+  skills: z.array(z.string()).nullable().optional(),
+  excerpt: z.string().nullable().optional(),
+  apply_url: z.string().max(900),
+  full_description_allowed: z.boolean().nullable().optional(),
+  is_international_remote: z.boolean().nullable().optional(),
+  also_published_on: z.array(z.object({ id: z.string(), name: z.string(), url: z.string() })).nullable().optional(),
+  scam_flags: z.array(z.object({ level: z.enum(["medium", "high"]), code: z.string(), message: z.string() })).nullable().optional(),
+  availability: z.enum(["active", "closed", "unconfirmed"]).nullable().optional(),
+  date_posted: z.string(),
+  valid_through: z.string().nullable().optional(),
+  last_seen_at: z.string().nullable().optional(),
+})
+
+function enforceDescriptionPolicy(offer: CatalogOffer, nivel?: string): CatalogOffer {
+  const isRestrictedSource = nivel === "publico" || offer.source.id === "getonboard" || offer.source.id === "ats-publicos"
+  const allowed = !isRestrictedSource && Boolean(offer.fullDescriptionAllowed)
+  return {
+    ...offer,
+    fullDescriptionAllowed: allowed,
+    description: allowed ? offer.description : plainText(offer.description).slice(0, 280),
   }
-  const connectors: CatalogConnector[] = [...feeds, jobicy]
-  if (supabaseRestConfig()) connectors.unshift(curatedOffersConnector)
+}
+
+export const snapshotConnector: CatalogConnector = {
+  source: snapshotSource,
+  async load() {
+    const filePath = path.join(process.cwd(), "data/generated/jobs-snapshot.json")
+    try {
+      const raw = await fs.readFile(filePath, "utf8")
+      const parsed: unknown = JSON.parse(raw)
+      const list = Array.isArray(parsed)
+        ? parsed
+        : parsed && typeof parsed === "object" && Array.isArray((parsed as { offers?: unknown }).offers)
+          ? (parsed as { offers: unknown[] }).offers
+          : []
+
+      const offers: CatalogOffer[] = []
+      for (const rawItem of list) {
+        if (!rawItem || typeof rawItem !== "object") continue
+        const rec = rawItem as Record<string, unknown>
+        const sourceId = typeof rec.sourceId === "string" ? rec.sourceId : undefined
+        const sourceName = typeof rec.sourceName === "string" ? rec.sourceName : undefined
+        const normalized = rec.source
+          ? rec
+          : {
+              ...rec,
+              url: rec.url ?? rec.applyUrl,
+              description: rec.description ?? rec.excerpt ?? "",
+              employerSlug: rec.employerSlug ?? rec.companySlug,
+              source: {
+                id: sourceId ?? "ats-publicos",
+                name: sourceName ?? "Fuente pública",
+                terms: sourceId === "getonboard" ? "https://www.getonbrd.com/about/tos" : "https://miapoyo.cl/fuentes",
+                aggregates: true,
+              },
+            }
+        const offer = sanitizeOffer(normalized)
+        if (!offer) continue
+        if (isProhibitedDomain(offer.url)) continue
+        const nivel = typeof rec.nivel === "string" ? rec.nivel : undefined
+        offers.push(enforceDescriptionPolicy(offer, nivel))
+      }
+      return offers
+    } catch {
+      return []
+    }
+  },
+}
+
+export const publicJobsConnector: CatalogConnector = {
+  source: publicJobsSource,
+  async load() {
+    const config = supabaseRestConfig()
+    if (!config) return []
+    try {
+      const endpoint = new URL(`${config.url}/rest/v1/miapoyo_public_jobs`)
+      endpoint.searchParams.set("order", "date_posted.desc")
+      endpoint.searchParams.set("limit", "1500")
+      const response = await fetch(endpoint, {
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(5000),
+        headers: {
+          apikey: config.key,
+          Authorization: `Bearer ${config.key}`,
+          Accept: "application/json",
+        },
+      })
+      if (!response.ok || !response.headers.get("content-type")?.includes("json")) return []
+      const payload: unknown = await response.json()
+      if (!Array.isArray(payload)) return []
+
+      const offers: CatalogOffer[] = []
+      for (const item of payload) {
+        const parsed = publicJobRowSchema.safeParse(item)
+        if (!parsed.success) continue
+        const row = parsed.data
+        const applyUrl = httpsUrl(row.apply_url)
+        if (!applyUrl || isProhibitedDomain(applyUrl.hostname)) continue
+
+        const salary =
+          (row.salary_min || row.salary_max) && row.salary_currency && row.salary_period
+            ? offerSchema.shape.salary.safeParse({
+                min: row.salary_min ?? undefined,
+                max: row.salary_max ?? undefined,
+                currency: row.salary_currency.toUpperCase(),
+                period: row.salary_period,
+                basis: row.salary_basis ?? undefined,
+              })
+            : null
+
+        const rawId = row.id.includes(":") ? row.id : `${row.source_id}:${row.id}`
+        const title = plainText(row.title).slice(0, 180)
+        const company = plainText(row.company).slice(0, 160)
+        const cargo = (row.cargo_slug ? tax.find((c) => c.slug === row.cargo_slug) : undefined) ?? cargoForTitle(title, tax)
+        const regionSlug = row.region_slug && getRegion(row.region_slug) ? row.region_slug : undefined
+        const availability: JobAvailability =
+          row.availability === "closed" ? "closed" : row.availability === "unconfirmed" ? "unknown" : "active"
+
+        const isGetOnBoard = row.source_id === "getonboard"
+        const isDirect = row.nivel === "directo"
+        const fullAllowed = row.nivel !== "publico" && !isGetOnBoard && Boolean(row.full_description_allowed)
+        const description = plainText(row.excerpt ?? "").slice(0, fullAllowed ? 5500 : 280)
+
+        const offer = sanitizeOffer({
+          id: rawId,
+          title,
+          company,
+          cargoSlug: cargo?.slug,
+          ciuoCode: row.ciuo_code ?? cargo?.ciuoCode ?? codeForTitle(title),
+          regionSlug,
+          comuna: row.comuna ? plainText(row.comuna).slice(0, 140) : undefined,
+          modality: row.modality ?? undefined,
+          schedule: row.schedule ?? undefined,
+          contract: row.contract ?? undefined,
+          weeklyHours: row.weekly_hours ?? undefined,
+          salary: salary?.success ? salary.data : undefined,
+          skills: listUnique((row.skills ?? []).map(plainText)).slice(0, 24),
+          availability,
+          description,
+          datePosted: publishDay(row.date_posted) ?? row.date_posted,
+          validThrough: row.valid_through ? (publishDay(row.valid_through) ?? row.valid_through) : undefined,
+          url: applyUrl.href,
+          language: row.is_international_remote ? "en" : "es",
+          isInternationalRemote: Boolean(row.is_international_remote),
+          verifiedEmployer: row.nivel === "autorizado" || isDirect,
+          fullDescriptionAllowed: fullAllowed,
+          lastVerifiedAt: row.last_seen_at ?? undefined,
+          alsoPublishedOn: row.also_published_on ?? undefined,
+          scamFlags: row.scam_flags ?? undefined,
+          employerSlug: row.company_slug ?? slugifyCompany(company),
+          source: {
+            id: row.source_id,
+            name: isGetOnBoard ? "Get on Board" : isDirect ? "Publicación directa" : company || "Portal oficial",
+            terms: isGetOnBoard ? "https://www.getonbrd.com/about/tos" : "https://miapoyo.cl/fuentes",
+            aggregates: !isDirect,
+          },
+        })
+
+        if (offer) {
+          offers.push(enforceDescriptionPolicy(offer, row.nivel))
+        }
+      }
+      return offers
+    } catch {
+      return []
+    }
+  },
+}
+
+const dbAtsSource = {
+  id: "ats-autorizados",
+  name: "ATS autorizados por empresas",
+  terms: "https://miapoyo.cl/empresas/conectar",
+  aggregates: false,
+}
+
+const dbAtsFeedsConnector: CatalogConnector = {
+  source: dbAtsSource,
+  async load() {
+    // Nunca ejecutar fetch a ATS en tiempo de ejecución en Vercel/API routes salvo que el worker lo habilite explícitamente.
+    if (process.env.MIAPOYO_RUNTIME_ATS_FETCH !== "true") return []
+    const connections = await fetchActiveAtsFeedsFromDb()
+    if (connections.length === 0) return []
+
+    const results = await Promise.allSettled(
+      connections.map(async (conn) => {
+        const built = buildAtsEndpoint(conn.provider, conn.portal_slug_or_token)
+        if (!built) return []
+        const endpointUrl = new URL(built.endpoint)
+        const parsedConfig = connectorConfig.safeParse({
+          id: `ats-${conn.provider}-${conn.company_slug}`.slice(0, 40),
+          name: conn.company_name.slice(0, 80),
+          adapter: conn.provider,
+          companyName: conn.company_name,
+          endpoint: built.endpoint,
+          feedHost: endpointUrl.hostname,
+          applyHosts: built.applyHosts,
+          terms: "https://miapoyo.cl/empresas/conectar",
+          approvedAt: (conn.verified_at ?? conn.created_at).slice(0, 10),
+          permission: "catalogo-calce-alertas-cv",
+          aggregates: false,
+          fullDescriptionAllowed: true,
+        })
+        if (!parsedConfig.success) return []
+        const offers = await authorizedFeed(parsedConfig.data).load()
+        return offers.map((offer) => ({
+          ...offer,
+          verifiedEmployer: true,
+          employerSlug: conn.company_slug,
+        }))
+      }),
+    )
+
+    const merged: CatalogOffer[] = []
+    for (const res of results) {
+      if (res.status === "fulfilled") merged.push(...res.value)
+    }
+    return merged
+  },
+}
+
+export function catalogConnectors(): CatalogConnector[] {
+  const connectors: CatalogConnector[] = [snapshotConnector, jobicy]
+
+  if (supabaseRestConfig()) {
+    connectors.unshift(publicJobsConnector)
+    connectors.unshift(curatedOffersConnector)
+  }
+
+  if (process.env.MIAPOYO_RUNTIME_ATS_FETCH === "true") {
+    const feeds: CatalogConnector[] = []
+    try {
+      const configs = z.array(connectorConfig).max(12).safeParse(JSON.parse(process.env.MIAPOYO_JOB_FEEDS ?? "[]"))
+      if (configs.success) {
+        const ids = new Set<string>()
+        for (const config of configs.data) {
+          if (ids.has(config.id) || config.approvedAt > (publishDay(new Date().toISOString()) ?? "")) continue
+          ids.add(config.id)
+          feeds.push(authorizedFeed(config))
+        }
+      }
+    } catch {
+      // No se contacta ningún feed con configuración inválida.
+    }
+    connectors.push(...feeds, dbAtsFeedsConnector)
+  }
+
   return connectors
 }

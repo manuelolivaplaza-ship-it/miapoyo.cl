@@ -17,10 +17,10 @@ import {
   type JobSalaryMap,
 } from "@/components/jobs/empleos-hub-studio"
 import { SourcesStatus } from "@/components/jobs/sources-status"
-import { CvFrame, sectionTitle } from "@/components/resume/cv-landing"
+import { CvFrame, sectionTitle } from "@/components/site/editorial-frame"
 import { LoadingRows } from "@/components/site/states"
 import { regionOptions } from "@/lib/alerts/options"
-import { cargos, groupName, regionName } from "@/lib/data/official"
+import { cargos, datasets, groupName, regionName } from "@/lib/data/official"
 import { salaryCells } from "@/lib/data/views"
 import { publishedJobAggregates } from "@/lib/jobs/aggregate-server"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
@@ -30,16 +30,19 @@ import { buildMetadata } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 
 const base = {
-  title: "Empleos remotos disponibles desde Chile",
+  title: "Ofertas de empleo en Chile con sueldos reales",
   description:
-    "Busca avisos de fuentes autorizadas, revisa sueldos y compara las ofertas con tu perfil antes de postular.",
+    "Busca avisos de fuentes autorizadas en Chile, revisa sueldos reales y compara las ofertas con tu perfil antes de postular.",
   path: "/empleos",
-  ogKicker: "Empleos",
+  ogKicker: "Empleos en Chile",
 }
 
 // Metadata estática: queda en el <head>. Los listados filtrados (con parámetros) reciben
 // la cabecera X-Robots-Tag «noindex, follow» desde proxy.ts y su canonical apunta al hub.
-export const metadata: Metadata = buildMetadata(base)
+export const metadata: Metadata = {
+  ...buildMetadata(base),
+  title: { absolute: "Ofertas de empleo en Chile con sueldos reales | MiApoyo.cl" },
+}
 
 function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value
@@ -122,7 +125,7 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
               id="empleos-titulo"
               className="display mt-5 text-[clamp(2.75rem,7vw,5rem)] leading-[0.95] tracking-[-0.025em] text-foreground"
             >
-              Ofertas de empleo con <em className="italic">datos reales</em> en Chile
+              Ofertas de empleo en Chile con <em className="italic">sueldos reales</em>
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -284,15 +287,39 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
   )
 }
 
-function buildSalaryMap(region: string): JobSalaryMap {
+const INITIAL_OFFERS_LIMIT = 24
+
+function resolveEsiYear(): number {
+  const esi = datasets.find((d) => d.sourceIds.includes("ine-esi"))
+  const match = esi?.temporalCoverage?.match(/\b(20\d{2})\b/)
+  return match ? Number(match[1]) : 2025
+}
+
+function shortenGroupName(name: string): string {
+  const idx = name.indexOf(",")
+  return (idx > 0 ? name.slice(0, idx) : name).trim()
+}
+
+function buildSalaryMap(
+  region: string,
+  usedCargoSlugs: Set<string>,
+  usedCiuoCodes: Set<string>,
+  usedGroupCodes: Set<string>,
+): JobSalaryMap {
   const targetRegion = region || "nacional"
-  const regionLabel = targetRegion === "nacional" ? "Chile" : regionName(targetRegion)
+  const regionLabel = targetRegion === "nacional" ? "nacional" : regionName(targetRegion)
+  const esiYear = resolveEsiYear()
 
   const byCargoSlug: JobSalaryMap["byCargoSlug"] = {}
   const byCiuoCode: JobSalaryMap["byCiuoCode"] = {}
   const byGroupCode: JobSalaryMap["byGroupCode"] = {}
 
   for (const cargo of cargos) {
+    const needsCargo = usedCargoSlugs.has(cargo.slug) || cargos.length <= 120
+    const needsCiuo = usedCiuoCodes.has(cargo.ciuo.code) || !byCiuoCode[cargo.ciuo.code]
+    const needsGroup = usedGroupCodes.has(cargo.dataGroup.code) || !byGroupCode[cargo.dataGroup.code]
+    if (!needsCargo && !needsCiuo && !needsGroup) continue
+
     const cell = salaryCells(cargo.dataGroup.code, targetRegion)
     if (!cell || cell.p50 === null) continue
 
@@ -300,33 +327,45 @@ function buildSalaryMap(region: string): JobSalaryMap {
       p50: cell.p50,
       groupCode: cargo.dataGroup.code,
       groupName: cargo.dataGroup.name,
+      groupShortName: shortenGroupName(cargo.dataGroup.name),
+      esiYear,
       cargoSlug: cargo.slug,
       cargoName: cargo.name,
       regionLabel,
     }
 
-    byCargoSlug[cargo.slug] = entry
-    if (!byCiuoCode[cargo.ciuo.code]) {
-      byCiuoCode[cargo.ciuo.code] = entry
+    if (needsCargo) {
+      byCargoSlug[cargo.slug] = entry
+      usedGroupCodes.add(cargo.dataGroup.code)
     }
-    if (!byGroupCode[cargo.dataGroup.code]) {
+    if (needsCiuo) {
+      byCiuoCode[cargo.ciuo.code] = entry
+      usedGroupCodes.add(cargo.dataGroup.code)
+    }
+    if (!byGroupCode[cargo.dataGroup.code] && usedGroupCodes.has(cargo.dataGroup.code)) {
+      const fullGroup = groupName(cargo.dataGroup.code)
       byGroupCode[cargo.dataGroup.code] = {
         p50: cell.p50,
         groupCode: cargo.dataGroup.code,
-        groupName: groupName(cargo.dataGroup.code),
+        groupName: fullGroup,
+        groupShortName: shortenGroupName(fullGroup),
+        esiYear,
         regionLabel,
       }
     }
   }
 
-  for (const code of ["1", "2", "3", "4", "5", "6", "7", "8", "9"]) {
+  for (const code of usedGroupCodes) {
     if (byGroupCode[code]) continue
     const cell = salaryCells(code, targetRegion)
     if (!cell || cell.p50 === null) continue
+    const fullGroup = groupName(code)
     byGroupCode[code] = {
       p50: cell.p50,
       groupCode: code,
-      groupName: groupName(code),
+      groupName: fullGroup,
+      groupShortName: shortenGroupName(fullGroup),
+      esiYear,
       regionLabel,
     }
   }
@@ -348,7 +387,14 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
   const jornada = schedules.find((value) => value === first(sp.jornada)) ?? ""
   const contrato = contracts.find((value) => value === first(sp.contrato)) ?? ""
   const rawHoras = first(sp.horas)
-  const horas = rawHoras === "42" || rawHoras === "40" ? rawHoras : ""
+  const horas =
+    rawHoras === "<=40" || rawHoras === "41-42" || rawHoras === "43-44" || rawHoras === "no-declara"
+      ? rawHoras
+      : rawHoras === "40"
+        ? "<=40"
+        : rawHoras === "42"
+          ? "41-42"
+          : ""
   const inclusion = first(sp.inclusion) === "1"
   const sinExperiencia = first(sp.sinExperiencia) === "1"
   const primerEmpleo = first(sp.primerEmpleo) === "1"
@@ -363,13 +409,13 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
     filtered ? Promise.resolve([]) : publishedJobAggregates(),
   ])
 
-  const salaryMap = buildSalaryMap(region)
   const onlyRemote = catalog.offers.length > 0 && catalog.offers.every((offer) => offer.modality === "remoto")
   const hasSourceError = catalog.sources.some(({ state }) => state === "error")
 
-  // Serializa solo los campos necesarios para mostrar tarjetas y filtrar al instante en cliente.
+  // Serializa solo los 24 avisos iniciales para reducir el payload RSC y adelgaza salaryMap a los códigos usados.
   const serializableOffers: JobCardOffer[] = catalog.offers
     .filter((offer) => offer.availability !== "closed")
+    .slice(0, INITIAL_OFFERS_LIMIT)
     .map((offer) => ({
       id: offer.id,
       title: offer.title,
@@ -405,6 +451,21 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
       scamFlags: offer.scamFlags,
       employerSlug: offer.employerSlug,
     }))
+
+  const usedCargoSlugs = new Set<string>()
+  const usedCiuoCodes = new Set<string>()
+  const usedGroupCodes = new Set<string>()
+  for (const offer of serializableOffers) {
+    if (offer.cargoSlug) usedCargoSlugs.add(offer.cargoSlug)
+    if (offer.ciuoCode) {
+      usedCiuoCodes.add(offer.ciuoCode)
+      usedGroupCodes.add(offer.ciuoCode.slice(0, 1))
+    }
+  }
+  for (const item of aggregation) {
+    usedCargoSlugs.add(item.cargoSlug)
+  }
+  const salaryMap = buildSalaryMap(region, usedCargoSlugs, usedCiuoCodes, usedGroupCodes)
 
   const cargosIndex = cargos.map((c) => ({
     slug: c.slug,

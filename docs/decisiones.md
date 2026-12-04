@@ -83,3 +83,38 @@ La cuenta de prueba se reemplazó por Supabase Auth. El perfil, los chats guarda
 | Enlaces a `https://www.programbi.com` sin `sponsored` ni `nofollow` | Referencia editorial normal con dominio canónico `www`. `overlap.ts` compara contra `https://www.programbi.com`. |
 | Redirección `miapoyo-cl.vercel.app` -> `https://miapoyo.cl/:path*` (301) con `MIAPOYO_INDEXING=on`, y `allow: /` en `VERCEL_ENV=preview` | En producción evita duplicidad en el subdominio de Vercel; en preview permite que Google lea la directiva `noindex`. |
 | Umbral de similitud en `similarity.ts` bajado de `0.6` a `0.3` (30 % Jaccard 5-gramas) | Control más estricto contra contenido duplicado antes y después del lanzamiento. |
+
+## Arquitectura Prompt v2 (3 de diciembre de 2026)
+| Decisión | Razón |
+|---|---|
+| Presupuesto diario de IA atómico en Supabase (`ai_budget_ledger` + RPC) | Evita condiciones de carrera y controla el gasto diario por invitado, por usuario autenticado y global, aplicando tarifa por millón de tokens y multiplicador horario (`AI_PEAK_WINDOWS_UTC`). |
+| Multi-chat de invitados con cookie cifrada (`GUEST_IDENTITY_SECRET`) | Permite mantener varias conversaciones sin cuenta, con identidad firmada y cifrada en el navegador sin exponer datos en texto plano. |
+| Verificación de correo corporativo y cola de moderación para empleadores | Las ofertas publicadas por empleadores pasan por verificación de dominio/correo y estado de moderación (`MIAPOYO_ADMIN_EMAILS`) antes de quedar visibles e indexables. |
+| `JobPosting` JSON-LD exclusivo para ofertas en Chile | Restringe el marcado estructurado `JobPosting` a avisos con ubicación en Chile (`addressCountry: "CL"`), evitando inconsistencias con ofertas internacionales de Jobicy. |
+| Parámetros laborales versionados en `data/official/parametros-laborales.json` | Centraliza IMM, UF, UTM, topes imponibles, AFP, AFC y tramo Ley 40 horas con fuente y fecha de vigencia, validados por `npm run data:check-params`. |
+| Deduplicación del índice de búsqueda RSC | Evita serializar el índice completo en múltiples componentes cliente del layout, reduciendo el payload RSC por página. |
+
+## Prompt v3: `/datos/desempleo` indexable (3 de diciembre de 2026)
+| Decisión | Razón |
+|---|---|
+| Se permite la misma intención en MiApoyo y ProgramBI solo con enfoque y contenido claramente distintos | Decisión de Manu (3 dic 2026): `/datos/desempleo` permanece indexable (sin `noindex`), con canonical propio e incluido en `sitemap-hubs.xml`. |
+| Enfoque para quien busca trabajo en `/datos/desempleo` | Incorpora tasa de desocupación por sexo y región (INE ENE), tiempo de búsqueda (`e6_mes`/`e6_ano`), guía práctica «qué hacer si quedas cesante» (AFC, finiquito, derechos) y enlace normal a la serie histórica en ProgramBI. |
+
+## Prompt v4: Plataforma, calce unificado, calculadoras y gobernanza (4 de diciembre de 2026)
+| Decisión | Razón |
+|---|---|
+| Regla de cambio de la Promesa Pública | Cambiar `/nuestra-promesa` exige actualizar la página con la fecha del cambio y su registro visible para mantener transparencia verificable frente a personas y empleadores. |
+| Configuración unificada del calce en `data/config/calce.json` | Centraliza pesos, umbrales (`highMatchThreshold`, `partialCap`) y mínimos de comparabilidad (`minComparableOffers`, `minDirectApplicants`) junto a `data/config/habilidades-sinonimos.json` para que alerta, radar y fichas compartan una sola lógica auditable. |
+| Histéresis de indexación de 14 días | Evita que fichas de cargos, empresas o avisos entren y salgan del índice por fluctuaciones diarias de datos; solo cambian de estado tras sostener el umbral durante 14 días. |
+| Métricas de empresas solo medidas (sin reseñas ni calificaciones) | Las fichas de empresas muestran exclusivamente métricas verificables (ofertas publicadas, respuesta, sueldos declarados), sin reseñas abiertas ni puntajes subjetivos. |
+| Lista blanca de CSP (`Content-Security-Policy`) | Restringe orígenes de scripts, estilos, fuentes y conexiones permitidas a dominios propios y proveedores declarados (Supabase, Turnstile, analítica). |
+| Flujo mensual de PR para parámetros laborales | `scripts/data/parametros.ts` y `scripts/data/check-params.ts` actualizan IMM, UF, UTM, topes y tramos SII en `data/official/parametros-laborales.json` mediante PR mensual revisable. |
+
+## Prompt v5: Ingesta pública ética, buscador tolerante a errores y modo oscuro (4 de diciembre de 2026)
+| Decisión | Razón |
+|---|---|
+| Reemplazo de la regla «Sin scraping» por ingesta exclusiva de endpoints públicos de empresas, páginas públicas con `robots.txt` favorable y APIs con licencia | Permite ampliar la cobertura de vacantes reales en Chile sin extraer datos de bolsas privadas excluidas (Computrabajo, Laborum, Chiletrabajos, Trabajando.com, Indeed, LinkedIn). Toda la recolección corre fuera de Vercel en `workers/ingesta` con `MiApoyoBot/1.0`, respeto estricto de `robots.txt`/`Crawl-delay` y retiro inmediato en `/empresas/retirar`. |
+| Dos niveles de conectores: `publico` vs `autorizado` | En nivel `publico` (ATS abiertos y APIs públicas) solo se guarda un extracto limpio de hasta 280 caracteres sin PII, con detalle en `noindex` y enlace directo al empleador; en nivel `autorizado` (permiso escrito o conexión verificada en `/empresas/conectar`) se habilita descripción completa y ficha indexable según acuerdo. |
+| Activación de Get on Board API v1.3 sin bloque comercial de cursos ProgramBI en sus tarjetas | Los Términos v1.3 (§7.1) de Get on Board otorgan licencia pública de uso de su API con atribución directa al `public_url` y actualización cada 24 h; se suprime el bloque comercial/cursos de ProgramBI en sus tarjetas para cumplir estrictamente sus condiciones de uso. |
+| Buscador híbrido con Postgres `tsvector` + `pg_trgm` y snapshot en navegador | Combina búsqueda full-text en español (`unaccent` + diccionario `spanish`), similitud de trigramas y sinónimos chilenos (`data/config/sinonimos-empleo.json`) en Supabase junto a un motor en memoria sobre snapshot para respuestas bajo 100 ms con tolerancia a errores tipográficos. |
+| Reactivación del modo oscuro | Se vuelve a habilitar el selector de modo oscuro en el sitio respetando la paleta en negro, grises y blanco y las secciones `.dark` existentes. |

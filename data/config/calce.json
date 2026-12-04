@@ -1,0 +1,16 @@
+{
+  "version": "2026-12-v4",
+  "weights": {
+    "role": 26,
+    "requiredSkills": 24,
+    "preferredSkills": 10,
+    "location": 14,
+    "experience": 12,
+    "schedule": 7,
+    "salary": 7
+  },
+  "highMatchThreshold": 70,
+  "partialCap": 79,
+  "minComparableOffers": 20,
+  "minDirectApplicants": 20
+}

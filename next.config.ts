@@ -48,22 +48,52 @@ const nextConfig: NextConfig = {
     ]
   },
   async rewrites() {
-    // Archivo de clave de IndexNow en /{clave}.txt (la clave viene de INDEXNOW_KEY).
-    return indexNowKey && /^[A-Za-z0-9-]{8,128}$/.test(indexNowKey)
-      ? [{ source: `/${indexNowKey}.txt`, destination: "/api/indexnow/key" }]
-      : []
+    return [
+      { source: "/indice/:edicion.csv", destination: "/indice/:edicion/csv" },
+      // Archivo de clave de IndexNow en /{clave}.txt (la clave viene de INDEXNOW_KEY).
+      ...(indexNowKey && /^[A-Za-z0-9-]{8,128}$/.test(indexNowKey)
+        ? [{ source: `/${indexNowKey}.txt`, destination: "/api/indexnow/key" }]
+        : []),
+    ]
   },
   async headers() {
+    const cspBase = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://*.supabase.co https://www.google-analytics.com https://www.googletagmanager.com",
+      "font-src 'self' data:",
+      "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com https://challenges.cloudflare.com",
+      "frame-src 'self' https://challenges.cloudflare.com",
+      "media-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      ...(isProd ? ["upgrade-insecure-requests"] : []),
+    ]
+    const defaultCsp = [...cspBase, "frame-ancestors 'self'"].join("; ")
+    const embedCsp = [...cspBase, "frame-ancestors *"].join("; ")
+
     return [
       {
         source: "/:path*",
         headers: [
+          { key: "Content-Security-Policy", value: defaultCsp },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           ...(isProd ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }] : []),
         ],
       },
-      { source: "/embed/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] },
+      {
+        source: "/embed/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: embedCsp },
+          { key: "X-Robots-Tag", value: "noindex, follow" },
+        ],
+      },
     ]
   },
 }

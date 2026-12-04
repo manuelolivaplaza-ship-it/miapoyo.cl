@@ -19,7 +19,7 @@ import {
   careerTips,
   careerTitle,
 } from "@/components/careers/career-data"
-import { CvFrame } from "@/components/resume/cv-landing"
+import { CvFrame } from "@/components/site/editorial-frame"
 import { JsonLd } from "@/components/site/json-ld"
 import { NoData, SourceNote } from "@/components/site/source-note"
 import { careers, getCareer, isPublishable, lastUpdated, longDate } from "@/lib/data/official"

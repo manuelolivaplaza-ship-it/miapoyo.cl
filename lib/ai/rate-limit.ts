@@ -4,7 +4,8 @@ import { ia } from "./config"
 // Control de tasa por cubeta de fichas:
 // - En producción con SUPABASE_SERVICE_ROLE_KEY usa la función atómica
 //   public.consume_miapoyo_rate_limit en Postgres (compartida entre instancias serverless).
-// - En entorno local o ante latencia/indisponibilidad temporal cae a la cubeta en memoria.
+// - En producción falla cerrado (503) si Supabase no está configurado o falla.
+// - En entorno no productivo usa la cubeta en memoria como respaldo.
 
 export type LimitKind =
   | "analysis"
@@ -24,9 +25,9 @@ interface Bucket {
 
 const CONFIG: Record<LimitKind, { capacity: number; windowMs: number; label: string }> = {
   analysis: { capacity: ia.limits.analysesPerDay, windowMs: 24 * 3600_000, label: "análisis de currículum por día" },
-  guestAnalysis: { capacity: 1, windowMs: 24 * 3600_000, label: "análisis gratuito al día como invitado" },
+  guestAnalysis: { capacity: ia.guest.analysesPerDay, windowMs: 24 * 3600_000, label: "análisis gratuito al día como invitado" },
   message: { capacity: ia.limits.messagesPerHour, windowMs: 3600_000, label: "mensajes por hora" },
-  guestMessage: { capacity: 5, windowMs: 12 * 3600_000, label: "mensajes de prueba sin cuenta" },
+  guestMessage: { capacity: ia.guest.messagesPerDay, windowMs: 24 * 3600_000, label: "mensajes diarios sin cuenta" },
   resume: { capacity: ia.limits.messagesPerHour, windowMs: 3600_000, label: "operaciones del creador de CV por hora" },
   jobs: { capacity: ia.limits.messagesPerHour, windowMs: 3600_000, label: "explicaciones de calce por hora" },
   jobStatus: { capacity: 30, windowMs: 3600_000, label: "consultas de vigencia por hora" },
@@ -51,6 +52,7 @@ export interface LimitResult {
   limit: number
   retryAfterSeconds: number
   message: string
+  unavailable?: boolean
 }
 
 function buildExhaustedResult(capacity: number, label: string, retryAfterSeconds: number): LimitResult {
@@ -62,6 +64,16 @@ function buildExhaustedResult(capacity: number, label: string, retryAfterSeconds
     limit: capacity,
     retryAfterSeconds: safeRetry,
     message: `Llegaste al límite de ${capacity} ${label}. Puedes volver a intentarlo en unos ${wait}.`,
+  }
+}
+
+function buildUnavailableResult(capacity: number): LimitResult {
+  return {
+    ok: false,
+    limit: capacity,
+    retryAfterSeconds: 60,
+    message: "El servicio de control de uso no está disponible en este momento. Intenta más tarde.",
+    unavailable: true,
   }
 }
 
@@ -87,11 +99,14 @@ export function consume(kind: LimitKind, ip: string): LimitResult {
 export async function consumePersistent(kind: LimitKind, ip: string): Promise<LimitResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  const isProd = process.env.NODE_ENV === "production"
+  const { capacity, windowMs, label } = CONFIG[kind]
+
   if (!supabaseUrl || !serviceKey) {
+    if (isProd) return buildUnavailableResult(capacity)
     return consume(kind, ip)
   }
 
-  const { capacity, windowMs, label } = CONFIG[kind]
   const key = `${kind}:${ip}`
 
   try {
@@ -111,10 +126,14 @@ export async function consumePersistent(kind: LimitKind, ip: string): Promise<Li
       signal: AbortSignal.timeout(2500),
     })
 
-    if (!res.ok) return consume(kind, ip)
+    if (!res.ok) {
+      return isProd ? buildUnavailableResult(capacity) : consume(kind, ip)
+    }
 
     const payload = (await res.json()) as { ok?: boolean; retry_after_seconds?: number } | null
-    if (!payload || typeof payload.ok !== "boolean") return consume(kind, ip)
+    if (!payload || typeof payload.ok !== "boolean") {
+      return isProd ? buildUnavailableResult(capacity) : consume(kind, ip)
+    }
 
     if (payload.ok) {
       return { ok: true, limit: capacity, retryAfterSeconds: 0, message: "" }
@@ -122,7 +141,7 @@ export async function consumePersistent(kind: LimitKind, ip: string): Promise<Li
 
     return buildExhaustedResult(capacity, label, Number(payload.retry_after_seconds ?? 60))
   } catch {
-    return consume(kind, ip)
+    return isProd ? buildUnavailableResult(capacity) : consume(kind, ip)
   }
 }
 

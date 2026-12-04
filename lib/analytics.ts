@@ -44,6 +44,8 @@ export type AnalyticsEvent =
   | "profile_level"
   // Embudo ProgramBI
   | "click_programbi"
+  // Calculadoras
+  | "calc_use"
   // Core Web Vitals de campo (P7)
   | "web_vitals"
 
@@ -87,6 +89,7 @@ export function pageTypeFor(pathname: string): PageType {
       return second === "desempleo" ? "desempleo" : "institucional"
     case "guias":
       return "guia"
+    case "herramientas":
     case "app":
     case "panel":
     case "curriculum":

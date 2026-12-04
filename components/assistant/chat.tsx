@@ -2,7 +2,7 @@
 
 import {
   ArrowLeftIcon, ArrowUpIcon, BookmarkCheckIcon, BookmarkIcon, BriefcaseBusinessIcon,
-  CircleHelpIcon, HistoryIcon, MessagesSquareIcon, SquarePenIcon, XIcon,
+  CircleHelpIcon, HistoryIcon, MessagesSquareIcon, SquarePenIcon, Trash2Icon, XIcon,
 } from "lucide-react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
@@ -17,7 +17,20 @@ import { accountRequest } from "@/lib/account/session"
 import type { LocalProfile } from "@/lib/alerts/types"
 import { useProfile } from "@/lib/alerts/use-local"
 import { track } from "@/lib/analytics"
+import { getTurnstileToken } from "@/lib/ai/turnstile-client"
 import { SAVED_MESSAGE_LIMIT, type ChatMessage, type SavedChat } from "@/lib/assistant/history"
+import {
+  clearGuestChats,
+  deleteGuestChat,
+  deriveGuestChatTitle,
+  exportAllGuestChats,
+  incrementGuestDailyTurnCount,
+  loadGuestChatsVault,
+  readGuestDailyTurnCount,
+  saveGuestChat,
+  setActiveGuestChatId,
+  type GuestChat,
+} from "@/lib/guest/chats"
 import { usePlatformStore } from "@/lib/platform/client-store"
 import { cn } from "@/lib/utils"
 import { AssistantSidebar } from "./assistant-sidebar"
@@ -38,28 +51,11 @@ type ChatProps = { cargos: InterviewCargo[]; children: ReactNode; embeddedInApp?
 
 const UNAVAILABLE = "El asistente no puede responder en este momento. Tu borrador sigue aquí."
 const { chatMessageMaxChars, chatMaxTurns } = iaConfig.limits
+const GUEST_MESSAGE_MAX_CHARS = iaConfig.guest.chatMessageMaxChars
+const GUEST_CHAT_TURNS_LIMIT = iaConfig.guest.chatMaxTurns
+const GUEST_DAILY_LIMIT = iaConfig.guest.messagesPerDay
+const GUEST_MAX_CHATS = iaConfig.guest.maxConversations
 const historyUrl = "/api/chat/history"
-const GUEST_CHAT_KEY = "miapoyo:guest-chat-count"
-const GUEST_CHAT_LIMIT = 5
-
-function readGuestChatCount(): number {
-  if (typeof window === "undefined") return 0
-  try {
-    const raw = Number(window.sessionStorage.getItem(GUEST_CHAT_KEY) ?? 0)
-    return Number.isFinite(raw) && raw > 0 ? Math.min(GUEST_CHAT_LIMIT, Math.floor(raw)) : 0
-  } catch {
-    return 0
-  }
-}
-
-function writeGuestChatCount(count: number) {
-  if (typeof window === "undefined") return
-  try {
-    window.sessionStorage.setItem(GUEST_CHAT_KEY, String(Math.min(GUEST_CHAT_LIMIT, Math.max(0, count))))
-  } catch {
-    // Almacenamiento de sesión opcional.
-  }
-}
 
 function normalizeCargoKey(value: string) {
   return value
@@ -118,8 +114,14 @@ function ChatWorkspace({
   const [cargoOverride, setCargoOverride] = useState<string | null>(null)
   const [reasoning, setReasoning] = useState<ReasoningLevel>("low")
   const [dismissedOfferId, setDismissedOfferId] = useState<string | null>(null)
-  const [guestCount, setGuestCount] = useState<number>(() => readGuestChatCount())
+  const [guestChats, setGuestChats] = useState<GuestChat[]>([])
+  const [activeGuestChatId, setActiveGuestChatIdState] = useState<string | null>(null)
+  const [guestDailyCount, setGuestDailyCount] = useState<number>(() => readGuestDailyTurnCount())
+  const [pendingImportChats, setPendingImportChats] = useState<GuestChat[]>([])
+  const [importingChats, setImportingChats] = useState(false)
+  const [budgetExhausted, setBudgetExhausted] = useState(false)
   const workspaceRef = useRef<HTMLElement>(null)
+  const botRef = useRef<HTMLDivElement>(null)
   const helpRef = useRef<HTMLDialogElement>(null)
   const historyRef = useRef<HTMLDialogElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -200,6 +202,86 @@ function ChatWorkspace({
     return () => controller.abort()
   }, [owner, signedIn, chatParam])
 
+  useEffect(() => {
+    let cancelled = false
+    if (signedIn) {
+      void exportAllGuestChats().then((chats) => {
+        if (cancelled) return
+        const valid = chats.filter((chat) => chat.messages.length >= 2)
+        if (valid.length > 0) setPendingImportChats(valid)
+      })
+      return () => {
+        cancelled = true
+      }
+    }
+    void loadGuestChatsVault().then((vault) => {
+      if (cancelled) return
+      setGuestDailyCount(readGuestDailyTurnCount())
+      setGuestChats(vault.chats)
+      if (!modoParam && !cargoParam && !offerParam && vault.activeChatId) {
+        const active = vault.chats.find((c) => c.id === vault.activeChatId)
+        if (active && active.messages.length > 0) {
+          setActiveGuestChatIdState(active.id)
+          setMessages(active.messages)
+          setInterviewCargo(cargos.find(({ slug }) => slug === active.cargo) ?? null)
+        }
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [signedIn, modoParam, cargoParam, offerParam, cargos])
+
+  function selectGuestChat(chat: GuestChat) {
+    if (busy || requestRef.current) return
+    setActiveGuestChatIdState(chat.id)
+    setMessages(chat.messages)
+    setInterviewCargo(cargos.find(({ slug }) => slug === chat.cargo) ?? null)
+    setPickingOverride(false)
+    setError(null)
+    setBudgetExhausted(false)
+    void setActiveGuestChatId(chat.id)
+  }
+
+  async function removeGuestChat(chatId: string) {
+    if (busy || requestRef.current) return
+    const nextVault = await deleteGuestChat(chatId)
+    setGuestChats(nextVault.chats)
+    if (activeGuestChatId === chatId) {
+      const fallback = nextVault.chats.find((c) => c.id === nextVault.activeChatId) ?? null
+      setActiveGuestChatIdState(fallback?.id ?? null)
+      setMessages(fallback?.messages ?? [])
+      setInterviewCargo(fallback ? (cargos.find(({ slug }) => slug === fallback.cargo) ?? null) : null)
+      setError(null)
+      setBudgetExhausted(false)
+    }
+  }
+
+  async function importGuestChatsToAccount() {
+    if (!signedIn || importingChats || pendingImportChats.length === 0) return
+    setImportingChats(true)
+    try {
+      await accountRequest<{ importedCount: number }>("/api/cuenta/importar-invitado", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Miapoyo-Account": owner ?? "" },
+        body: JSON.stringify({
+          consent: true,
+          chats: pendingImportChats.map((c) => ({
+            id: c.id,
+            cargo: c.cargo,
+            messages: c.messages,
+          })),
+        }),
+      })
+      clearGuestChats()
+      setPendingImportChats([])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pudimos importar tus conversaciones de invitado.")
+    } finally {
+      setImportingChats(false)
+    }
+  }
+
   async function persist(
     thread: ChatMessage[], cargo: InterviewCargo | null, version: SavedVersion | null, controller: AbortController,
   ) {
@@ -274,9 +356,16 @@ function ChatWorkspace({
   async function send(text: string, opts: { interview?: InterviewCargo; display?: string } = {}) {
     const content = text.trim()
     if (!content || requestRef.current) return
-    if (!signedIn && guestCount >= GUEST_CHAT_LIMIT) {
-      setError("Usaste tus 5 mensajes sin cuenta. Crea una cuenta gratuita para seguir conversando.")
+    const userTurnsInChat = messages.filter((m) => m.role === "user").length
+    if (!signedIn && guestDailyCount >= GUEST_DAILY_LIMIT) {
+      setBudgetExhausted(true)
+      setError(`Usaste tus ${GUEST_DAILY_LIMIT} mensajes diarios sin cuenta. Crea una cuenta gratuita para seguir conversando.`)
       openAuth(opts.interview ? interviewStartRef.current : inputRef.current)
+      return
+    }
+    if (!signedIn && userTurnsInChat >= GUEST_CHAT_TURNS_LIMIT) {
+      setBudgetExhausted(true)
+      setError(`Llegaste al límite de ${GUEST_CHAT_TURNS_LIMIT} turnos en esta conversación sin cuenta. Abre una nueva o crea una cuenta gratuita.`)
       return
     }
     if (messages.length >= SAVED_MESSAGE_LIMIT) {
@@ -291,17 +380,13 @@ function ChatWorkspace({
       ...messages,
       { id: crypto.randomUUID(), role: "user", content, shown: opts.display },
     ]
-    const context = history.slice(-chatMaxTurns)
+    const maxTurns = signedIn ? chatMaxTurns : GUEST_CHAT_TURNS_LIMIT
+    const context = history.slice(-maxTurns)
     if (context[0]?.role === "assistant") context.shift()
     if (messages.length === 0) track("chat_start")
     if (opts.interview) track("interview_sim_start", { cargo: opts.interview.slug })
     sentCount.current += 1
     track("chat_message", { count: sentCount.current })
-    if (!signedIn) {
-      const nextGuest = Math.min(GUEST_CHAT_LIMIT, guestCount + 1)
-      setGuestCount(nextGuest)
-      writeGuestChatCount(nextGuest)
-    }
     followBottom.current = true
     setMessages([...history, { id: answerId, role: "assistant", content: "" }])
     if (opts.interview) {
@@ -311,6 +396,7 @@ function ChatWorkspace({
       setInput("")
     }
     setError(null)
+    setBudgetExhausted(false)
     setBusy(true)
 
     let answer = ""
@@ -331,6 +417,13 @@ function ChatWorkspace({
     }
 
     try {
+      let turnstileToken: string | null = null
+      if (!signedIn && botRef.current) {
+        turnstileToken = await getTurnstileToken(botRef.current).catch(() => {
+          throw new Error("bot")
+        })
+      }
+
       const offerContext = activeOfferSnapshot
         ? {
             title: activeOfferSnapshot.title,
@@ -347,14 +440,18 @@ function ChatWorkspace({
           mode: cargo ? "interview" : "chat",
           cargo: cargo?.slug,
           reasoning,
+          ...(turnstileToken ? { turnstileToken } : {}),
           ...(offerContext ? { offerContext } : {}),
         }),
       })
 
       if (!response.ok || !response.body) {
-        const errorBody = (await response.json().catch(() => null)) as { message?: string } | null
+        const errorBody = (await response.json().catch(() => null)) as { message?: string; error?: string } | null
         if (!isCurrent()) return
-        if (response.status === 429) track("rate_limit_hit", { kind: "message" })
+        if (response.status === 429) {
+          track("rate_limit_hit", { kind: "message" })
+          setBudgetExhausted(true)
+        }
         if (response.status === 401) openAuth(inputRef.current)
         fail(response.status === 503 ? UNAVAILABLE : errorBody?.message ?? "No pude responder en este momento. Vuelve a intentarlo.")
         return
@@ -391,11 +488,31 @@ function ChatWorkspace({
       }
       if (!completed || !answer.trim()) {
         fail("No llegó una respuesta completa. Vuelve a intentarlo.")
-      } else if (!failed && saved && isCurrent()) {
-        await persist([...history, { id: answerId, role: "assistant", content: answer }], cargo, saved, controller)
+      } else if (!failed && isCurrent()) {
+        const finalThread: ChatMessage[] = [...history, { id: answerId, role: "assistant", content: answer }]
+        if (signedIn && saved) {
+          await persist(finalThread, cargo, saved, controller)
+        } else if (!signedIn) {
+          const nextDaily = incrementGuestDailyTurnCount()
+          setGuestDailyCount(nextDaily)
+          const guestChatId = activeGuestChatId ?? crypto.randomUUID()
+          setActiveGuestChatIdState(guestChatId)
+          const vault = await saveGuestChat({
+            id: guestChatId,
+            title: deriveGuestChatTitle(finalThread),
+            cargo: cargo?.slug ?? null,
+            messages: finalThread,
+            updatedAt: new Date().toISOString(),
+          })
+          setGuestChats(vault.chats)
+        }
       }
-    } catch {
-      fail("No pude responder. Revisa tu conexión e inténtalo de nuevo.")
+    } catch (err) {
+      fail(
+        err instanceof Error && err.message === "bot"
+          ? "No pudimos verificar que eres una persona. Recarga la página e inténtalo de nuevo."
+          : "No pude responder. Revisa tu conexión e inténtalo de nuevo.",
+      )
     } finally {
       if (isCurrent()) {
         requestRef.current = null
@@ -411,6 +528,9 @@ function ChatWorkspace({
     newChatId.current = null
     followBottom.current = true
     setMessages([])
+    setActiveGuestChatIdState(null)
+    if (!signedIn) void setActiveGuestChatId(null)
+    setBudgetExhausted(false)
     setInput("")
     setInterviewCargo(null)
     setCargoOverride(null)
@@ -562,9 +682,95 @@ function ChatWorkspace({
           }}
           className={cn(
             "row-start-2 min-h-0 overflow-y-auto overscroll-y-contain",
-            messages.length === 0 && !activeOfferSnapshot && "flex",
+            messages.length === 0 && !activeOfferSnapshot && guestChats.length === 0 && pendingImportChats.length === 0 && "flex",
           )}
         >
+          {signedIn && pendingImportChats.length > 0 && (
+            <div className="mx-auto w-full max-w-3xl px-4 pt-4 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/50 px-4 py-3 text-sm">
+                <p className="min-w-0 flex-1 text-foreground">
+                  Tienes {pendingImportChats.length} {pendingImportChats.length === 1 ? "conversación guardada" : "conversaciones guardadas"} como invitado en este navegador. ¿Quieres importarlas a tu cuenta?
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={importingChats}
+                    onClick={() => void importGuestChatsToAccount()}
+                    className="min-h-9"
+                  >
+                    {importingChats ? "Importando…" : "Importar a mi cuenta"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={importingChats}
+                    onClick={() => {
+                      clearGuestChats()
+                      setPendingImportChats([])
+                    }}
+                    className="min-h-9 text-muted-foreground"
+                  >
+                    Descartar
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!signedIn && guestChats.length > 0 && (
+            <div className="mx-auto w-full max-w-3xl px-4 pt-3 sm:px-6">
+              <div className="flex flex-wrap items-center gap-1.5" role="navigation" aria-label="Conversaciones locales de invitado">
+                <span className="mr-1 text-xs font-medium text-muted-foreground">
+                  Tus chats locales ({guestChats.length}/{GUEST_MAX_CHATS}):
+                </span>
+                {guestChats.map((chat) => {
+                  const isActive = chat.id === activeGuestChatId
+                  return (
+                    <div
+                      key={chat.id}
+                      className={cn(
+                        "inline-flex max-w-48 items-center rounded-full border text-xs transition-colors",
+                        isActive ? "border-foreground bg-foreground text-background" : "border-border bg-background text-foreground hover:bg-muted",
+                      )}
+                    >
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => selectGuestChat(chat)}
+                        className="min-h-8 truncate px-3 py-1 text-left"
+                        title={chat.title}
+                      >
+                        {chat.title}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void removeGuestChat(chat.id)}
+                        aria-label={`Eliminar chat ${chat.title}`}
+                        className={cn(
+                          "inline-flex size-7 shrink-0 items-center justify-center rounded-full pr-1",
+                          isActive ? "text-background/80 hover:text-background" : "text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        <Trash2Icon className="size-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )
+                })}
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={reset}
+                  className="inline-flex min-h-8 items-center gap-1 rounded-full border border-dashed border-border px-2.5 py-1 text-xs text-muted-foreground hover:border-foreground hover:text-foreground"
+                >
+                  <SquarePenIcon className="size-3" aria-hidden="true" />
+                  Nuevo
+                </button>
+              </div>
+            </div>
+          )}
           {activeOfferSnapshot && (
             <div className="mx-auto w-full max-w-3xl px-4 pt-4 sm:px-6">
               <div className="flex items-start gap-3 rounded-xl border bg-muted/45 p-3.5 text-sm">
@@ -631,35 +837,34 @@ function ChatWorkspace({
 
         <div className="row-start-3 mx-auto w-full max-w-3xl px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:pb-[max(0.875rem,env(safe-area-inset-bottom))]">
           {error && (
-            <p role="alert" className="mb-2 rounded-xl border bg-muted/75 px-3 py-2 text-sm text-foreground">
-              {error}
-            </p>
+            <div role="alert" className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-muted/75 px-3 py-2 text-sm text-foreground">
+              <p className="min-w-0 flex-1">{error}</p>
+              {budgetExhausted && !signedIn && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={(event) => openAuth(event.currentTarget)}
+                  className="min-h-9 shrink-0"
+                >
+                  Crear cuenta gratis
+                </Button>
+              )}
+            </div>
           )}
           {!signedIn && (
             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
               <span>
-                Te quedan {Math.max(0, GUEST_CHAT_LIMIT - guestCount)} de {GUEST_CHAT_LIMIT} mensajes sin cuenta
+                Te quedan {Math.max(0, GUEST_DAILY_LIMIT - guestDailyCount)} de {GUEST_DAILY_LIMIT} mensajes hoy · {Math.max(0, GUEST_CHAT_TURNS_LIMIT - messages.filter((m) => m.role === "user").length)} turnos en este chat
               </span>
-              {messages.length > 0 && (
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    disabled
-                    title="Crea una cuenta gratis para guardar conversaciones"
-                    className="min-h-9 px-2.5 text-xs text-muted-foreground"
-                  >
-                    <BookmarkIcon aria-hidden="true" /> Guardar conversación
-                  </Button>
-                  <button
-                    type="button"
-                    onClick={(event) => openAuth(event.currentTarget)}
-                    className="inline-flex min-h-9 items-center font-medium text-foreground underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground"
-                  >
-                    Crear cuenta gratis
-                  </button>
-                </div>
-              )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={(event) => openAuth(event.currentTarget)}
+                  className="inline-flex min-h-9 items-center font-medium text-foreground underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground"
+                >
+                  Crear cuenta gratis
+                </button>
+              </div>
             </div>
           )}
           {signedIn && messages.length > 0 && (
@@ -732,7 +937,7 @@ function ChatWorkspace({
                   }
                 }}
                 rows={1}
-                maxLength={chatMessageMaxChars}
+                maxLength={signedIn ? chatMessageMaxChars : GUEST_MESSAGE_MAX_CHARS}
                 enterKeyHint="send"
                 placeholder={interviewCargo ? "Escribe tu respuesta…" : "Escribe tu pregunta…"}
                 className="field-sizing-content min-h-11 max-h-[min(8rem,30dvh)] min-w-0 flex-1 resize-none bg-transparent px-2.5 py-2.5 text-base leading-6 outline-none placeholder:text-muted-foreground focus-visible:outline-none sm:px-3.5"
@@ -847,6 +1052,7 @@ function ChatWorkspace({
           }}
         />
       )}
+      <div ref={botRef} className="sr-only" aria-hidden="true" />
     </section>
   )
 }

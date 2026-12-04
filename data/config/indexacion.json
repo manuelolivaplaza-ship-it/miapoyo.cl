@@ -1,5 +1,12 @@
 {
   "forceIndexCargos": [],
   "minCargosRegionHub": 10,
-  "minRegionalBlocks": 3
+  "minRegionalBlocks": 3,
+  "hysteresisDays": 14,
+  "minOffersRegionFacet": 20,
+  "minOffersCargoFacet": 10,
+  "minOffersCargoRegionFacet": 10,
+  "minOffersComunaFacet": 10,
+  "minCompanyActiveOffers": 3,
+  "minCompaniesForHub": 10
 }

@@ -2,7 +2,8 @@ import { ArrowRightIcon, ArrowUpRightIcon, MapPinIcon } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
-import { CvFrame } from "@/components/resume/cv-landing"
+import { CvFrame } from "@/components/site/editorial-frame"
+import { DataLevelBadge } from "@/components/salaries/data-level-badge"
 import { FaqList } from "@/components/salaries/faq-list"
 import { JsonLd } from "@/components/site/json-ld"
 import { NoData, SourceNote } from "@/components/site/source-note"
@@ -34,6 +35,7 @@ import { formatCLP, formatCLPShort, formatRate } from "@/lib/format"
 import { DATA_LICENSE_URL } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 import {
+  cargoDataLevel,
   cargoRegionalIndexable,
   dataYear,
   fitTitle,
@@ -57,7 +59,12 @@ export async function generateMetadata({ params }: PageProps<"/sueldos/region/[r
   const total = salaryCells("total", slug)
   const year = total ? dataYear(total.estimate) : "2025"
   const count = regionHubCargos(slug).length
-  const title = fitTitle([`Sueldos en ${region.name} por cargo (${year})`, `Sueldos en ${region.name} por cargo`])
+  const title = fitTitle([
+    `Sueldos en ${region.name} por grupo ocupacional (${year})`,
+    `Sueldos en ${region.name} por grupo ocupacional`,
+    `Sueldos en ${region.name} por grupo (${year})`,
+    `Sueldos en ${region.name} por grupo`,
+  ])
   const candidateDesc =
     total?.p50 != null
       ? `Sueldo líquido mensual en ${region.name}: mediana general ${formatCLPShort(total.p50)} (INE, ${year}). ${count} cargos con ficha, desempleo e informalidad.`
@@ -195,7 +202,7 @@ async function SueldosRegionContent({ params }: Pick<PageProps<"/sueldos/region/
                 id="region-titulo"
                 className="display mt-4 text-[clamp(2.35rem,6.4vw,4.35rem)] leading-[0.96] tracking-[-0.025em] text-foreground"
               >
-                Sueldos en {region.name} por cargo
+                Sueldos en {region.name} por grupo ocupacional
               </h1>
 
               {month && (
@@ -309,13 +316,15 @@ async function SueldosRegionContent({ params }: Pick<PageProps<"/sueldos/region/
                   return (
                     <tr key={code} className="border-b last:border-0 hover:bg-muted/20">
                       <th scope="row" className="px-4 py-3 text-left font-normal">
-                        <Link
-                          href={`/sueldos/grupo/${code}`}
-                          className="underline decoration-border underline-offset-4 hover:decoration-foreground"
-                        >
-                          {name}
-                        </Link>{" "}
-                        <span className="text-muted-foreground">(CIUO {code})</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            href={`/sueldos/grupo/${code}`}
+                            className="font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
+                          >
+                            Sueldo del grupo {name} (INE ESI) en {region.name}
+                          </Link>
+                          <DataLevelBadge level="grupo-ciuo1" />
+                        </div>
                       </th>
                       <td className="px-4 py-3 text-right font-medium">
                         {cells?.p50 != null ? formatCLP(cells.p50) : <NoData />}
@@ -362,26 +371,31 @@ async function SueldosRegionContent({ params }: Pick<PageProps<"/sueldos/region/
                   if (list.length === 0) return null
                   return (
                     <div key={code} className="rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-5">
-                      <h3 className="text-sm font-semibold text-foreground">{groupName(code)}</h3>
+                      <h3 className="text-sm font-semibold text-foreground">
+                        Sueldo del grupo {groupName(code)} (INE ESI) en {region.name}
+                      </h3>
                       <ul className="mt-3 divide-y divide-black/[0.06] text-sm">
                         {list.map((c) => {
                           const hasOwnReg = cargoRegionalIndexable(c.slug)
                           return (
-                            <li key={c.slug} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2">
+                            <li key={c.slug} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 py-2">
                               <Link
                                 href={`/sueldos/${c.slug}`}
                                 className="inline-flex min-h-8 items-center font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
                               >
                                 Sueldo de {lowerFirst(c.name)}
                               </Link>
-                              {hasOwnReg && (
-                                <Link
-                                  href={`/sueldos/${c.slug}/${slug}`}
-                                  className="inline-flex min-h-8 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                                >
-                                  (ficha en {region.name})
-                                </Link>
-                              )}
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <DataLevelBadge level={cargoDataLevel(c)} />
+                                {hasOwnReg && (
+                                  <Link
+                                    href={`/sueldos/${c.slug}/${slug}`}
+                                    className="inline-flex min-h-8 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                                  >
+                                    (ficha en {region.name})
+                                  </Link>
+                                )}
+                              </div>
                             </li>
                           )
                         })}

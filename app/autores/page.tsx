@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import { AuthorCard } from "@/components/guides/author-card"
 import { PageHeader } from "@/components/site/page-header"
 import { authors } from "@/content/autores"
@@ -7,7 +8,8 @@ import { buildMetadata } from "@/lib/seo"
 // noindex solo mientras no haya autores reales publicados.
 export const metadata = buildMetadata({
   title: "Autores",
-  description: "Personas que escriben y revisan las guías de MiApoyo.",
+  description:
+    "Conoce al equipo editorial que redacta, verifica y actualiza las guías laborales y salariales de MiApoyo en Chile con respaldo de fuentes oficiales.",
   path: "/autores",
   ogKicker: "MiApoyo",
   noindex: authors.length === 0,
@@ -40,6 +42,7 @@ export default function AutoresPage() {
           </ul>
         )}
       </div>
+      <ContextualLinksBar />
     </>
   )
 }

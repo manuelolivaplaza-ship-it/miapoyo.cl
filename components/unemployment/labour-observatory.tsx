@@ -97,6 +97,7 @@ const decimalFmt = new Intl.NumberFormat("es-CL", {
 
 // Contexto liviano para sincronizar el territorio inspeccionado entre secciones.
 interface ObservatoryContextValue {
+  territories: ObservatoryTerritory[]
   heroSlug: string
   setHeroSlug: (slug: string) => void
   regionalSlug: string
@@ -109,9 +110,11 @@ interface ObservatoryContextValue {
 const ObservatoryContext = createContext<ObservatoryContextValue | null>(null)
 
 export function ObservatoryProvider({
+  territories,
   defaultRegionalSlug = "metropolitana",
   children,
 }: {
+  territories: ObservatoryTerritory[]
   defaultRegionalSlug?: string
   children: ReactNode
 }) {
@@ -121,6 +124,7 @@ export function ObservatoryProvider({
 
   const value = useMemo<ObservatoryContextValue>(
     () => ({
+      territories,
       heroSlug,
       setHeroSlug,
       regionalSlug,
@@ -135,7 +139,7 @@ export function ObservatoryProvider({
         }
       },
     }),
-    [changesSlug, heroSlug, regionalSlug],
+    [changesSlug, heroSlug, regionalSlug, territories],
   )
 
   return <ObservatoryContext.Provider value={value}>{children}</ObservatoryContext.Provider>
@@ -431,13 +435,14 @@ const HERO_QUICK_SLUGS = [
 export function LabourHeroStudio({
   quarterLabel,
   sourceUrl,
-  territories,
+  territories: territoriesProp,
 }: {
   quarterLabel: string
   sourceUrl: string
-  territories: ObservatoryTerritory[]
+  territories?: ObservatoryTerritory[]
 }) {
-  const { heroSlug, focusTerritory } = useObservatory()
+  const { heroSlug, focusTerritory, territories: ctxTerritories } = useObservatory()
+  const territories = territoriesProp ?? ctxTerritories
 
   const national = territories.find((t) => t.slug === "nacional") ?? territories[0]
   const active = territories.find((t) => t.slug === heroSlug) ?? national
@@ -794,13 +799,14 @@ const REGIONAL_METRICS: {
 ]
 
 export function RegionalPulseBoard({
-  territories,
+  territories: territoriesProp,
   sources,
 }: {
-  territories: ObservatoryTerritory[]
+  territories?: ObservatoryTerritory[]
   sources: ReactNode
 }) {
-  const { regionalSlug, setRegionalSlug, setChangesSlug } = useObservatory()
+  const { regionalSlug, setRegionalSlug, setChangesSlug, territories: ctxTerritories } = useObservatory()
+  const territories = territoriesProp ?? ctxTerritories
   const [metric, setMetric] = useState<RegionalMetric>("unemploymentRate")
   const [zone, setZone] = useState<"todas" | Macrozone>("todas")
   const [order, setOrder] = useState<SortOrder>("geographic")
@@ -1362,15 +1368,16 @@ export function RegionalPulseBoard({
 // ============================================================================
 
 export function OccupationDynamismRadar({
-  territories,
+  territories: territoriesProp,
   totalGroups,
   source,
 }: {
-  territories: ObservatoryTerritory[]
+  territories?: ObservatoryTerritory[]
   totalGroups: number
   source: ReactNode
 }) {
-  const { changesSlug, setChangesSlug } = useObservatory()
+  const { changesSlug, setChangesSlug, territories: ctxTerritories } = useObservatory()
+  const territories = territoriesProp ?? ctxTerritories
   const [expandedCode, setExpandedCode] = useState<string | null>("2")
 
   const current = territories.find((t) => t.slug === changesSlug) ?? territories[0]

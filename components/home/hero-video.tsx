@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 
-type VideoMode = "desktop" | "mobile"
-
 interface NetworkInformationLike {
   saveData?: boolean
   effectiveType?: string
@@ -19,47 +17,51 @@ function isSlowOrSaveDataConnection(): boolean {
 }
 
 const DESKTOP_VIDEO = "/media/hero-home.mp4"
-const MOBILE_VIDEO = "/media/hero-home-mobile.mp4"
 const DESKTOP_POSTER = "/media/hero-home-poster.webp"
 const DESKTOP_END = "/media/hero-home-end.webp"
 const MOBILE_POSTER = "/media/hero-home-mobile-poster.webp"
 const MOBILE_END = "/media/hero-home-mobile-end.webp"
 
 /**
- * Video de fondo para el hero de la portada.
- * Carga una sola fuente según el ancho de pantalla (escritorio 16:9 o celular 9:16),
- * se reproduce una sola vez y queda congelado en el último cuadro al terminar.
+ * Fondo para el hero de la portada.
+ * En celular muestra siempre el poster estático prioritario (cero descarga/decodificación de video).
+ * En escritorio carga el video en idle si no hay prefers-reduced-motion ni ahorro de datos.
  */
 export function HeroBackgroundVideo() {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [mode, setMode] = useState<VideoMode | null>(null)
+  const [loadDesktopVideo, setLoadDesktopVideo] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
-  const [skipVideo, setSkipVideo] = useState(false)
 
   useEffect(() => {
     const mqDesktop = window.matchMedia("(min-width: 768px)")
     const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
 
-    const syncMode = () => setMode(mqDesktop.matches ? "desktop" : "mobile")
-    const syncMotion = () => setReducedMotion(mqMotion.matches)
-    const frame = requestAnimationFrame(() => {
-      setSkipVideo(isSlowOrSaveDataConnection())
-      syncMode()
-      syncMotion()
-    })
+    const onMotionChange = () => setReducedMotion(mqMotion.matches)
+    mqMotion.addEventListener("change", onMotionChange)
 
-    mqDesktop.addEventListener("change", syncMode)
-    mqMotion.addEventListener("change", syncMotion)
+    if (!mqDesktop.matches || mqMotion.matches || isSlowOrSaveDataConnection()) {
+      return () => mqMotion.removeEventListener("change", onMotionChange)
+    }
+
+    const scheduleLoad = () => {
+      setReducedMotion(mqMotion.matches)
+      setLoadDesktopVideo(true)
+    }
+    const idleId =
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(scheduleLoad, { timeout: 1500 })
+        : window.setTimeout(scheduleLoad, 900)
+
     return () => {
-      cancelAnimationFrame(frame)
-      mqDesktop.removeEventListener("change", syncMode)
-      mqMotion.removeEventListener("change", syncMotion)
+      mqMotion.removeEventListener("change", onMotionChange)
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId)
+      else window.clearTimeout(idleId)
     }
   }, [])
 
   useEffect(() => {
     const video = videoRef.current
-    if (!video || !mode) return
+    if (!video || !loadDesktopVideo) return
 
     if (reducedMotion) {
       video.pause()
@@ -67,7 +69,7 @@ export function HeroBackgroundVideo() {
     }
 
     video.play().catch(() => {})
-  }, [mode, reducedMotion])
+  }, [loadDesktopVideo, reducedMotion])
 
   const desktopStill = reducedMotion ? DESKTOP_END : DESKTOP_POSTER
   const mobileStill = reducedMotion ? MOBILE_END : MOBILE_POSTER
@@ -88,22 +90,20 @@ export function HeroBackgroundVideo() {
         />
       </picture>
 
-      {/* Se monta una sola fuente de video según el viewport; sin loop para congelar el último cuadro */}
-      {mode && !skipVideo && (
+      {/* Video diferido solo en escritorio tras idle; sin loop para congelar el último cuadro */}
+      {loadDesktopVideo && !reducedMotion && (
         <video
           ref={videoRef}
-          key={mode}
-          src={mode === "desktop" ? DESKTOP_VIDEO : MOBILE_VIDEO}
-          poster={mode === "desktop" ? desktopStill : mobileStill}
-          width={mode === "desktop" ? 1920 : 1080}
-          height={mode === "desktop" ? 1080 : 1920}
+          src={DESKTOP_VIDEO}
+          poster={desktopStill}
+          width={1920}
+          height={1080}
           muted
           playsInline
-          preload={reducedMotion ? "none" : "auto"}
+          preload="metadata"
           aria-hidden="true"
           className={cn(
-            "absolute inset-0 size-full object-cover transition-opacity duration-300",
-            mode === "mobile" ? "object-bottom" : "object-center",
+            "absolute inset-0 hidden size-full object-cover object-center transition-opacity duration-300 md:block",
             reducedMotion ? "opacity-0" : "opacity-100",
           )}
         />

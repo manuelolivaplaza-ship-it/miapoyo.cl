@@ -1,4 +1,7 @@
+import { ContextualLinksBar } from "./contextual-links-bar"
+
 export interface LegalSection {
+  id?: string
   heading: string
   body: string[]
 }
@@ -14,7 +17,7 @@ export function LegalPage({ title, updated, sections }: { title: string; updated
         </p>
         <div className="mt-10 space-y-8 leading-relaxed">
           {sections.map((s) => (
-            <section key={s.heading}>
+            <section key={s.heading} id={s.id} className="scroll-mt-24">
               <h2 className="text-lg font-semibold">{s.heading}</h2>
               {s.body.map((p) => (
                 <p key={p} className="mt-2 text-muted-foreground">
@@ -25,6 +28,7 @@ export function LegalPage({ title, updated, sections }: { title: string; updated
           ))}
         </div>
       </div>
+      <ContextualLinksBar />
     </article>
   )
 }

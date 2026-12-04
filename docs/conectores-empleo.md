@@ -42,3 +42,26 @@ En la versión actual el perfil y las notificaciones se guardan en el navegador 
 Requiere identidad verificada y una base persistente. El perfil se registra por el identificador de la sesión de servidor, con consentimiento para guardar la búsqueda y una preferencia de avisos por separado. La cuenta local de prueba solo identifica una sesión en el navegador. Las búsquedas de esa cuenta se pueden ofrecer para importar después de verificar la sesión y pedir consentimiento.
 
 El proceso programado deberá consultar el catálogo autorizado una vez por ejecución y aplicar las reglas de discoverJobs para cada perfil consentido. La inserción de avisos requiere una clave única por usuario y oferta para que un reintento sea seguro. La bandeja, el badge y el borrado deberán usar esa misma base. Pueden seguir usando el estado local mientras el almacenamiento de servidor esté desactivado.
+
+## Niveles de conectores (`publico` vs `autorizado`) e ingesta v5
+
+En la arquitectura v5 existen dos niveles de conectores además de la publicación directa (`directo`):
+
+1. **Nivel `publico` (endpoints públicos de ATS y API pública de Get on Board v1.3):**
+   - Consulta únicamente endpoints JSON o RSS que la propia empresa publica para sus vacantes (Greenhouse, Lever, Ashby, Teamtailor RSS, Workable) o APIs públicas licenciadas como Get on Board (Términos v1.3, §7.1).
+   - Almacena únicamente metadatos estructurados y un extracto limpio de hasta 280 caracteres (`excerpt`) con limpieza previa de datos personales (PII: correos, teléfonos, RUT y nombres de reclutadores).
+   - No reexpone la descripción completa (`full_description_allowed = false`), marca la vista de detalle en `noindex` sin `JobPosting` y enlaza siempre al sitio oficial de la empresa o `public_url` original para postular.
+   - En tarjetas provenientes de Get on Board no se muestran bloques comerciales ni cursos de ProgramBI.
+2. **Nivel `autorizado` (acuerdos escritos y feeds configurados por el empleador):**
+   - Requiere autorización expresa o conexión verificada en `/empresas/conectar` (incluye ATS privados o con `robots.txt` restrictivo como SmartRecruiters o Buk).
+   - Puede habilitar descripción completa (`fullDescriptionAllowed: true`) y `JobPosting` en Chile cuando el empleador lo autoriza.
+
+### Worker de ingesta fuera de Vercel (`workers/ingesta`)
+
+La consulta a endpoints externos de ATS no se ejecuta dentro de `app/api/**` ni en funciones de Vercel. Toda la recolección se realiza fuera de Vercel mediante `workers/ingesta` (`npm run ingesta:run` y `npm run ingesta:dry-run`), configurado con `MIAPOYO_INGESTA`, `MIAPOYO_BOT_UA` (`MiApoyoBot/1.0 (+https://miapoyo.cl/bot)`), `INGESTA_MAX_HOSTS`, `INGESTA_MIN_DELAY_MS` y `REVALIDATE_SECRET`.
+
+El worker verifica `robots.txt` y `Crawl-delay` antes de consultar un host, respeta los retiros inmediatos registrados en `/empresas/retirar` (`miapoyo_source_optouts`), deduplica por URL canónica y similitud de trigramas (`>= 0.8`) priorizando fuentes directas y autorizadas, y actualiza `miapoyo_jobs` en Supabase.
+
+### Descubrimiento de fuentes (`npm run fuentes:descubrir`)
+
+El comando `npm run fuentes:descubrir` (`workers/ingesta/discover.ts`) audita la lista semilla de empresas y tableros ATS en Chile (`data/config/fuentes-empresas.seed.json`), valida que el dominio no corresponda a bolsas excluidas, verifica `robots.txt`, mide cuántas vacantes corresponden a Chile o remoto con cobertura en Chile y clasifica cada fuente como `activa` o `bloqueada` (dejando constancia del motivo para invitarlas a `/empresas/conectar` si corresponde).

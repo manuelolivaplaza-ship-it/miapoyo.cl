@@ -5,6 +5,7 @@ export const EMBED_CHARTS = {
   "desempleo-region": { title: "Desempleo por región", rows: 16 },
   "sueldos-grupos": { title: "Sueldo mediano por gran grupo ocupacional", rows: 9 },
   "sueldos-region": { title: "Sueldo mediano por región", rows: 16 },
+  "indice-ocupados-grupos": { title: "Personas ocupadas por gran grupo ocupacional", rows: 9 },
 } as const
 
 export type EmbedChartId = keyof typeof EMBED_CHARTS

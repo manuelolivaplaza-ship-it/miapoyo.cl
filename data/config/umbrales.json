@@ -6,5 +6,15 @@
   "publishQualities": ["fiable"],
   "standardName": "Estándar para la evaluación de la calidad de las estimaciones en encuestas de hogares (INE, 2020)",
   "standardSource": "Aplicado según el Manual de usuario de base de datos ESI 2025 (INE, julio 2026), sección 6.7",
-  "notes": "Se publica solo lo «fiable»: n ≥ 60 registros, al menos 9 grados de libertad y CV ≤ 15 % (o, en tasas, error estándar dentro del máximo tolerable del INE). El umbral del INE es más exigente que el mínimo de 30 registros del brief, así que manda el INE. Lo «poco fiable» o «no fiable» se muestra como «sin dato suficiente»."
+  "notes": "Se publica solo lo «fiable»: n ≥ 60 registros, al menos 9 grados de libertad y CV ≤ 15 % (o, en tasas, error estándar dentro del máximo tolerable del INE). El umbral del INE es más exigente que el mínimo de 30 registros del brief, así que manda el INE. Lo «poco fiable» o «no fiable» se muestra como «sin dato suficiente».",
+  "minCompanyOffersForSalaryRate": 10,
+  "minCompanyClosedForDays": 10,
+  "minCompanyApplicationsForResponse": 10,
+  "companyRecurrenceWindowDays": 90,
+  "companyRecurrenceMinCount": 2,
+  "minCargoOffersForSkillCount": 30,
+  "minOffersForIndiceSection": 1000,
+  "minSourcesForIndiceSection": 3,
+  "paramsWarnAgeDays": 35,
+  "paramsFailAgeDays": 60
 }

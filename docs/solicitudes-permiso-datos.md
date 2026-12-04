@@ -85,6 +85,28 @@ Gracias,
 [Nombre y cargo]
 ProgramBI / MiApoyo.cl
 
+### Anexo concreto para Empleos Públicos (Servicio Civil)
+
+**Canal:** [Contacto ciudadano del Servicio Civil](https://www.serviciocivil.cl/contacto/) o Portal de Transparencia (Ley N.º 20.285)
+**Asunto:** Solicitud de feed abierto (RSS o JSON) de convocatorias vigentes de Empleos Públicos para MiApoyo.cl
+
+Estimados:
+
+En complemento a la solicitud anterior, les consultamos si el Servicio Civil dispone o puede habilitar un feed público de datos abiertos en formato RSS o JSON con las convocatorias vigentes de `empleospublicos.cl`, que incluya al menos los siguientes campos por aviso:
+
+1. Título del cargo o convocatoria.
+2. Institución o servicio público convocante.
+3. Región (y comuna, cuando aplique).
+4. Renta bruta o grado de referencia declarado.
+5. Fecha de cierre de postulación.
+6. URL canónica oficial de la convocatoria en `empleospublicos.cl`.
+
+Cada aviso en MiApoyo.cl mostraría únicamente esos datos de referencia con atribución explícita a Empleos Públicos y enlace directo al portal oficial para postular, retirando automáticamente las convocatorias cerradas.
+
+Gracias,
+[Nombre y cargo]
+ProgramBI / MiApoyo.cl
+
 ## 5. Empleadores con feed propio
 
 **Asunto** Invitación a publicar sus vacantes en MiApoyo.cl

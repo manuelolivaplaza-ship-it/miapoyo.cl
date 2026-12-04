@@ -1,3 +1,4 @@
+import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
@@ -7,7 +8,7 @@ import {
   ScaleIcon,
 } from "lucide-react"
 import Link from "next/link"
-import { CvFrame, Reveal, sectionTitle } from "@/components/resume/cv-landing"
+import { CvFrame, Reveal, sectionTitle } from "@/components/site/editorial-frame"
 import { CopyCitation } from "@/components/site/copy-citation"
 import { JsonLd } from "@/components/site/json-ld"
 import { datasetLd } from "@/lib/data/dataset-ld"
@@ -281,6 +282,7 @@ export default function DescargasPage() {
           </div>
         </section>
       </CvFrame>
+      <ContextualLinksBar />
     </>
   )
 }

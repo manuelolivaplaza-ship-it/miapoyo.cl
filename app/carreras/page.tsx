@@ -10,7 +10,7 @@ import {
   type HubGroupMetrics,
   RegionalDemandMatrix,
 } from "@/components/careers/careers-hub-studio"
-import { CvFrame, Reveal, sectionTitle } from "@/components/resume/cv-landing"
+import { CvFrame, Reveal, sectionTitle } from "@/components/site/editorial-frame"
 import { JsonLd } from "@/components/site/json-ld"
 import { SourceNote } from "@/components/site/source-note"
 import { Button } from "@/components/ui/button"

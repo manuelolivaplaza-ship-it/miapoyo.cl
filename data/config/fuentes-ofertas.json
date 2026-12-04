@@ -28,12 +28,24 @@
     "name": "Get on Board",
     "url": "https://www.getonbrd.com",
     "termsUrl": "https://www.getonbrd.com/about/tos",
-    "status": "pendiente",
-    "termsAcceptedAt": null,
-    "attribution": "Mostrar «Get on Board» como fuente con enlace a la oferta (sección 7.1 a).",
+    "status": "activa",
+    "termsAcceptedAt": "2026-12-03",
+    "attribution": "Mostrar «Get on Board» como fuente con enlace directo al public_url (Términos v1.3 §7.1 a).",
     "fullDescriptionAllowed": false,
     "maxFrequency": "Actualizar al menos cada 24 horas y retirar avisos que la API ya no devuelva.",
-    "notes": "Revisado el 2026-11-29. La API pública permite mostrar los datos en un producto propio, con atribución, sin cambios, derivando la postulación a Get on Board y sin cobrar a quien ve los datos. Los términos no mencionan alertas y prohíben contactar o perfilar profesionales; cualquier otro uso exige acuerdo escrito. Sigue desactivada hasta pedir confirmación por escrito."
+    "notes": "Términos v1.3 (20 nov 2026) §7.1 otorgan licencia pública de uso de la API sin clave. Sin recopilar postulaciones, sin reexposición como dataset, sin entrenar modelos y sin bloque comercial/cursos en sus tarjetas."
+  },
+  {
+    "id": "ats-publicos",
+    "name": "Endpoints públicos de ATS de empresas",
+    "url": "https://miapoyo.cl/fuentes",
+    "termsUrl": "https://miapoyo.cl/bot",
+    "status": "activa",
+    "termsAcceptedAt": "2026-12-03",
+    "attribution": "Fuente declarada por empresa y ATS (Greenhouse, Lever, Ashby, Teamtailor RSS, Workable).",
+    "fullDescriptionAllowed": false,
+    "maxFrequency": "Cada 6 horas desde worker fuera de Vercel respetando robots.txt y Crawl-delay.",
+    "notes": "Nivel publico: solo extracto <= 280 caracteres, detalle noindex, sin JobPosting, enlace directo a postular en el sitio de la empresa."
   },
   {
     "id": "jobicy",
@@ -142,5 +154,65 @@
     "fullDescriptionAllowed": false,
     "maxFrequency": null,
     "notes": "Prohibido por política: no se extraen avisos de bolsas privadas."
+  },
+  {
+    "id": "jooble",
+    "name": "Jooble",
+    "url": "https://cl.jooble.org",
+    "termsUrl": "",
+    "status": "excluida",
+    "termsAcceptedAt": null,
+    "attribution": null,
+    "fullDescriptionAllowed": false,
+    "maxFrequency": null,
+    "notes": "Prohibido por política: agregador o portal de empleo externo."
+  },
+  {
+    "id": "jobrapido",
+    "name": "Jobrapido",
+    "url": "https://cl.jobrapido.com",
+    "termsUrl": "",
+    "status": "excluida",
+    "termsAcceptedAt": null,
+    "attribution": null,
+    "fullDescriptionAllowed": false,
+    "maxFrequency": null,
+    "notes": "Prohibido por política: agregador o portal de empleo externo."
+  },
+  {
+    "id": "opcionempleo",
+    "name": "Opcionempleo",
+    "url": "https://www.opcionempleo.cl",
+    "termsUrl": "",
+    "status": "excluida",
+    "termsAcceptedAt": null,
+    "attribution": null,
+    "fullDescriptionAllowed": false,
+    "maxFrequency": null,
+    "notes": "Prohibido por política: agregador o portal de empleo externo."
+  },
+  {
+    "id": "glassdoor",
+    "name": "Glassdoor",
+    "url": "https://www.glassdoor.com",
+    "termsUrl": "",
+    "status": "excluida",
+    "termsAcceptedAt": null,
+    "attribution": null,
+    "fullDescriptionAllowed": false,
+    "maxFrequency": null,
+    "notes": "Prohibido por política: portal externo de empleo."
+  },
+  {
+    "id": "trabajo-org",
+    "name": "Trabajo.org",
+    "url": "https://www.trabajo.org",
+    "termsUrl": "",
+    "status": "excluida",
+    "termsAcceptedAt": null,
+    "attribution": null,
+    "fullDescriptionAllowed": false,
+    "maxFrequency": null,
+    "notes": "Prohibido por política: agregador o portal de empleo externo."
   }
 ]

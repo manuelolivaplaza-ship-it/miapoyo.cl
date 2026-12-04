@@ -12,14 +12,17 @@ const groups = [
       { href: "/curriculum", label: "Creador y análisis de CV" },
       { href: "/asistente", label: "Asistente laboral" },
       { href: "/guias", label: "Guías laborales" },
+      { href: "/herramientas", label: "Calculadoras laborales" },
       { href: "/herramientas/calculadora-sueldo-liquido", label: "Calculadora de sueldo líquido" },
       { href: "/herramientas/calculadora-finiquito", label: "Calculadora de finiquito" },
+      { href: "/empresas/publicar", label: "Publicar empleo (empresas)" },
     ],
   },
   {
     title: "Datos del mercado",
     links: [
       { href: "/sueldos", label: "Sueldos por cargo" },
+      { href: "/ruta-salarial", label: "Ruta salarial" },
       { href: "/carreras", label: "Carreras y salidas" },
       { href: "/datos/desempleo", label: "Desempleo en Chile" },
       { href: "/indice", label: "Índice MiApoyo" },
@@ -28,6 +31,7 @@ const groups = [
   {
     title: "Transparencia",
     links: [
+      { href: "/nuestra-promesa", label: "Nuestra promesa" },
       { href: "/metodologia", label: "Metodología" },
       { href: "/fuentes", label: "Fuentes y licencias" },
       { href: "/datos/descargas", label: "Descargar datos CSV" },

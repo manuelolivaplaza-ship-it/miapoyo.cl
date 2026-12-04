@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useProfile } from "@/lib/alerts/use-local"
+import { useProfile } from "@/lib/alerts/use-profile"
 
 const pill = "pointer-events-auto hidden h-10 items-center rounded-full px-4 text-sm font-medium transition-colors sm:inline-flex"
 const JobBell = dynamic(() => import("@/components/jobs/job-notifications").then((module) => module.JobBell), { ssr: false })

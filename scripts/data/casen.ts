@@ -167,12 +167,19 @@ function main() {
   const ipcRows = JSON.parse(readFileSync(join(ROOT, "data", "official", "ipc.json"), "utf8")) as IpcRow[]
   const regionByIne = new Map(regions.map((r) => [r.ineCode, r.slug]))
 
+  const referencePeriod = process.env.CASEN_PERIOD?.trim() || "2022"
+  const baseMonth = process.env.CASEN_BASE_MONTH?.trim() || `${referencePeriod}-11`
   const sortedIpc = [...ipcRows].sort((a, b) => a.month.localeCompare(b.month))
-  const baseIpc = sortedIpc[0]
+  const baseIpc = sortedIpc.find((row) => row.month === baseMonth)
   const targetIpc = sortedIpc[sortedIpc.length - 1]
-  const deflator = baseIpc && targetIpc ? targetIpc.index / baseIpc.index : 1
-  const pricesMonth = targetIpc?.month ?? "2026-10"
-  const referencePeriod = process.env.CASEN_PERIOD ?? "2022"
+  if (!baseIpc || !targetIpc) {
+    console.warn(
+      `[casen] Falta el indice IPC para el mes base ${baseMonth} en data/official/ipc.json. Saliendo sin generar estimaciones.`,
+    )
+    process.exit(0)
+  }
+  const deflator = targetIpc.index / baseIpc.index
+  const pricesMonth = targetIpc.month
   const downloadedAt = new Date().toISOString().slice(0, 10)
 
   const grouped = new Map<string, Observation[]>()

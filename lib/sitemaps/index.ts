@@ -2,8 +2,11 @@ import "server-only"
 import { siteConfig } from "@/lib/site"
 import { carreras } from "./segments/carreras"
 import { empleos } from "./segments/empleos"
+import { empleosFacetas } from "./segments/empleos-facetas"
+import { empresas } from "./segments/empresas"
 import { guias } from "./segments/guias"
 import { habilidades } from "./segments/habilidades"
+import { herramientas } from "./segments/herramientas"
 import { hubs } from "./segments/hubs"
 import { indice } from "./segments/indice"
 import { paginas } from "./segments/paginas"
@@ -16,6 +19,7 @@ import type { SitemapSegment, SitemapUrl } from "./types"
 export const segments: Record<string, SitemapSegment> = {
   paginas,
   hubs,
+  herramientas,
   "sueldos-grupos": sueldosGrupos,
   "sueldos-cargos": sueldosCargos,
   "sueldos-regiones": sueldosRegiones,
@@ -23,6 +27,8 @@ export const segments: Record<string, SitemapSegment> = {
   carreras,
   guias,
   empleos,
+  "empleos-facetas": empleosFacetas,
+  empresas,
   indice,
 }
 
@@ -49,7 +55,12 @@ export function sitemapIndexXml() {
 }
 
 export function xmlResponse(xml: string) {
-  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8" } })
+  return new Response(xml, {
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+    },
+  })
 }
 
 /** Todas las URLs indexables del sitio (para controles de huérfanas y de 200). */

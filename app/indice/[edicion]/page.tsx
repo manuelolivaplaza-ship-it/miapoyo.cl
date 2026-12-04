@@ -1,12 +1,20 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { Suspense } from "react"
 import { ChartFigure } from "@/components/charts/chart-figure"
 import { LazyBarChart } from "@/components/charts/lazy"
 import { EmbedButton } from "@/components/embed/embed-button"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
 import { NoData, SourceNote } from "@/components/site/source-note"
-import { chartData, edicionDatos, notaParrafos } from "@/content/indice/datos"
+import {
+  chartData,
+  edicionDatos,
+  INDICE_OFFERS_MIN,
+  INDICE_SOURCES_MIN,
+  indiceOffersSummary,
+  notaParrafos,
+} from "@/content/indice/datos"
 import {
   edicionCsvParts,
   edicionCsvPath,
@@ -252,7 +260,12 @@ export default async function EdicionPage({ params }: PageProps<"/indice/[edicio
             </table>
           </div>
           <SourceNote note={d.employedNote} />
+          <EmbedButton chart="indice-ocupados-grupos" />
         </section>
+
+        <Suspense fallback={null}>
+          <IndiceOffersSection />
+        </Suspense>
 
         <section aria-labelledby="sin-dato" className="space-y-4">
           <h2 id="sin-dato" className="text-xl font-semibold">
@@ -269,11 +282,13 @@ export default async function EdicionPage({ params }: PageProps<"/indice/[edicio
               </dd>
             </div>
             <div className="rounded-xl border p-5">
-              <dt className="font-medium">Ofertas de trabajo por cargo y región</dt>
+              <dt className="font-medium">Serie agregada de avisos por cargo y región en el Índice</dt>
               <dd className="mt-2">
-                <NoData label="Sin dato" />
+                <NoData label="Umbral estadístico" />
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Ninguna fuente de ofertas nos ha dado permiso por escrito. No contamos ofertas.
+                  Solo incorporamos cifras de avisos en el Índice cuando hay al menos{" "}
+                  {formatNumber(INDICE_OFFERS_MIN)} ofertas activas en Chile desde {INDICE_SOURCES_MIN} o más fuentes
+                  autorizadas, para evitar sesgos de cobertura.
                 </p>
               </dd>
             </div>
@@ -284,6 +299,15 @@ export default async function EdicionPage({ params }: PageProps<"/indice/[edicio
           <h2 id="descargas" className="text-xl font-semibold">
             Descarga los datos
           </h2>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={`/indice/${edicion.slug}.csv`}
+              download
+              className="inline-flex min-h-12 items-center rounded-xl border border-foreground bg-foreground px-4 py-3 text-sm font-semibold text-background hover:bg-foreground/90"
+            >
+              Edición completa {edicion.slug} (CSV)
+            </a>
+          </div>
           <ul className="grid gap-3 sm:grid-cols-3">
             {edicionCsvParts.map(({ part, label }) => (
               <li key={part}>
@@ -318,11 +342,70 @@ export default async function EdicionPage({ params }: PageProps<"/indice/[edicio
           <Link href="/indice" className={link}>
             Todas las ediciones
           </Link>
+          <Link href="/indice/metodologia" className={link}>
+            Metodología del Índice
+          </Link>
           <Link href="/prensa" className={link}>
             Prensa
+          </Link>
+          <Link href="/metodologia" className={link}>
+            Metodología general
+          </Link>
+          <Link href="/fuentes" className={link}>
+            Fuentes y licencias
+          </Link>
+          <Link href="/datos/descargas" className={link}>
+            Descargas abiertas
+          </Link>
+          <Link href="/sueldos" className={link}>
+            Sueldos en Chile
+          </Link>
+          <Link href="/empleos" className={link}>
+            Buscador de empleos
           </Link>
         </nav>
       </div>
     </>
+  )
+}
+
+async function IndiceOffersSection() {
+  const summary = await indiceOffersSummary()
+  if (!summary.meetsThreshold) return null
+
+  return (
+    <section aria-labelledby="ofertas-chile" className="space-y-4 rounded-xl border p-6">
+      <h2 id="ofertas-chile" className="text-xl font-semibold">
+        Avisos vigentes en fuentes autorizadas
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        Al {summary.checkedAt}, registramos{" "}
+        <strong className="text-foreground tabular-nums">{formatNumber(summary.totalOffers)}</strong> ofertas activas en
+        Chile provenientes de <strong className="text-foreground tabular-nums">{summary.sourceCount}</strong> fuentes
+        autorizadas.
+      </p>
+      {summary.topRegions.length > 0 && (
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {summary.topRegions.map((item) => (
+            <li key={item.region} className="flex justify-between rounded-lg border px-3.5 py-2 text-sm">
+              <span>{item.region}</span>
+              <span className="font-medium tabular-nums">{formatNumber(item.count)} avisos</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-muted-foreground">
+        Fuentes:{" "}
+        {summary.sources.map((s, i) => (
+          <span key={s.id}>
+            {i > 0 ? ", " : ""}
+            <a href={s.terms} target="_blank" rel="noopener" className={link}>
+              {s.name}
+            </a>
+          </span>
+        ))}
+        .
+      </p>
+    </section>
   )
 }

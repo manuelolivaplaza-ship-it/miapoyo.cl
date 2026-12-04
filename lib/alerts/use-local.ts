@@ -1,9 +1,11 @@
 "use client"
 
 import { useMemo, useSyncExternalStore } from "react"
-import { getAccount, serverAccount, subscribeAccount } from "@/lib/account/session"
+import { subscribeAccount } from "@/lib/account/session"
 import { CHANGE_EVENT, parseAlerts, parseInbox, readRaw, STORAGE_KEYS } from "./store"
-import type { InboxItem, JobAlert, LocalProfile } from "./types"
+import type { InboxItem, JobAlert } from "./types"
+
+export { useProfile } from "./use-profile"
 
 function subscribe(onChange: () => void) {
   const unsubscribe = subscribeAccount(onChange)
@@ -19,11 +21,6 @@ function subscribe(onChange: () => void) {
 /** undefined en el servidor y durante la hidratación; luego el valor real (o null). */
 function useRaw(key: string): string | null | undefined {
   return useSyncExternalStore(subscribe, () => readRaw(key), () => undefined)
-}
-
-export function useProfile(): { ready: boolean; profile: LocalProfile | null } {
-  const account = useSyncExternalStore(subscribeAccount, getAccount, serverAccount)
-  return useMemo(() => ({ ready: account !== undefined, profile: account ?? null }), [account])
 }
 
 export function useAlerts(): { ready: boolean; alerts: JobAlert[] } {

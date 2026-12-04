@@ -1,18 +1,19 @@
 import { ArrowRightIcon } from "lucide-react"
 import Link from "next/link"
+import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import { defaultResumeData } from "@reactive-resume/schema/resume/default"
 import { templateSchema } from "@reactive-resume/schema/templates"
 import { MethodCards } from "@/components/resume/creator-public"
 import { CvInteractiveLab, type CvLabCargoSalary } from "@/components/resume/cv-interactive-lab"
+import { CvHero } from "@/components/resume/cv-landing"
 import {
   CvFaq,
   CvFrame,
-  CvHero,
   CvStats,
   CvTemplates,
   Reveal,
   sectionTitle,
-} from "@/components/resume/cv-landing"
+} from "@/components/site/editorial-frame"
 import { JsonLd } from "@/components/site/json-ld"
 import { Button } from "@/components/ui/button"
 import { methodsCopy } from "@/content/cv-creador"
@@ -189,6 +190,7 @@ export default function CurriculumPage() {
           </a>
         </section>
       </CvFrame>
+      <ContextualLinksBar />
     </>
   )
 }

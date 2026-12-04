@@ -3,6 +3,7 @@ import { HeaderShell } from "./header-shell"
 import { Logo } from "./logo"
 import { MobileNav } from "./mobile-nav"
 import { NavLinks } from "./nav-links"
+import { ThemeToggle } from "./theme-toggle"
 
 export function SiteHeader() {
   return (
@@ -19,6 +20,7 @@ export function SiteHeader() {
           <NavLinks />
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <ThemeToggle />
           <HeaderAccount />
           <MobileNav />
         </div>

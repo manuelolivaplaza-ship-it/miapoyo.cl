@@ -14,7 +14,7 @@ export default function TerminosPage() {
   return (
     <LegalPage
       title="Términos de uso"
-      updated="29 de noviembre de 2026"
+      updated="3 de diciembre de 2026"
       sections={[
         {
           heading: "El servicio",
@@ -26,6 +26,7 @@ export default function TerminosPage() {
           heading: "Ofertas de terceros",
           body: [
             "Las ofertas se publican en sitios de terceros. No garantizamos que sigan vigentes ni respondemos por el proceso de selección de cada empresa.",
+            "Cuando mostramos vacantes públicas recopiladas desde sistemas de selección de empresas o APIs públicas licenciadas mediante MiApoyoBot/1.0 (/bot), solo almacenamos metadatos y un extracto de hasta 280 caracteres sin datos personales de contacto (PII), enlazando siempre al sitio original para postular. Si una empresa desea retirar sus avisos, puede solicitar el retiro inmediato en /empresas/retirar.",
           ],
         },
         {
@@ -53,6 +54,17 @@ export default function TerminosPage() {
           heading: "Tu cuenta",
           body: [
             "Eres responsable de la información que subes y de mantener tu contraseña en reserva. Si guardas una conversación, puedes consultarla o eliminarla desde el historial. Puedes exportar tus datos o eliminar tu cuenta desde tu panel.",
+          ],
+        },
+        {
+          id: "empleadores",
+          heading: "Publicación de empleos para empleadores",
+          body: [
+            "La publicación directa de vacantes en MiApoyo.cl es gratuita para empleadores en Chile y gratuita para quienes postulan. Está estrictamente prohibido cobrar o exigir pagos, depósitos, transferencias o compra de materiales a las personas postulantes.",
+            "Al enviar un aviso declaras que representas legítimamente a la empresa indicada, que la vacante es real y vigente, y que la URL de postulación (HTTPS) pertenece al sitio oficial o sistema de selección de la empresa. Solicitamos verificación de correo electrónico y validación de RUT chileno o dominio corporativo.",
+            "Están prohibidos los avisos engañosos o ilegales: estafas, solicitud de claves bancarias o ClaveÚnica, esquemas piramidales o trabajos sin remuneración, discriminación arbitraria conforme al Código del Trabajo chileno, y sueldos falsos o inferiores al mínimo legal en jornada completa.",
+            "MiApoyo.cl aplica filtros automáticos anti-estafa y moderación previa antes de publicar. Nos reservamos el derecho de rechazar, solicitar cambios o retirar cualquier aviso sin aviso previo si detectamos incumplimientos o reportes fundados.",
+            "Los avisos aprobados vencen automáticamente a los 30 días desde su publicación, salvo que se cierren antes. MiApoyo.cl es una plataforma informativa gratuita: no intermedia contratos laborales ni garantiza cantidad de postulantes ni contratación.",
           ],
         },
         {

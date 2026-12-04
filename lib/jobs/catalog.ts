@@ -1,16 +1,175 @@
 import "server-only"
 
+import fs from "node:fs/promises"
+import path from "node:path"
 import { connection } from "next/server"
 import { salaryCells } from "@/lib/data/views"
-import { deduplicate, publishDay, slugifyCompany } from "./catalog-normalize"
-import { catalogConnectors, type CatalogConnector } from "./connectors"
+import { deduplicate, plainText, publishDay, slugifyCompany } from "./catalog-normalize"
+import { catalogConnectors, isProhibitedDomain, type CatalogConnector } from "./connectors"
 import type { CatalogOffer, SearchCatalog } from "./catalog-model"
 import { applyScamFilterToOffer } from "./scam-filter"
 
-const freshness = 60 * 60_000
+const freshness = 15 * 60_000
 const unavailableDelay = 5 * 60_000
 const cache = new Map<string, { offers: CatalogOffer[]; freshUntil: number; staleUntil: number; ok: boolean }>()
 const loading = new Map<string, Promise<{ offers: CatalogOffer[]; ok: boolean }>>()
+
+interface ExclusionRules {
+  optoutDomains: Set<string>
+  removedUrls: Set<string>
+  removedDomains: Set<string>
+}
+
+let exclusionCache: { rules: ExclusionRules; freshUntil: number } | null = null
+
+export function clearCatalogCache() {
+  cache.clear()
+  loading.clear()
+  exclusionCache = null
+}
+
+function normalizeHost(raw: string): string {
+  return raw.trim().toLowerCase().replace(/^www\./, "").replace(/\.$/, "")
+}
+
+async function loadExclusionRules(): Promise<ExclusionRules> {
+  const now = Date.now()
+  if (exclusionCache && exclusionCache.freshUntil > now) {
+    return exclusionCache.rules
+  }
+
+  const optoutDomains = new Set<string>()
+  const removedUrls = new Set<string>()
+  const removedDomains = new Set<string>()
+
+  // 1) Archivo local data/config/removed-urls.json
+  try {
+    const raw = await fs.readFile(path.join(process.cwd(), "data/config/removed-urls.json"), "utf8")
+    const parsed: unknown = JSON.parse(raw)
+    if (Array.isArray(parsed)) {
+      for (const entry of parsed) {
+        if (typeof entry === "string") {
+          const clean = entry.trim()
+          if (!clean) continue
+          if (clean.startsWith("http://") || clean.startsWith("https://")) {
+            removedUrls.add(clean.replace(/\/$/, "").toLowerCase())
+          } else {
+            removedDomains.add(normalizeHost(clean))
+          }
+        } else if (entry && typeof entry === "object") {
+          const obj = entry as { url?: unknown; domain?: unknown }
+          if (typeof obj.url === "string" && obj.url.trim()) {
+            removedUrls.add(obj.url.trim().replace(/\/$/, "").toLowerCase())
+          }
+          if (typeof obj.domain === "string" && obj.domain.trim()) {
+            removedDomains.add(normalizeHost(obj.domain))
+          }
+        }
+      }
+    }
+  } catch {
+    // Archivo ausente o inválido: continúa sin bloquear.
+  }
+
+  // 2) Tabla miapoyo_source_optouts (status in ('pending', 'confirmed'))
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  const serviceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
+
+  if (supabaseUrl && serviceKey) {
+    try {
+      const endpoint = new URL(`${supabaseUrl.replace(/\/+$/, "")}/rest/v1/miapoyo_source_optouts`)
+      endpoint.searchParams.set("select", "domain,status,expires_at")
+      endpoint.searchParams.set("status", "in.(pending,confirmed)")
+      endpoint.searchParams.set("limit", "1000")
+      const response = await fetch(endpoint, {
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(3500),
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          Accept: "application/json",
+        },
+      })
+      if (response.ok && response.headers.get("content-type")?.includes("json")) {
+        const rows: unknown = await response.json()
+        if (Array.isArray(rows)) {
+          for (const item of rows) {
+            if (!item || typeof item !== "object") continue
+            const row = item as { domain?: unknown; status?: unknown; expires_at?: unknown }
+            if (typeof row.domain !== "string" || !row.domain.trim()) continue
+            if (row.status === "pending" && typeof row.expires_at === "string") {
+              const exp = Date.parse(row.expires_at)
+              if (Number.isFinite(exp) && exp <= now) continue
+            }
+            optoutDomains.add(normalizeHost(row.domain))
+          }
+        }
+      }
+    } catch {
+      // Si falla la consulta, no interrumpe el catálogo base.
+    }
+  }
+
+  const rules: ExclusionRules = { optoutDomains, removedUrls, removedDomains }
+  exclusionCache = { rules, freshUntil: now + 5 * 60_000 }
+  return rules
+}
+
+function isExcludedOffer(offerUrl: string, rules: ExclusionRules): boolean {
+  if (isProhibitedDomain(offerUrl)) return true
+  const cleanUrl = offerUrl.trim().replace(/\/$/, "").toLowerCase()
+  if (rules.removedUrls.has(cleanUrl)) return true
+  try {
+    const host = normalizeHost(new URL(offerUrl).hostname)
+    for (const domain of rules.optoutDomains) {
+      if (host === domain || host.endsWith("." + domain)) return true
+    }
+    for (const domain of rules.removedDomains) {
+      if (host === domain || host.endsWith("." + domain)) return true
+    }
+  } catch {
+    return true
+  }
+  return false
+}
+
+function applyPermissionAndAging(
+  offer: CatalogOffer,
+  sixtyDaysAgo: string,
+): CatalogOffer & { agedOver60d?: boolean; permissionLevel?: "publico" | "autorizado" | "directo" } {
+  const isDirect =
+    offer.source.id === "publicacion-directa" ||
+    offer.source.id === "miapoyo" ||
+    offer.id.startsWith("publicacion-directa:")
+  const isGetOnBoard = offer.source.id === "getonboard"
+  const isPublicAts = offer.source.id === "ats-publicos"
+
+  const permissionLevel: "publico" | "autorizado" | "directo" = isDirect
+    ? "directo"
+    : !isGetOnBoard && !isPublicAts && (offer.verifiedEmployer || offer.source.id === "ats-autorizados" || offer.source.id.startsWith("ats-"))
+      ? "autorizado"
+      : "publico"
+
+  const allowFull =
+    !isGetOnBoard &&
+    !isPublicAts &&
+    (permissionLevel === "directo" || (permissionLevel === "autorizado" && offer.fullDescriptionAllowed !== false) || offer.source.id === "jobicy") &&
+    offer.fullDescriptionAllowed !== false
+
+  const agedOver60d = offer.datePosted < sixtyDaysAgo
+
+  return {
+    ...offer,
+    fullDescriptionAllowed: allowFull,
+    description: allowFull ? offer.description : plainText(offer.description).slice(0, 280),
+    ...(agedOver60d ? { agedOver60d: true } : {}),
+    permissionLevel,
+  }
+}
 
 function fromConnector(connector: CatalogConnector) {
   const { id } = connector.source
@@ -39,18 +198,24 @@ export async function getSearchCatalog(): Promise<SearchCatalog> {
   await connection()
   const now = new Date()
   const today = publishDay(now.toISOString()) ?? now.toISOString().slice(0, 10)
-  const thirtyDaysAgoDate = new Date(now.getTime() - 30 * 86_400_000)
-  const thirtyDaysAgo = publishDay(thirtyDaysAgoDate.toISOString()) ?? thirtyDaysAgoDate.toISOString().slice(0, 10)
+  const sixtyDaysAgoDate = new Date(now.getTime() - 60 * 86_400_000)
+  const sixtyDaysAgo = publishDay(sixtyDaysAgoDate.toISOString()) ?? sixtyDaysAgoDate.toISOString().slice(0, 10)
+  const ninetyDaysAgoDate = new Date(now.getTime() - 90 * 86_400_000)
+  const ninetyDaysAgo = publishDay(ninetyDaysAgoDate.toISOString()) ?? ninetyDaysAgoDate.toISOString().slice(0, 10)
 
   const connectors = catalogConnectors()
-  const results = await Promise.all(connectors.map(fromConnector))
+  const [results, rules] = await Promise.all([
+    Promise.all(connectors.map(fromConnector)),
+    loadExclusionRules(),
+  ])
 
   const current: CatalogOffer[] = []
   for (const { offers } of results) {
     for (const offer of offers) {
       if (offer.availability === "closed") continue
-      if (offer.datePosted > today || offer.datePosted < thirtyDaysAgo) continue
+      if (offer.datePosted > today || offer.datePosted < ninetyDaysAgo) continue
       if (offer.validThrough && offer.validThrough < today) continue
+      if (isExcludedOffer(offer.url, rules)) continue
 
       const p90 = offer.ciuoCode
         ? salaryCells(offer.ciuoCode, offer.regionSlug || "nacional")?.p90 ??
@@ -59,7 +224,9 @@ export async function getSearchCatalog(): Promise<SearchCatalog> {
         : null
 
       const safeOffer = applyScamFilterToOffer(offer, { referenceP90: p90, now })
-      if (safeOffer) current.push(safeOffer)
+      if (safeOffer) {
+        current.push(applyPermissionAndAging(safeOffer, sixtyDaysAgo))
+      }
     }
   }
 

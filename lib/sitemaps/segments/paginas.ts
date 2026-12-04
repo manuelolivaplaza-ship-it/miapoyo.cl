@@ -8,7 +8,11 @@ const CONTENT_DATES: Record<string, string> = {
   "/quienes-somos": "2026-11-29",
   "/privacidad": "2026-11-29",
   "/terminos": "2026-11-29",
-  "/prensa": "2026-11-29",
+  "/prensa": "2026-12-03",
+  "/nuestra-promesa": "2026-12-03",
+  "/indice/metodologia": "2026-12-03",
+  "/bot": "2026-12-03",
+  "/empresas/retirar": "2026-12-03",
 }
 
 export function paginas(): SitemapUrl[] {

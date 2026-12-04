@@ -1,6 +1,6 @@
 {
  "source": "INE, Encuesta Nacional de Empleo, bases trimestrales",
- "generatedAt": "2026-11-29T08:11:55.168Z",
+ "generatedAt": "2026-12-04T00:36:06.753Z",
  "periods": {
   "current": "2026-08/2026-10",
   "previous": "2025-08/2025-10"
@@ -16,7 +16,68 @@
    "rnp": 45457,
    "gdl": 5207,
    "quality": "fiable",
-   "yearChangePp": 1.5
+   "yearChangePp": 1.5,
+   "bySex": {
+    "men": {
+     "rate": 9.4,
+     "se": 0.2611,
+     "n": 24488,
+     "gdl": 5117,
+     "quality": "fiable",
+     "yearChangePp": 1.2
+    },
+    "women": {
+     "rate": 10.7,
+     "se": 0.32,
+     "n": 20969,
+     "gdl": 5031,
+     "quality": "fiable",
+     "yearChangePp": 1.9
+    }
+   },
+   "searchDuration": {
+    "n": 4181,
+    "gdl": 2442,
+    "medianMonths": 4,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 38.4,
+      "se": 1.1113,
+      "n": 4181,
+      "gdl": 2442,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 22.3,
+      "se": 1.1995,
+      "n": 4181,
+      "gdl": 2442,
+      "quality": "fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 23.7,
+      "se": 0.9129,
+      "n": 4181,
+      "gdl": 2442,
+      "quality": "fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 15.5,
+      "se": 0.7653,
+      "n": 4181,
+      "gdl": 2442,
+      "quality": "fiable"
+     }
+    ]
+   }
   },
   {
    "region": 1,
@@ -28,7 +89,68 @@
    "rnp": 1122,
    "gdl": 96,
    "quality": "fiable",
-   "yearChangePp": 0
+   "yearChangePp": 0,
+   "bySex": {
+    "men": {
+     "rate": 6.3,
+     "se": 0.9879,
+     "n": 562,
+     "gdl": 95,
+     "quality": "fiable",
+     "yearChangePp": -1.4
+    },
+    "women": {
+     "rate": 10.4,
+     "se": 1.3283,
+     "n": 560,
+     "gdl": 95,
+     "quality": "fiable",
+     "yearChangePp": 1.6
+    }
+   },
+   "searchDuration": {
+    "n": 92,
+    "gdl": 58,
+    "medianMonths": 3,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 46.5,
+      "se": 5.9654,
+      "n": 92,
+      "gdl": 58,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 23.4,
+      "se": 4.233,
+      "n": 92,
+      "gdl": 58,
+      "quality": "poco fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 20.9,
+      "se": 4.4524,
+      "n": 92,
+      "gdl": 58,
+      "quality": "poco fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 9.2,
+      "se": 3.0865,
+      "n": 92,
+      "gdl": 58,
+      "quality": "poco fiable"
+     }
+    ]
+   }
   },
   {
    "region": 2,
@@ -40,7 +162,68 @@
    "rnp": 1950,
    "gdl": 156,
    "quality": "fiable",
-   "yearChangePp": -0.4
+   "yearChangePp": -0.4,
+   "bySex": {
+    "men": {
+     "rate": 6.1,
+     "se": 0.7558,
+     "n": 1053,
+     "gdl": 155,
+     "quality": "fiable",
+     "yearChangePp": -0.6
+    },
+    "women": {
+     "rate": 8.2,
+     "se": 1.2863,
+     "n": 897,
+     "gdl": 153,
+     "quality": "fiable",
+     "yearChangePp": 0
+    }
+   },
+   "searchDuration": {
+    "n": 134,
+    "gdl": 83,
+    "medianMonths": 2,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 58.2,
+      "se": 4.5219,
+      "n": 134,
+      "gdl": 83,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 21.2,
+      "se": 4.0725,
+      "n": 134,
+      "gdl": 83,
+      "quality": "poco fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 13.9,
+      "se": 3.1288,
+      "n": 134,
+      "gdl": 83,
+      "quality": "poco fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 6.7,
+      "se": 2.1773,
+      "n": 134,
+      "gdl": 83,
+      "quality": "poco fiable"
+     }
+    ]
+   }
   },
   {
    "region": 3,
@@ -52,7 +235,68 @@
    "rnp": 1656,
    "gdl": 226,
    "quality": "fiable",
-   "yearChangePp": 0.1
+   "yearChangePp": 0.1,
+   "bySex": {
+    "men": {
+     "rate": 9.1,
+     "se": 1.2211,
+     "n": 895,
+     "gdl": 218,
+     "quality": "fiable",
+     "yearChangePp": 0.4
+    },
+    "women": {
+     "rate": 9.2,
+     "se": 1.2515,
+     "n": 761,
+     "gdl": 215,
+     "quality": "fiable",
+     "yearChangePp": -0.3
+    }
+   },
+   "searchDuration": {
+    "n": 144,
+    "gdl": 94,
+    "medianMonths": 2,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 54.3,
+      "se": 4.6927,
+      "n": 144,
+      "gdl": 94,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 15.6,
+      "se": 3.1495,
+      "n": 144,
+      "gdl": 94,
+      "quality": "fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 11.3,
+      "se": 2.6103,
+      "n": 144,
+      "gdl": 94,
+      "quality": "poco fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 18.9,
+      "se": 3.5315,
+      "n": 144,
+      "gdl": 94,
+      "quality": "fiable"
+     }
+    ]
+   }
   },
   {
    "region": 4,
@@ -64,7 +308,68 @@
    "rnp": 2757,
    "gdl": 311,
    "quality": "fiable",
-   "yearChangePp": 1.1
+   "yearChangePp": 1.1,
+   "bySex": {
+    "men": {
+     "rate": 8.6,
+     "se": 1.2639,
+     "n": 1503,
+     "gdl": 311,
+     "quality": "fiable",
+     "yearChangePp": 1
+    },
+    "women": {
+     "rate": 9.5,
+     "se": 1.0953,
+     "n": 1254,
+     "gdl": 300,
+     "quality": "fiable",
+     "yearChangePp": 1.2
+    }
+   },
+   "searchDuration": {
+    "n": 222,
+    "gdl": 135,
+    "medianMonths": 3,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 45.1,
+      "se": 4.9902,
+      "n": 222,
+      "gdl": 135,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 17.9,
+      "se": 4.0776,
+      "n": 222,
+      "gdl": 135,
+      "quality": "poco fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 23.5,
+      "se": 3.1582,
+      "n": 222,
+      "gdl": 135,
+      "quality": "fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 13.4,
+      "se": 2.8079,
+      "n": 222,
+      "gdl": 135,
+      "quality": "fiable"
+     }
+    ]
+   }
   },
   {
    "region": 5,
@@ -76,7 +381,68 @@
    "rnp": 5641,
    "gdl": 576,
    "quality": "fiable",
-   "yearChangePp": 1.6
+   "yearChangePp": 1.6,
+   "bySex": {
+    "men": {
+     "rate": 8.3,
+     "se": 0.588,
+     "n": 3000,
+     "gdl": 572,
+     "quality": "fiable",
+     "yearChangePp": 0.8
+    },
+    "women": {
+     "rate": 11.7,
+     "se": 0.7521,
+     "n": 2641,
+     "gdl": 573,
+     "quality": "fiable",
+     "yearChangePp": 2.7
+    }
+   },
+   "searchDuration": {
+    "n": 508,
+    "gdl": 291,
+    "medianMonths": 5,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 33.6,
+      "se": 2.4968,
+      "n": 508,
+      "gdl": 291,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 18.4,
+      "se": 1.9338,
+      "n": 508,
+      "gdl": 291,
+      "quality": "fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 31.1,
+      "se": 2.5437,
+      "n": 508,
+      "gdl": 291,
+      "quality": "fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 16.8,
+      "se": 1.8552,
+      "n": 508,
+      "gdl": 291,
+      "quality": "fiable"
+     }
+    ]
+   }
   },
   {
    "region": 6,
@@ -88,7 +454,68 @@
    "rnp": 2736,
    "gdl": 300,
    "quality": "fiable",
-   "yearChangePp": 2.4
+   "yearChangePp": 2.4,
+   "bySex": {
+    "men": {
+     "rate": 10.7,
+     "se": 0.9772,
+     "n": 1543,
+     "gdl": 294,
+     "quality": "fiable",
+     "yearChangePp": 2.8
+    },
+    "women": {
+     "rate": 12.1,
+     "se": 1.0384,
+     "n": 1193,
+     "gdl": 291,
+     "quality": "fiable",
+     "yearChangePp": 1.9
+    }
+   },
+   "searchDuration": {
+    "n": 293,
+    "gdl": 159,
+    "medianMonths": 4,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 40.8,
+      "se": 3.0565,
+      "n": 293,
+      "gdl": 159,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 18.7,
+      "se": 2.6121,
+      "n": 293,
+      "gdl": 159,
+      "quality": "fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 30.1,
+      "se": 2.9089,
+      "n": 293,
+      "gdl": 159,
+      "quality": "fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 10.4,
+      "se": 1.78,
+      "n": 293,
+      "gdl": 159,
+      "quality": "fiable"
+     }
+    ]
+   }
   },
   {
    "region": 7,
@@ -100,7 +527,68 @@
    "rnp": 3009,
    "gdl": 356,
    "quality": "fiable",
-   "yearChangePp": 3.2
+   "yearChangePp": 3.2,
+   "bySex": {
+    "men": {
+     "rate": 9.2,
+     "se": 0.794,
+     "n": 1686,
+     "gdl": 349,
+     "quality": "fiable",
+     "yearChangePp": 2.3
+    },
+    "women": {
+     "rate": 13.1,
+     "se": 0.9818,
+     "n": 1323,
+     "gdl": 337,
+     "quality": "fiable",
+     "yearChangePp": 4.5
+    }
+   },
+   "searchDuration": {
+    "n": 325,
+    "gdl": 170,
+    "medianMonths": 3,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 48.4,
+      "se": 3.4387,
+      "n": 325,
+      "gdl": 170,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 18.7,
+      "se": 2.262,
+      "n": 325,
+      "gdl": 170,
+      "quality": "fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 18,
+      "se": 2.4959,
+      "n": 325,
+      "gdl": 170,
+      "quality": "fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 14.9,
+      "se": 2.4458,
+      "n": 325,
+      "gdl": 170,
+      "quality": "fiable"
+     }
+    ]
+   }
   },
   {
    "region": 8,
@@ -112,7 +600,68 @@
    "rnp": 5162,
    "gdl": 578,
    "quality": "fiable",
-   "yearChangePp": 0.6
+   "yearChangePp": 0.6,
+   "bySex": {
+    "men": {
+     "rate": 10.5,
+     "se": 0.6225,
+     "n": 2762,
+     "gdl": 571,
+     "quality": "fiable",
+     "yearChangePp": 0.2
+    },
+    "women": {
+     "rate": 10.6,
+     "se": 0.6724,
+     "n": 2400,
+     "gdl": 561,
+     "quality": "fiable",
+     "yearChangePp": 1
+    }
+   },
+   "searchDuration": {
+    "n": 546,
+    "gdl": 326,
+    "medianMonths": 5,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 35.2,
+      "se": 2.2789,
+      "n": 546,
+      "gdl": 326,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 21.6,
+      "se": 1.8135,
+      "n": 546,
+      "gdl": 326,
+      "quality": "fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 27.3,
+      "se": 2.0872,
+      "n": 546,
+      "gdl": 326,
+      "quality": "fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 15.9,
+      "se": 1.8545,
+      "n": 546,
+      "gdl": 326,
+      "quality": "fiable"
+     }
+    ]
+   }
   },
   {
    "region": 9,
@@ -124,7 +673,68 @@
    "rnp": 2216,
    "gdl": 287,
    "quality": "fiable",
-   "yearChangePp": 0.2
+   "yearChangePp": 0.2,
+   "bySex": {
+    "men": {
+     "rate": 8.9,
+     "se": 0.9262,
+     "n": 1156,
+     "gdl": 278,
+     "quality": "fiable",
+     "yearChangePp": 0.3
+    },
+    "women": {
+     "rate": 10.1,
+     "se": 0.9704,
+     "n": 1060,
+     "gdl": 277,
+     "quality": "fiable",
+     "yearChangePp": 0.1
+    }
+   },
+   "searchDuration": {
+    "n": 217,
+    "gdl": 132,
+    "medianMonths": 5,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 37.2,
+      "se": 3.5254,
+      "n": 217,
+      "gdl": 132,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 21.9,
+      "se": 3.3918,
+      "n": 217,
+      "gdl": 132,
+      "quality": "fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 22.1,
+      "se": 3.045,
+      "n": 217,
+      "gdl": 132,
+      "quality": "fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 18.8,
+      "se": 2.7611,
+      "n": 217,
+      "gdl": 132,
+      "quality": "fiable"
+     }
+    ]
+   }
   },
   {
    "region": 10,
@@ -136,7 +746,68 @@
    "rnp": 2740,
    "gdl": 385,
    "quality": "fiable",
-   "yearChangePp": 1.2
+   "yearChangePp": 1.2,
+   "bySex": {
+    "men": {
+     "rate": 7.4,
+     "se": 0.7559,
+     "n": 1542,
+     "gdl": 375,
+     "quality": "fiable",
+     "yearChangePp": 1.9
+    },
+    "women": {
+     "rate": 8.3,
+     "se": 0.9434,
+     "n": 1198,
+     "gdl": 359,
+     "quality": "fiable",
+     "yearChangePp": 0.2
+    }
+   },
+   "searchDuration": {
+    "n": 202,
+    "gdl": 120,
+    "medianMonths": 4,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 41,
+      "se": 4.5169,
+      "n": 202,
+      "gdl": 120,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 19.7,
+      "se": 3.3942,
+      "n": 202,
+      "gdl": 120,
+      "quality": "fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 29.8,
+      "se": 3.3687,
+      "n": 202,
+      "gdl": 120,
+      "quality": "fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 9.5,
+      "se": 2.3406,
+      "n": 202,
+      "gdl": 120,
+      "quality": "poco fiable"
+     }
+    ]
+   }
   },
   {
    "region": 11,
@@ -148,7 +819,68 @@
    "rnp": 1147,
    "gdl": 152,
    "quality": "fiable",
-   "yearChangePp": 0.6
+   "yearChangePp": 0.6,
+   "bySex": {
+    "men": {
+     "rate": 3.6,
+     "se": 0.7921,
+     "n": 585,
+     "gdl": 151,
+     "quality": "fiable",
+     "yearChangePp": -0.2
+    },
+    "women": {
+     "rate": 5.6,
+     "se": 1.019,
+     "n": 562,
+     "gdl": 150,
+     "quality": "fiable",
+     "yearChangePp": 1.6
+    }
+   },
+   "searchDuration": {
+    "n": 55,
+    "gdl": 44,
+    "medianMonths": null,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 63,
+      "se": 6.9609,
+      "n": 55,
+      "gdl": 44,
+      "quality": "no fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 13.4,
+      "se": 4.5943,
+      "n": 55,
+      "gdl": 44,
+      "quality": "no fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 14.9,
+      "se": 5.2905,
+      "n": 55,
+      "gdl": 44,
+      "quality": "no fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 8.6,
+      "se": 3.8118,
+      "n": 55,
+      "gdl": 44,
+      "quality": "no fiable"
+     }
+    ]
+   }
   },
   {
    "region": 12,
@@ -160,7 +892,68 @@
    "rnp": 1187,
    "gdl": 147,
    "quality": "fiable",
-   "yearChangePp": 0.6
+   "yearChangePp": 0.6,
+   "bySex": {
+    "men": {
+     "rate": 7,
+     "se": 1.165,
+     "n": 652,
+     "gdl": 145,
+     "quality": "fiable",
+     "yearChangePp": 2.7
+    },
+    "women": {
+     "rate": 6.5,
+     "se": 1.3332,
+     "n": 535,
+     "gdl": 142,
+     "quality": "fiable",
+     "yearChangePp": -2.1
+    }
+   },
+   "searchDuration": {
+    "n": 73,
+    "gdl": 48,
+    "medianMonths": 3,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 38,
+      "se": 5.1099,
+      "n": 73,
+      "gdl": 48,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 32.9,
+      "se": 6.4402,
+      "n": 73,
+      "gdl": 48,
+      "quality": "poco fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 14.5,
+      "se": 4.1686,
+      "n": 73,
+      "gdl": 48,
+      "quality": "poco fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 14.7,
+      "se": 4.9767,
+      "n": 73,
+      "gdl": 48,
+      "quality": "poco fiable"
+     }
+    ]
+   }
   },
   {
    "region": 13,
@@ -172,7 +965,68 @@
    "rnp": 9275,
    "gdl": 1014,
    "quality": "fiable",
-   "yearChangePp": 1.9
+   "yearChangePp": 1.9,
+   "bySex": {
+    "men": {
+     "rate": 10.3,
+     "se": 0.4984,
+     "n": 4912,
+     "gdl": 1000,
+     "quality": "fiable",
+     "yearChangePp": 1.5
+    },
+    "women": {
+     "rate": 10.8,
+     "se": 0.6189,
+     "n": 4363,
+     "gdl": 990,
+     "quality": "fiable",
+     "yearChangePp": 2.5
+    }
+   },
+   "searchDuration": {
+    "n": 932,
+    "gdl": 524,
+    "medianMonths": 4,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 36.3,
+      "se": 2.0322,
+      "n": 932,
+      "gdl": 524,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 24.4,
+      "se": 2.3463,
+      "n": 932,
+      "gdl": 524,
+      "quality": "fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 22.6,
+      "se": 1.6638,
+      "n": 932,
+      "gdl": 524,
+      "quality": "fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 16.7,
+      "se": 1.4326,
+      "n": 932,
+      "gdl": 524,
+      "quality": "fiable"
+     }
+    ]
+   }
   },
   {
    "region": 14,
@@ -184,7 +1038,68 @@
    "rnp": 1868,
    "gdl": 248,
    "quality": "fiable",
-   "yearChangePp": 1.6
+   "yearChangePp": 1.6,
+   "bySex": {
+    "men": {
+     "rate": 9.7,
+     "se": 1.0563,
+     "n": 1029,
+     "gdl": 242,
+     "quality": "fiable",
+     "yearChangePp": 2.5
+    },
+    "women": {
+     "rate": 10.2,
+     "se": 1.2492,
+     "n": 839,
+     "gdl": 230,
+     "quality": "fiable",
+     "yearChangePp": 0.4
+    }
+   },
+   "searchDuration": {
+    "n": 161,
+    "gdl": 96,
+    "medianMonths": 4,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 34.7,
+      "se": 4.527,
+      "n": 161,
+      "gdl": 96,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 26.7,
+      "se": 4.6893,
+      "n": 161,
+      "gdl": 96,
+      "quality": "poco fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 25.6,
+      "se": 4.1689,
+      "n": 161,
+      "gdl": 96,
+      "quality": "fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 12.9,
+      "se": 2.9028,
+      "n": 161,
+      "gdl": 96,
+      "quality": "poco fiable"
+     }
+    ]
+   }
   },
   {
    "region": 15,
@@ -196,7 +1111,68 @@
    "rnp": 1303,
    "gdl": 137,
    "quality": "fiable",
-   "yearChangePp": -0.2
+   "yearChangePp": -0.2,
+   "bySex": {
+    "men": {
+     "rate": 6.3,
+     "se": 1.3534,
+     "n": 672,
+     "gdl": 137,
+     "quality": "fiable",
+     "yearChangePp": -1.3
+    },
+    "women": {
+     "rate": 7.2,
+     "se": 1.3713,
+     "n": 631,
+     "gdl": 135,
+     "quality": "fiable",
+     "yearChangePp": 1.1
+    }
+   },
+   "searchDuration": {
+    "n": 79,
+    "gdl": 43,
+    "medianMonths": 4,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 31.2,
+      "se": 6.823,
+      "n": 79,
+      "gdl": 43,
+      "quality": "poco fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 30.9,
+      "se": 7.395,
+      "n": 79,
+      "gdl": 43,
+      "quality": "poco fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 21.8,
+      "se": 4.8462,
+      "n": 79,
+      "gdl": 43,
+      "quality": "poco fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 16.2,
+      "se": 4.9843,
+      "n": 79,
+      "gdl": 43,
+      "quality": "poco fiable"
+     }
+    ]
+   }
   },
   {
    "region": 16,
@@ -208,7 +1184,68 @@
    "rnp": 1688,
    "gdl": 238,
    "quality": "fiable",
-   "yearChangePp": 1.7
+   "yearChangePp": 1.7,
+   "bySex": {
+    "men": {
+     "rate": 10.7,
+     "se": 1.1839,
+     "n": 936,
+     "gdl": 224,
+     "quality": "fiable",
+     "yearChangePp": 2.8
+    },
+    "women": {
+     "rate": 12.7,
+     "se": 1.2648,
+     "n": 752,
+     "gdl": 223,
+     "quality": "fiable",
+     "yearChangePp": 0.2
+    }
+   },
+   "searchDuration": {
+    "n": 198,
+    "gdl": 119,
+    "medianMonths": 4,
+    "buckets": [
+     {
+      "key": "lt3",
+      "label": "Menos de 3 meses",
+      "pct": 34.4,
+      "se": 4.8168,
+      "n": 198,
+      "gdl": 119,
+      "quality": "fiable"
+     },
+     {
+      "key": "3to6",
+      "label": "3 a 5 meses",
+      "pct": 24,
+      "se": 3.8134,
+      "n": 198,
+      "gdl": 119,
+      "quality": "fiable"
+     },
+     {
+      "key": "6to12",
+      "label": "6 a 11 meses",
+      "pct": 22.4,
+      "se": 3.2229,
+      "n": 198,
+      "gdl": 119,
+      "quality": "fiable"
+     },
+     {
+      "key": "12plus",
+      "label": "12 meses o más",
+      "pct": 19.2,
+      "se": 3.1549,
+      "n": 198,
+      "gdl": 119,
+      "quality": "fiable"
+     }
+    ]
+   }
   }
  ],
  "employed": [

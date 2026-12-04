@@ -1,9 +1,10 @@
 import {
   AlertTriangleIcon,
   ArrowLeftIcon,
-  ArrowUpRightIcon,
   Building2Icon,
+  CalculatorIcon,
   CalendarIcon,
+  ExternalLinkIcon,
   GlobeIcon,
   ShieldCheckIcon,
 } from "lucide-react"
@@ -11,21 +12,84 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
+import { DirectApplyModal } from "@/components/jobs/direct-apply-modal"
 import { JsonLd } from "@/components/site/json-ld"
 import { LoadingRows } from "@/components/site/states"
 import { cargos, groupName, regionName } from "@/lib/data/official"
 import { salaryCells } from "@/lib/data/views"
 import { formatCLP } from "@/lib/format"
-import { getOfferById } from "@/lib/jobs/catalog"
-import { catalogScheduleLabels, contractLabels } from "@/lib/jobs/catalog-model"
+import { getOfferById, getSearchCatalog } from "@/lib/jobs/catalog"
+import { catalogScheduleLabels, contractLabels, type CatalogOffer } from "@/lib/jobs/catalog-model"
 import { salaryLabel } from "@/lib/jobs/catalog-normalize"
 import { modalityLabels } from "@/lib/jobs/types"
 import { buildMetadata } from "@/lib/seo"
-import { jobPostingLd } from "@/lib/structured-data/empleos"
+import { isPublicoOrGetonboard, jobPostingLd } from "@/lib/structured-data/empleos"
 
 type Props = { params: Promise<{ id: string }> }
 
 export const instant = false
+
+async function trackOfferView(offerId: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  if (!url || !key) return
+  try {
+    await fetch(`${url.replace(/\/+$/, "")}/rest/v1/rpc/increment_miapoyo_offer_metric`, {
+      method: "POST",
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ p_offer_id: offerId, p_field: "views" }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(2000),
+    })
+  } catch {
+    // No bloquear la renderización del aviso si falla la métrica.
+  }
+}
+
+async function findSimilarOffers(offer: CatalogOffer): Promise<CatalogOffer[]> {
+  try {
+    const catalog = await getSearchCatalog()
+    const candidates = catalog.offers.filter((o) => o.id !== offer.id && o.availability === "active")
+    const scored = candidates.map((o) => {
+      let score = 0
+      if (offer.cargoSlug && o.cargoSlug === offer.cargoSlug) score += 3
+      if (offer.ciuoCode && o.ciuoCode === offer.ciuoCode) score += 2
+      if (offer.regionSlug && o.regionSlug === offer.regionSlug) score += 1
+      return { offer: o, score }
+    })
+    scored.sort((a, b) => b.score - a.score || b.offer.datePosted.localeCompare(a.offer.datePosted))
+    return scored.slice(0, 6).map((s) => s.offer)
+  } catch {
+    return []
+  }
+}
+
+function closureState(offer: NonNullable<Awaited<ReturnType<typeof getOfferById>>>) {
+  const today = new Date().toISOString().slice(0, 10)
+  const isClosed = offer.availability !== "active" || Boolean(offer.validThrough && offer.validThrough < today)
+  if (!isClosed) {
+    return { isClosed: false, expiredBeyondGrace: false }
+  }
+  const closedReference = offer.validThrough ?? offer.lastVerifiedAt?.slice(0, 10) ?? offer.datePosted
+  const closedMs = Date.parse(closedReference)
+  const daysSinceClosure = Number.isFinite(closedMs) ? Math.floor((Date.now() - closedMs) / 86_400_000) : 0
+  return {
+    isClosed: true,
+    expiredBeyondGrace: daysSinceClosure > 30,
+  }
+}
+
+function extractDomain(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "")
+  } catch {
+    return ""
+  }
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
@@ -39,7 +103,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       noindex: true,
     })
   }
-  const indexable = Boolean(offer.fullDescriptionAllowed && offer.availability === "active")
+  const { isClosed } = closureState(offer)
+  const restricted = isPublicoOrGetonboard(offer)
+  const indexable = Boolean(
+    !isClosed &&
+      !restricted &&
+      offer.fullDescriptionAllowed &&
+      offer.source.id !== "jobicy" &&
+      !offer.isInternationalRemote,
+  )
   return buildMetadata({
     title: `${offer.title}${offer.company ? ` en ${offer.company}` : ""}`.slice(0, 48),
     description: `Revisa sueldo, requisitos, modalidad y origen del aviso ${offer.title} en MiApoyo.cl.`,
@@ -55,6 +127,17 @@ async function OfferDetailContent({ params }: Props) {
   const offer = await getOfferById(decodedId)
   if (!offer) notFound()
 
+  const { isClosed, expiredBeyondGrace } = closureState(offer)
+  if (expiredBeyondGrace) notFound()
+
+  void trackOfferView(offer.id)
+  const similarOffers = isClosed ? await findSimilarOffers(offer) : []
+  const isDirectOffer = offer.source.id === "publicacion-directa" || offer.source.id === "miapoyo"
+  const salaryForCalc =
+    offer.salary?.currency === "CLP" && (offer.salary.min || offer.salary.max)
+      ? offer.salary.min ?? offer.salary.max
+      : null
+
   const regionLabel = offer.regionSlug ? regionName(offer.regionSlug) : undefined
   const targetRegion = offer.regionSlug || "nacional"
   const cargo = offer.cargoSlug ? cargos.find((c) => c.slug === offer.cargoSlug) : undefined
@@ -65,7 +148,9 @@ async function OfferDetailContent({ params }: Props) {
   const ineP50 = cell?.p50 ?? groupCell?.p50 ?? null
   const ineLabel = cargo?.name ?? (majorGroup ? groupName(majorGroup) : "Grupo ocupacional INE")
 
-  const ld = jobPostingLd(offer, regionLabel)
+  const restrictedOffer = isPublicoOrGetonboard(offer)
+  const offerDomain = extractDomain(offer.url)
+  const ld = isClosed || restrictedOffer ? null : jobPostingLd(offer, regionLabel)
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
@@ -80,10 +165,30 @@ async function OfferDetailContent({ params }: Props) {
       </Link>
 
       <article className="mt-5 space-y-8 rounded-2xl border border-black/[0.09] bg-background p-6 sm:p-8">
+        {isClosed && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/[0.15] bg-[#FAFAFA] p-4 text-sm text-foreground"
+          >
+            <div className="space-y-0.5">
+              <p className="font-semibold">Aviso cerrado</p>
+              <p className="text-xs text-muted-foreground sm:text-sm">
+                Esta oferta ya no recibe postulaciones. Puedes revisar vacantes vigentes en Chile.
+              </p>
+            </div>
+            <Link
+              href="/empleos"
+              className="inline-flex min-h-9 items-center rounded-full bg-[#121210] px-4 text-xs font-medium text-white hover:bg-[#121210]/85"
+            >
+              Ver ofertas vigentes
+            </Link>
+          </div>
+        )}
+
         <header className="space-y-4 border-b border-black/[0.08] pb-6">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center rounded-full border border-black/[0.09] bg-[#FAFAFA] px-3 py-1 text-xs font-medium text-foreground">
-              {offer.availability === "active" ? "Aviso vigente" : "Vigencia por confirmar"}
+              {isClosed ? "Aviso cerrado" : "Aviso vigente"}
             </span>
             {offer.verifiedEmployer && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#121210] px-3 py-1 text-xs font-medium text-white">
@@ -182,6 +287,15 @@ async function OfferDetailContent({ params }: Props) {
           <div>
             <p className="text-xs font-medium text-muted-foreground">Sueldo informado por la empresa</p>
             <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{salaryLabel(offer.salary)}</p>
+            {salaryForCalc && (
+              <Link
+                href={`/herramientas/calculadora-sueldo-liquido?bruto=${salaryForCalc}`}
+                className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-foreground underline underline-offset-2 hover:no-underline"
+              >
+                <CalculatorIcon className="size-3.5" aria-hidden="true" />
+                <span>Simular sueldo líquido en calculadora</span>
+              </Link>
+            )}
           </div>
           {ineP50 !== null && (
             <div>
@@ -250,6 +364,14 @@ async function OfferDetailContent({ params }: Props) {
                 </a>
                 {offer.lastVerifiedAt ? ` · Verificado el ${offer.lastVerifiedAt.slice(0, 10)}` : ""}
               </p>
+              <p>
+                <Link
+                  href={offerDomain ? `/empresas/retirar?domain=${encodeURIComponent(offerDomain)}` : "/empresas/retirar"}
+                  className="inline-flex min-h-7 items-center text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                >
+                  ¿Eres de esta empresa? Pide el retiro
+                </Link>
+              </p>
               {offer.alsoPublishedOn && offer.alsoPublishedOn.length > 0 && (
                 <p>
                   También publicado en:{" "}
@@ -277,19 +399,56 @@ async function OfferDetailContent({ params }: Props) {
               >
                 Preparar entrevista
               </Link>
-              <a
-                href={offer.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#121210] px-5 text-sm font-medium text-white hover:bg-[#121210]/85"
-              >
-                <span>Postular en {offer.source.name}</span>
-                <ArrowUpRightIcon className="size-4" aria-hidden="true" />
-              </a>
+              {isClosed ? (
+                <Link
+                  href="/empleos"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/85"
+                >
+                  <span>Explorar empleos vigentes</span>
+                </Link>
+              ) : restrictedOffer ? (
+                <a
+                  href={offer.url}
+                  target="_blank"
+                  rel="nofollow noopener"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/85"
+                >
+                  <span>Postular en {offer.source.name}</span>
+                  <ExternalLinkIcon className="size-4" aria-hidden="true" />
+                </a>
+              ) : (
+                <DirectApplyModal
+                  offerId={offer.id}
+                  offerTitle={offer.title}
+                  companyName={offer.company || "Empresa publicada en el aviso"}
+                  sourceName={offer.source.name}
+                  offerUrl={offer.url}
+                  isDirectOffer={isDirectOffer}
+                />
+              )}
             </div>
           </div>
         </footer>
       </article>
+
+      {isClosed && similarOffers.length >= 3 && (
+        <section className="mt-8 space-y-4">
+          <h2 className="text-lg font-semibold text-foreground">Ofertas similares vigentes</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {similarOffers.map((sim) => (
+              <li key={sim.id} className="rounded-2xl border border-black/[0.09] bg-background p-4">
+                <Link href={`/empleos/aviso/${encodeURIComponent(sim.id)}`} className="block space-y-1">
+                  <h3 className="text-sm font-semibold text-foreground hover:underline">{sim.title}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {sim.company || "Empresa"} · {sim.comuna || (sim.regionSlug ? regionName(sim.regionSlug) : sim.coverage) || "Chile"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{salaryLabel(sim.salary)}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   )
 }

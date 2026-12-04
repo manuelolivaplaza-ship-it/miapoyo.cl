@@ -9,6 +9,17 @@
     "chatMessageMaxChars": 1000,
     "chatMaxTurns": 24
   },
+  "guest": {
+    "analysesPerDay": 1,
+    "messagesPerHour": 10,
+    "messagesPerDay": 12,
+    "maxConversations": 5,
+    "chatMessageMaxChars": 800,
+    "chatMaxTurns": 12,
+    "cvMaxTokens": 4500,
+    "chatMaxTokens": 1800,
+    "chatMaxToolRounds": 2
+  },
   "modelo": {
     "cvEffort": "medium",
     "chatEffort": "low",

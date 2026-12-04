@@ -1,0 +1,260 @@
+import { revalidatePath } from "next/cache"
+import { z } from "zod"
+import { requireAdmin } from "@/lib/account/admin"
+import { acceptsMutation, privateJson } from "@/lib/account/server"
+import { detectScamSignals } from "@/lib/jobs/moderation"
+import { notifyGoogleIndexing } from "@/lib/seo/google-indexing"
+import { siteConfig } from "@/lib/site"
+
+interface RawOfferRow {
+  id: string
+  title: string
+  company: string
+  region_slug: string | null
+  comuna: string | null
+  modality: string | null
+  schedule: string | null
+  contract: string | null
+  salary: { min?: number; max?: number; currency?: string; period?: string; basis?: string } | null
+  description: string
+  url: string
+  date_posted: string
+  created_at?: string
+  availability: string
+  moderation_status: string
+  moderation_reason: string | null
+  moderated_by: string | null
+  moderated_at: string | null
+  verified_at: string | null
+  employer_rut: string | null
+  employer_email_domain: string | null
+  employer_website: string | null
+  corporate_domain_match: boolean
+  rut_valid: boolean
+}
+
+const actionSchema = z.object({
+  id: z.string().trim().min(3).max(160),
+  action: z.enum(["approve", "reject", "request_changes"]),
+  reason: z.string().trim().max(600).optional().default(""),
+})
+
+async function resolveAdmin(): Promise<{ ok: true; email: string } | { ok: false; response: Response }> {
+  const res = (await requireAdmin()) as unknown
+  if (!res) {
+    return { ok: false, response: privateJson({ message: "Acceso restringido a administradores." }, 403) }
+  }
+  if (res instanceof Response) {
+    return { ok: false, response: res }
+  }
+  if (typeof res === "object" && res !== null) {
+    const obj = res as {
+      error?: Response
+      ok?: boolean
+      user?: { email?: string | null; id?: string }
+      email?: string | null
+    }
+    if (obj.error instanceof Response) {
+      return { ok: false, response: obj.error }
+    }
+    if (obj.ok === false) {
+      return { ok: false, response: privateJson({ message: "Acceso restringido a administradores." }, 403) }
+    }
+    const email = obj.user?.email ?? obj.email ?? "admin"
+    return { ok: true, email }
+  }
+  return { ok: false, response: privateJson({ message: "Acceso restringido a administradores." }, 403) }
+}
+
+function supabaseConfig() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  if (!url || !key) return null
+  return { base: url.replace(/\/+$/, ""), key }
+}
+
+export async function GET() {
+  const admin = await resolveAdmin()
+  if (!admin.ok) return admin.response
+
+  const sb = supabaseConfig()
+  if (!sb) {
+    return privateJson({ message: "Supabase no configurado en este entorno." }, 503)
+  }
+
+  try {
+    const selectCols = [
+      "id",
+      "title",
+      "company",
+      "region_slug",
+      "comuna",
+      "modality",
+      "schedule",
+      "contract",
+      "salary",
+      "description",
+      "url",
+      "date_posted",
+      "created_at",
+      "availability",
+      "moderation_status",
+      "moderation_reason",
+      "moderated_by",
+      "moderated_at",
+      "verified_at",
+      "employer_rut",
+      "employer_email_domain",
+      "employer_website",
+      "corporate_domain_match",
+      "rut_valid",
+    ].join(",")
+
+    const endpoint = `${sb.base}/rest/v1/miapoyo_curated_offers?moderation_status=in.(pending_review,approved,rejected,changes_requested)&select=${selectCols}&order=created_at.desc&limit=60`
+    const res = await fetch(endpoint, {
+      headers: {
+        apikey: sb.key,
+        Authorization: `Bearer ${sb.key}`,
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    })
+
+    if (!res.ok) {
+      return privateJson({ message: "No pudimos cargar la cola de moderación." }, 502)
+    }
+
+    const rows = (await res.json()) as RawOfferRow[]
+    const enriched = rows.map((row, idx) => {
+      const otherTitles = rows.filter((_, j) => j !== idx).map((r) => `${r.company} ${r.title}`)
+      const signals = detectScamSignals({
+        title: row.title,
+        description: row.description,
+        company: row.company,
+        email: row.employer_email_domain ? `contacto@${row.employer_email_domain}` : "desconocido@gmail.com",
+        rut: row.employer_rut ?? "",
+        companyWebsite: row.employer_website ?? undefined,
+        salary: row.salary
+          ? {
+              min: row.salary.min,
+              max: row.salary.max,
+              currency: row.salary.currency ?? "CLP",
+              period: "mes",
+              basis: row.salary.basis === "bruto" ? "bruto" : "liquido",
+            }
+          : undefined,
+        schedule: row.schedule ?? undefined,
+        existingTitles: otherTitles,
+      })
+
+      return {
+        ...row,
+        signals: {
+          ...signals,
+          corporateDomainMatch: row.corporate_domain_match || signals.corporateDomainMatch,
+          rutValid: row.rut_valid || signals.rutValid,
+        },
+      }
+    })
+
+    return privateJson({
+      ok: true,
+      offers: enriched,
+    })
+  } catch {
+    return privateJson({ message: "Error de conexión al consultar ofertas." }, 502)
+  }
+}
+
+export async function POST(request: Request) {
+  if (!acceptsMutation(request)) {
+    return privateJson({ message: "Solicitud no permitida." }, 403)
+  }
+
+  const admin = await resolveAdmin()
+  if (!admin.ok) return admin.response
+
+  const parsed = actionSchema.safeParse(await request.json().catch(() => null))
+  if (!parsed.success) {
+    return privateJson({ message: "Datos de moderación inválidos." }, 400)
+  }
+
+  const { id, action, reason } = parsed.data
+  if ((action === "reject" || action === "request_changes") && reason.length < 5) {
+    return privateJson({ message: "Ingresa un motivo claro (al menos 5 caracteres)." }, 400)
+  }
+
+  const sb = supabaseConfig()
+  if (!sb) {
+    return privateJson({ message: "Supabase no configurado en este entorno." }, 503)
+  }
+
+  const nowIso = new Date().toISOString()
+  const patch =
+    action === "approve"
+      ? {
+          availability: "active",
+          verified_employer: true,
+          last_verified_at: nowIso,
+          moderation_status: "approved",
+          moderation_reason: null,
+          moderated_at: nowIso,
+          moderated_by: admin.email,
+        }
+      : action === "reject"
+        ? {
+            availability: "inactive",
+            moderation_status: "rejected",
+            moderation_reason: reason,
+            moderated_at: nowIso,
+            moderated_by: admin.email,
+          }
+        : {
+            availability: "pending",
+            moderation_status: "changes_requested",
+            moderation_reason: reason,
+            moderated_at: nowIso,
+            moderated_by: admin.email,
+          }
+
+  try {
+    const patchUrl = `${sb.base}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(id)}`
+    const res = await fetch(patchUrl, {
+      method: "PATCH",
+      headers: {
+        apikey: sb.key,
+        Authorization: `Bearer ${sb.key}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify(patch),
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    })
+
+    if (!res.ok) {
+      return privateJson({ message: "No pudimos actualizar el estado del aviso." }, 502)
+    }
+
+    const offerUrl = `${siteConfig.url}/empleos/aviso/${encodeURIComponent(id)}`
+    let indexingResult: { ok: boolean; skipped: boolean } = { ok: false, skipped: true }
+
+    if (action === "approve") {
+      indexingResult = await notifyGoogleIndexing(offerUrl, "URL_UPDATED")
+      revalidatePath("/empleos")
+      revalidatePath(`/empleos/aviso/${id}`)
+    } else if (action === "reject") {
+      indexingResult = await notifyGoogleIndexing(offerUrl, "URL_DELETED")
+      revalidatePath("/empleos")
+    }
+
+    return privateJson({
+      ok: true,
+      id,
+      moderation_status: patch.moderation_status,
+      indexing: indexingResult,
+    })
+  } catch {
+    return privateJson({ message: "Error de conexión al moderar el aviso." }, 502)
+  }
+}

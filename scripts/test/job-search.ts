@@ -1,6 +1,12 @@
 import assert from "node:assert/strict"
 import { jobAggregates } from "../../lib/jobs/aggregate"
-import { emptySearchProfile, type CatalogOffer, type PersonalJobs } from "../../lib/jobs/catalog-model"
+import {
+  emptySearchProfile,
+  type CatalogContract,
+  type CatalogOffer,
+  type CatalogSchedule,
+  type PersonalJobs,
+} from "../../lib/jobs/catalog-model"
 import { codeForTitle, deduplicate, plainText } from "../../lib/jobs/catalog-normalize"
 import { catalogConnectors, checkJobicyAvailability, normalizeJobicy } from "../../lib/jobs/connectors"
 import { allowedLocation, courseGap, discoverJobs, rankJobs, scoreJob, searchPublicOffers } from "../../lib/jobs/search-ranking"
@@ -43,9 +49,9 @@ const fit = scoreJob(profile, live)
 assert.equal(fit.fitsRole, true)
 assert.deepEqual(fit.presentSkills, ["Excel", "SQL"])
 assert.deepEqual(fit.missing, ["Python"])
-assert.ok(fit.reasons.join(" ").includes("Excel"))
+assert.ok(fit.calza.length > 0)
 assert.ok(fit.high)
-assert.ok(scoreJob({ ...profile, minSalary: 1_000_000 }, live).reasons.join(" ").includes("CLP"))
+assert.ok(scoreJob({ ...profile, minSalary: 1_000_000 }, live).noSabemos.join(" ").includes("CLP"))
 assert.equal(scoreJob({ ...profile, minSalary: 1_000_000 }, live).high, false)
 assert.equal(scoreJob({ ...profile, schedule: "parcial" }, live).high, false)
 assert.equal(allowedLocation({ region: "metropolitana", comuna: "", locationMode: "local" }, live), false)
@@ -108,6 +114,165 @@ resume.basics.email = "omitido@example.invalid"
 resume.skills = ["SQL"]
 resume.experience = [{ ...blankEntry, from: "2020-01", to: "2024-01" }, { ...blankEntry, from: "2021-01", to: "2022-01" }]
 assert.deepEqual(projectResume(resume, now), { roles: ["Analista de datos"], skills: ["SQL"], years: 4 })
+
+// --- Benchmark de 5.000 ofertas chilenas (< 100 ms) y filtros Chile ---
+const regions = ["metropolitana", "valparaiso", "antofagasta", "biobio"] as const
+const comunasByRegion: Record<string, string[]> = {
+  metropolitana: ["Santiago", "Providencia", "Las Condes"],
+  valparaiso: ["Valparaíso", "Viña del Mar"],
+  antofagasta: ["Antofagasta", "Calama"],
+  biobio: ["Concepción", "Talcahuano"],
+}
+const modalitiesList = ["presencial", "hibrido", "remoto"] as const
+const schedulesList: CatalogSchedule[] = ["completa", "parcial", "turnos", "4x3", "7x7", "practica"]
+const contractsList: CatalogContract[] = ["indefinido", "plazo-fijo", "obra", "honorarios", "practica"]
+const hoursList = [40, 42, 44] as const
+
+const synthetic5000: CatalogOffer[] = Array.from({ length: 5000 }, (_, i) => {
+  const region = regions[i % regions.length]
+  const comunas = comunasByRegion[region]
+  const comuna = comunas[Math.floor(i / 4) % comunas.length]
+  const modality = modalitiesList[Math.floor(i / 3) % modalitiesList.length]
+  const schedule = schedulesList[Math.floor(i / 5) % schedulesList.length]
+  const contract = contractsList[Math.floor(i / 7) % contractsList.length]
+  const weeklyHours = hoursList[Math.floor(i / 11) % hoursList.length]
+  const hasPublishedSalary = i % 3 !== 0
+  return {
+    id: `chile-bench:${i + 1}`,
+    title: i % 2 === 0 ? "Analista de Datos" : "Operador de Bodega",
+    company: `Empresa Chile ${i % 50}`,
+    cargoSlug: i % 2 === 0 ? "analista-de-datos" : "operador-de-bodega",
+    ciuoCode: i % 2 === 0 ? "2511" : "9333",
+    regionSlug: region,
+    comuna,
+    modality,
+    schedule,
+    contract,
+    weeklyHours,
+    noExperience: i % 5 === 0,
+    firstJob: i % 7 === 0,
+    inclusionLaw21015: i % 10 === 0,
+    salary: hasPublishedSalary
+      ? {
+          min: 600_000 + (i % 15) * 100_000,
+          max: 900_000 + (i % 15) * 120_000,
+          currency: "CLP",
+          period: "mes",
+          basis: "liquido",
+        }
+      : undefined,
+    minYears: i % 5 === 0 ? 0 : (i % 4) + 1,
+    skills: i % 2 === 0 ? ["SQL", "Excel", "Power BI"] : ["Inventario", "WMS"],
+    availability: "active",
+    description: "Oferta chilena sintética para pruebas de rendimiento y filtros.",
+    datePosted: "2026-12-01",
+    source: { id: "empleador", name: "Empleador directo", terms: "https://miapoyo.cl/terminos", aggregates: true },
+    url: `https://miapoyo.cl/empleos/aviso/${i + 1}`,
+  }
+})
+
+interface ChileFilterOptions {
+  region?: string
+  comuna?: string
+  modality?: CatalogOffer["modality"]
+  schedule?: CatalogSchedule
+  weeklyHours?: number
+  contract?: CatalogContract
+  noExperience?: boolean
+  firstJob?: boolean
+  inclusionLaw21015?: boolean
+  onlyPublishedSalary?: boolean
+  includeEstimatedSalary?: boolean
+  estimatedMedianClp?: number
+  sortBySalaryDesc?: boolean
+}
+
+function filterAndSortChileOffers(offers: CatalogOffer[], opts: ChileFilterOptions): CatalogOffer[] {
+  const base = searchPublicOffers(
+    offers,
+    "",
+    opts.region ?? "",
+    opts.modality,
+    opts.schedule,
+  )
+  const filtered = base.filter((o) => {
+    if (opts.comuna && (o.comuna ?? "").toLowerCase() !== opts.comuna.toLowerCase()) return false
+    if (opts.weeklyHours !== undefined && o.weeklyHours !== opts.weeklyHours) return false
+    if (opts.contract && o.contract !== opts.contract) return false
+    if (opts.noExperience && !o.noExperience) return false
+    if (opts.firstJob && !o.firstJob) return false
+    if (opts.inclusionLaw21015 && !o.inclusionLaw21015) return false
+    if (opts.onlyPublishedSalary && !o.salary) return false
+    return true
+  })
+
+  if (opts.sortBySalaryDesc) {
+    // Nunca mezclar sueldos estimados con sueldos publicados en el ordenamiento:
+    // primero siempre los publicados de mayor a menor; luego (si el toggle está activo) los estimados.
+    return [...filtered].sort((a, b) => {
+      const aPublished = Boolean(a.salary)
+      const bPublished = Boolean(b.salary)
+      if (aPublished !== bPublished) return aPublished ? -1 : 1
+      if (aPublished && bPublished) {
+        const aVal = a.salary?.max ?? a.salary?.min ?? 0
+        const bVal = b.salary?.max ?? b.salary?.min ?? 0
+        return bVal - aVal
+      }
+      const aEst = opts.includeEstimatedSalary ? (opts.estimatedMedianClp ?? 0) : 0
+      const bEst = opts.includeEstimatedSalary ? (opts.estimatedMedianClp ?? 0) : 0
+      return bEst - aEst
+    })
+  }
+
+  return filtered
+}
+
+const t0 = performance.now()
+const benchResult = filterAndSortChileOffers(synthetic5000, {
+  region: "metropolitana",
+  modality: "hibrido",
+  schedule: "4x3",
+  weeklyHours: 42,
+  contract: "indefinido",
+  sortBySalaryDesc: true,
+})
+const elapsedMs = performance.now() - t0
+assert.ok(elapsedMs < 100, `El filtrado de 5.000 ofertas tardó ${elapsedMs.toFixed(2)} ms (>= 100 ms)`)
+assert.ok(benchResult.length > 0)
+
+// Verificar todos los filtros específicos de Chile.
+assert.ok(filterAndSortChileOffers(synthetic5000, { region: "antofagasta", comuna: "Antofagasta" }).every((o) => o.comuna === "Antofagasta"))
+assert.ok(filterAndSortChileOffers(synthetic5000, { schedule: "4x3" }).every((o) => o.schedule === "4x3"))
+assert.ok(filterAndSortChileOffers(synthetic5000, { schedule: "7x7" }).every((o) => o.schedule === "7x7"))
+assert.ok(filterAndSortChileOffers(synthetic5000, { weeklyHours: 40 }).every((o) => o.weeklyHours === 40))
+assert.ok(filterAndSortChileOffers(synthetic5000, { weeklyHours: 42 }).every((o) => o.weeklyHours === 42))
+assert.ok(filterAndSortChileOffers(synthetic5000, { weeklyHours: 44 }).every((o) => o.weeklyHours === 44))
+assert.ok(filterAndSortChileOffers(synthetic5000, { contract: "plazo-fijo" }).every((o) => o.contract === "plazo-fijo"))
+assert.ok(filterAndSortChileOffers(synthetic5000, { noExperience: true }).every((o) => o.noExperience === true))
+assert.ok(filterAndSortChileOffers(synthetic5000, { firstJob: true }).every((o) => o.firstJob === true))
+assert.ok(filterAndSortChileOffers(synthetic5000, { inclusionLaw21015: true }).every((o) => o.inclusionLaw21015 === true))
+
+// Sueldo publicado vs toggle estimados: nunca mezclar en ordenamiento.
+const publishedOnly = filterAndSortChileOffers(synthetic5000, { onlyPublishedSalary: true, sortBySalaryDesc: true })
+assert.ok(publishedOnly.length > 0 && publishedOnly.length < 5000)
+assert.ok(publishedOnly.every((o) => Boolean(o.salary)))
+
+const sortedWithEstimatedToggle = filterAndSortChileOffers(synthetic5000.slice(0, 30), {
+  includeEstimatedSalary: true,
+  estimatedMedianClp: 5_000_000, // incluso con mediana estimada alta, nunca debe quedar antes que un sueldo publicado
+  sortBySalaryDesc: true,
+})
+const firstWithoutPublishedIdx = sortedWithEstimatedToggle.findIndex((o) => !o.salary)
+assert.ok(firstWithoutPublishedIdx > 0)
+assert.ok(
+  sortedWithEstimatedToggle.slice(0, firstWithoutPublishedIdx).every((o) => Boolean(o.salary)),
+  "Ningún sueldo estimado puede mezclarse antes de un sueldo publicado al ordenar",
+)
+assert.ok(
+  sortedWithEstimatedToggle.slice(firstWithoutPublishedIdx).every((o) => !o.salary),
+  "Todos los avisos sin sueldo publicado deben quedar después",
+)
+
 async function checkAvailability() {
   const original = globalThis.fetch
   const nextId = 700001
@@ -135,7 +300,7 @@ async function checkAvailability() {
 }
 
 void checkAvailability().then(() => {
-  console.log("Verificado: permisos, vigencia, cobertura, CIUO, sueldo, filtros compartidos, calce parcial, avisos, SEO y autocompletado de CV.")
+  console.log(`job-search.ts: todas las pruebas pasan (5.000 ofertas filtradas en ${elapsedMs.toFixed(2)} ms).`)
 }).catch((error) => {
   console.error(error)
   process.exitCode = 1

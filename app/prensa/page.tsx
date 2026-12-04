@@ -14,8 +14,8 @@ import {
   PUBLICATION_RULE,
 } from "@/content/indice/ediciones"
 import { longDate } from "@/lib/data/official"
-import { formatPp } from "@/lib/data/views"
-import { formatCLP, formatRate } from "@/lib/format"
+import { formatPp, formatSignedNumber } from "@/lib/data/views"
+import { formatCLP, formatNumber, formatRate } from "@/lib/format"
 import { breadcrumbSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 import { siteConfig } from "@/lib/site"
@@ -39,6 +39,14 @@ export default function PrensaPage() {
   const citation = `Fuente: MiApoyo.cl, Índice MiApoyo ${edicion.mes} (${url}), a partir de datos del INE.`
   const hi = d.salaryByRegion[0]
   const lo = d.salaryByRegion[d.salaryByRegion.length - 1]
+  const uSorted = [...d.unemploymentByRegion].sort((a, b) => b.rate - a.rate)
+  const uHi = uSorted[0]
+  const uLo = uSorted[uSorted.length - 1]
+  const totalEmployed = d.employedByGroup.reduce((acc, g) => acc + g.employed, 0)
+  const topGroup = [...d.employedByGroup]
+    .filter((g) => g.yearChange !== null)
+    .sort((a, b) => (b.yearChange ?? 0) - (a.yearChange ?? 0))[0]
+  const pressEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || siteConfig.contactEmail
 
   return (
     <>
@@ -82,17 +90,36 @@ export default function PrensaPage() {
               <p className="mt-1 text-sm text-muted-foreground">Pesos de octubre de 2026, ESI 2025.</p>
             </li>
             {hi && lo && (
-              <li className="rounded-xl border p-5 sm:col-span-2">
-                <p className="text-sm text-muted-foreground">Sueldo mediano por región</p>
+              <li className="rounded-xl border p-5">
+                <p className="text-sm text-muted-foreground">Brecha regional de sueldos medianos</p>
                 <p className="mt-1 tabular-nums">
                   Más alto: <strong>{hi.region}</strong> ({formatCLP(hi.p50)}). Más bajo: <strong>{lo.region}</strong> (
                   {formatCLP(lo.p50)}).
                 </p>
               </li>
             )}
+            {uHi && uLo && (
+              <li className="rounded-xl border p-5">
+                <p className="text-sm text-muted-foreground">Desempleo regional ({d.quarter})</p>
+                <p className="mt-1 tabular-nums">
+                  Mayor tasa: <strong>{uHi.region}</strong> ({formatRate(uHi.rate)}). Menor tasa:{" "}
+                  <strong>{uLo.region}</strong> ({formatRate(uLo.rate)}).
+                </p>
+              </li>
+            )}
+            <li className="rounded-xl border p-5 sm:col-span-2">
+              <p className="text-sm text-muted-foreground">Personas ocupadas por grupo ocupacional ({d.quarter})</p>
+              <p className="mt-1 tabular-nums">
+                Total en grupos con dato fiable: <strong>{formatNumber(totalEmployed)}</strong> personas.
+                {topGroup && topGroup.yearChange !== null
+                  ? ` Mayor alza interanual: ${topGroup.name} (${formatSignedNumber(topGroup.yearChange)}).`
+                  : ""}
+              </p>
+            </li>
           </ul>
           <SourceNote note={d.unemploymentNote} />
           <SourceNote note={d.salaryNote} />
+          <SourceNote note={d.employedNote} />
         </section>
 
         <section aria-labelledby="citar" className="max-w-2xl space-y-3">
@@ -114,6 +141,15 @@ export default function PrensaPage() {
           </h2>
           <div>
             <h3 className="text-base font-medium">Datos (CSV)</h3>
+            <div className="mt-3">
+              <a
+                href={`/indice/${edicion.slug}.csv`}
+                download
+                className="inline-flex min-h-12 items-center rounded-xl border border-foreground bg-foreground px-4 py-3 text-sm font-semibold text-background hover:bg-foreground/90"
+              >
+                Edición completa {edicion.slug} (CSV)
+              </a>
+            </div>
             <ul className="mt-3 grid gap-3 sm:grid-cols-3">
               {edicionCsvParts.map(({ part, label }) => (
                 <li key={part}>
@@ -167,23 +203,65 @@ export default function PrensaPage() {
             Calendario de publicación
           </h2>
           <p>{PUBLICATION_RULE}</p>
+          <p className="text-sm text-muted-foreground">
+            Próxima edición: diciembre de 2026 (día hábil siguiente al boletín mensual de la ENE del INE). Puedes
+            revisar todas las entregas en{" "}
+            <Link href="/indice" className={link}>
+              archivo del Índice MiApoyo
+            </Link>
+            .
+          </p>
         </section>
 
         <section aria-labelledby="metodologia" className="max-w-2xl space-y-3">
           <h2 id="metodologia" className="text-xl font-semibold">
-            Metodología
+            Metodología y boilerplate
           </h2>
           <p>
             Usamos solo estimaciones que cumplen el estándar de calidad del INE y mostramos «sin dato» donde falta.{" "}
+            <Link href="/indice/metodologia" className={link}>
+              Lee la metodología del Índice
+            </Link>
+            , la{" "}
             <Link href="/metodologia" className={link}>
-              Lee la metodología
-            </Link>{" "}
-            y la lista de{" "}
+              metodología general
+            </Link>
+            , la lista de{" "}
             <Link href="/fuentes" className={link}>
               fuentes y licencias
+            </Link>{" "}
+            y las{" "}
+            <Link href="/datos/descargas" className={link}>
+              descargas abiertas
             </Link>
             .
           </p>
+          <div className="rounded-xl border bg-muted/30 p-4 text-sm leading-relaxed text-muted-foreground">
+            <p className="font-medium text-foreground">Sobre MiApoyo.cl (boilerplate para medios)</p>
+            <p className="mt-1">
+              MiApoyo.cl es una plataforma chilena de información laboral gratuita operada por{" "}
+              <Link href="/quienes-somos" className={link}>
+                ProgramBI
+              </Link>
+              . Reúne{" "}
+              <Link href="/sueldos" className={link}>
+                sueldos por cargo y región
+              </Link>
+              , cifras de{" "}
+              <Link href="/datos/desempleo" className={link}>
+                desempleo oficial del INE
+              </Link>
+              ,{" "}
+              <Link href="/herramientas" className={link}>
+                calculadoras laborales
+              </Link>{" "}
+              y un{" "}
+              <Link href="/empleos" className={link}>
+                buscador de empleos
+              </Link>{" "}
+              con fuentes autorizadas.
+            </p>
+          </div>
         </section>
 
         <section aria-labelledby="logo" className="space-y-4">
@@ -198,15 +276,15 @@ export default function PrensaPage() {
             </a>
           </p>
         </section>
-        {siteConfig.contactEmail && (
+        {pressEmail && (
           <section aria-labelledby="contacto-prensa" className="max-w-2xl space-y-3">
             <h2 id="contacto-prensa" className="text-xl font-semibold">
               Contacto para medios
             </h2>
             <p className="text-muted-foreground">
               Para consultas editoriales o verificación de cifras, escribe a{" "}
-              <a href={`mailto:${siteConfig.contactEmail}`} className={link}>
-                {siteConfig.contactEmail}
+              <a href={`mailto:${pressEmail}`} className={link}>
+                {pressEmail}
               </a>
               .
             </p>

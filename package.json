@@ -21,6 +21,13 @@
     "perf:budget": "tsx scripts/perf/budget.ts",
     "seo:indexnow": "tsx --conditions=react-server scripts/seo/indexnow.ts",
     "seo:audit": "tsx scripts/seo/audit.ts",
+    "seo:prelaunch": "tsx scripts/seo/prelaunch.ts",
+    "data:check-params": "tsx scripts/data/check-params.ts",
+    "data:parametros": "tsx scripts/data/parametros.ts",
+    "ingesta:run": "tsx workers/ingesta/index.ts",
+    "ingesta:dry-run": "tsx workers/ingesta/index.ts --dry-run",
+    "fuentes:descubrir": "tsx workers/ingesta/discover.ts",
+    "test": "tsx scripts/test/run.ts",
     "start:indexed": "node scripts/start-indexed.mjs"
   },
   "dependencies": {

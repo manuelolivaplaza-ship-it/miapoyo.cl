@@ -1,0 +1,28 @@
+{
+  "version": "2026-12-v5",
+  "groups": [
+    ["pega", "peguita", "trabajo", "empleo", "vacante", "oferta laboral"],
+    ["part time", "part-time", "media jornada", "jornada parcial"],
+    ["full time", "full-time", "jornada completa"],
+    ["garzon", "garzón", "garzona", "mesero", "mesera"],
+    ["practica", "práctica", "practica profesional", "práctica profesional", "pasantia", "pasantía", "internship"],
+    ["sin experiencia", "primer empleo", "junior", "trainee"],
+    ["bodeguero", "operario de bodega", "auxiliar de bodega", "logistica", "bodega"],
+    ["chofer", "conductor", "licencia a2", "licencia a4", "licencia a5", "licencia b", "licencia clase b"],
+    ["guardia", "vigilante", "os10", "guardia de seguridad"],
+    ["auxiliar de aseo", "personal de limpieza", "aseo", "limpieza"],
+    ["vendedor", "vendedora", "ejecutivo comercial", "ejecutiva comercial", "ejecutivo de ventas", "ejecutiva de ventas"],
+    ["cajero", "cajera", "reponedor", "reponedora"],
+    ["tens", "tecnico en enfermeria", "técnico en enfermería"],
+    ["parvularia", "educadora de parvulos", "educadora de párvulos"],
+    ["contador", "contadora", "contador auditor", "contadora auditora"],
+    ["rrhh", "recursos humanos", "personas", "gestion de personas", "gestión de personas"],
+    ["remuneraciones", "remu", "payroll"],
+    ["ti", "informatica", "informática", "tecnologia", "tecnología"],
+    ["programador", "programadora", "desarrollador", "desarrolladora", "developer", "software engineer"],
+    ["analista de datos", "data analyst", "bi", "power bi", "business intelligence"],
+    ["4x3", "7x7", "turnos", "por turnos"],
+    ["faena", "mineria", "minería"],
+    ["teletrabajo", "remoto", "home office"]
+  ]
+}

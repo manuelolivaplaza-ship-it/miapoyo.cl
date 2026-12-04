@@ -1,0 +1,91 @@
+{
+  "version": "2026.12",
+  "vigenteDesde": "2026-07-01",
+  "revisadoEl": "2026-12-03",
+  "vigenteHasta": "2027-06-30",
+  "fuentes": [
+    {
+      "nombre": "Superintendencia de Pensiones - Topes Imponibles 2026",
+      "url": "https://www.spensiones.cl/portal/institucional/594/w3-propertyvalue-9910.html"
+    },
+    {
+      "nombre": "Servicio de Impuestos Internos (SII) - Impuesto Único de Segunda Categoría",
+      "url": "https://www.sii.cl/valores_y_fechas/impuesto_2da_categoria/impuesto2026.htm"
+    },
+    {
+      "nombre": "Dirección del Trabajo - Ingreso Mínimo Mensual y Ley 21.561 (40 Horas)",
+      "url": "https://www.dt.gob.cl/portal/1626/w3-article-124455.html"
+    },
+    {
+      "nombre": "AFC Chile / Superintendencia de Pensiones - Seguro de Cesantía",
+      "url": "https://www.afc.cl/seguro-de-cesantia/"
+    },
+    {
+      "nombre": "SUSESO / ChileAtiende - Subsidio por Incapacidad Laboral",
+      "url": "https://www.suseso.cl/606/w3-propertyvalue-725.html"
+    }
+  ],
+  "ufReferenciaClp": 39850,
+  "utmReferenciaClp": 69800,
+  "ingresoMinimoMensualClp": 539000,
+  "ingresoMinimoMenor18Mayor65Clp": 402083,
+  "topeImponibleAfpSaludUf": 90.0,
+  "topeImponibleAfcUf": 135.2,
+  "topeIndemnizacionUf": 90.0,
+  "topeAniosServicio": 11,
+  "saludMinimaPct": 7.0,
+  "afpCotizacionObligatoriaPct": 10.0,
+  "sisEmpleadorPct": 1.49,
+  "mutualBasePct": 0.93,
+  "cotizacionEmpleadorReformaPct": 1.0,
+  "afcTrabajadorIndefinidoPct": 0.6,
+  "afcEmpleadorIndefinidoPct": 2.4,
+  "afcEmpleadorPlazoFijoPct": 3.0,
+  "gratificacionTopeImmFactor": 4.75,
+  "parametrosDetalle": {
+    "uf": { "valor": 39850, "unidad": "CLP", "vigenteDesde": "2026-12-01", "vigenteHasta": "2026-12-31", "fuente": "SII / Banco Central de Chile", "url": "https://www.sii.cl/valores_y_fechas/uf/uf2026.htm", "consultadoEl": "2026-12-03" },
+    "utm": { "valor": 69800, "unidad": "CLP", "vigenteDesde": "2026-12-01", "vigenteHasta": "2026-12-31", "fuente": "SII", "url": "https://www.sii.cl/valores_y_fechas/utm/utm2026.htm", "consultadoEl": "2026-12-03" },
+    "imm": { "valor": 539000, "unidad": "CLP", "vigenteDesde": "2026-01-01", "vigenteHasta": "2027-04-30", "fuente": "Dirección del Trabajo / Ley 21.751", "url": "https://www.dt.gob.cl/portal/1626/w3-article-124455.html", "consultadoEl": "2026-12-03" },
+    "topeImponibleAfpSalud": { "valor": 90.0, "unidad": "UF", "vigenteDesde": "2026-01-01", "vigenteHasta": "2026-12-31", "fuente": "Superintendencia de Pensiones", "url": "https://www.spensiones.cl/portal/institucional/594/w3-propertyvalue-9910.html", "consultadoEl": "2026-12-03" },
+    "topeImponibleAfc": { "valor": 135.2, "unidad": "UF", "vigenteDesde": "2026-01-01", "vigenteHasta": "2026-12-31", "fuente": "Superintendencia de Pensiones", "url": "https://www.spensiones.cl/portal/institucional/594/w3-propertyvalue-9910.html", "consultadoEl": "2026-12-03" },
+    "cotizacionEmpleadorReforma": { "valor": 1.0, "unidad": "%", "vigenteDesde": "2025-08-01", "vigenteHasta": "2026-12-31", "fuente": "Superintendencia de Pensiones (Reforma Previsional)", "url": "https://www.spensiones.cl", "consultadoEl": "2026-12-03" }
+  },
+  "afps": [
+    { "nombre": "Uno", "comisionPct": 0.46 },
+    { "nombre": "Modelo", "comisionPct": 0.58 },
+    { "nombre": "Habitat", "comisionPct": 1.27 },
+    { "nombre": "PlanVital", "comisionPct": 1.16 },
+    { "nombre": "Capital", "comisionPct": 1.44 },
+    { "nombre": "Cuprum", "comisionPct": 1.44 },
+    { "nombre": "ProVida", "comisionPct": 1.45 }
+  ],
+  "tramosSiiUtm": [
+    { "hastaUtm": 13.5, "factor": 0.0, "rebajaUtm": 0.0 },
+    { "hastaUtm": 30.0, "factor": 0.04, "rebajaUtm": 0.54 },
+    { "hastaUtm": 50.0, "factor": 0.08, "rebajaUtm": 1.74 },
+    { "hastaUtm": 70.0, "factor": 0.135, "rebajaUtm": 4.49 },
+    { "hastaUtm": 90.0, "factor": 0.23, "rebajaUtm": 11.14 },
+    { "hastaUtm": 120.0, "factor": 0.304, "rebajaUtm": 17.8 },
+    { "hastaUtm": 310.0, "factor": 0.35, "rebajaUtm": 23.32 },
+    { "hastaUtm": null, "factor": 0.4, "rebajaUtm": 38.82 }
+  ],
+  "jornadaLey21561": [
+    { "desde": "2024-04-26", "hasta": "2026-04-25", "horasSemanales": 44 },
+    { "desde": "2026-04-26", "hasta": "2028-04-25", "horasSemanales": 42 },
+    { "desde": "2028-04-26", "hasta": null, "horasSemanales": 40 }
+  ],
+  "afcPorcentajesIndefinido": [70, 60, 45, 40, 35, 30, 30],
+  "afcPorcentajesPlazoFijo": [70, 55, 45, 40, 35],
+  "afcFondoSolidarioTopes": [
+    { "mes": 1, "pct": 70, "minClp": 240000, "maxClp": 800000 },
+    { "mes": 2, "pct": 55, "minClp": 200000, "maxClp": 650000 },
+    { "mes": 3, "pct": 45, "minClp": 170000, "maxClp": 550000 },
+    { "mes": 4, "pct": 40, "minClp": 150000, "maxClp": 480000 },
+    { "mes": 5, "pct": 35, "minClp": 135000, "maxClp": 420000 }
+  ],
+  "feriadosLegales2026": [
+    "2026-01-01", "2026-04-03", "2026-04-04", "2026-05-01", "2026-05-21",
+    "2026-06-21", "2026-06-29", "2026-07-16", "2026-08-15", "2026-09-18",
+    "2026-09-19", "2026-10-12", "2026-10-31", "2026-11-01", "2026-12-08", "2026-12-25"
+  ]
+}

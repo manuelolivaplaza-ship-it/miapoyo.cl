@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
 import { programbiUrl } from "@/lib/programbi"
@@ -149,6 +150,7 @@ export default function QuienesSomosPage() {
           </p>
         </section>
       </div>
+      <ContextualLinksBar />
     </>
   )
 }

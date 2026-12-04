@@ -1,18 +1,30 @@
-import { ArrowLeftIcon, ArrowUpRightIcon, Building2Icon, GlobeIcon, ShieldCheckIcon } from "lucide-react"
+import {
+  ArrowLeftIcon,
+  ArrowUpRightIcon,
+  Building2Icon,
+  GlobeIcon,
+  MessageSquareQuoteIcon,
+  ShieldCheckIcon,
+} from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
+import { JsonLd } from "@/components/site/json-ld"
 import { LoadingRows } from "@/components/site/states"
 import { regionName } from "@/lib/data/official"
 import { getOffersByCompanySlug } from "@/lib/jobs/catalog"
 import { salaryLabel } from "@/lib/jobs/catalog-normalize"
+import { computeCompanyMetrics } from "@/lib/jobs/company-metrics"
 import { modalityLabels } from "@/lib/jobs/types"
 import { buildMetadata } from "@/lib/seo"
+import { siteConfig } from "@/lib/site"
 
 type Props = { params: Promise<{ slug: string }> }
 
 export const instant = false
+
+const RESERVED_SLUGS = new Set(["publicar", "conectar", "panel"])
 
 interface CompanyProfileMeta {
   industry?: string | null
@@ -59,15 +71,24 @@ async function fetchCompanyMeta(companyName: string): Promise<CompanyProfileMeta
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
+  if (RESERVED_SLUGS.has(slug)) {
+    return buildMetadata({
+      title: "Página no encontrada",
+      description: "Ruta reservada.",
+      path: `/empresas/${slug}`,
+      noindex: true,
+    })
+  }
+
   const offers = await getOffersByCompanySlug(slug)
   const activeOffers = offers.filter((o) => o.availability === "active")
   const companyName = offers[0]?.company ?? slug
-  const verifiedEmployer = offers.some((o) => o.verifiedEmployer)
-  const indexable = verifiedEmployer || activeOffers.length >= 3
+  const metrics = offers.length > 0 ? await computeCompanyMetrics(slug, companyName, offers) : null
+  const indexable = Boolean(activeOffers.length >= 3 && metrics?.hasAnyMetricAboveThreshold)
 
   return buildMetadata({
     title: `Empleos en ${companyName}`.slice(0, 48),
-    description: `Avisos vigentes, sueldos informados y fuentes autorizadas para trabajar en ${companyName}.`,
+    description: `Avisos vigentes, transparencia salarial y métricas medidas para trabajar en ${companyName}.`,
     path: `/empresas/${slug}`,
     noindex: !indexable,
     ogKicker: "Empresa",
@@ -76,22 +97,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function CompanyProfileContent({ params }: Props) {
   const { slug } = await params
+  if (RESERVED_SLUGS.has(slug)) notFound()
+
   const offers = await getOffersByCompanySlug(slug)
   if (offers.length === 0) notFound()
 
   const companyName = offers[0].company || slug
   const activeOffers = offers.filter((o) => o.availability !== "closed")
-  const meta = await fetchCompanyMeta(companyName)
+  const [meta, metrics] = await Promise.all([
+    fetchCompanyMeta(companyName),
+    computeCompanyMetrics(slug, companyName, offers),
+  ])
   const isVerified = meta.verifiedEmployer || offers.some((o) => o.verifiedEmployer)
+
+  const sameAs: string[] = []
+  if (meta.website) sameAs.push(meta.website)
+
+  const organizationLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: companyName,
+    url: `${siteConfig.url}/empresas/${slug}`,
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  }
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+      <JsonLd data={organizationLd} />
+
       <Link
-        href="/empleos"
+        href="/empresas"
         className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
       >
         <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
-        <span>Volver al buscador de empleos</span>
+        <span>Volver al directorio de empresas</span>
       </Link>
 
       <header className="mt-5 space-y-4 rounded-2xl border border-black/[0.09] bg-background p-6 sm:p-8">
@@ -132,6 +171,85 @@ async function CompanyProfileContent({ params }: Props) {
           Datos provenientes de publicaciones directas o fuentes autorizadas ({offers[0].source.name}).
         </p>
       </header>
+
+      <section className="mt-8 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-foreground">Métricas medidas en MiApoyo.cl</h2>
+          <Link href="/metodologia" className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">
+            Ver metodología y umbrales
+          </Link>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <article className="space-y-1.5 rounded-2xl border border-black/[0.09] bg-background p-5">
+            <p className="text-xs font-medium text-muted-foreground">Tasa de renta publicada</p>
+            <p className="text-2xl font-semibold text-foreground tabular-nums">{metrics.salaryRate.statusText}</p>
+            <p className="text-xs text-muted-foreground">
+              n = {metrics.salaryRate.n} avisos (mín. {metrics.salaryRate.minThreshold}) · {metrics.salaryRate.periodLabel} ·{" "}
+              <Link href="/metodologia" className="underline underline-offset-2">
+                Metodología
+              </Link>
+            </p>
+          </article>
+
+          <article className="space-y-1.5 rounded-2xl border border-black/[0.09] bg-background p-5">
+            <p className="text-xs font-medium text-muted-foreground">Mediana de días abiertos</p>
+            <p className="text-2xl font-semibold text-foreground tabular-nums">{metrics.medianDaysOpen.statusText}</p>
+            <p className="text-xs text-muted-foreground">
+              n = {metrics.medianDaysOpen.n} avisos cerrados (mín. {metrics.medianDaysOpen.minThreshold}) ·{" "}
+              {metrics.medianDaysOpen.periodLabel} ·{" "}
+              <Link href="/metodologia" className="underline underline-offset-2">
+                Metodología
+              </Link>
+            </p>
+          </article>
+
+          <article className="space-y-1.5 rounded-2xl border border-black/[0.09] bg-background p-5">
+            <p className="text-xs font-medium text-muted-foreground">Recurrencia de avisos</p>
+            <p className="text-sm font-semibold text-foreground">
+              {metrics.recurrence.hasRecurrence
+                ? metrics.recurrence.label
+                : "Sin avisos recurrentes detectados"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              n = {metrics.recurrence.n} avisos · Últimos {metrics.recurrence.windowDays} días (criterio: mismo cargo y
+              comuna ≥ {metrics.recurrence.minCount} veces) ·{" "}
+              <Link href="/metodologia" className="underline underline-offset-2">
+                Metodología
+              </Link>
+            </p>
+          </article>
+
+          <article className="space-y-1.5 rounded-2xl border border-black/[0.09] bg-background p-5">
+            <p className="text-xs font-medium text-muted-foreground">Tiempo de respuesta medido</p>
+            <p className="text-2xl font-semibold text-foreground tabular-nums">{metrics.responseTime.statusText}</p>
+            <p className="text-xs text-muted-foreground">
+              n = {metrics.responseTime.respondedCount} respondidas (mín. {metrics.responseTime.minThreshold}) ·{" "}
+              {metrics.responseTime.periodLabel}
+              {metrics.responseTime.noResponseOver30dRatePct !== null
+                ? ` · Sin respuesta >30d: ${metrics.responseTime.noResponseOver30dRatePct}%`
+                : ""}{" "}
+              ·{" "}
+              <Link href="/metodologia" className="underline underline-offset-2">
+                Metodología
+              </Link>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      {metrics.companyNote && (
+        <section className="mt-8 space-y-2 rounded-2xl border border-black/[0.09] bg-[#FAFAFA] p-5">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <MessageSquareQuoteIcon className="size-4" aria-hidden="true" />
+            <span>Comentario de la empresa</span>
+          </h2>
+          <p className="text-sm leading-relaxed text-foreground/90 whitespace-pre-line">{metrics.companyNote.comment}</p>
+          <p className="text-[11px] text-muted-foreground">
+            Actualizado el {metrics.companyNote.updatedAt.slice(0, 10)}
+          </p>
+        </section>
+      )}
 
       <section className="mt-8 space-y-4">
         <h2 className="text-lg font-semibold text-foreground">

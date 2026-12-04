@@ -6,7 +6,7 @@ import {
   ShieldCheckIcon,
 } from "lucide-react"
 import Link from "next/link"
-import { CvFrame, Reveal, sectionTitle } from "@/components/resume/cv-landing"
+import { CvFrame, Reveal, sectionTitle } from "@/components/site/editorial-frame"
 import { JsonLd } from "@/components/site/json-ld"
 import { SourceNote } from "@/components/site/source-note"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
@@ -36,7 +36,7 @@ import {
   unemploymentFor,
   unemploymentSourceNote,
 } from "@/lib/data/views"
-import { formatNumber } from "@/lib/format"
+import { formatNumber, formatRate } from "@/lib/format"
 import { FEATURED_CARGOS } from "@/lib/search-cargos"
 import { buildMetadata } from "@/lib/seo"
 import {
@@ -48,9 +48,9 @@ import {
 } from "@/lib/structured-data/desempleo"
 
 export const metadata = buildMetadata({
-  title: "Desempleo e informalidad por región en Chile",
+  title: "Desempleo en Chile por región y sexo (INE ENE)",
   description:
-    "Tasas de desocupación e informalidad en las 16 regiones, qué ocupaciones crean empleo en 12 meses y sueldos líquidos del INE.",
+    "Tasas de desocupación por región y sexo, tiempo de búsqueda, ocupaciones que crecen y guía práctica ante cesantía según la ENE del INE.",
   path: "/datos/desempleo",
   ogKicker: "Pulso laboral INE",
 })
@@ -225,17 +225,31 @@ export default function DesempleoPage() {
       answer:
         "Al desagregar una encuesta de hogares por región y grupo ocupacional al mismo tiempo, algunos subgrupos quedan con pocos encuestados, bajos grados de libertad o un coeficiente de variación alto. Siguiendo el estándar estadístico del INE, ocultamos cualquier cifra inestable en lugar de publicar un número engañoso.",
     },
+    ...(national.bySex &&
+    isPublishable(national.bySex.men.quality) &&
+    isPublishable(national.bySex.women.quality)
+      ? [
+          {
+            question: "¿Cómo varía la tasa de desempleo entre hombres y mujeres en Chile?",
+            answer: `En el trimestre ${quarter}, la desocupación nacional fue de ${formatRate(national.bySex.women.rate)} en mujeres y ${formatRate(national.bySex.men.rate)} en hombres, según estimaciones fiables de la Encuesta Nacional de Empleo (INE).`,
+          },
+        ]
+      : []),
+    {
+      question: "¿Qué debo hacer primero si quedo cesante en Chile?",
+      answer:
+        "Revisa los plazos y montos de tu finiquito (10 días hábiles para su entrega), verifica tus aportes en la AFC para solicitar el Seguro de Cesantía si corresponde, y actualiza tu currículum adaptado al cargo antes de postular.",
+    },
   ]
 
   return (
-    <ObservatoryProvider defaultRegionalSlug={DEFAULT_REGION}>
+    <ObservatoryProvider defaultRegionalSlug={DEFAULT_REGION} territories={territories}>
       <JsonLd data={desempleoLd(faq)} />
 
       {/* ACTO 1: HERO EDITORIAL + CONSOLA EN VIVO DE PULSO LABORAL */}
       <LabourHeroStudio
         quarterLabel={quarter}
         sourceUrl={unemploymentSource.sourceUrl}
-        territories={territories}
       />
 
       <CvFrame>
@@ -256,13 +270,12 @@ export default function DesempleoPage() {
               </h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Alterna entre desocupación, empleo informal y variación anual. Haz clic en cualquier región para abrir su diagnóstico con margen de error y mediana salarial.
+              Alterna entre desocupación, empleo informal y variación anual para entender cómo afecta tu búsqueda de empleo en cada región, con margen de error y mediana salarial.
             </p>
           </Reveal>
 
           <Reveal delay={0.05}>
             <RegionalPulseBoard
-              territories={territories}
               sources={
                 <>
                   <SourceNote note={{ ...unemploymentSource, n: undefined }} />
@@ -286,6 +299,231 @@ export default function DesempleoPage() {
           </nav>
         </section>
 
+        {/* ACTO 2B: DESEMPLEO POR SEXO Y REGIÓN */}
+        {national.bySex &&
+          isPublishable(national.bySex.men.quality) &&
+          isPublishable(national.bySex.women.quality) && (
+            <section
+              id="por-sexo"
+              aria-labelledby="por-sexo-titulo"
+              className="scroll-mt-24 border-t border-black/[0.06] p-4 py-12 md:p-8 md:py-16"
+            >
+              <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    Brecha por sexo · Trimestre {quarter}
+                  </p>
+                  <h2 id="por-sexo-titulo" className={sectionTitle}>
+                    Desocupación en hombres y <em className="italic">mujeres</em>.
+                  </h2>
+                </div>
+                <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+                  Solo publicamos tasas regionales por sexo cuando cumplen los requisitos muestrales del INE (n, grados de libertad y error estándar).
+                </p>
+              </Reveal>
+
+              <div className="mb-6 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-5">
+                  <p className="text-xs font-medium text-muted-foreground">Mujeres (todo Chile)</p>
+                  <p className="mt-1.5 text-3xl font-semibold tracking-tight text-foreground tabular-nums">
+                    {formatRate(national.bySex.women.rate)}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {national.bySex.women.yearChangePp !== null
+                      ? `${national.bySex.women.yearChangePp >= 0 ? "+" : ""}${national.bySex.women.yearChangePp} pp en 12 meses`
+                      : "Estimación fiable INE ENE"}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-5">
+                  <p className="text-xs font-medium text-muted-foreground">Hombres (todo Chile)</p>
+                  <p className="mt-1.5 text-3xl font-semibold tracking-tight text-foreground tabular-nums">
+                    {formatRate(national.bySex.men.rate)}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {national.bySex.men.yearChangePp !== null
+                      ? `${national.bySex.men.yearChangePp >= 0 ? "+" : ""}${national.bySex.men.yearChangePp} pp en 12 meses`
+                      : "Estimación fiable INE ENE"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto rounded-2xl border border-black/[0.08] bg-background">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-black/[0.08] bg-[#FAFAFA] text-xs font-semibold text-muted-foreground">
+                    <tr>
+                      <th className="px-4 py-3">Región</th>
+                      <th className="px-4 py-3 text-right">Mujeres</th>
+                      <th className="px-4 py-3 text-right">Hombres</th>
+                      <th className="px-4 py-3 text-right">Sueldos</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.06]">
+                    {regionList.map((r) => {
+                      const u = unemploymentFor(r.slug)
+                      const wOk = u?.bySex && isPublishable(u.bySex.women.quality)
+                      const mOk = u?.bySex && isPublishable(u.bySex.men.quality)
+                      if (!wOk && !mOk) return null
+                      return (
+                        <tr key={r.slug} className="hover:bg-[#FAFAFA]">
+                          <td className="px-4 py-2.5 font-medium text-foreground">{r.name}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">
+                            {wOk && u?.bySex ? formatRate(u.bySex.women.rate) : "Sin muestra"}
+                          </td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">
+                            {mOk && u?.bySex ? formatRate(u.bySex.men.rate) : "Sin muestra"}
+                          </td>
+                          <td className="px-4 py-2.5 text-right">
+                            <Link
+                              href={`/sueldos/region/${r.slug}`}
+                              className="text-xs font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                            >
+                              Ver sueldos
+                            </Link>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="mt-3">
+                <SourceNote note={{ ...unemploymentSource, n: undefined }} />
+              </div>
+            </section>
+          )}
+
+        {/* ACTO 2C: TIEMPO DE BÚSQUEDA DE EMPLEO (SOLO SI HAY DATOS FIABLES) */}
+        {national.searchDuration &&
+          national.searchDuration.buckets.some((b) => isPublishable(b.quality)) && (
+            <section
+              id="tiempo-busqueda"
+              aria-labelledby="tiempo-busqueda-titulo"
+              className="scroll-mt-24 border-t border-black/[0.06] p-4 py-12 md:p-8 md:py-16"
+            >
+              <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    Duración de la búsqueda · INE ENE
+                  </p>
+                  <h2 id="tiempo-busqueda-titulo" className={sectionTitle}>
+                    Cuánto tarda encontrar <em className="italic">empleo</em>.
+                  </h2>
+                </div>
+                <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+                  {national.searchDuration.medianMonths !== null
+                    ? `La mediana nacional declarada por personas desocupadas es de ${national.searchDuration.medianMonths} meses buscando trabajo.`
+                    : "Distribución del tiempo que llevan buscando trabajo las personas desocupadas en Chile."}
+                </p>
+              </Reveal>
+
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {national.searchDuration.buckets
+                  .filter((b) => isPublishable(b.quality))
+                  .map((b) => (
+                    <div key={b.key} className="rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-4">
+                      <p className="text-xs font-medium text-muted-foreground">{b.label}</p>
+                      <p className="mt-1.5 text-2xl font-semibold text-foreground tabular-nums">
+                        {formatRate(b.pct)}
+                      </p>
+                      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.08]">
+                        <div className="h-full rounded-full bg-foreground" style={{ width: `${Math.min(100, b.pct)}%` }} />
+                      </div>
+                    </div>
+                  ))}
+              </div>
+              <div className="mt-3">
+                <SourceNote note={{ ...unemploymentSource, n: national.searchDuration.n }} />
+              </div>
+            </section>
+          )}
+
+        {/* ACTO 2D: QUÉ HACER SI QUEDAS CESANTE */}
+        <section
+          id="que-hacer-si-quedas-cesante"
+          aria-labelledby="cesante-titulo"
+          className="scroll-mt-24 border-t border-black/[0.06] p-4 py-12 md:p-8 md:py-16"
+        >
+          <Reveal className="mb-7 space-y-2">
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Orientación práctica · Derechos y próximos pasos
+            </p>
+            <h2 id="cesante-titulo" className={sectionTitle}>
+              Qué hacer si quedas <em className="italic">cesante</em>.
+            </h2>
+          </Reveal>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-5">
+              <div>
+                <h3 className="text-base font-semibold text-foreground">1. Seguro de Cesantía (AFC)</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Si cotizaste en la AFC puedes solicitar giros mensuales desde tu Cuenta Individual o el Fondo de Cesantía Solidario según tu tipo de contrato y causal.
+                </p>
+              </div>
+              <Link
+                href="/guias/seguro-de-cesantia"
+                className="mt-4 inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+              >
+                <span>Ver requisitos del Seguro de Cesantía</span>
+                <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-5">
+              <div>
+                <h3 className="text-base font-semibold text-foreground">2. Revisa tu finiquito</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  El empleador tiene 10 días hábiles para poner el pago a tu disposición. Calcula vacaciones proporcionales, mes de aviso y años de servicio antes de firmar.
+                </p>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-3 text-xs font-semibold">
+                <Link
+                  href="/herramientas/calculadora-finiquito"
+                  className="inline-flex min-h-9 items-center gap-1 text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                >
+                  <span>Calculadora de finiquito</span>
+                  <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/guias/finiquito"
+                  className="inline-flex min-h-9 items-center text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+                >
+                  Guía de finiquito
+                </Link>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-5">
+              <div>
+                <h3 className="text-base font-semibold text-foreground">3. Ordena tu búsqueda</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Ajusta tu currículum al formato ATS, compara sueldos reales en tu región y postula directo a ofertas vigentes en Chile.
+                </p>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-3 text-xs font-semibold">
+                <Link
+                  href="/curriculum"
+                  className="inline-flex min-h-9 items-center text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                >
+                  Revisar CV
+                </Link>
+                <Link
+                  href="/empleos"
+                  className="inline-flex min-h-9 items-center text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                >
+                  Ver empleos
+                </Link>
+                <Link
+                  href="/asistente"
+                  className="inline-flex min-h-9 items-center text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+                >
+                  Asistente IA
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ACTO 3: RADAR DE DINAMISMO OCUPACIONAL EN 12 MESES */}
         <section
           id="cambios"
@@ -303,13 +541,12 @@ export default function DesempleoPage() {
               </h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Compara cuántas personas ocupadas ganó o perdió cada grupo frente al mismo trimestre del año anterior y despliega los cargos concretos asociados.
+              Compara qué grupos suman o pierden puestos frente al año anterior para evaluar cómo afecta tu búsqueda de empleo y despliega los cargos asociados.
             </p>
           </Reveal>
 
           <Reveal delay={0.05}>
             <OccupationDynamismRadar
-              territories={territories}
               totalGroups={OCCUPATION_GROUP_CODES.length}
               source={<SourceNote note={occupationSource} />}
             />
@@ -470,7 +707,7 @@ export default function DesempleoPage() {
                     Índice MiApoyo
                   </Link>
                   <a
-                    href="https://programbi.com/datos/desempleo"
+                    href="https://www.programbi.com/datos/desempleo"
                     target="_blank"
                     rel="noopener"
                     data-track="click_programbi"

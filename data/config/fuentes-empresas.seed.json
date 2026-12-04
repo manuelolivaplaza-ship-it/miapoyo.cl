@@ -1,0 +1,426 @@
+[
+ {
+  "ats": "greenhouse",
+  "slug": "chile",
+  "name": "Checkr (Chile)",
+  "endpoint": "https://boards-api.greenhouse.io/v1/boards/chile/jobs",
+  "total": 13,
+  "chile": 13
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "btgpactualchile",
+  "name": "BTG Pactual Chile",
+  "endpoint": "https://boards-api.greenhouse.io/v1/boards/btgpactualchile/jobs",
+  "total": 11,
+  "chile": 11
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "cabify",
+  "name": "Cabify",
+  "endpoint": "https://boards-api.greenhouse.io/v1/boards/cabify/jobs",
+  "total": 26,
+  "chile": 9
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "pagerduty",
+  "name": "PagerDuty",
+  "endpoint": "https://boards-api.greenhouse.io/v1/boards/pagerduty/jobs",
+  "total": 49,
+  "chile": 2
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "binance",
+  "name": "Binance",
+  "endpoint": "https://boards-api.greenhouse.io/v1/boards/binance/jobs",
+  "total": 229,
+  "chile": 2
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "clara",
+  "name": "Clara",
+  "endpoint": "https://boards-api.greenhouse.io/v1/boards/clara/jobs",
+  "total": 131,
+  "chile": 1
+ },
+ {
+  "ats": "lever",
+  "slug": "fintual",
+  "name": "Fintual",
+  "endpoint": "https://api.lever.co/v0/postings/fintual?mode=json",
+  "total": 5,
+  "chile": 5
+ },
+ {
+  "ats": "lever",
+  "slug": "xepelin",
+  "name": "Xepelin",
+  "endpoint": "https://api.lever.co/v0/postings/xepelin?mode=json",
+  "total": 11,
+  "chile": 8
+ },
+ {
+  "ats": "lever",
+  "slug": "applydigital",
+  "name": "Apply Digital",
+  "endpoint": "https://api.lever.co/v0/postings/applydigital?mode=json",
+  "total": 14,
+  "chile": 3
+ },
+ {
+  "ats": "lever",
+  "slug": "minesense",
+  "name": "MineSense",
+  "endpoint": "https://api.lever.co/v0/postings/minesense?mode=json",
+  "total": 11,
+  "chile": 4
+ },
+ {
+  "ats": "lever",
+  "slug": "coderio",
+  "name": "Coderio",
+  "endpoint": "https://api.lever.co/v0/postings/coderio?mode=json",
+  "total": 44,
+  "chile": 10
+ },
+ {
+  "ats": "lever",
+  "slug": "insiderone",
+  "name": "Insider One",
+  "endpoint": "https://api.lever.co/v0/postings/insiderone?mode=json",
+  "total": 108,
+  "chile": 1
+ },
+ {
+  "ats": "lever",
+  "slug": "despegar",
+  "name": "Despegar",
+  "endpoint": "https://api.lever.co/v0/postings/despegar?mode=json",
+  "total": 101,
+  "chile": 2
+ },
+ {
+  "ats": "lever",
+  "slug": "doola",
+  "name": "doola",
+  "endpoint": "https://api.lever.co/v0/postings/doola?mode=json",
+  "total": 6,
+  "chile": 2
+ },
+ {
+  "ats": "ashby",
+  "slug": "toku",
+  "name": "Toku",
+  "endpoint": "https://api.ashbyhq.com/posting-api/job-board/toku",
+  "total": 23,
+  "chile": 13
+ },
+ {
+  "ats": "ashby",
+  "slug": "canals",
+  "name": "Canals AI",
+  "endpoint": "https://api.ashbyhq.com/posting-api/job-board/canals",
+  "total": 20,
+  "chile": 1
+ },
+ {
+  "ats": "ashby",
+  "slug": "frontcareers",
+  "name": "Front",
+  "endpoint": "https://api.ashbyhq.com/posting-api/job-board/frontcareers",
+  "total": 5,
+  "chile": 1
+ },
+ {
+  "ats": "ashby",
+  "slug": "vegatech",
+  "name": "Vega",
+  "endpoint": "https://api.ashbyhq.com/posting-api/job-board/vegatech",
+  "total": 20,
+  "chile": 1
+ },
+ {
+  "ats": "ashby",
+  "slug": "copilot-money",
+  "name": "Copilot Money",
+  "endpoint": "https://api.ashbyhq.com/posting-api/job-board/copilot-money",
+  "total": 4,
+  "chile": 2
+ },
+ {
+  "ats": "ashby",
+  "slug": "capchase",
+  "name": "Capchase",
+  "endpoint": "https://api.ashbyhq.com/posting-api/job-board/capchase",
+  "total": 10,
+  "chile": 3
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "tenpo",
+  "name": "Tenpo",
+  "endpoint": "https://tenpo.teamtailor.com/jobs.rss",
+  "total": 11,
+  "chile": 11
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "betterfly",
+  "name": "Betterfly",
+  "endpoint": "https://betterfly.teamtailor.com/jobs.rss",
+  "total": 8,
+  "chile": 5
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "global66",
+  "name": "Global66",
+  "endpoint": "https://global66.teamtailor.com/jobs.rss",
+  "total": 20,
+  "chile": 15
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "nubox",
+  "name": "Nubox",
+  "endpoint": "https://nubox.teamtailor.com/jobs.rss",
+  "total": 3,
+  "chile": 3
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "fracttal",
+  "name": "Fracttal",
+  "endpoint": "https://fracttal.teamtailor.com/jobs.rss",
+  "total": 13,
+  "chile": 1
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "geovictoria",
+  "name": "GeoVictoria",
+  "endpoint": "https://geovictoria.teamtailor.com/jobs.rss",
+  "total": 37,
+  "chile": 18
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "arkho",
+  "name": "ARKHO",
+  "endpoint": "https://arkho.na.teamtailor.com/jobs.rss",
+  "total": 5,
+  "chile": 4
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "apiuxtech",
+  "name": "Apiux Tech",
+  "endpoint": "https://apiuxtech.na.teamtailor.com/jobs.rss",
+  "total": 35,
+  "chile": 35
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "tinet",
+  "name": "TINET",
+  "endpoint": "https://tinet.teamtailor.com/jobs.rss",
+  "total": 5,
+  "chile": 5
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "atlasrenewableenergy",
+  "name": "Atlas Renewable Energy",
+  "endpoint": "https://atlasrenewableenergy.na.teamtailor.com/jobs.rss",
+  "total": 4,
+  "chile": 4
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "vincicompass",
+  "name": "Vinci Compass",
+  "endpoint": "https://vincicompass.na.teamtailor.com/jobs.rss",
+  "total": 20,
+  "chile": 6
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "empleosknaufsouthamerica",
+  "name": "Knauf South America",
+  "endpoint": "https://empleosknaufsouthamerica.teamtailor.com/jobs.rss",
+  "total": 13,
+  "chile": 1
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "grupoclave",
+  "name": "Grupo Clave",
+  "endpoint": "https://grupoclave.teamtailor.com/jobs.rss",
+  "total": 100,
+  "chile": 4
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "jobsglexecutive",
+  "name": "GLEX (consultora)",
+  "endpoint": "https://jobsglexecutive.na.teamtailor.com/jobs.rss",
+  "total": 87,
+  "chile": 26
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "hrgrowin",
+  "name": "HRGrowin (consultora)",
+  "endpoint": "https://hrgrowin.na.teamtailor.com/jobs.rss",
+  "total": 24,
+  "chile": 24
+ },
+ {
+  "ats": "teamtailor",
+  "slug": "puelchehc",
+  "name": "Puelche HC (consultora)",
+  "endpoint": "https://puelchehc.na.teamtailor.com/jobs.rss",
+  "total": 25,
+  "chile": 21
+ },
+ {
+  "ats": "workable",
+  "slug": "rentokil-initial",
+  "name": "Rentokil Initial",
+  "endpoint": "https://apply.workable.com/api/v1/widget/accounts/rentokil-initial",
+  "total": 639,
+  "chile": 12
+ },
+ {
+  "ats": "workable",
+  "slug": "action1",
+  "name": "Action1",
+  "endpoint": "https://apply.workable.com/api/v1/widget/accounts/action1",
+  "total": 62,
+  "chile": 2
+ },
+ {
+  "ats": "workable",
+  "slug": "jobicompany",
+  "name": "JOBI Company (consultora)",
+  "endpoint": "https://apply.workable.com/api/v1/widget/accounts/jobicompany",
+  "total": 17,
+  "chile": 12
+ },
+ {
+  "ats": "workable",
+  "slug": "fibraconsulting",
+  "name": "Fibra Consultores (consultora)",
+  "endpoint": "https://apply.workable.com/api/v1/widget/accounts/fibraconsulting",
+  "total": 7,
+  "chile": 7
+ },
+ {
+  "ats": "workable",
+  "slug": "validate-talent",
+  "name": "Validate Talent (consultora)",
+  "endpoint": "https://apply.workable.com/api/v1/widget/accounts/validate-talent",
+  "total": 20,
+  "chile": 16
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "SGS",
+  "name": "SGS",
+  "endpoint": "https://api.smartrecruiters.com/v1/companies/SGS/postings?country=cl",
+  "total": 3386,
+  "chile": 261
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Accor",
+  "name": "Accor",
+  "endpoint": "https://api.smartrecruiters.com/v1/companies/Accor/postings?country=cl",
+  "total": 483,
+  "chile": 24
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "RedBull",
+  "name": "Red Bull",
+  "endpoint": "https://api.smartrecruiters.com/v1/companies/RedBull/postings?country=cl",
+  "total": 1219,
+  "chile": 17
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "AECOM2",
+  "name": "AECOM",
+  "endpoint": "https://api.smartrecruiters.com/v1/companies/AECOM2/postings?country=cl",
+  "total": 5794,
+  "chile": 15
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "BoschGroup",
+  "name": "Bosch",
+  "endpoint": "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?country=cl",
+  "total": 5123,
+  "chile": 5
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Statkraft1",
+  "name": "Statkraft",
+  "endpoint": "https://api.smartrecruiters.com/v1/companies/Statkraft1/postings?country=cl",
+  "total": 84,
+  "chile": 5
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Experian",
+  "name": "Experian",
+  "endpoint": "https://api.smartrecruiters.com/v1/companies/Experian/postings?country=cl",
+  "total": 411,
+  "chile": 4
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Lesaffre",
+  "name": "Lesaffre",
+  "endpoint": "https://api.smartrecruiters.com/v1/companies/Lesaffre/postings?country=cl",
+  "total": 196,
+  "chile": 3
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "AngloAmericanDeBeersGroup",
+  "name": "Anglo American / De Beers",
+  "endpoint": "https://api.smartrecruiters.com/v1/companies/AngloAmericanDeBeersGroup/postings?country=cl",
+  "total": 60,
+  "chile": 3
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Genfar",
+  "name": "Genfar",
+  "endpoint": "https://api.smartrecruiters.com/v1/companies/Genfar/postings?country=cl",
+  "total": 30,
+  "chile": 2
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "NielsenIQ",
+  "name": "NielsenIQ",
+  "endpoint": "https://api.smartrecruiters.com/v1/companies/NielsenIQ/postings?country=cl",
+  "total": 426,
+  "chile": 1
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "jooycar",
+  "name": "Jooycar",
+  "endpoint": "https://api.smartrecruiters.com/v1/companies/jooycar/postings?country=cl",
+  "total": 1,
+  "chile": 1
+ }
+]

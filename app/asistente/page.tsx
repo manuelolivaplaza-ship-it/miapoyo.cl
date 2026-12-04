@@ -15,7 +15,7 @@ import {
   AsistenteShowcaseStudio,
   type AssistantShowcaseCargo,
 } from "@/components/assistant/asistente-showcase-studio"
-import { CvFaq, CvFrame, sectionTitle } from "@/components/resume/cv-landing"
+import { CvFaq, CvFrame, sectionTitle } from "@/components/site/editorial-frame"
 import { JsonLd } from "@/components/site/json-ld"
 import iaConfig from "@/data/config/ia.json"
 import { getCargo, longDate } from "@/lib/data/official"

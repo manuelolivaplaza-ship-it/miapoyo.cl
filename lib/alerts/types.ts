@@ -27,8 +27,8 @@ export const channelLabels: Record<AlertChannel, string> = {
   push: "Notificaciones en el navegador",
 }
 
-/** Solo «app» funciona hoy. */
-export const ENABLED_CHANNELS: AlertChannel[] = ["app"]
+/** Canales habilitados para alertas de empleo. */
+export const ENABLED_CHANNELS: AlertChannel[] = ["app", "correo", "push"]
 
 export const MAX_CARGOS_PER_ALERT = 5
 
@@ -39,7 +39,7 @@ export const jobAlertSchema = z.object({
   /** Slugs de regiones. Vacío: todo Chile. */
   regions: z.array(z.string()),
   modalities: z.array(z.enum(["presencial", "hibrido", "remoto"])),
-  schedules: z.array(z.enum(["completa", "parcial", "turnos", "practica"])),
+  schedules: z.array(z.enum(["completa", "parcial", "turnos", "4x3", "7x7", "practica"])),
   minSalary: z.number().int().positive().optional(),
   frequency: z.enum(FREQUENCIES),
   channel: z.enum(CHANNELS),

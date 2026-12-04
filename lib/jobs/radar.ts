@@ -12,8 +12,12 @@ import { courseGap, rankJobs, type RankedJob } from "./search-ranking"
 export interface CargoRefOption {
   slug: string
   name: string
+  ciuoCode?: string
   synonyms?: string[]
   groupName: string
+  groupShortName?: string
+  esiYear?: number
+  sourceKind?: "ine_esi" | "casen"
   nationalP25: number | null
   nationalP50: number | null
   nationalP75?: number | null
@@ -29,7 +33,12 @@ export interface IneSalaryComparison {
   cargoName: string
   cargoSlug: string
   groupName: string
+  groupShortName: string
   scopeLabel: string
+  estimatedLabel: string
+  basisLabel: "Líquido estimado" | "Bruto estimado"
+  year: number
+  sourceKind: "ine_esi" | "casen"
   p25: number | null
   p50: number
   p75: number | null
@@ -177,6 +186,10 @@ function resolveCargoForOffer(offer: CatalogOffer, radar: RadarPreferences, carg
     const direct = cargos.find((c) => c.slug === offer.cargoSlug)
     if (direct) return direct
   }
+  if (offer.ciuoCode) {
+    const byCiuo = cargos.find((c) => c.ciuoCode === offer.ciuoCode)
+    if (byCiuo) return byCiuo
+  }
   for (const role of radar.roles) {
     const norm = normalizeText(role)
     const match = cargos.find(
@@ -188,6 +201,15 @@ function resolveCargoForOffer(offer: CatalogOffer, radar: RadarPreferences, carg
     if (match) return match
   }
   return null
+}
+
+function shortGroup(name: string): string {
+  const commaIdx = name.indexOf(",")
+  return (commaIdx > 0 ? name.slice(0, commaIdx) : name).trim()
+}
+
+export function formatOfferSalaryEstimate(comparison: IneSalaryComparison | null): string {
+  return comparison ? comparison.estimatedLabel : "Sin estimación disponible"
 }
 
 export function compareOfferWithIne(
@@ -205,10 +227,18 @@ export function compareOfferWithIne(
 
   const p25 = regionalCells?.p50 ? regionalCells.p25 : cargo.nationalP25
   const p75 = regionalCells?.p50 ? (regionalCells.p75 ?? null) : (cargo.nationalP75 ?? null)
-  const scopeLabel =
-    regionalCells?.p50 && targetRegion
-      ? (regions.find((r) => r.slug === targetRegion)?.name ?? targetRegion)
-      : "Chile"
+  const hasRegional = Boolean(regionalCells?.p50 && targetRegion)
+  const scopeLabel = hasRegional
+    ? (regions.find((r) => r.slug === targetRegion)?.name ?? targetRegion)
+    : "Chile"
+  const scopeText = hasRegional ? scopeLabel : "nacional"
+  const groupShortName = cargo.groupShortName ?? shortGroup(cargo.groupName)
+  const year = cargo.esiYear ?? 2025
+  const sourceKind = cargo.sourceKind ?? "ine_esi"
+  const estimatedLabel =
+    sourceKind === "casen"
+      ? `Estimado · ocupación CASEN ${year}`
+      : `Estimado · grupo INE ${groupShortName} · ESI ${year} · ${scopeText}`
 
   let deltaPercent: number | null = null
   if (offer.salary && offer.salary.currency === "CLP" && offer.salary.period === "mes") {
@@ -225,7 +255,12 @@ export function compareOfferWithIne(
     cargoName: cargo.name,
     cargoSlug: cargo.slug,
     groupName: cargo.groupName,
+    groupShortName,
     scopeLabel,
+    estimatedLabel,
+    basisLabel: "Líquido estimado",
+    year,
+    sourceKind,
     p25,
     p50,
     p75,

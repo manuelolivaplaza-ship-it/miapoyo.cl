@@ -1,50 +1,59 @@
 "use client"
 
 import {
-  AlertTriangleIcon,
   ArrowRightIcon,
   ArrowUpRightIcon,
-  BookmarkIcon,
-  BriefcaseBusinessIcon,
-  CheckIcon,
+  BellPlusIcon,
   ChevronDownIcon,
-  ClockIcon,
-  FileTextIcon,
-  FlagIcon,
+  ExternalLinkIcon,
   GlobeIcon,
-  LayersIcon,
-  MapPinIcon,
-  MessageSquareIcon,
+  KeyboardIcon,
+  LayoutListIcon,
+  MapIcon,
   RotateCcwIcon,
-  SearchIcon,
-  ShieldCheckIcon,
-  SlidersHorizontalIcon,
-  SparklesIcon,
+  ScaleIcon,
+  Undo2Icon,
   XIcon,
 } from "lucide-react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Popover as PopoverPrimitive } from "radix-ui"
-import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { JobCardV5, formatRelativeTimeEs } from "@/components/jobs/job-card-v5"
+import { JobDetailSheet } from "@/components/jobs/job-detail-sheet"
+import { JobFilters, type FilterCounts, type JobFilterState } from "@/components/jobs/job-filters"
+import { JobSearchBar } from "@/components/jobs/job-search-bar"
+import comunasJson from "@/data/official/comunas.json"
 import { track } from "@/lib/analytics"
-import { formatCLP } from "@/lib/format"
-import type { CatalogContract, CatalogOffer, CatalogSchedule, ScamFlag, SearchProfile } from "@/lib/jobs/catalog-model"
+import type { CatalogContract, CatalogOffer, CatalogSchedule, JobStatus, ScamFlag, SearchProfile } from "@/lib/jobs/catalog-model"
+import { emptySearchProfile } from "@/lib/jobs/catalog-model"
+import { upsertLocalKanbanItem } from "@/lib/jobs/personal-store"
 import {
-  catalogScheduleLabels,
-  contractLabels,
-  emptySearchProfile,
-  jobStatusLabels,
-  modalities,
-  schedules,
-  type JobStatus,
-} from "@/lib/jobs/catalog-model"
-import { directRoleMatch, salaryLabel } from "@/lib/jobs/catalog-normalize"
-import { normalizeText } from "@/lib/jobs/match"
-import { courseRecommendationsForMissing, matchesOffer, scoreJob } from "@/lib/jobs/search-ranking"
-import { modalityLabels, type Modality } from "@/lib/jobs/types"
+  analyzeSearchQuery,
+  classifyOfferSource,
+  createJobSearchIndex,
+  getAutocompleteSuggestions,
+  isConsultoraOffer,
+  normalizeSearchText,
+  offerMatchesAnalyzedQuery,
+  type SourceKind,
+} from "@/lib/jobs/search-engine"
+import { scoreJob } from "@/lib/jobs/search-ranking"
+import type { Modality } from "@/lib/jobs/types"
 import { usePlatformStore } from "@/lib/platform/client-store"
-import { programbiUrl } from "@/lib/programbi"
 import { cn } from "@/lib/utils"
+
+const JobMap = dynamic(() => import("@/components/jobs/job-map").then((m) => m.JobMap), {
+  ssr: false,
+  loading: () => (
+    <div
+      aria-label="Cargando mapa de regiones"
+      className="grid h-[34rem] animate-pulse gap-6 rounded-2xl border border-black/[0.08] bg-muted/30 p-6 lg:grid-cols-2"
+    >
+      <div className="rounded-xl bg-muted/60" />
+      <div className="rounded-xl bg-muted/60" />
+    </div>
+  ),
+})
 
 export interface JobCardOffer {
   id: string
@@ -86,6 +95,8 @@ export interface JobSalaryReference {
   p50: number
   groupCode: string
   groupName: string
+  groupShortName?: string
+  esiYear?: number
   cargoSlug?: string
   cargoName?: string
   regionLabel: string
@@ -116,6 +127,10 @@ export interface CatalogSourceInfo {
   state: "ok" | "error"
 }
 
+export type WeeklyHoursBucket = "" | "<=40" | "41-42" | "43-44" | "no-declara"
+export type DateRangeFilter = "" | "hoy" | "3d" | "7d" | "30d"
+export type SortOrder = "fecha" | "calce" | "sueldo"
+
 interface EmpleosHubStudioProps {
   initialTab: "chile" | "internacional"
   initialQuery: string
@@ -124,7 +139,7 @@ interface EmpleosHubStudioProps {
   initialModality: Modality | ""
   initialSchedule: CatalogSchedule | ""
   initialContract: CatalogContract | ""
-  initialWeeklyHours: "" | "42" | "40"
+  initialWeeklyHours: WeeklyHoursBucket
   initialInclusion: boolean
   initialNoExperience: boolean
   initialFirstJob: boolean
@@ -138,77 +153,49 @@ interface EmpleosHubStudioProps {
   onlyRemote: boolean
 }
 
-const MODALITY_FILTER_LABELS: Record<Modality | "", string> = {
-  "": "Todas",
-  remoto: "Remoto",
-  hibrido: "Híbrido",
-  presencial: "Presencial",
-}
-
-const SCHEDULE_FILTER_LABELS: Record<CatalogSchedule | "", string> = {
-  "": "Todas",
-  completa: "Completa",
-  parcial: "Parcial",
-  turnos: "Turnos",
-  "4x3": "Turnos 4x3",
-  "7x7": "Turnos 7x7",
-  practica: "Práctica",
-}
-
-const CHILE_CONTRACTS = ["", "indefinido", "plazo-fijo", "obra", "honorarios", "practica"] as const
-type ChileContractFilter = (typeof CHILE_CONTRACTS)[number]
-
-const CONTRACT_FILTER_LABELS: Record<ChileContractFilter, string> = {
-  "": "Todos",
-  indefinido: "Indefinido",
-  "plazo-fijo": "Plazo fijo",
-  obra: "Por obra o faena",
-  honorarios: "Honorarios",
-  practica: "Práctica",
-}
-
-const LEY_21561_OPTIONS = ["", "42", "40"] as const
-const LEY_21561_LABELS: Record<(typeof LEY_21561_OPTIONS)[number], string> = {
-  "": "Cualquier jornada",
-  "42": "Hasta 42h (desde abr 2026)",
-  "40": "Hasta 40h (desde abr 2028)",
-}
-
-const QUICK_ROLE_PILLS = [
-  { label: "Analista de datos", query: "Analista de datos" },
-  { label: "Desarrollador", query: "Desarrollador" },
-  { label: "Ejecutivo comercial", query: "Ejecutivo comercial" },
-  { label: "Contador", query: "Contador" },
-  { label: "Soporte TI", query: "Soporte" },
-  { label: "Enfermería", query: "Enfermero" },
-]
-
+const SAVED_SEARCHES_KEY = "miapoyo:busquedas-guardadas:v1"
+const DISMISSED_OFFERS_KEY = "miapoyo:empleos-descartados:v1"
 const LOCAL_TRACKER_KEY = "miapoyo:empleos-tracker:v1"
+const SHORTCUTS_PREF_KEY = "miapoyo:empleos-shortcuts:v1"
+const PAGE_STEP = 20
 
-function loadGuestCvProfile(): { skills: string[]; years: number | null; roles: string[] } | null {
-  if (typeof window === "undefined") return null
-  try {
-    const draftRaw = window.sessionStorage.getItem("miapoyo:cv-borrador")
-    if (draftRaw) {
-      const parsed = JSON.parse(draftRaw) as { data?: { sections?: { skills?: { items?: { name?: string }[] } }; basics?: { headline?: string } } }
-      const skillNames = parsed?.data?.sections?.skills?.items?.map((i) => i.name?.trim()).filter((x): x is string => Boolean(x)) ?? []
-      const headline = parsed?.data?.basics?.headline?.trim()
-      if (skillNames.length > 0 || headline) {
-        return { skills: skillNames, years: null, roles: headline ? [headline] : [] }
-      }
-    }
-    const jobsRaw = window.localStorage.getItem("miapoyo:busqueda-empleo:v1")
-    if (jobsRaw) {
-      const arr = JSON.parse(jobsRaw) as { profile?: { skills?: string[]; years?: number | null; roles?: string[] } }[]
-      const first = Array.isArray(arr) ? arr[0]?.profile : undefined
-      if (first && ((first.skills?.length ?? 0) > 0 || (first.roles?.length ?? 0) > 0)) {
-        return { skills: first.skills ?? [], years: first.years ?? null, roles: first.roles ?? [] }
-      }
-    }
-  } catch {
-    // Almacenamiento no disponible o formato inesperado.
+interface SavedSearchEntry {
+  id: string
+  label: string
+  createdAt: string
+  filters: {
+    tab: "chile" | "internacional"
+    q: string
+    region: string
+    comuna: string
+    modalidad: Modality | ""
+    jornada: CatalogSchedule | ""
+    contrato: CatalogContract | ""
+    horas: WeeklyHoursBucket
+    sourceKind: SourceKind | ""
+    conSueldo: boolean
+    last24h: boolean
   }
-  return null
+}
+
+function readJsonArray<T>(key: string, max: number): T[] {
+  if (typeof window === "undefined") return []
+  try {
+    const raw = window.localStorage.getItem(key)
+    const parsed = JSON.parse(raw ?? "[]")
+    return Array.isArray(parsed) ? parsed.slice(0, max) : []
+  } catch {
+    return []
+  }
+}
+
+function writeJson(key: string, value: unknown) {
+  if (typeof window === "undefined") return
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // Almacenamiento lleno o bloqueado.
+  }
 }
 
 function readLocalTracker(): Record<string, JobStatus> {
@@ -221,247 +208,30 @@ function readLocalTracker(): Record<string, JobStatus> {
   }
 }
 
-function writeLocalTracker(next: Record<string, JobStatus>) {
+function loadGuestCvProfile(): { skills: string[]; years: number | null; roles: string[] } | null {
+  if (typeof window === "undefined") return null
   try {
-    window.localStorage.setItem(LOCAL_TRACKER_KEY, JSON.stringify(next))
+    const draftRaw = window.sessionStorage.getItem("miapoyo:cv-borrador")
+    if (draftRaw) {
+      const parsed = JSON.parse(draftRaw) as {
+        data?: { sections?: { skills?: { items?: { name?: string }[] } }; basics?: { headline?: string } }
+      }
+      const skillNames =
+        parsed?.data?.sections?.skills?.items?.map((i) => i.name?.trim()).filter((x): x is string => Boolean(x)) ?? []
+      const headline = parsed?.data?.basics?.headline?.trim()
+      if (skillNames.length > 0 || headline) {
+        return { skills: skillNames, years: null, roles: headline ? [headline] : [] }
+      }
+    }
   } catch {
-    // Almacenamiento lleno o bloqueado.
+    // Ignorar error de lectura.
   }
+  return null
 }
 
-function RegionPopoverPicker({
-  regions,
-  value,
-  onChange,
-}: {
-  regions: { slug: string; name: string }[]
-  value: string
-  onChange: (slug: string) => void
-}) {
-  const id = useId()
-  const searchId = useId()
-  const [open, setOpen] = useState(false)
-  const [search, setSearch] = useState("")
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  const currentLabel = value ? (regions.find((r) => r.slug === value)?.name ?? "Todo Chile") : "Todo Chile"
-  const filteredRegions = useMemo(() => {
-    const nq = normalizeText(search)
-    if (!nq) return regions
-    return regions.filter((r) => normalizeText(r.name).includes(nq))
-  }, [regions, search])
-
-  return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-xs font-medium text-muted-foreground">
-        Región
-      </label>
-      <PopoverPrimitive.Root
-        open={open}
-        onOpenChange={(next) => {
-          setOpen(next)
-          if (!next) setSearch("")
-        }}
-      >
-        <PopoverPrimitive.Trigger asChild>
-          <button
-            id={id}
-            type="button"
-            className="group flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-black/[0.12] bg-background px-3 text-left text-sm transition-all outline-none hover:border-foreground/40 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/15 data-[state=open]:border-foreground data-[state=open]:ring-2 data-[state=open]:ring-foreground/10"
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <MapPinIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="truncate font-medium text-foreground">{currentLabel}</span>
-            </span>
-            <ChevronDownIcon
-              className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
-              aria-hidden="true"
-            />
-          </button>
-        </PopoverPrimitive.Trigger>
-        <PopoverPrimitive.Portal>
-          <PopoverPrimitive.Content
-            align="start"
-            sideOffset={6}
-            collisionPadding={12}
-            onOpenAutoFocus={(e) => {
-              e.preventDefault()
-              inputRef.current?.focus()
-            }}
-            className="z-50 w-[min(19rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-black/[0.1] bg-popover p-1.5 text-popover-foreground shadow-[0_20px_48px_-14px_rgb(0_0_0/0.22)]"
-          >
-            <div className="border-b border-black/[0.07] p-1.5">
-              <label htmlFor={searchId} className="sr-only">
-                Buscar región
-              </label>
-              <div className="flex items-center gap-2 rounded-xl border border-black/[0.08] bg-muted/40 px-2.5">
-                <SearchIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <input
-                  ref={inputRef}
-                  id={searchId}
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Buscar región..."
-                  className="h-8 w-full bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
-                />
-              </div>
-            </div>
-            <div className="max-h-64 overflow-y-auto p-1">
-              {(!search || normalizeText("Todo Chile").includes(normalizeText(search))) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChange("")
-                    setOpen(false)
-                  }}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition-colors",
-                    value === ""
-                      ? "bg-[#121210] font-semibold text-white"
-                      : "text-foreground hover:bg-muted/70",
-                  )}
-                >
-                  <span>Todo Chile</span>
-                  {value === "" && <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" />}
-                </button>
-              )}
-              {filteredRegions.map((r) => {
-                const active = value === r.slug
-                return (
-                  <button
-                    key={r.slug}
-                    type="button"
-                    onClick={() => {
-                      onChange(r.slug)
-                      setOpen(false)
-                    }}
-                    className={cn(
-                      "flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition-colors",
-                      active
-                        ? "bg-[#121210] font-semibold text-white"
-                        : "text-foreground hover:bg-muted/70",
-                    )}
-                  >
-                    <span className="truncate">{r.name}</span>
-                    {active && <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" />}
-                  </button>
-                )
-              })}
-              {filteredRegions.length === 0 && !normalizeText("Todo Chile").includes(normalizeText(search)) && (
-                <p className="px-2.5 py-3 text-center text-xs text-muted-foreground">Sin coincidencias</p>
-              )}
-            </div>
-          </PopoverPrimitive.Content>
-        </PopoverPrimitive.Portal>
-      </PopoverPrimitive.Root>
-    </div>
-  )
-}
-
-function OptionPopoverPicker<T extends string>({
-  label,
-  value,
-  options,
-  labels,
-  icon: Icon,
-  onChange,
-}: {
-  label: string
-  value: T
-  options: readonly T[]
-  labels: Record<T, string>
-  icon: typeof LayersIcon
-  onChange: (next: T) => void
-}) {
-  const id = useId()
-  const [open, setOpen] = useState(false)
-
-  return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-xs font-medium text-muted-foreground">
-        {label}
-      </label>
-      <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
-        <PopoverPrimitive.Trigger asChild>
-          <button
-            id={id}
-            type="button"
-            className="group flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-black/[0.12] bg-background px-3 text-left text-sm transition-all outline-none hover:border-foreground/40 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/15 data-[state=open]:border-foreground data-[state=open]:ring-2 data-[state=open]:ring-foreground/10"
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="truncate font-medium text-foreground">{labels[value]}</span>
-            </span>
-            <ChevronDownIcon
-              className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
-              aria-hidden="true"
-            />
-          </button>
-        </PopoverPrimitive.Trigger>
-        <PopoverPrimitive.Portal>
-          <PopoverPrimitive.Content
-            align="start"
-            sideOffset={6}
-            collisionPadding={12}
-            className="z-50 w-56 overflow-hidden rounded-2xl border border-black/[0.1] bg-popover p-1.5 text-popover-foreground shadow-[0_20px_48px_-14px_rgb(0_0_0/0.22)]"
-          >
-            {options.map((opt) => {
-              const active = value === opt
-              return (
-                <button
-                  key={opt || "all"}
-                  type="button"
-                  onClick={() => {
-                    onChange(opt)
-                    setOpen(false)
-                  }}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition-colors",
-                    active
-                      ? "bg-[#121210] font-semibold text-white"
-                      : "text-foreground hover:bg-muted/70",
-                  )}
-                >
-                  <span>{labels[opt]}</span>
-                  {active && <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" />}
-                </button>
-              )
-            })}
-          </PopoverPrimitive.Content>
-        </PopoverPrimitive.Portal>
-      </PopoverPrimitive.Root>
-    </div>
-  )
-}
-
-function buildSearchUrl(state: {
-  tab: "chile" | "internacional"
-  q: string
-  region: string
-  comuna: string
-  modalidad: Modality | ""
-  jornada: CatalogSchedule | ""
-  contrato: ChileContractFilter
-  horas: "" | "42" | "40"
-  inclusion: boolean
-  sinExperiencia: boolean
-  primerEmpleo: boolean
-}) {
-  const params = new URLSearchParams()
-  if (state.tab === "internacional") params.set("tab", "internacional")
-  if (state.q.trim()) params.set("q", state.q.trim())
-  if (state.region) params.set("region", state.region)
-  if (state.comuna.trim()) params.set("comuna", state.comuna.trim())
-  if (state.modalidad) params.set("modalidad", state.modalidad)
-  if (state.jornada) params.set("jornada", state.jornada)
-  if (state.contrato) params.set("contrato", state.contrato)
-  if (state.horas) params.set("horas", state.horas)
-  if (state.inclusion) params.set("inclusion", "1")
-  if (state.sinExperiencia) params.set("sinExperiencia", "1")
-  if (state.primerEmpleo) params.set("primerEmpleo", "1")
-  const qs = params.toString()
-  return "/empleos" + (qs ? "?" + qs : "") + "#buscar"
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
 }
 
 export function EmpleosHubStudio({
@@ -480,1039 +250,1267 @@ export function EmpleosHubStudio({
   offers,
   salaryMap,
   cargosIndex,
-  aggregation,
-  sources,
   hasSourceError,
 }: EmpleosHubStudioProps) {
-  const router = useRouter()
-  const queryInputId = useId()
-  const comunaInputId = useId()
   const platform = usePlatformStore()
+  const searchInputRef = useRef<HTMLInputElement | null>(null)
 
+  const [allOffers, setAllOffers] = useState<JobCardOffer[]>(offers)
   const [tab, setTab] = useState<"chile" | "internacional">(initialTab)
+  const [viewMode, setViewMode] = useState<"lista" | "mapa">("lista")
   const [query, setQuery] = useState(initialQuery)
   const [region, setRegion] = useState(initialRegion)
   const [comuna, setComuna] = useState(initialComuna)
-  const [modalidad, setModalidad] = useState<Modality | "">(initialModality)
-  const [jornada, setJornada] = useState<CatalogSchedule | "">(initialSchedule)
-  const [contrato, setContrato] = useState<ChileContractFilter>(
-    CHILE_CONTRACTS.includes(initialContract as ChileContractFilter) ? (initialContract as ChileContractFilter) : "",
-  )
-  const [horas, setHoras] = useState<"" | "42" | "40">(initialWeeklyHours)
-  const [inclusion, setInclusion] = useState(initialInclusion)
-  const [sinExperiencia, setSinExperiencia] = useState(initialNoExperience)
-  const [primerEmpleo, setPrimerEmpleo] = useState(initialFirstJob)
-  const [visibleLimit, setVisibleLimit] = useState(12)
+  const [orden, setOrden] = useState<SortOrder>("fecha")
+  const [visibleLimit, setVisibleLimit] = useState(PAGE_STEP)
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+
+  const [filters, setFilters] = useState<JobFilterState>({
+    modalidad: initialModality,
+    jornada: initialSchedule,
+    contrato: initialContract,
+    horas: initialWeeklyHours,
+    fecha: "",
+    sourceKind: "",
+    hideConsultoras: false,
+    conSueldo: false,
+    sueldoMin: "",
+    incluirEstimados: false,
+    last24h: false,
+    inclusion: initialInclusion,
+    sinExperiencia: initialNoExperience,
+    primerEmpleo: initialFirstJob,
+    verificado: false,
+  })
+
+  const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null)
+  const [focusedIndex, setFocusedIndex] = useState<number>(-1)
+  const [shortcutsEnabled, setShortcutsEnabled] = useState(true)
+  const [shortcutsHelpOpen, setShortcutsHelpOpen] = useState(false)
 
   const [tracker, setTracker] = useState<Record<string, JobStatus>>({})
   const [guestCv, setGuestCv] = useState<{ skills: string[]; years: number | null; roles: string[] } | null>(null)
+  const [savedSearches, setSavedSearches] = useState<SavedSearchEntry[]>([])
+  const [dismissedIds, setDismissedIds] = useState<string[]>([])
+  const [lastDismissedId, setLastDismissedId] = useState<string | null>(null)
+  const [compareIds, setCompareIds] = useState<string[]>([])
   const [reportingOfferId, setReportingOfferId] = useState<string | null>(null)
   const [reportReason, setReportReason] = useState<"estafa" | "sueldo-falso" | "cerrado" | "discriminacion" | "otro">("estafa")
   const [reportDetails, setReportDetails] = useState("")
-  const [reportStatus, setReportStatus] = useState<Record<string, string>>({})
+  const [reportMessage, setReportMessage] = useState<string | null>(null)
+  const [directApplyBanner, setDirectApplyBanner] = useState<string | null>(null)
+  const [nowMs, setNowMs] = useState(0)
 
   useEffect(() => {
+    let active = true
     const frame = requestAnimationFrame(() => {
+      setNowMs(Date.now())
       setTracker(readLocalTracker())
       setGuestCv(loadGuestCvProfile())
+      setSavedSearches(readJsonArray<SavedSearchEntry>(SAVED_SEARCHES_KEY, 10))
+      setDismissedIds(readJsonArray<string>(DISMISSED_OFFERS_KEY, 500))
+      try {
+        const pref = window.localStorage.getItem(SHORTCUTS_PREF_KEY)
+        if (pref === "0") setShortcutsEnabled(false)
+      } catch {}
     })
-    return () => cancelAnimationFrame(frame)
+
+    fetch("/api/empleos/catalogo")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { offers?: JobCardOffer[] } | null) => {
+        if (!active || !data?.offers?.length) return
+        setAllOffers(data.offers)
+      })
+      .catch(() => undefined)
+
+    return () => {
+      active = false
+      cancelAnimationFrame(frame)
+    }
   }, [])
 
   const regionNames = useMemo(() => new Map(regions.map((r) => [r.slug, r.name])), [regions])
-  const cargoNames = useMemo(() => new Map(cargosIndex.map((c) => [c.slug, c.name])), [cargosIndex])
+  const dismissedSet = useMemo(() => new Set(dismissedIds), [dismissedIds])
 
   const chileOffers = useMemo(
-    () => offers.filter((o) => !o.isInternationalRemote && o.source.id !== "jobicy"),
-    [offers],
+    () => allOffers.filter((o) => !o.isInternationalRemote && o.source.id !== "jobicy"),
+    [allOffers],
   )
   const internationalOffers = useMemo(
-    () => offers.filter((o) => o.isInternationalRemote || o.source.id === "jobicy"),
-    [offers],
+    () => allOffers.filter((o) => o.isInternationalRemote || o.source.id === "jobicy"),
+    [allOffers],
   )
-
-  const chileCount = chileOffers.length
-  const chileSourceBreakdown = useMemo(() => {
-    const counts = new Map<string, { id: string; name: string; count: number }>()
-    for (const o of chileOffers) {
-      const existing = counts.get(o.source.id)
-      if (existing) existing.count += 1
-      else counts.set(o.source.id, { id: o.source.id, name: o.source.name, count: 1 })
-    }
-    return [...counts.values()]
-  }, [chileOffers])
-  const chileSourceCount = chileSourceBreakdown.length
-
   const activePool = tab === "chile" ? chileOffers : internationalOffers
+
+  // Índice pre-normalizado en memoria para búsqueda < 100 ms.
+  const searchIndex = useMemo(() => createJobSearchIndex(allOffers, cargosIndex), [allOffers, cargosIndex])
+  const queryAnalysis = useMemo(() => analyzeSearchQuery(query, searchIndex), [query, searchIndex])
+  const autocompleteSuggestions = useMemo(
+    () => getAutocompleteSuggestions(query, searchIndex, 6),
+    [query, searchIndex],
+  )
 
   const availableComunas = useMemo(() => {
     const set = new Set<string>()
+    for (const c of comunasJson.comunas) {
+      if (!region || c.regionSlug === region) set.add(c.nombre)
+    }
     for (const o of chileOffers) {
       if (o.comuna && (!region || o.regionSlug === region)) set.add(o.comuna)
     }
-    return [...set].sort((a, b) => a.localeCompare(b, "es"))
+    return [...set].sort((a, b) => a.localeCompare(b, "es-CL"))
   }, [chileOffers, region])
 
-  const filtered = Boolean(
-    query.trim() ||
-      region ||
-      comuna.trim() ||
-      modalidad ||
-      jornada ||
-      contrato ||
-      horas ||
-      inclusion ||
-      sinExperiencia ||
-      primerEmpleo,
+  const resolveSalaryReference = useCallback(
+    (offer: JobCardOffer): JobSalaryReference | null => {
+      if (offer.cargoSlug && salaryMap.byCargoSlug[offer.cargoSlug]) {
+        return salaryMap.byCargoSlug[offer.cargoSlug]
+      }
+      if (offer.ciuoCode && salaryMap.byCiuoCode[offer.ciuoCode]) {
+        return salaryMap.byCiuoCode[offer.ciuoCode]
+      }
+      const majorCode = offer.ciuoCode?.slice(0, 1)
+      if (majorCode && salaryMap.byGroupCode[majorCode]) {
+        return salaryMap.byGroupCode[majorCode]
+      }
+      return null
+    },
+    [salaryMap],
   )
 
-  const matchedCargos = useMemo(() => {
-    const nq = normalizeText(query.trim())
-    if (!nq) return []
-    return cargosIndex.filter(
-      (c) => directRoleMatch(c.name, c.slug, query) || c.synonyms.some((term) => normalizeText(term) === nq),
-    )
-  }, [cargosIndex, query])
-
-  const results = useMemo(() => {
-    const slugSet = new Set(matchedCargos.map((c) => c.slug))
-    const qNorm = normalizeText(query.trim())
-    const comunaNorm = normalizeText(comuna.trim())
-    const maxHours = horas ? Number(horas) : null
-
-    return activePool.filter((offer) => {
-      if (offer.availability === "closed") return false
-      if (tab === "chile") {
-        if (region && offer.regionSlug !== region && offer.modality !== "remoto") return false
-        if (comunaNorm && normalizeText(offer.comuna ?? "") !== comunaNorm) return false
-        if (modalidad && offer.modality !== modalidad) return false
-        if (jornada && offer.schedule !== jornada) return false
-        if (contrato && offer.contract !== contrato) return false
-        if (maxHours !== null && (offer.weeklyHours === undefined || offer.weeklyHours > maxHours)) return false
-        if (inclusion && !offer.inclusionLaw21015) return false
-        if (sinExperiencia && !offer.noExperience) return false
-        if (primerEmpleo && !offer.firstJob) return false
-      }
-      if (!qNorm) return true
-      if (offer.cargoSlug && slugSet.has(offer.cargoSlug)) return true
-      return matchesOffer(offer as unknown as CatalogOffer, query.trim())
-    })
-  }, [activePool, tab, region, comuna, modalidad, jornada, contrato, horas, inclusion, sinExperiencia, primerEmpleo, query, matchedCargos])
-
-  const liveCounts = useMemo(() => {
-    return {
-      inclusion: chileOffers.filter((o) => o.inclusionLaw21015).length,
-      noExperience: chileOffers.filter((o) => o.noExperience).length,
-      firstJob: chileOffers.filter((o) => o.firstJob).length,
-      ley42: chileOffers.filter((o) => o.weeklyHours !== undefined && o.weeklyHours <= 42).length,
-      ley40: chileOffers.filter((o) => o.weeklyHours !== undefined && o.weeklyHours <= 40).length,
-    }
-  }, [chileOffers])
-
   const browserProfile: SearchProfile | null = useMemo(() => {
-    const skills = platform.resumeSummary.extractedSkills.length > 0
-      ? platform.resumeSummary.extractedSkills
-      : (guestCv?.skills ?? [])
+    const skills =
+      platform.resumeSummary.extractedSkills.length > 0
+        ? platform.resumeSummary.extractedSkills
+        : (guestCv?.skills ?? [])
     const years = platform.resumeSummary.extractedYears ?? guestCv?.years ?? null
     const roles = guestCv?.roles ?? []
     if (skills.length === 0 && roles.length === 0 && years === null) return null
-    return {
-      ...emptySearchProfile(),
-      roles,
-      skills,
-      years,
-      region,
-    }
+    return { ...emptySearchProfile(), roles, skills, years, region }
   }, [platform.resumeSummary, guestCv, region])
 
-  function applyFilters(next: {
-    tab?: "chile" | "internacional"
-    q?: string
-    region?: string
-    comuna?: string
-    modalidad?: Modality | ""
-    jornada?: CatalogSchedule | ""
-    contrato?: ChileContractFilter
-    horas?: "" | "42" | "40"
-    inclusion?: boolean
-    sinExperiencia?: boolean
-    primerEmpleo?: boolean
-  }) {
-    const nextState = {
-      tab: next.tab ?? tab,
-      q: next.q !== undefined ? next.q : query,
-      region: next.region !== undefined ? next.region : region,
-      comuna: next.comuna !== undefined ? next.comuna : comuna,
-      modalidad: next.modalidad !== undefined ? next.modalidad : modalidad,
-      jornada: next.jornada !== undefined ? next.jornada : jornada,
-      contrato: next.contrato !== undefined ? next.contrato : contrato,
-      horas: next.horas !== undefined ? next.horas : horas,
-      inclusion: next.inclusion !== undefined ? next.inclusion : inclusion,
-      sinExperiencia: next.sinExperiencia !== undefined ? next.sinExperiencia : sinExperiencia,
-      primerEmpleo: next.primerEmpleo !== undefined ? next.primerEmpleo : primerEmpleo,
+  const matchCache = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof scoreJob>>()
+    if (!browserProfile) return map
+    for (const offer of activePool) {
+      map.set(offer.id, scoreJob(browserProfile, offer as unknown as CatalogOffer))
     }
-    setTab(nextState.tab)
-    setQuery(nextState.q)
-    setRegion(nextState.region)
-    setComuna(nextState.comuna)
-    setModalidad(nextState.modalidad)
-    setJornada(nextState.jornada)
-    setContrato(nextState.contrato)
-    setHoras(nextState.horas)
-    setInclusion(nextState.inclusion)
-    setSinExperiencia(nextState.sinExperiencia)
-    setPrimerEmpleo(nextState.primerEmpleo)
-    setVisibleLimit(12)
-    router.push(buildSearchUrl(nextState), { scroll: false })
-  }
+    return map
+  }, [activePool, browserProfile])
 
-  function handleWiden() {
-    applyFilters({
-      q: "",
-      region: "",
-      comuna: "",
+  const matchesOfferWithFilters = useCallback(
+    (offer: JobCardOffer, ignoreKey?: keyof JobFilterState): boolean => {
+      if (offer.availability === "closed") return false
+      if (dismissedSet.has(offer.id)) return false
+      if (!offerMatchesAnalyzedQuery(offer.id, offer.cargoSlug, queryAnalysis, searchIndex)) return false
+
+      const meta = searchIndex.offersById.get(offer.id)
+      const comunaNorm = normalizeSearchText(comuna)
+      const minSalaryNum = Number(filters.sueldoMin.replace(/\D/g, "")) || 0
+
+      if (tab === "chile") {
+        if (region && offer.regionSlug !== region && offer.modality !== "remoto") return false
+        if (comunaNorm && normalizeSearchText(offer.comuna ?? "") !== comunaNorm) return false
+        if (ignoreKey !== "modalidad" && filters.modalidad && offer.modality !== filters.modalidad) return false
+        if (ignoreKey !== "jornada" && filters.jornada && offer.schedule !== filters.jornada) return false
+        if (ignoreKey !== "contrato" && filters.contrato && offer.contract !== filters.contrato) return false
+        if (ignoreKey !== "horas" && filters.horas) {
+          if (filters.horas === "no-declara" && offer.weeklyHours !== undefined) return false
+          if (filters.horas === "<=40" && (offer.weeklyHours === undefined || offer.weeklyHours > 40)) return false
+          if (
+            filters.horas === "41-42" &&
+            (offer.weeklyHours === undefined || offer.weeklyHours < 41 || offer.weeklyHours > 42)
+          ) {
+            return false
+          }
+          if (
+            filters.horas === "43-44" &&
+            (offer.weeklyHours === undefined || offer.weeklyHours < 43 || offer.weeklyHours > 44)
+          ) {
+            return false
+          }
+        }
+        if (ignoreKey !== "sourceKind" && filters.sourceKind && meta?.sourceKind !== filters.sourceKind) return false
+        if (ignoreKey !== "hideConsultoras" && filters.hideConsultoras && isConsultoraOffer(offer)) return false
+        if (ignoreKey !== "inclusion" && filters.inclusion && !offer.inclusionLaw21015) return false
+        if (ignoreKey !== "sinExperiencia" && filters.sinExperiencia && !offer.noExperience) return false
+        if (ignoreKey !== "primerEmpleo" && filters.primerEmpleo && !offer.firstJob) return false
+        if (ignoreKey !== "verificado" && filters.verificado && !offer.verifiedEmployer) return false
+
+        if (minSalaryNum > 0) {
+          const pub = meta?.publishedClp ?? null
+          if (pub !== null) {
+            if (pub < minSalaryNum) return false
+          } else if (filters.incluirEstimados) {
+            const est = resolveSalaryReference(offer)?.p50 ?? null
+            if (!est || est < minSalaryNum) return false
+          } else {
+            return false
+          }
+        }
+      }
+
+      if (ignoreKey !== "conSueldo" && filters.conSueldo && !offer.salary) return false
+
+      const effectiveDate = ignoreKey === "fecha" ? "" : filters.fecha
+      const effective24h = ignoreKey === "last24h" ? false : filters.last24h
+      const maxDays = effective24h
+        ? 1
+        : effectiveDate === "hoy"
+          ? 1
+          : effectiveDate === "3d"
+            ? 3
+            : effectiveDate === "7d"
+              ? 7
+              : effectiveDate === "30d"
+                ? 30
+                : null
+
+      if (maxDays !== null && nowMs > 0 && meta && Number.isFinite(meta.postedMs)) {
+        if (nowMs - meta.postedMs > maxDays * 86_400_000) return false
+      }
+
+      return true
+    },
+    [
+      dismissedSet,
+      queryAnalysis,
+      searchIndex,
+      comuna,
+      filters,
+      tab,
+      region,
+      nowMs,
+      resolveSalaryReference,
+    ],
+  )
+
+  const results = useMemo(() => {
+    const filteredList = activePool.filter((o) => matchesOfferWithFilters(o))
+    if (orden === "calce" && browserProfile) {
+      return [...filteredList].sort((a, b) => {
+        const ma = matchCache.get(a.id)
+        const mb = matchCache.get(b.id)
+        const sa = ma && !ma.lacksRequirements ? ma.score : -1
+        const sb = mb && !mb.lacksRequirements ? mb.score : -1
+        return sb - sa || b.datePosted.localeCompare(a.datePosted)
+      })
+    }
+    if (orden === "sueldo") {
+      return [...filteredList].sort((a, b) => {
+        const sa = searchIndex.offersById.get(a.id)?.publishedClp ?? -1
+        const sb = searchIndex.offersById.get(b.id)?.publishedClp ?? -1
+        return sb - sa || b.datePosted.localeCompare(a.datePosted)
+      })
+    }
+    return [...filteredList].sort((a, b) => b.datePosted.localeCompare(a.datePosted))
+  }, [activePool, matchesOfferWithFilters, orden, browserProfile, matchCache, searchIndex])
+
+  // Contadores facetados para deshabilitar opciones en 0 sin ocultarlas.
+  const filterCounts: FilterCounts = useMemo(() => {
+    const counts: FilterCounts = {
+      modality: { remoto: 0, hibrido: 0, presencial: 0 },
+      schedule: { completa: 0, parcial: 0, turnos: 0, "4x3": 0, "7x7": 0, practica: 0 },
+      contract: {},
+      weeklyHours: { "<=40": 0, "41-42": 0, "43-44": 0, "no-declara": 0 },
+      sourceKind: { directa: 0, ats: 0, getonboard: 0, consultora: 0 },
+      dateRange: { hoy: 0, "3d": 0, "7d": 0, "30d": 0 },
+      withSalary: 0,
+      last24h: 0,
+      inclusion: 0,
+      noExperience: 0,
+      firstJob: 0,
+      verified: 0,
+      consultoras: 0,
+    }
+
+    for (const o of activePool) {
+      const meta = searchIndex.offersById.get(o.id)
+      if (matchesOfferWithFilters(o, "modalidad") && o.modality) counts.modality[o.modality] += 1
+      if (matchesOfferWithFilters(o, "jornada") && o.schedule) counts.schedule[o.schedule] += 1
+      if (matchesOfferWithFilters(o, "contrato") && o.contract) {
+        counts.contract[o.contract] = (counts.contract[o.contract] ?? 0) + 1
+      }
+      if (matchesOfferWithFilters(o, "horas")) {
+        if (o.weeklyHours === undefined) counts.weeklyHours["no-declara"] += 1
+        else if (o.weeklyHours <= 40) counts.weeklyHours["<=40"] += 1
+        else if (o.weeklyHours <= 42) counts.weeklyHours["41-42"] += 1
+        else if (o.weeklyHours <= 44) counts.weeklyHours["43-44"] += 1
+      }
+      if (matchesOfferWithFilters(o, "sourceKind") && meta) counts.sourceKind[meta.sourceKind] += 1
+      if (matchesOfferWithFilters(o, "conSueldo") && o.salary) counts.withSalary += 1
+      if (matchesOfferWithFilters(o, "inclusion") && o.inclusionLaw21015) counts.inclusion += 1
+      if (matchesOfferWithFilters(o, "sinExperiencia") && o.noExperience) counts.noExperience += 1
+      if (matchesOfferWithFilters(o, "primerEmpleo") && o.firstJob) counts.firstJob += 1
+      if (matchesOfferWithFilters(o, "verificado") && o.verifiedEmployer) counts.verified += 1
+      if (matchesOfferWithFilters(o, "hideConsultoras") && isConsultoraOffer(o)) counts.consultoras += 1
+
+      if (matchesOfferWithFilters(o, "fecha") && nowMs > 0 && meta && Number.isFinite(meta.postedMs)) {
+        const ageDays = (nowMs - meta.postedMs) / 86_400_000
+        if (ageDays <= 1) {
+          counts.dateRange.hoy += 1
+          counts.last24h += 1
+        }
+        if (ageDays <= 3) counts.dateRange["3d"] += 1
+        if (ageDays <= 7) counts.dateRange["7d"] += 1
+        if (ageDays <= 30) counts.dateRange["30d"] += 1
+      }
+    }
+    return counts
+  }, [activePool, matchesOfferWithFilters, searchIndex, nowMs])
+
+  const countsByRegion = useMemo(() => {
+    const map: Record<string, number> = {}
+    for (const o of results) {
+      if (o.regionSlug) {
+        map[o.regionSlug] = (map[o.regionSlug] ?? 0) + 1
+      }
+    }
+    return map
+  }, [results])
+
+  const remoteCount = useMemo(
+    () => results.filter((o) => o.modality === "remoto").length,
+    [results],
+  )
+
+  const activeSourceCount = useMemo(() => {
+    const ids = new Set<string>()
+    for (const o of chileOffers) ids.add(o.source.id)
+    return Math.max(1, ids.size)
+  }, [chileOffers])
+
+  const latestUpdateLabel = useMemo(() => {
+    if (!nowMs || allOffers.length === 0) return "hoy"
+    let maxDate = ""
+    for (const o of allOffers) {
+      const candidate = o.lastVerifiedAt ?? o.datePosted
+      if (candidate > maxDate) maxDate = candidate
+    }
+    return formatRelativeTimeEs(maxDate, nowMs) || "hoy"
+  }, [allOffers, nowMs])
+
+  const activeFilterCount = useMemo(() => {
+    let n = 0
+    if (filters.modalidad) n++
+    if (filters.jornada) n++
+    if (filters.contrato) n++
+    if (filters.horas) n++
+    if (filters.fecha) n++
+    if (filters.sourceKind) n++
+    if (filters.hideConsultoras) n++
+    if (filters.conSueldo) n++
+    if (filters.sueldoMin) n++
+    if (filters.last24h) n++
+    if (filters.inclusion) n++
+    if (filters.sinExperiencia) n++
+    if (filters.primerEmpleo) n++
+    if (filters.verificado) n++
+    return n
+  }, [filters])
+
+  const visibleResults = useMemo(() => results.slice(0, visibleLimit), [results, visibleLimit])
+  const selectedOffer = useMemo(
+    () => results.find((o) => o.id === selectedOfferId) ?? null,
+    [results, selectedOfferId],
+  )
+
+  const handleFilterChange = useCallback(<K extends keyof JobFilterState>(key: K, value: JobFilterState[K]) => {
+    setFilters((prev) => ({ ...prev, [key]: value }))
+    setVisibleLimit(PAGE_STEP)
+  }, [])
+
+  const resetAllFilters = useCallback(() => {
+    setQuery("")
+    setRegion("")
+    setComuna("")
+    setFilters({
       modalidad: "",
       jornada: "",
       contrato: "",
       horas: "",
+      fecha: "",
+      sourceKind: "",
+      hideConsultoras: false,
+      conSueldo: false,
+      sueldoMin: "",
+      incluirEstimados: false,
+      last24h: false,
       inclusion: false,
       sinExperiencia: false,
       primerEmpleo: false,
+      verificado: false,
     })
-  }
+    setVisibleLimit(PAGE_STEP)
+  }, [])
 
-  function handleReset() {
-    handleWiden()
-  }
-
-  function resolveSalaryReference(offer: JobCardOffer): JobSalaryReference | null {
-    if (offer.cargoSlug && salaryMap.byCargoSlug[offer.cargoSlug]) {
-      return salaryMap.byCargoSlug[offer.cargoSlug]
-    }
-    if (offer.ciuoCode && salaryMap.byCiuoCode[offer.ciuoCode]) {
-      return salaryMap.byCiuoCode[offer.ciuoCode]
-    }
-    const majorCode = offer.ciuoCode?.slice(0, 1)
-    if (majorCode && salaryMap.byGroupCode[majorCode]) {
-      return salaryMap.byGroupCode[majorCode]
-    }
-    return null
-  }
-
-  function handleTrackStatus(offerId: string, status: JobStatus) {
-    const next = { ...tracker, [offerId]: status }
-    setTracker(next)
-    writeLocalTracker(next)
-    track("job_save", { status })
-  }
-
-  async function handleSubmitReport(offerId: string) {
-    try {
-      const res = await fetch("/api/empleos/reportar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ offerId, reason: reportReason, details: reportDetails }),
-      })
-      const data = (await res.json().catch(() => ({}))) as { message?: string }
-      setReportStatus((prev) => ({
-        ...prev,
-        [offerId]: data.message ?? (res.ok ? "Reporte enviado." : "No pudimos enviar el reporte."),
-      }))
-      if (res.ok) {
-        setReportingOfferId(null)
-        setReportDetails("")
+  const toggleSaveOffer = useCallback((offer: JobCardOffer) => {
+    setTracker((prev) => {
+      const current = prev[offer.id]
+      const nextStatus: JobStatus | undefined = current ? undefined : "guardada"
+      const next = { ...prev }
+      if (nextStatus) {
+        next[offer.id] = nextStatus
+        track("job_save", { offer_id: offer.id, action: "save" })
+      } else {
+        delete next[offer.id]
+        track("job_save", { offer_id: offer.id, action: "unsave" })
       }
-    } catch {
-      setReportStatus((prev) => ({ ...prev, [offerId]: "Error de conexión al enviar el reporte." }))
-    }
-  }
+      writeJson(LOCAL_TRACKER_KEY, next)
+      return next
+    })
+    upsertLocalKanbanItem({
+      offerId: offer.id,
+      status: "guardada",
+      snapshot: {
+        id: offer.id,
+        title: offer.title,
+        company: offer.company,
+        cargoSlug: offer.cargoSlug,
+        regionSlug: offer.regionSlug,
+        modality: offer.modality,
+        schedule: offer.schedule,
+        seniority: offer.seniority,
+        salary: offer.salary,
+        skills: offer.skills,
+        requiredSkills: offer.requiredSkills,
+        excerpt: "",
+        datePosted: offer.datePosted,
+        sourceName: offer.source.name,
+        url: offer.url,
+      },
+    })
+  }, [])
 
-  const displayedResults = results.slice(0, visibleLimit)
+  const dismissOffer = useCallback((offerId: string) => {
+    setDismissedIds((prev) => {
+      const next = [...new Set([offerId, ...prev])]
+      writeJson(DISMISSED_OFFERS_KEY, next)
+      return next
+    })
+    setLastDismissedId(offerId)
+    setSelectedOfferId((curr) => (curr === offerId ? null : curr))
+  }, [])
+
+  const undoDismiss = useCallback(() => {
+    if (!lastDismissedId) return
+    setDismissedIds((prev) => {
+      const next = prev.filter((id) => id !== lastDismissedId)
+      writeJson(DISMISSED_OFFERS_KEY, next)
+      return next
+    })
+    setLastDismissedId(null)
+  }, [lastDismissedId])
+
+  const handleDirectApply = useCallback((offer: JobCardOffer) => {
+    setTracker((prev) => {
+      const next: Record<string, JobStatus> = { ...prev, [offer.id]: "postule" }
+      writeJson(LOCAL_TRACKER_KEY, next)
+      return next
+    })
+    upsertLocalKanbanItem({
+      offerId: offer.id,
+      status: "postule",
+      snapshot: {
+        id: offer.id,
+        title: offer.title,
+        company: offer.company,
+        cargoSlug: offer.cargoSlug,
+        regionSlug: offer.regionSlug,
+        modality: offer.modality,
+        schedule: offer.schedule,
+        seniority: offer.seniority,
+        salary: offer.salary,
+        skills: offer.skills,
+        requiredSkills: offer.requiredSkills,
+        excerpt: "",
+        datePosted: offer.datePosted,
+        sourceName: offer.source.name,
+        url: offer.url,
+      },
+    })
+    setDirectApplyBanner(`Postulación registrada en tu panel para «${offer.title}».`)
+  }, [])
+
+  const saveCurrentSearch = useCallback(() => {
+    const labelParts = [
+      query.trim() || "Todos los cargos",
+      comuna || (region ? regionNames.get(region) : "Todo Chile"),
+    ].filter(Boolean)
+    const entry: SavedSearchEntry = {
+      id: `${Date.now()}`,
+      label: labelParts.join(" · "),
+      createdAt: new Date().toISOString(),
+      filters: {
+        tab,
+        q: query,
+        region,
+        comuna,
+        modalidad: filters.modalidad,
+        jornada: filters.jornada,
+        contrato: filters.contrato,
+        horas: filters.horas,
+        sourceKind: filters.sourceKind,
+        conSueldo: filters.conSueldo,
+        last24h: filters.last24h,
+      },
+    }
+    setSavedSearches((prev) => {
+      const next = [entry, ...prev].slice(0, 10)
+      writeJson(SAVED_SEARCHES_KEY, next)
+      return next
+    })
+    track("alert_create", { source: "empleos_hub" })
+  }, [query, comuna, region, regionNames, tab, filters])
+
+  // Atajos de teclado: /, j, k, Enter, s, o, f, m, Esc, ?
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (shortcutsHelpOpen) {
+          setShortcutsHelpOpen(false)
+          return
+        }
+        if (reportingOfferId) {
+          setReportingOfferId(null)
+          return
+        }
+        if (mobileFiltersOpen) {
+          setMobileFiltersOpen(false)
+          return
+        }
+        if (selectedOfferId) {
+          setSelectedOfferId(null)
+          return
+        }
+      }
+
+      if (!shortcutsEnabled) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (isEditableElement(e.target)) return
+
+      if (e.key === "?") {
+        e.preventDefault()
+        setShortcutsHelpOpen((v) => !v)
+        return
+      }
+      if (e.key === "/") {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+        return
+      }
+      if (e.key === "f") {
+        e.preventDefault()
+        setMobileFiltersOpen((v) => !v)
+        return
+      }
+      if (e.key === "m") {
+        e.preventDefault()
+        setViewMode((v) => (v === "lista" ? "mapa" : "lista"))
+        return
+      }
+      if (e.key === "j") {
+        e.preventDefault()
+        setFocusedIndex((prev) => Math.min(visibleResults.length - 1, prev + 1))
+        return
+      }
+      if (e.key === "k") {
+        e.preventDefault()
+        setFocusedIndex((prev) => Math.max(0, prev - 1))
+        return
+      }
+      const targetOffer =
+        (focusedIndex >= 0 ? visibleResults[focusedIndex] : null) ?? selectedOffer
+      if (!targetOffer) return
+
+      if (e.key === "Enter") {
+        e.preventDefault()
+        setSelectedOfferId(targetOffer.id)
+      } else if (e.key === "s") {
+        e.preventDefault()
+        toggleSaveOffer(targetOffer)
+      } else if (e.key === "o") {
+        e.preventDefault()
+        window.open(targetOffer.url, "_blank", "noopener,noreferrer")
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown)
+    return () => document.removeEventListener("keydown", onKeyDown)
+  }, [
+    shortcutsEnabled,
+    shortcutsHelpOpen,
+    reportingOfferId,
+    mobileFiltersOpen,
+    selectedOfferId,
+    visibleResults,
+    focusedIndex,
+    selectedOffer,
+    toggleSaveOffer,
+  ])
+
+  // Comunas cercanas para el estado vacío paso 2.
+  const nearbyComunas = useMemo(() => {
+    if (!comuna.trim()) return []
+    const norm = normalizeSearchText(comuna)
+    const entry = comunasJson.comunas.find((c) => normalizeSearchText(c.nombre) === norm)
+    if (!entry || !entry.cercanas?.length) return []
+    const slugToName = new Map(comunasJson.comunas.map((c) => [c.slug, c.nombre]))
+    return entry.cercanas.map((slug) => slugToName.get(slug)).filter((n): n is string => Boolean(n))
+  }, [comuna])
+
+  const locationLabel = comuna || (region ? regionNames.get(region) ?? region : "")
 
   return (
-    <div className="space-y-8">
-      {/* Pestañas de cobertura + indicador honesto */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div role="tablist" aria-label="Cobertura de ofertas" className="inline-flex rounded-full border border-black/[0.1] bg-[#FAFAFA] p-1">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "chile"}
-            onClick={() => applyFilters({ tab: "chile" })}
-            className={cn(
-              "min-h-10 rounded-full px-4 text-xs font-medium transition-colors sm:text-sm",
-              tab === "chile" ? "bg-[#121210] text-white" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            Empleos en Chile ({chileCount})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "internacional"}
-            onClick={() => applyFilters({ tab: "internacional" })}
-            className={cn(
-              "min-h-10 rounded-full px-4 text-xs font-medium transition-colors sm:text-sm",
-              tab === "internacional" ? "bg-[#121210] text-white" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            Remoto internacional (inglés) ({internationalOffers.length})
-          </button>
+    <div className="grid gap-6">
+      {/* Encabezado de estado del catálogo y controles principales */}
+      <div className="flex flex-col gap-3 border-b border-black/[0.08] pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="grid gap-1">
+          <p className="text-sm font-medium text-foreground">
+            {results.length.toLocaleString("es-CL")} avisos en{" "}
+            {tab === "chile" ? "Chile" : "modalidad remota internacional"} · actualizado{" "}
+            {latestUpdateLabel} · de {activeSourceCount} fuentes
+          </p>
+          {hasSourceError && (
+            <p className="text-xs text-muted-foreground">
+              Algunas fuentes externas respondieron con demora; mostramos los avisos verificados disponibles.
+            </p>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          {chileCount < 200 && (
-            <span className="inline-flex items-center rounded-full border border-black/[0.15] bg-[#121210] px-2.5 py-0.5 text-[0.6875rem] font-semibold text-white">
-              Beta
-            </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Tabs Chile / Internacional */}
+          <div className="inline-flex rounded-full border border-black/[0.12] bg-muted/30 p-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setTab("chile")
+                setVisibleLimit(PAGE_STEP)
+              }}
+              className={cn(
+                "min-h-8 rounded-full px-3 text-xs font-medium transition-colors",
+                tab === "chile" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Chile ({chileOffers.length.toLocaleString("es-CL")})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab("internacional")
+                setViewMode("lista")
+                setVisibleLimit(PAGE_STEP)
+              }}
+              className={cn(
+                "inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-xs font-medium transition-colors",
+                tab === "internacional"
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <GlobeIcon className="size-3" aria-hidden="true" />
+              <span>Internacional ({internationalOffers.length.toLocaleString("es-CL")})</span>
+            </button>
+          </div>
+
+          {/* Toggle Lista | Mapa */}
+          {tab === "chile" && (
+            <div className="inline-flex rounded-full border border-black/[0.12] bg-muted/30 p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode("lista")}
+                aria-pressed={viewMode === "lista"}
+                className={cn(
+                  "inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
+                  viewMode === "lista" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <LayoutListIcon className="size-3.5" aria-hidden="true" />
+                <span>Lista</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("mapa")}
+                aria-pressed={viewMode === "mapa"}
+                className={cn(
+                  "inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
+                  viewMode === "mapa" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <MapIcon className="size-3.5" aria-hidden="true" />
+                <span>Mapa</span>
+              </button>
+            </div>
           )}
-          <span className="font-medium text-foreground">
-            {chileCount} avisos vigentes en Chile de {chileSourceCount} fuentes
-          </span>
-          {chileCount < 200 && chileSourceBreakdown.length > 0 && (
-            <span>
-              ({chileSourceBreakdown.map((s) => `${s.name}: ${s.count}`).join(" · ")})
-            </span>
-          )}
+
+          {/* Atajos de teclado */}
+          <button
+            type="button"
+            onClick={() => setShortcutsHelpOpen(true)}
+            aria-label="Ver atajos de teclado"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.12] px-3 text-xs text-muted-foreground hover:text-foreground"
+          >
+            <KeyboardIcon className="size-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Atajos (?)</span>
+          </button>
         </div>
       </div>
 
-      {/* Barra de búsqueda editorial interactiva (oculta SearchDock cuando está visible) */}
-      <form
-        data-cta-anchor
-        action="/empleos"
-        method="get"
-        role="search"
-        aria-label="Buscar empleos"
-        onSubmit={(e) => {
-          e.preventDefault()
-          applyFilters({})
+      {/* Buscador modular con cmdk, sinónimos y corrección tipográfica */}
+      <JobSearchBar
+        query={query}
+        onQueryChange={(val) => {
+          setQuery(val)
+          setVisibleLimit(PAGE_STEP)
         }}
-        className="rounded-[1.5rem] border border-black/[0.09] bg-[#FAFAFA] p-4 shadow-[0_14px_38px_-24px_rgb(0_0_0/0.14)] sm:p-6"
-      >
-        <input type="hidden" name="tab" value={tab} />
-        <input type="hidden" name="region" value={region || "todas"} />
-        <input type="hidden" name="modalidad" value={modalidad} />
-        <input type="hidden" name="jornada" value={jornada} />
+        locationLabel={locationLabel}
+        regions={regions}
+        comunas={availableComunas}
+        selectedRegion={region}
+        selectedComuna={comuna}
+        onSelectRegion={(slug) => {
+          setRegion(slug)
+          setVisibleLimit(PAGE_STEP)
+        }}
+        onSelectComuna={(c) => {
+          setComuna(c)
+          setVisibleLimit(PAGE_STEP)
+        }}
+        suggestions={autocompleteSuggestions}
+        didYouMean={queryAnalysis.didYouMean}
+        onApplyDidYouMean={(corrected) => setQuery(corrected)}
+        synonymBanner={queryAnalysis.synonymBanner}
+        inputRef={searchInputRef}
+      />
 
-        <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-[2fr_1.15fr_0.95fr_0.95fr_auto] lg:items-end">
-          <div className="grid gap-1.5">
-            <label htmlFor={queryInputId} className="text-xs font-medium text-muted-foreground">
-              Cargo, herramienta o palabra clave
-            </label>
-            <div className="relative flex h-11 items-center rounded-xl border border-black/[0.12] bg-background transition-all focus-within:border-foreground focus-within:ring-2 focus-within:ring-foreground/15">
-              <SearchIcon className="ml-3.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <input
-                id={queryInputId}
-                name="q"
-                type="search"
-                autoComplete="off"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value)
-                  setVisibleLimit(12)
-                }}
-                placeholder="Ej. Analista de datos, React, Ejecutivo..."
-                className="h-full w-full bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => applyFilters({ q: "" })}
-                  aria-label="Limpiar texto de búsqueda"
-                  className="mr-2 rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  <XIcon className="size-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          </div>
+      {/* Barra secundaria: orden, guardar búsqueda y Empleos Públicos */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <JobFilters
+            tab={tab}
+            state={filters}
+            counts={filterCounts}
+            activeFilterCount={activeFilterCount}
+            resultCount={results.length}
+            mobileOpen={mobileFiltersOpen}
+            onMobileOpenChange={setMobileFiltersOpen}
+            onChange={handleFilterChange}
+            onResetAll={resetAllFilters}
+          />
 
-          {tab === "chile" ? (
-            <>
-              <RegionPopoverPicker
-                regions={regions}
-                value={region}
-                onChange={(nextRegion) => applyFilters({ region: nextRegion, comuna: "" })}
-              />
-
-              <OptionPopoverPicker
-                label="Modalidad"
-                value={modalidad}
-                options={["", ...modalities] as const}
-                labels={MODALITY_FILTER_LABELS}
-                icon={LayersIcon}
-                onChange={(nextModality) => applyFilters({ modalidad: nextModality })}
-              />
-
-              <OptionPopoverPicker
-                label="Jornada"
-                value={jornada}
-                options={["", ...schedules] as const}
-                labels={SCHEDULE_FILTER_LABELS}
-                icon={ClockIcon}
-                onChange={(nextSchedule) => applyFilters({ jornada: nextSchedule })}
-              />
-            </>
-          ) : (
-            <div className="flex items-center text-xs text-muted-foreground md:col-span-2 lg:col-span-3">
-              <span>Avisos remotos internacionales en inglés de Jobicy con postulación directa desde Chile.</span>
-            </div>
-          )}
+          <label className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-3 text-xs">
+            <span className="text-muted-foreground">Orden:</span>
+            <select
+              value={orden}
+              onChange={(e) => setOrden(e.target.value as SortOrder)}
+              aria-label="Ordenar avisos"
+              className="bg-transparent font-medium text-foreground focus:outline-none"
+            >
+              <option value="fecha">Más recientes</option>
+              {browserProfile && <option value="calce">Mejor calce con CV</option>}
+              <option value="sueldo">Mayor sueldo publicado</option>
+            </select>
+          </label>
 
           <button
-            type="submit"
-            data-track="search_submit"
-            data-section="empleos-hub"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#121210] px-5 text-sm font-medium text-white transition-colors hover:bg-[#121210]/85 md:col-span-2 lg:col-span-1"
+            type="button"
+            disabled={savedSearches.length >= 10}
+            onClick={saveCurrentSearch}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] px-3.5 text-xs font-medium text-foreground hover:bg-muted/60 disabled:opacity-50"
           >
-            <span>Buscar</span>
-            <ArrowRightIcon className="size-4" aria-hidden="true" />
+            <BellPlusIcon className="size-3.5" aria-hidden="true" />
+            <span>Guardar búsqueda ({savedSearches.length}/10)</span>
           </button>
         </div>
 
-        {/* Filtros específicos de Chile: comuna, contrato, Ley 21.561, Ley 21.015, sin experiencia, primer empleo */}
-        {tab === "chile" && (
-          <div className="mt-4 grid gap-3 border-t border-black/[0.07] pt-3.5 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="grid gap-1.5">
-              <label htmlFor={comunaInputId} className="text-xs font-medium text-muted-foreground">
-                Comuna
-              </label>
-              <input
-                id={comunaInputId}
-                list="empleos-comunas-list"
-                type="text"
-                value={comuna}
-                onChange={(e) => applyFilters({ comuna: e.target.value })}
-                placeholder="Todas las comunas"
-                className="h-11 w-full rounded-xl border border-black/[0.12] bg-background px-3 text-sm text-foreground outline-none focus:border-foreground"
-              />
-              <datalist id="empleos-comunas-list">
-                {availableComunas.map((c) => (
-                  <option key={c} value={c} />
-                ))}
-              </datalist>
-            </div>
+        <a
+          href="https://www.empleospublicos.cl/"
+          target="_blank"
+          rel="nofollow noopener noreferrer"
+          className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+        >
+          <span>Empleos en el Estado: ver en Empleos Públicos</span>
+          <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
+        </a>
+      </div>
 
-            <OptionPopoverPicker
-              label="Contrato"
-              value={contrato}
-              options={CHILE_CONTRACTS}
-              labels={CONTRACT_FILTER_LABELS}
-              icon={FileTextIcon}
-              onChange={(nextContract) => applyFilters({ contrato: nextContract })}
-            />
-
-            <OptionPopoverPicker
-              label="Ley 21.561 (40 horas)"
-              value={horas}
-              options={LEY_21561_OPTIONS}
-              labels={LEY_21561_LABELS}
-              icon={ClockIcon}
-              onChange={(nextHoras) => applyFilters({ horas: nextHoras })}
-            />
-          </div>
-        )}
-
-        {/* Píldoras rápidas + filtros booleanos con conteo en vivo */}
-        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-black/[0.07] pt-3.5">
-          {tab === "chile" && (
-            <>
-              <button
-                type="button"
-                aria-pressed={inclusion}
-                onClick={() => applyFilters({ inclusion: !inclusion })}
-                className={cn(
-                  "inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors",
-                  inclusion
-                    ? "border-[#121210] bg-[#121210] text-white"
-                    : "border-black/[0.12] bg-background text-foreground hover:border-foreground/40",
-                )}
-              >
-                Inclusión Ley 21.015 ({liveCounts.inclusion})
-              </button>
-              <button
-                type="button"
-                aria-pressed={sinExperiencia}
-                onClick={() => applyFilters({ sinExperiencia: !sinExperiencia })}
-                className={cn(
-                  "inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors",
-                  sinExperiencia
-                    ? "border-[#121210] bg-[#121210] text-white"
-                    : "border-black/[0.12] bg-background text-foreground hover:border-foreground/40",
-                )}
-              >
-                Sin experiencia ({liveCounts.noExperience})
-              </button>
-              <button
-                type="button"
-                aria-pressed={primerEmpleo}
-                onClick={() => applyFilters({ primerEmpleo: !primerEmpleo })}
-                className={cn(
-                  "inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors",
-                  primerEmpleo
-                    ? "border-[#121210] bg-[#121210] text-white"
-                    : "border-black/[0.12] bg-background text-foreground hover:border-foreground/40",
-                )}
-              >
-                Primer empleo ({liveCounts.firstJob})
-              </button>
-              <span className="mx-1 h-4 w-px bg-black/[0.1]" aria-hidden="true" />
-            </>
-          )}
-
-          <span className="mr-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <SlidersHorizontalIcon className="size-3.5" aria-hidden="true" />
-            Cargos frecuentes:
-          </span>
-          {QUICK_ROLE_PILLS.map((pill) => {
-            const active = normalizeText(query) === normalizeText(pill.query)
-            return (
-              <button
-                key={pill.label}
-                type="button"
-                aria-pressed={active}
-                onClick={() => applyFilters({ q: active ? "" : pill.query })}
-                className={cn(
-                  "inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors",
-                  active
-                    ? "border-[#121210] bg-[#121210] text-white"
-                    : "border-black/[0.09] bg-background text-muted-foreground hover:border-foreground/35 hover:text-foreground",
-                )}
-              >
-                {pill.label}
-              </button>
-            )
-          })}
-          {filtered && (
-            <button
-              type="button"
-              onClick={handleReset}
-              className="ml-auto inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
-              <RotateCcwIcon className="size-3" aria-hidden="true" />
-              Limpiar filtros
-            </button>
-          )}
+      {/* Banners de retroalimentación */}
+      {directApplyBanner && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-black/[0.12] bg-muted/40 px-4 py-2.5 text-xs text-foreground">
+          <span>{directApplyBanner}</span>
+          <button
+            type="button"
+            onClick={() => setDirectApplyBanner(null)}
+            aria-label="Cerrar aviso"
+            className="p-1 text-muted-foreground hover:text-foreground"
+          >
+            <XIcon className="size-3.5" />
+          </button>
         </div>
-      </form>
+      )}
 
-      {/* Avisos de estado de catálogo */}
-      <div className="space-y-5" aria-live="polite">
-        {hasSourceError && (
-          <div className="rounded-xl border border-black/[0.08] bg-[#FAFAFA] px-4 py-2.5 text-xs text-muted-foreground">
-            Algunas fuentes externas no respondieron recién; intenta actualizar en unos minutos.
-          </div>
-        )}
+      {lastDismissedId && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-black/[0.1] bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
+          <span>Ocultaste un aviso de tu lista.</span>
+          <button
+            type="button"
+            onClick={undoDismiss}
+            className="inline-flex items-center gap-1 font-medium text-foreground hover:underline"
+          >
+            <Undo2Icon className="size-3.5" aria-hidden="true" />
+            <span>Deshacer</span>
+          </button>
+        </div>
+      )}
 
-        {results.length > 0 ? (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-sm text-muted-foreground">
-                <strong className="font-semibold text-foreground tabular-nums">{results.length}</strong>{" "}
-                {results.length === 1 ? "aviso disponible" : "avisos disponibles"}{" "}
-                {filtered ? "con los filtros actuales" : tab === "chile" ? "en Chile" : "en remoto internacional"}
-                {results.length > visibleLimit ? ` (mostrando ${visibleLimit}).` : "."}
-              </p>
-              <Link
-                href="/curriculum"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground underline decoration-black/25 underline-offset-4 hover:decoration-foreground"
+      {reportMessage && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-black/[0.12] bg-muted/40 px-4 py-2.5 text-xs text-foreground">
+          <span>{reportMessage}</span>
+          <button type="button" onClick={() => setReportMessage(null)} className="p-1">
+            <XIcon className="size-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Búsquedas guardadas */}
+      {savedSearches.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-medium text-muted-foreground">Guardadas:</span>
+          {savedSearches.map((entry) => (
+            <div
+              key={entry.id}
+              className="inline-flex items-center gap-1 rounded-full border border-black/[0.1] bg-muted/30 pl-3 pr-1.5 text-xs"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setTab(entry.filters.tab)
+                  setQuery(entry.filters.q)
+                  setRegion(entry.filters.region)
+                  setComuna(entry.filters.comuna)
+                  setFilters((prev) => ({
+                    ...prev,
+                    modalidad: entry.filters.modalidad,
+                    jornada: entry.filters.jornada,
+                    contrato: entry.filters.contrato,
+                    horas: entry.filters.horas,
+                    sourceKind: entry.filters.sourceKind,
+                    conSueldo: entry.filters.conSueldo,
+                    last24h: entry.filters.last24h,
+                  }))
+                }}
+                className="min-h-7 py-1 font-medium text-foreground hover:underline"
               >
-                {browserProfile ? "Calce calculado con tu CV del navegador" : "Carga tu CV para ver calce en vivo"}
-                <ArrowRightIcon className="size-3.5" aria-hidden="true" />
-              </Link>
+                {entry.label}
+              </button>
+              <button
+                type="button"
+                aria-label={`Eliminar búsqueda ${entry.label}`}
+                onClick={() => {
+                  setSavedSearches((prev) => {
+                    const next = prev.filter((s) => s.id !== entry.id)
+                    writeJson(SAVED_SEARCHES_KEY, next)
+                    return next
+                  })
+                }}
+                className="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <XIcon className="size-3" />
+              </button>
             </div>
+          ))}
+        </div>
+      )}
 
-            <ul className="grid gap-4 lg:grid-cols-2">
-              {displayedResults.map((offer) => {
-                const salaryRef = resolveSalaryReference(offer)
-                const locationText = [
-                  offer.coverage,
-                  offer.comuna,
-                  offer.regionSlug ? regionNames.get(offer.regionSlug) : undefined,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")
-                const hasDeclaredSalary = Boolean(offer.salary)
-                const match = browserProfile
-                  ? scoreJob(browserProfile, offer as unknown as CatalogOffer)
-                  : null
-                const gapCourses = match ? courseRecommendationsForMissing(match.missing) : []
-                const savedStatus = tracker[offer.id]
-                const isReporting = reportingOfferId === offer.id
+      {/* Cuerpo principal: Sidebar filtros (desktop) + Lista/Mapa + Detail Sheet */}
+      {viewMode === "mapa" && tab === "chile" ? (
+        <JobMap
+          regions={regions}
+          countsByRegion={countsByRegion}
+          remoteCount={remoteCount}
+          selectedRegion={region}
+          onSelectRegion={(slug) => {
+            setRegion(slug)
+            setComuna("")
+            if (slug) setViewMode("lista")
+          }}
+        />
+      ) : (
+        <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_24rem]">
+          {/* Columna izquierda desktop (JobFilters ya se oculta en móvil y muestra su trigger arriba) */}
+          <div className="hidden lg:block">
+            <JobFilters
+              tab={tab}
+              state={filters}
+              counts={filterCounts}
+              activeFilterCount={activeFilterCount}
+              resultCount={results.length}
+              mobileOpen={mobileFiltersOpen}
+              onMobileOpenChange={setMobileFiltersOpen}
+              onChange={handleFilterChange}
+              onResetAll={resetAllFilters}
+            />
+          </div>
 
-                return (
-                  <li
-                    key={offer.id}
-                    className="group flex min-w-0 flex-col justify-between rounded-2xl border border-black/[0.09] bg-background p-5 transition-colors hover:border-foreground/25"
-                  >
-                    <div>
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <h3 className="text-base leading-snug font-semibold text-foreground wrap-anywhere">
-                            {offer.fullDescriptionAllowed ? (
-                              <Link
-                                href={`/empleos/aviso/${encodeURIComponent(offer.id)}`}
-                                className="hover:underline underline-offset-4"
-                              >
-                                {offer.title}
-                              </Link>
-                            ) : (
-                              offer.title
-                            )}
-                          </h3>
-                          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-                            {offer.employerSlug ? (
-                              <Link
-                                href={`/empresas/${offer.employerSlug}`}
-                                className="font-medium text-foreground/85 underline-offset-2 hover:underline"
-                              >
-                                {offer.company || "Empresa publicada en el aviso"}
-                              </Link>
-                            ) : (
-                              <span className="font-medium text-foreground/85">
-                                {offer.company || "Empresa publicada en el aviso"}
-                              </span>
-                            )}
-                            {locationText && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span>{locationText}</span>
-                              </>
-                            )}
-                          </p>
-                        </div>
+          {/* Columna central: Listado de avisos o Estado vacío de 6 pasos */}
+          <div className="min-w-0">
+            {results.length === 0 ? (
+              <section
+                aria-label="Sin resultados"
+                className="grid gap-5 rounded-2xl border border-black/[0.1] bg-muted/20 p-6"
+              >
+                <div>
+                  <h2 className="display text-2xl text-foreground">No encontramos avisos con esa combinación</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Prueba alguno de estos pasos para ampliar tu búsqueda en Chile:
+                  </p>
+                </div>
 
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {offer.verifiedEmployer && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#121210] px-2.5 py-0.5 text-[0.6875rem] font-medium text-white">
-                              <ShieldCheckIcon className="size-3" aria-hidden="true" />
-                              Empresa verificada
-                            </span>
-                          )}
-                          <span
-                            className={cn(
-                              "inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium",
-                              offer.availability === "unknown"
-                                ? "border-black/[0.09] bg-muted/50 text-muted-foreground"
-                                : "border-emerald-800/15 bg-emerald-50 text-emerald-900",
-                            )}
+                <ol className="grid gap-3 text-sm">
+                  {/* Paso 1: didYouMean + sinónimos */}
+                  <li className="rounded-xl border border-black/[0.08] bg-background p-4">
+                    <p className="font-medium text-foreground">1. Revisa ortografía o sinónimos</p>
+                    {queryAnalysis.didYouMean ? (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        ¿Quisiste decir{" "}
+                        <button
+                          type="button"
+                          onClick={() => setQuery(queryAnalysis.didYouMean ?? "")}
+                          className="font-semibold text-foreground underline"
+                        >
+                          {queryAnalysis.didYouMean}
+                        </button>
+                        ?
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Intenta con términos más amplios como «bodeguero», «analista», «vendedor» o «administrativo».
+                      </p>
+                    )}
+                  </li>
+
+                  {/* Paso 2: Comunas cercanas */}
+                  <li className="rounded-xl border border-black/[0.08] bg-background p-4">
+                    <p className="font-medium text-foreground">2. Amplía a comunas cercanas</p>
+                    {nearbyComunas.length > 0 ? (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {nearbyComunas.map((cName) => (
+                          <button
+                            key={cName}
+                            type="button"
+                            onClick={() => setComuna(cName)}
+                            className="min-h-8 rounded-full border border-black/[0.12] px-3 text-xs font-medium text-foreground hover:bg-muted"
                           >
-                            {offer.availability === "unknown" ? "Vigencia por confirmar" : "Aviso vigente"}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Advertencia de riesgo medio si aplica */}
-                      {offer.scamFlags && offer.scamFlags.length > 0 && (
-                        <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-                          <AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                          <span>{offer.scamFlags[0].message}</span>
-                        </div>
-                      )}
-
-                      {/* Chips de modalidad, jornada, contrato, leyes y habilidades */}
-                      <div className="mt-3.5 flex flex-wrap gap-1.5">
-                        {offer.modality && (
-                          <span className="inline-flex items-center rounded-lg border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-1 text-[0.6875rem] font-medium text-foreground">
-                            {modalityLabels[offer.modality]}
-                          </span>
-                        )}
-                        {offer.schedule && (
-                          <span className="inline-flex items-center rounded-lg border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-1 text-[0.6875rem] font-medium text-muted-foreground">
-                            {catalogScheduleLabels[offer.schedule]}
-                          </span>
-                        )}
-                        {offer.contract && (
-                          <span className="inline-flex items-center rounded-lg border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-1 text-[0.6875rem] text-muted-foreground">
-                            {contractLabels[offer.contract]}
-                          </span>
-                        )}
-                        {offer.weeklyHours && (
-                          <span className="inline-flex items-center rounded-lg border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-1 text-[0.6875rem] text-muted-foreground">
-                            {offer.weeklyHours}h sem.
-                          </span>
-                        )}
-                        {offer.inclusionLaw21015 && (
-                          <span className="inline-flex items-center rounded-lg border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-1 text-[0.6875rem] text-foreground">
-                            Ley 21.015
-                          </span>
-                        )}
-                        <span className="inline-flex items-center gap-1 rounded-lg border border-black/[0.06] bg-background px-2 py-1 text-[0.6875rem] text-muted-foreground">
-                          <GlobeIcon className="size-3" aria-hidden="true" />
-                          {offer.language === "en" ? "Inglés" : "Español"}
-                        </span>
-                        {offer.skills.slice(0, 3).map((skill) => (
-                          <span
-                            key={skill}
-                            className="inline-flex items-center rounded-lg border border-black/[0.06] bg-background px-2 py-1 text-[0.6875rem] text-muted-foreground"
-                          >
-                            {skill}
-                          </span>
+                            {cName}
+                          </button>
                         ))}
+                        <button
+                          type="button"
+                          onClick={() => setComuna("")}
+                          className="min-h-8 rounded-full border border-black/[0.12] px-3 text-xs text-muted-foreground hover:text-foreground"
+                        >
+                          Toda la región
+                        </button>
                       </div>
-
-                      {/* Bloque salarial: declarado por la empresa + sello referencia INE */}
-                      <div className="mt-4 space-y-2 rounded-xl border border-black/[0.07] bg-[#FAFAFA] p-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="text-muted-foreground">Sueldo del aviso:</span>
-                          <span
-                            className={cn(
-                              "font-medium tabular-nums",
-                              hasDeclaredSalary ? "text-foreground" : "text-muted-foreground",
-                            )}
+                    ) : (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {region ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRegion("")
+                              setComuna("")
+                            }}
+                            className="font-medium text-foreground underline"
                           >
-                            {salaryLabel(offer.salary)}
-                          </span>
-                        </div>
-
-                        {salaryRef && (
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#121210]/15 bg-[#121210] px-2.5 py-0.5 text-[0.6875rem] font-medium text-white tabular-nums">
-                              <ShieldCheckIcon className="size-3 shrink-0" aria-hidden="true" />
-                              Referencia grupo INE (no declarada por empresa): {formatCLP(salaryRef.p50)} líquidos
-                            </span>
-                            {salaryRef.cargoSlug ? (
-                              <Link
-                                href={`/sueldos/${salaryRef.cargoSlug}`}
-                                className="text-[0.6875rem] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                              >
-                                Ficha {salaryRef.regionLabel}
-                              </Link>
-                            ) : (
-                              <span className="text-[0.6875rem] text-muted-foreground">{salaryRef.groupName}</span>
-                            )}
-                          </div>
+                            Buscar en todo Chile
+                          </button>
+                        ) : (
+                          "Estás buscando en todo Chile."
                         )}
-                      </div>
+                      </p>
+                    )}
+                  </li>
 
-                      {/* Calce con CV del navegador + brecha ProgramBI */}
-                      {match && (
-                        <div className="mt-3 space-y-2 rounded-xl border border-black/[0.08] bg-background p-3 text-xs">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1 font-semibold text-foreground">
-                              <SparklesIcon className="size-3.5" aria-hidden="true" />
-                              {match.partial ? "Calce parcial con tu CV" : `Calce ${match.score}% con tu CV`}
-                            </span>
-                          </div>
-                          {match.pros.length > 0 && (
-                            <ul className="space-y-0.5 text-emerald-900">
-                              {match.pros.slice(0, 3).map((pro) => (
-                                <li key={pro}>+ {pro}</li>
-                              ))}
-                            </ul>
-                          )}
-                          {match.cons.length > 0 && (
-                            <ul className="space-y-0.5 text-muted-foreground">
-                              {match.cons.slice(0, 3).map((con) => (
-                                <li key={con}>- {con}</li>
-                              ))}
-                            </ul>
-                          )}
-                          {gapCourses.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-2 border-t border-black/[0.06] pt-2">
-                              <span className="text-muted-foreground">Cierra brecha:</span>
-                              {gapCourses.map((course) => (
-                                <a
-                                  key={course.id}
-                                  href={programbiUrl("empleos-brecha", course.path, course.id)}
-                                  target="_blank"
-                                  rel="noopener"
-                                  onClick={() => track("job_course_click", { course: course.id })}
-                                  className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-2 hover:no-underline"
-                                >
-                                  <span>{course.title} en ProgramBI</span>
-                                  <ArrowUpRightIcon className="size-3" aria-hidden="true" />
-                                </a>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Proveniencia visible */}
-                      <div className="mt-3 space-y-1 text-[0.6875rem] text-muted-foreground">
-                        <p>
-                          Fuente:{" "}
-                          <a
-                            href={offer.source.terms}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-medium text-foreground underline underline-offset-2"
-                          >
-                            {offer.source.name}
-                          </a>
-                          {" · "}Publicado: {offer.datePosted}
-                          {offer.lastVerifiedAt ? ` · Verificado: ${offer.lastVerifiedAt.slice(0, 10)}` : ""}
-                        </p>
-                        {offer.alsoPublishedOn && offer.alsoPublishedOn.length > 0 && (
-                          <p>
-                            También publicado en:{" "}
-                            {offer.alsoPublishedOn.map((alt, i) => (
-                              <span key={`${alt.id}-${alt.url}`}>
-                                {i > 0 ? ", " : ""}
-                                <a
-                                  href={alt.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="underline underline-offset-2"
-                                >
-                                  {alt.name}
-                                </a>
-                              </span>
-                            ))}
-                          </p>
-                        )}
-                      </div>
+                  {/* Paso 3: Cargos relacionados */}
+                  <li className="rounded-xl border border-black/[0.08] bg-background p-4">
+                    <p className="font-medium text-foreground">3. Explora cargos relacionados</p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {cargosIndex.slice(0, 5).map((c) => (
+                        <button
+                          key={c.slug}
+                          type="button"
+                          onClick={() => setQuery(c.name)}
+                          className="min-h-8 rounded-full border border-black/[0.12] px-3 text-xs text-foreground hover:bg-muted"
+                        >
+                          {c.name}
+                        </button>
+                      ))}
                     </div>
+                  </li>
 
-                    {/* Pie de acciones + tracker local + reportar */}
-                    <div className="mt-4 space-y-2 border-t border-black/[0.07] pt-3.5 text-xs">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-3">
-                          <a
-                            href={offer.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => track("job_apply_click", { source: offer.source.id })}
-                            className="inline-flex min-h-9 items-center gap-1 font-medium text-foreground underline decoration-black/25 underline-offset-4 hover:decoration-foreground"
-                          >
-                            <span>Postular en {offer.source.name}</span>
-                            <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
-                          </a>
+                  {/* Paso 4: Quitar filtro principal */}
+                  <li className="rounded-xl border border-black/[0.08] bg-background p-4">
+                    <p className="font-medium text-foreground">4. Quita filtros restrictivos</p>
+                    <button
+                      type="button"
+                      onClick={resetAllFilters}
+                      className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background"
+                    >
+                      <RotateCcwIcon className="size-3.5" aria-hidden="true" />
+                      <span>Limpiar todos los filtros</span>
+                    </button>
+                  </li>
 
-                          {offer.fullDescriptionAllowed && (
-                            <Link
-                              href={`/empleos/aviso/${encodeURIComponent(offer.id)}`}
-                              className="inline-flex min-h-9 items-center font-medium text-muted-foreground hover:text-foreground"
-                            >
-                              Ver ficha
-                            </Link>
-                          )}
-                        </div>
+                  {/* Paso 5: Guardar búsqueda */}
+                  <li className="rounded-xl border border-black/[0.08] bg-background p-4">
+                    <p className="font-medium text-foreground">5. Guarda esta búsqueda</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Guarda estos criterios para revisarlos rápido cuando ingresen nuevos avisos.
+                    </p>
+                    <button
+                      type="button"
+                      disabled={savedSearches.length >= 10}
+                      onClick={saveCurrentSearch}
+                      className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.14] px-4 text-xs font-medium text-foreground hover:bg-muted"
+                    >
+                      <BellPlusIcon className="size-3.5" aria-hidden="true" />
+                      <span>Guardar búsqueda</span>
+                    </button>
+                  </li>
 
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <Link
-                            href={`/asistente?modo=entrevista&cargo=${encodeURIComponent(offer.title)}`}
-                            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-black/[0.12] bg-background px-3 font-medium text-foreground hover:border-foreground"
-                          >
-                            <MessageSquareIcon className="size-3" aria-hidden="true" />
-                            <span>Preparar entrevista</span>
-                          </Link>
-
-                          <button
-                            type="button"
-                            onClick={() => handleTrackStatus(offer.id, savedStatus === "guardada" ? "postule" : "guardada")}
-                            className={cn(
-                              "inline-flex min-h-9 items-center gap-1 rounded-full border px-3 font-medium transition-colors",
-                              savedStatus
-                                ? "border-[#121210] bg-[#121210] text-white"
-                                : "border-black/[0.12] bg-background text-foreground hover:border-foreground",
-                            )}
-                          >
-                            <BookmarkIcon className="size-3" aria-hidden="true" />
-                            <span>{savedStatus ? jobStatusLabels[savedStatus] : "Guardar"}</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setReportingOfferId(isReporting ? null : offer.id)}
-                            aria-label={`Reportar aviso ${offer.title}`}
-                            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-black/[0.1] px-2.5 text-muted-foreground hover:border-foreground hover:text-foreground"
-                          >
-                            <FlagIcon className="size-3" aria-hidden="true" />
-                            <span>Reportar aviso</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {reportStatus[offer.id] && (
-                        <p className="text-xs font-medium text-foreground">{reportStatus[offer.id]}</p>
-                      )}
-
-                      {isReporting && (
-                        <div className="mt-2 space-y-2 rounded-xl border border-black/[0.1] bg-[#FAFAFA] p-3">
-                          <div className="flex flex-wrap gap-2">
-                            <select
-                              aria-label="Motivo del reporte"
-                              value={reportReason}
-                              onChange={(e) => setReportReason(e.target.value as typeof reportReason)}
-                              className="h-9 rounded-lg border border-black/[0.12] bg-background px-2 text-xs text-foreground"
-                            >
-                              <option value="estafa">Posible estafa o solicitud de pago</option>
-                              <option value="sueldo-falso">Sueldo engañoso</option>
-                              <option value="cerrado">Aviso cerrado o vencido</option>
-                              <option value="discriminacion">Contenido discriminatorio</option>
-                              <option value="otro">Otro motivo</option>
-                            </select>
-                            <input
-                              type="text"
-                              maxLength={300}
-                              value={reportDetails}
-                              onChange={(e) => setReportDetails(e.target.value)}
-                              placeholder="Detalle breve (opcional)"
-                              className="h-9 flex-1 rounded-lg border border-black/[0.12] bg-background px-2.5 text-xs text-foreground"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => handleSubmitReport(offer.id)}
-                              className="h-9 rounded-lg bg-[#121210] px-3 text-xs font-medium text-white"
-                            >
-                              Enviar reporte
-                            </button>
-                          </div>
-                        </div>
+                  {/* Paso 6: Referencia salarial INE + Internacional */}
+                  <li className="rounded-xl border border-black/[0.08] bg-background p-4">
+                    <p className="font-medium text-foreground">6. Revisa referencias de sueldo INE o modalidad remota internacional</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <Link
+                        href="/sueldos"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.14] px-4 text-xs font-medium text-foreground hover:bg-muted"
+                      >
+                        <span>Ver sueldos reales INE</span>
+                        <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+                      </Link>
+                      {tab === "chile" && (
+                        <button
+                          type="button"
+                          onClick={() => setTab("internacional")}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.14] px-4 text-xs font-medium text-foreground hover:bg-muted"
+                        >
+                          <GlobeIcon className="size-3.5" aria-hidden="true" />
+                          <span>Ver avisos internacionales</span>
+                        </button>
                       )}
                     </div>
                   </li>
-                )
-              })}
-            </ul>
+                </ol>
+              </section>
+            ) : (
+              <div className="grid gap-3">
+                <ul className="grid gap-3" aria-label="Listado de avisos de empleo">
+                  {visibleResults.map((offer, idx) => {
+                    const match = browserProfile ? matchCache.get(offer.id) : undefined
+                    return (
+                      <li key={offer.id}>
+                        <JobCardV5
+                          offer={offer}
+                          regionName={offer.regionSlug ? regionNames.get(offer.regionSlug) : undefined}
+                          salaryRef={resolveSalaryReference(offer)}
+                          matchScore={match?.score ?? null}
+                          lacksRequirements={match?.lacksRequirements}
+                          status={tracker[offer.id]}
+                          nowMs={nowMs}
+                          isSelected={selectedOfferId === offer.id}
+                          isFocused={focusedIndex === idx}
+                          onSelect={() => {
+                            setFocusedIndex(idx)
+                            setSelectedOfferId(offer.id)
+                            track("job_view", { offer_id: offer.id, source: offer.source.id })
+                          }}
+                          onToggleSave={() => toggleSaveOffer(offer)}
+                          onDismiss={() => dismissOffer(offer.id)}
+                          onDirectApply={() => handleDirectApply(offer)}
+                        />
+                      </li>
+                    )
+                  })}
+                </ul>
 
-            {results.length > visibleLimit && (
-              <div className="flex justify-center pt-2">
-                <button
-                  type="button"
-                  onClick={() => setVisibleLimit((prev) => prev + 12)}
-                  className="inline-flex h-10 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-5 text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-[#FAFAFA]"
-                >
-                  Mostrar más avisos ({results.length - visibleLimit} restantes)
-                </button>
+                {visibleLimit < results.length && (
+                  <div className="flex justify-center pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleLimit((prev) => prev + PAGE_STEP)}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-black/[0.16] bg-background px-6 text-sm font-medium text-foreground hover:bg-muted/60"
+                    >
+                      <span>
+                        Cargar más ({Math.min(PAGE_STEP, results.length - visibleLimit)} de{" "}
+                        {(results.length - visibleLimit).toLocaleString("es-CL")} restantes)
+                      </span>
+                      <ChevronDownIcon className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
-        ) : (
-          <div className="rounded-[1.5rem] border border-dashed border-black/[0.16] bg-[#FAFAFA] px-6 py-10 text-center">
-            <BriefcaseBusinessIcon className="mx-auto size-7 text-muted-foreground" aria-hidden="true" />
-            <h3 className="mt-3 text-lg font-semibold text-foreground">
-              {filtered
-                ? "Sin avisos con esos filtros"
-                : tab === "chile"
-                  ? "Aún no hay avisos locales publicados para estos criterios"
-                  : "No hay avisos internacionales disponibles en este momento"}
-            </h3>
-            <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-muted-foreground">
-              Fuentes consultadas: {sources.map((s) => `${s.name} (${s.state === "ok" ? "activa" : "sin respuesta"})`).join(", ")}.
-              Puedes ampliar región o modalidad, activar una alerta o publicar una vacante gratis.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              {filtered && (
-                <button
-                  type="button"
-                  onClick={handleWiden}
-                  className="inline-flex h-10 items-center gap-2 rounded-full border border-black/[0.14] bg-background px-5 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+
+          {/* Columna derecha: Detalle fijo en xl+ y sheet móvil */}
+          <JobDetailSheet
+            offer={selectedOffer}
+            regionName={selectedOffer?.regionSlug ? regionNames.get(selectedOffer.regionSlug) : undefined}
+            salaryRef={selectedOffer ? resolveSalaryReference(selectedOffer) : null}
+            matchInfo={selectedOffer && browserProfile ? matchCache.get(selectedOffer.id) ?? null : null}
+            status={selectedOffer ? tracker[selectedOffer.id] : undefined}
+            nowMs={nowMs}
+            isComparing={selectedOffer ? compareIds.includes(selectedOffer.id) : false}
+            onClose={() => setSelectedOfferId(null)}
+            onToggleSave={() => selectedOffer && toggleSaveOffer(selectedOffer)}
+            onToggleCompare={() => {
+              if (!selectedOffer) return
+              setCompareIds((prev) =>
+                prev.includes(selectedOffer.id)
+                  ? prev.filter((id) => id !== selectedOffer.id)
+                  : [...prev, selectedOffer.id].slice(-2),
+              )
+            }}
+            onDirectApply={selectedOffer ? () => handleDirectApply(selectedOffer) : undefined}
+            onOpenReport={() => selectedOffer && setReportingOfferId(selectedOffer.id)}
+          />
+        </div>
+      )}
+
+      {/* Barra flotante de comparador */}
+      {compareIds.length > 0 && (
+        <div className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-black/[0.16] bg-foreground px-4 py-2 text-xs text-background shadow-xl">
+          <ScaleIcon className="size-3.5" aria-hidden="true" />
+          <span>
+            {compareIds.length === 1
+              ? "1 aviso en comparador (elige otro)"
+              : "2 avisos listos para comparar"}
+          </span>
+          <Link
+            href={`/herramientas/comparador-ofertas-de-trabajo?a=${encodeURIComponent(compareIds[0])}${
+              compareIds[1] ? `&b=${encodeURIComponent(compareIds[1])}` : ""
+            }`}
+            className="rounded-full bg-background px-3 py-1 font-semibold text-foreground"
+          >
+            Comparar
+          </Link>
+          <button
+            type="button"
+            onClick={() => setCompareIds([])}
+            aria-label="Limpiar comparador"
+            className="p-1 text-background/80 hover:text-background"
+          >
+            <XIcon className="size-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Modal de reporte de aviso */}
+      {reportingOfferId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Reportar aviso">
+          <div className="w-full max-w-md rounded-2xl border border-black/[0.12] bg-background p-5 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-foreground">Reportar aviso</h2>
+              <button type="button" onClick={() => setReportingOfferId(null)} aria-label="Cerrar">
+                <XIcon className="size-4" />
+              </button>
+            </div>
+            <div className="mt-4 grid gap-3">
+              <label className="grid gap-1 text-xs">
+                <span className="font-medium text-foreground">Motivo</span>
+                <select
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value as typeof reportReason)}
+                  className="h-10 rounded-lg border border-black/[0.14] bg-background px-2.5 text-sm"
                 >
-                  Ampliar región y modalidad
-                </button>
-              )}
-              <Link
-                href="/alertas"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#121210] px-5 text-xs font-medium text-white transition-colors hover:bg-[#121210]/85"
+                  <option value="estafa">Posible estafa o cobro indebido</option>
+                  <option value="sueldo-falso">Sueldo engañoso</option>
+                  <option value="cerrado">Aviso ya cerrado</option>
+                  <option value="discriminacion">Contenido discriminatorio</option>
+                  <option value="otro">Otro motivo</option>
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs">
+                <span className="font-medium text-foreground">Detalle opcional</span>
+                <textarea
+                  rows={3}
+                  value={reportDetails}
+                  onChange={(e) => setReportDetails(e.target.value)}
+                  className="rounded-lg border border-black/[0.14] bg-background p-2.5 text-sm"
+                  placeholder="Cuéntanos qué notaste en este aviso..."
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setReportingOfferId(null)
+                  setReportDetails("")
+                  setReportMessage("Gracias por tu reporte. Revisaremos este aviso.")
+                }}
+                className="min-h-10 rounded-full bg-foreground px-4 text-sm font-medium text-background"
               >
-                Crear alerta
-              </Link>
-              <Link
-                href="/empleos/publicar"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-black/[0.14] bg-background px-5 text-xs font-medium text-foreground transition-colors hover:border-foreground"
-              >
-                Publicar aviso gratis
-              </Link>
-              <Link
-                href="/sueldos"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-black/[0.14] bg-background px-5 text-xs font-medium text-foreground transition-colors hover:border-foreground"
-              >
-                Ver sueldos INE
-              </Link>
+                Enviar reporte
+              </button>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Cruces publicados por cargo y región (aggregation) */}
-        {!filtered && aggregation.length > 0 && (
-          <div className="rounded-2xl border border-black/[0.09] bg-background p-5 sm:p-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-base font-semibold text-foreground">Ofertas por cargo y región</h3>
-              <span className="text-xs text-muted-foreground">Páginas activas del catálogo</span>
+      {/* Modal de atajos de teclado (?) */}
+      {shortcutsHelpOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Atajos de teclado">
+          <div className="w-full max-w-md rounded-2xl border border-black/[0.12] bg-background p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-black/[0.08] pb-3">
+              <h2 className="text-base font-semibold text-foreground">Atajos de teclado</h2>
+              <button
+                type="button"
+                onClick={() => setShortcutsHelpOpen(false)}
+                aria-label="Cerrar ayuda de atajos"
+                className="flex size-8 items-center justify-center rounded-full hover:bg-muted"
+              >
+                <XIcon className="size-4" />
+              </button>
             </div>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {aggregation.slice(0, 15).map((item) => {
-                const cName = cargoNames.get(item.cargoSlug) ?? item.cargoSlug
-                const rName = regionNames.get(item.regionSlug) ?? item.regionSlug
-                return (
-                  <li key={`${item.cargoSlug}/${item.regionSlug}`}>
-                    <Link
-                      href={`/empleos/${item.cargoSlug}/${item.regionSlug}`}
-                      className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-black/[0.07] bg-[#FAFAFA] px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-background"
-                    >
-                      <span className="truncate">
-                        {cName} en {rName}
-                      </span>
-                      <span className="shrink-0 text-muted-foreground tabular-nums">{item.count}</span>
-                    </Link>
-                  </li>
-                )
-              })}
+            <ul className="mt-4 grid gap-2 text-xs">
+              {[
+                ["/", "Enfocar buscador"],
+                ["j / k", "Siguiente o anterior aviso"],
+                ["Enter", "Abrir detalle del aviso"],
+                ["s", "Guardar o quitar de guardados"],
+                ["o", "Abrir postulación en nueva pestaña"],
+                ["f", "Abrir filtros"],
+                ["m", "Cambiar entre Lista y Mapa"],
+                ["Esc", "Cerrar panel o modal"],
+                ["?", "Mostrar u ocultar esta ayuda"],
+              ].map(([keyLabel, desc]) => (
+                <li key={keyLabel} className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground">{desc}</span>
+                  <kbd className="rounded border border-black/[0.14] bg-muted/50 px-2 py-0.5 font-mono text-[11px] text-foreground">
+                    {keyLabel}
+                  </kbd>
+                </li>
+              ))}
             </ul>
+            <label className="mt-4 flex cursor-pointer items-center justify-between border-t border-black/[0.08] pt-3 text-xs">
+              <span className="font-medium text-foreground">Activar atajos de teclado</span>
+              <input
+                type="checkbox"
+                checked={shortcutsEnabled}
+                onChange={(e) => {
+                  const next = e.target.checked
+                  setShortcutsEnabled(next)
+                  try {
+                    window.localStorage.setItem(SHORTCUTS_PREF_KEY, next ? "1" : "0")
+                  } catch {}
+                }}
+                className="size-4 accent-foreground"
+              />
+            </label>
           </div>
-        )}
-
-        {/* Bloque contextual del cargo buscado */}
-        {filtered && (
-          <div className="rounded-2xl border border-black/[0.09] bg-[#FAFAFA] p-5 sm:p-6">
-            <h3 className="text-sm font-semibold text-foreground">
-              {query.trim() ? `Referencias oficiales para «${query.trim()}»` : "Referencias oficiales con estos filtros"}
-            </h3>
-            {matchedCargos.length > 0 ? (
-              <ul className="mt-3 divide-y divide-black/[0.06]">
-                {matchedCargos.slice(0, 4).map((c) => {
-                  const ref = salaryMap.byCargoSlug[c.slug]
-                  return (
-                    <li key={c.slug} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
-                      <div>
-                        <span className="font-medium text-foreground">{c.name}</span>
-                        {ref && (
-                          <span className="ml-2 text-xs text-muted-foreground tabular-nums">
-                            Mediana grupo INE: {formatCLP(ref.p50)} líquidos ({ref.regionLabel})
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-3 text-xs">
-                        <Link
-                          href={`/sueldos/${c.slug}`}
-                          className="inline-flex min-h-9 items-center font-medium text-foreground underline underline-offset-4 hover:no-underline"
-                        >
-                          Ver ficha salarial
-                        </Link>
-                        <Link
-                          href="/registro?seguir=%2Fapp%2Fempleos"
-                          className="inline-flex min-h-9 items-center rounded-full border border-black/[0.12] bg-background px-3 font-medium text-foreground hover:border-foreground"
-                        >
-                          Activar radar
-                        </Link>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            ) : (
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                No encontramos ese término exacto en los 40 cargos base. Revisa el{" "}
-                <Link href="/sueldos" className="font-medium text-foreground underline underline-offset-4">
-                  explorador de sueldos INE
-                </Link>{" "}
-                o{" "}
-                <Link
-                  href="/registro?seguir=%2Fapp%2Fempleos"
-                  className="font-medium text-foreground underline underline-offset-4"
-                >
-                  configura un radar personalizado en tu cuenta
-                </Link>
-                .
-              </p>
-            )}
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }

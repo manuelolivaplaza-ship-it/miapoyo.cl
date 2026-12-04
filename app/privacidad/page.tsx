@@ -1,7 +1,6 @@
 import { LegalPage } from "@/components/site/legal-page"
 import iaConfig from "@/data/config/ia.json"
 import { buildMetadata } from "@/lib/seo"
-import { siteConfig } from "@/lib/site"
 
 export const metadata = buildMetadata({
   title: "Política de privacidad",
@@ -11,19 +10,23 @@ export const metadata = buildMetadata({
 
 const { retentionMonthsInactive, limits } = iaConfig
 
-const responsibleBody = siteConfig.legalEntity
-  ? `MiApoyo.cl es una plataforma gratuita de orientación laboral desarrollada por el equipo de ProgramBI en Chile. Responsable del tratamiento: ${siteConfig.legalEntity}.`
-  : "MiApoyo.cl es una plataforma gratuita de orientación laboral desarrollada por el equipo de ProgramBI en Chile."
+const configuredEntity = process.env.NEXT_PUBLIC_LEGAL_ENTITY?.trim() || ""
+const configuredEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || ""
+const legalEntityDisplay = configuredEntity || "ProgramBI (responsable editorial de MiApoyo.cl)"
 
-const rightsContactLine = siteConfig.contactEmail
-  ? `Puedes ejercer tus derechos de acceso, rectificación, cancelación, oposición y portabilidad directamente en un clic desde /app/perfil (pestaña «Cuenta y datos»), escribiendo a ${siteConfig.contactEmail} o mediante los canales oficiales publicados en /quienes-somos.`
-  : "Puedes ejercer tus derechos de acceso, rectificación, cancelación, oposición y portabilidad directamente en un clic desde /app/perfil (pestaña «Cuenta y datos») o a través de los canales oficiales publicados en /quienes-somos."
+const responsibleBody = configuredEntity
+  ? `MiApoyo.cl es una plataforma gratuita de orientación laboral desarrollada por el equipo de ProgramBI en Chile. Responsable del tratamiento: ${legalEntityDisplay}.`
+  : `MiApoyo.cl es una plataforma gratuita de orientación laboral desarrollada por el equipo de ProgramBI en Chile. Responsable del tratamiento (referencia por defecto): ${legalEntityDisplay}.`
+
+const rightsContactLine = configuredEmail
+  ? `Puedes ejercer tus derechos ARCO+ (acceso, rectificación, cancelación, oposición, portabilidad y limitación del tratamiento) directamente en un clic desde /app/perfil (pestaña «Cuenta y datos»), escribiendo a ${configuredEmail} o mediante los canales oficiales publicados en /quienes-somos.`
+  : "Puedes ejercer tus derechos ARCO+ (acceso, rectificación, cancelación, oposición, portabilidad y limitación del tratamiento) directamente en un clic desde /app/perfil (pestaña «Cuenta y datos») o a través de los canales oficiales publicados en /quienes-somos (nota: el correo de contacto directo se configura mediante NEXT_PUBLIC_CONTACT_EMAIL para el despliegue en producción)."
 
 export default function PrivacidadPage() {
   return (
     <LegalPage
       title="Política de privacidad"
-      updated="1 de diciembre de 2026"
+      updated="3 de diciembre de 2026"
       sections={[
         {
           heading: "Quién trata tus datos",
@@ -34,7 +37,13 @@ export default function PrivacidadPage() {
           body: [
             "Si creas una cuenta, Supabase Auth gestiona tu correo y protege tu contraseña mediante un hash. Luego puedes completar a tu ritmo un perfil progresivo de 4 niveles (contacto, especialidad, historial laboral y estudios), que se guarda en tu cuenta de MiApoyo (/app/perfil).",
             "Para prestar el servicio en /app también procesamos tu currículum, tus postulaciones, tus preferencias del Radar de empleos y los mensajes que eliges guardar en tu historial del Asistente IA.",
-            "Además medimos estadísticas agregadas de navegación (páginas visitadas y clics) con Google Analytics 4 cuando aceptas la analítica. Nunca enviamos a Google Analytics tu CV, tu perfil laboral ni el texto de tus conversaciones.",
+            "Si navegas sin cuenta (modo invitado), generamos una cookie técnica firmada (miapoyo_guest) junto con el prefijo IP anónimo /64 para mantener la continuidad de tu sesión de prueba y aplicar los límites gratuitos por conexión, sin vincular esa IP con el contenido de tu CV ni con tus conversaciones.",
+          ],
+        },
+        {
+          heading: "Cifrado local en el navegador (AES-GCM)",
+          body: [
+            "Puedes guardar tu currículum y múltiples conversaciones del Asistente IA de forma local en tu propio navegador usando cifrado AES-GCM con una clave definida por ti. Los datos cifrados localmente permanecen en tu dispositivo y MiApoyo.cl no puede leerlos ni recuperarlos si olvidas tu clave.",
           ],
         },
         {
@@ -42,14 +51,14 @@ export default function PrivacidadPage() {
           body: [
             "Finalidad: compararlo con el cargo que eliges, revisar su legibilidad y proponer una mejor redacción de tus logros. Solo lo hacemos si marcas la casilla de consentimiento, que no viene premarcada. Sin ese consentimiento no se procesa nada.",
             "Cómo se procesa: el archivo se lee en la memoria del servidor y se descarta al terminar el análisis. Antes de enviar el texto al modelo de IA se enmascaran de forma automática el RUT, los correos y los teléfonos detectados. Los nombres y direcciones no siempre se identifican automáticamente: si prefieres que no se procesen, quítalos antes de subir el archivo.",
-            "Proveedor: el texto enmascarado se envía a un proveedor externo de inteligencia artificial mediante API cifrada solo para generar la respuesta. Tus CV y conversaciones no se utilizan para entrenar modelos públicos.",
+            "Proveedor sin entrenamiento: el texto enmascarado se envía a un proveedor externo de inteligencia artificial mediante API cifrada exclusivamente para generar la respuesta. Tus currículums y conversaciones no se utilizan para entrenar modelos públicos ni propios del proveedor.",
             "Los sueldos de referencia provienen de cifras oficiales del INE: la inteligencia artificial no estima ni inventa remuneraciones.",
           ],
         },
         {
           heading: "Creador de currículum en /app",
           body: [
-            "En /app/cv puedes construir, editar y exportar tu currículum en 14 plantillas (PDF y Word). Cuando guardas cambios con tu sesión iniciada, el currículum y sus habilidades detectadas se sincronizan en tu cuenta de Supabase para alimentar tu Radar y tu Asistente IA. Opcionalmente puedes mantener también una copia cifrada en tu navegador con tu propia clave.",
+            "En /app/cv puedes construir, editar y exportar tu currículum en 14 plantillas (PDF y Word). Cuando guardas cambios con tu sesión iniciada, el currículum y sus habilidades detectadas se sincronizan en tu cuenta de Supabase para alimentar tu Radar y tu Asistente IA. Opcionalmente puedes mantener una copia local cifrada con AES-GCM en tu navegador.",
             "Al importar un archivo PDF o Word, extraemos el texto en memoria. Si solicitas asistencia con IA para redactar logros o adaptar el texto, aplicamos el enmascarado previo de RUT, correo y teléfono antes de consultar al modelo.",
           ],
         },
@@ -61,15 +70,32 @@ export default function PrivacidadPage() {
           ],
         },
         {
-          heading: "Asistente de carrera y entrevistas",
+          heading: "Publicación de ofertas por empleadores",
           body: [
-            "Cada mensaje se procesa mediante un proveedor externo de IA con enmascarado previo de RUT, correos y teléfonos detectados en tus textos. Tus conversaciones se guardan en tu cuenta de Supabase únicamente si eliges guardarlas en tu historial, y puedes abrirlas o eliminarlas cuando quieras desde /app/asistente.",
+            "Cuando una empresa envía una vacante en /empleos/publicar, registramos el nombre de la empresa, RUT empresarial (validado por módulo 11), correo de contacto corporativo, sitio web, descripción del cargo y señales automáticas anti-estafa.",
+            "Para validar el correo enviamos un enlace con un token de un solo uso almacenado como hash SHA-256 con vencimiento de 24 horas, el cual se elimina tras verificar. Conservamos el historial de moderación (estado, fecha y motivo) y los avisos aprobados vencen automáticamente a los 30 días.",
           ],
         },
         {
-          heading: "Límites de uso",
+          heading: "Ingesta de ofertas públicas de empresas",
           body: [
-            `Para evitar abusos limitamos el uso por conexión: hasta ${limits.analysesPerDay} análisis de currículum por día y ${limits.messagesPerHour} mensajes o solicitudes al asistente por hora. Para esto se utiliza la dirección IP en controles de tasa, sin asociarla al contenido de tu CV ni a tus conversaciones. La subida de CV puede solicitar verificación invisible anti bots (Cloudflare Turnstile) cuando esté activa.`,
+            "MiApoyo.cl también recopila vacantes públicas desde sistemas de selección propios de empresas (ATS abiertos) y APIs públicas con licencia mediante nuestro rastreador identificado como MiApoyoBot/1.0 (información técnica en /bot).",
+            "Para estas fuentes de nivel público almacenamos únicamente metadatos del aviso y un extracto de hasta 280 caracteres. Antes de guardar el extracto aplicamos limpieza automática de datos personales (PII): eliminamos teléfonos, RUT, correos electrónicos y nombres de reclutadores detectados en el texto.",
+            "Cualquier empresa o responsable puede solicitar el retiro inmediato y bloqueo futuro de su dominio desde /empresas/retirar.",
+          ],
+        },
+        {
+          heading: "Asistente de carrera y entrevistas",
+          body: [
+            "Cada mensaje se procesa mediante un proveedor externo de IA (sin entrenamiento de modelos con tus textos) con enmascarado previo de RUT, correos y teléfonos detectados. Tus conversaciones se guardan en tu cuenta de Supabase únicamente si eliges guardarlas en tu historial, o de forma local cifrada con AES-GCM en tu navegador, y puedes abrirlas o eliminarlas cuando quieras desde /app/asistente.",
+          ],
+        },
+        {
+          heading: "Cookies, analítica (GA4) y límites de uso",
+          body: [
+            "Usamos una cookie técnica firmada (miapoyo_guest) estrictamente necesaria para el funcionamiento de las pruebas sin cuenta y la protección contra abusos. No requiere consentimiento publicitario porque no realiza seguimiento comercial.",
+            "Además medimos estadísticas agregadas de navegación (páginas visitadas y clics) con Google Analytics 4 (GA4) únicamente cuando aceptas la analítica. Nunca enviamos a Google Analytics tu CV, tu perfil laboral ni el texto de tus conversaciones.",
+            `Para evitar abusos limitamos el uso por conexión usando el prefijo de red IP (/64): hasta ${limits.analysesPerDay} análisis de currículum por día y ${limits.messagesPerHour} mensajes o solicitudes al asistente por hora. Los formularios públicos pueden solicitar verificación anti-bots (Cloudflare Turnstile) cuando esté activa.`,
           ],
         },
         {
@@ -87,11 +113,11 @@ export default function PrivacidadPage() {
         {
           heading: "Cuánto tiempo los guardamos",
           body: [
-            `Las conversaciones guardadas vencen tras ${retentionMonthsInactive} meses sin actividad. Al eliminar tu cuenta desde /app/perfil, se borran tu perfil, tu currículum sincronizado, tus postulaciones, tus avisos y tus conversaciones de la base de datos activa.`,
+            `Las conversaciones guardadas vencen tras ${retentionMonthsInactive} meses sin actividad. Los tokens de verificación de empleadores caducan en 24 horas y las ofertas publicadas vencen automáticamente a los 30 días. Al eliminar tu cuenta desde /app/perfil, se borran tu perfil, tu currículum sincronizado, tus postulaciones, tus avisos y tus conversaciones de la base de datos activa.`,
           ],
         },
         {
-          heading: "Tus derechos",
+          heading: "Tus derechos (ARCO+)",
           body: [
             rightsContactLine,
             "Desde /app/perfil («Cuenta y datos») puedes descargar en un archivo JSON toda tu información sincronizada y los registros guardados en tu navegador, así como eliminar tu cuenta y datos de forma definitiva.",
@@ -100,7 +126,7 @@ export default function PrivacidadPage() {
         {
           heading: "Marco legal",
           body: [
-            "Tratamos tus datos conforme a la Ley 19.628 sobre protección de la vida privada vigente en Chile, incorporando en el diseño de MiApoyo los estándares de consentimiento informado, minimización, seguridad y portabilidad introducidos por la Ley 21.719 sobre protección de datos personales.",
+            "Tratamos tus datos conforme a la Ley 19.628 sobre protección de la vida privada vigente en Chile, incorporando en el diseño de MiApoyo los estándares de consentimiento informado, minimización, seguridad, privacidad desde el diseño y derechos ARCO+ introducidos por la Ley 21.719 sobre protección de datos personales.",
           ],
         },
       ]}

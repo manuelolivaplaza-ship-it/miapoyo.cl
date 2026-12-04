@@ -19,9 +19,11 @@ type Quality = "fiable" | "poco fiable" | "no fiable";
 interface Survey {
   n: number;
   region: Int8Array;
+  sexo: Int8Array;
   b1: Int16Array; // 0 si no ocupado / sin dato
   activ: Int8Array;
   informal: Uint8Array;
+  searchMonths: Int16Array; // -1 si no aplica o NS/NR
   w: Float64Array;
   stratum: Int32Array;
   psu: Int32Array; // índice denso de (estrato, conglomerado)
@@ -32,7 +34,7 @@ interface Survey {
 }
 
 async function load(path: string): Promise<Survey> {
-  const region: number[] = [], b1: number[] = [], activ: number[] = [], informal: number[] = [];
+  const region: number[] = [], sexo: number[] = [], b1: number[] = [], activ: number[] = [], informal: number[] = [], searchMonths: number[] = [];
   const w: number[] = [], st: number[] = [], ps: number[] = [];
   const stMap = new Map<string, number>(), psMap = new Map<string, number>();
   const psuStratum: number[] = [];
@@ -47,17 +49,28 @@ async function load(path: string): Promise<Survey> {
     let pi = psMap.get(pk);
     if (pi === undefined) { pi = psMap.size; psMap.set(pk, pi); psuStratum.push(si); }
     region.push(Number(r.region));
+    sexo.push(Number(r.sexo));
     const a = Number(r.activ);
     activ.push(a);
     b1.push(a === 1 && r.b1 !== "" ? Number(r.b1) : 0);
     informal.push(a === 1 && Number(r.ocup_form) === 2 ? 1 : 0);
+    let sm = -1;
+    if (a === 2) {
+      const eAno = Number(r.e6_ano), eMes = Number(r.e6_mes);
+      const sAno = Number(r.ano_encuesta), sMes = Number(r.mes_encuesta);
+      if (eAno >= 1950 && eAno < 8888 && eMes >= 1 && eMes <= 12 && sAno >= 2020 && sMes >= 1 && sMes <= 12) {
+        const diff = (sAno * 12 + sMes) - (eAno * 12 + eMes);
+        if (diff >= 0 && diff <= 600) sm = diff;
+      }
+    }
+    searchMonths.push(sm);
     w.push(wt); st.push(si); ps.push(pi);
   }
   const psuCount = new Int32Array(stMap.size);
   for (const s of psuStratum) psuCount[s]++;
   return {
-    n: w.length, region: Int8Array.from(region), b1: Int16Array.from(b1), activ: Int8Array.from(activ),
-    informal: Uint8Array.from(informal), w: Float64Array.from(w), stratum: Int32Array.from(st),
+    n: w.length, region: Int8Array.from(region), sexo: Int8Array.from(sexo), b1: Int16Array.from(b1), activ: Int8Array.from(activ),
+    informal: Uint8Array.from(informal), searchMonths: Int16Array.from(searchMonths), w: Float64Array.from(w), stratum: Int32Array.from(st),
     psu: Int32Array.from(ps), psuStratum: Int32Array.from(psuStratum), nPsu: psMap.size,
     nStrata: stMap.size, psuCount,
   };
@@ -135,16 +148,90 @@ function bit(s: Survey, f: (i: number) => boolean): Uint8Array {
   return a;
 }
 
-interface Computed { unemp: Map<string, Est>; emp: Map<string, Est>; inf: Map<string, Est>; }
+const DURATION_BUCKETS = [
+  { key: "lt3", label: "Menos de 3 meses", min: 0, max: 2 },
+  { key: "3to6", label: "3 a 5 meses", min: 3, max: 5 },
+  { key: "6to12", label: "6 a 11 meses", min: 6, max: 11 },
+  { key: "12plus", label: "12 meses o más", min: 12, max: Infinity },
+] as const;
+
+function weightedMedianMonths(s: Survey, valid: Uint8Array): number | null {
+  const pairs: [number, number][] = [];
+  let totalW = 0;
+  for (let i = 0; i < s.n; i++) {
+    if (valid[i]) {
+      pairs.push([s.searchMonths[i], s.w[i]]);
+      totalW += s.w[i];
+    }
+  }
+  if (pairs.length < 60 || totalW <= 0) return null;
+  pairs.sort((a, b) => a[0] - b[0]);
+  const half = totalW / 2;
+  let acc = 0;
+  for (const [m, wt] of pairs) {
+    acc += wt;
+    if (acc >= half) return m;
+  }
+  return pairs[pairs.length - 1][0];
+}
+
+interface DurationEst {
+  n: number;
+  gdl: number;
+  medianMonths: number | null;
+  buckets: { key: string; label: string; pct: number; se: number; n: number; gdl: number; quality: Quality }[];
+}
+
+interface Computed {
+  unemp: Map<string, Est>;
+  unempMen: Map<string, Est>;
+  unempWomen: Map<string, Est>;
+  duration: Map<Reg, DurationEst>;
+  emp: Map<string, Est>;
+  inf: Map<string, Est>;
+}
 const key = (b: number | null, reg: Reg) => `${b ?? "all"}|${reg}`;
 
-function computeAll(s: Survey): Computed {
-  const unemp = new Map<string, Est>(), emp = new Map<string, Est>(), inf = new Map<string, Est>();
+function computeAll(s: Survey, withDuration = false): Computed {
+  const unemp = new Map<string, Est>(), unempMen = new Map<string, Est>(), unempWomen = new Map<string, Est>();
+  const duration = new Map<Reg, DurationEst>();
+  const emp = new Map<string, Est>(), inf = new Map<string, Est>();
   const isDes = bit(s, (i) => s.activ[i] === 2);
   for (const reg of REGIONS) {
     const R = bit(s, (i) => reg === "nacional" || s.region[i] === reg);
     const ft = bit(s, (i) => R[i] === 1 && (s.activ[i] === 1 || s.activ[i] === 2));
     unemp.set(key(null, reg), ratio(s, isDes, ft));
+    const ftMen = bit(s, (i) => ft[i] === 1 && s.sexo[i] === 1);
+    const ftWomen = bit(s, (i) => ft[i] === 1 && s.sexo[i] === 2);
+    unempMen.set(key(null, reg), ratio(s, isDes, ftMen));
+    unempWomen.set(key(null, reg), ratio(s, isDes, ftWomen));
+
+    if (withDuration) {
+      const durValid = bit(s, (i) => R[i] === 1 && s.activ[i] === 2 && s.searchMonths[i] >= 0);
+      const durGdl = gdlOf(s, durValid);
+      let durN = 0;
+      for (let i = 0; i < s.n; i++) if (durValid[i]) durN++;
+      const buckets = DURATION_BUCKETS.map((b) => {
+        const inB = bit(s, (i) => durValid[i] === 1 && s.searchMonths[i] >= b.min && s.searchMonths[i] <= b.max);
+        const est = ratio(s, inB, durValid);
+        return {
+          key: b.key,
+          label: b.label,
+          pct: Number.isFinite(est.value) ? r1(est.value * 100) : 0,
+          se: Number.isFinite(est.se) ? r4(est.se * 100) : 0,
+          n: est.rnp,
+          gdl: est.gdl,
+          quality: qualityProp(est),
+        };
+      });
+      duration.set(reg, {
+        n: durN,
+        gdl: durGdl,
+        medianMonths: durN >= 60 && durGdl >= 9 ? weightedMedianMonths(s, durValid) : null,
+        buckets,
+      });
+    }
+
     const oc = bit(s, (i) => R[i] === 1 && s.activ[i] === 1);
     inf.set(key(null, reg), ratio(s, s.informal, oc));
     for (const g of B1_GROUPS) {
@@ -153,7 +240,7 @@ function computeAll(s: Survey): Computed {
       inf.set(key(g, reg), ratio(s, s.informal, dom));
     }
   }
-  return { unemp, emp, inf };
+  return { unemp, unempMen, unempWomen, duration, emp, inf };
 }
 
 async function main() {
@@ -161,7 +248,7 @@ async function main() {
   const cur = await load(FILES.current.path);
   const prev = await load(FILES.previous.path);
   console.log(`Filas: ${cur.n} (2026), ${prev.n} (2025); PSU ${cur.nPsu}, estratos ${cur.nStrata}`);
-  const C = computeAll(cur), P = computeAll(prev);
+  const C = computeAll(cur, true), P = computeAll(prev, false);
 
   const rateRow = (e: Est, p: Est | undefined) => ({
     rate: r1(e.value * 100), rateExact: r4(e.value * 100), se: r4(e.se * 100), cv: cvOf(e),
@@ -169,8 +256,24 @@ async function main() {
     yearChangePp: p && Number.isFinite(p.value) ? r1((e.value - p.value) * 100) : null,
   });
 
+  const sexRow = (e: Est, p: Est | undefined) => ({
+    rate: r1(e.value * 100),
+    se: r4(e.se * 100),
+    n: e.rnp,
+    gdl: e.gdl,
+    quality: qualityProp(e),
+    yearChangePp: p && Number.isFinite(p.value) ? r1((e.value - p.value) * 100) : null,
+  });
+
   const unemployment = REGIONS.map((reg) => ({
-    region: reg, period: FILES.current.label, ...rateRow(C.unemp.get(key(null, reg))!, P.unemp.get(key(null, reg))),
+    region: reg,
+    period: FILES.current.label,
+    ...rateRow(C.unemp.get(key(null, reg))!, P.unemp.get(key(null, reg))),
+    bySex: {
+      men: sexRow(C.unempMen.get(key(null, reg))!, P.unempMen.get(key(null, reg))),
+      women: sexRow(C.unempWomen.get(key(null, reg))!, P.unempWomen.get(key(null, reg))),
+    },
+    searchDuration: C.duration.get(reg) ?? null,
   }));
   const informality = REGIONS.map((reg) => ({
     region: reg, period: FILES.current.label, ...rateRow(C.inf.get(key(null, reg))!, P.inf.get(key(null, reg))),

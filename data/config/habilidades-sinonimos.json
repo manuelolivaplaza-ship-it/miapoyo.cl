@@ -1,0 +1,19 @@
+{
+  "version": "2026-12-v4",
+  "synonyms": {
+    "excel": ["excel", "buscarv", "buscarx", "tablas dinamicas", "tablas dinámicas", "macros", "vba", "hojas de calculo", "planillas"],
+    "power bi": ["power bi", "powerbi", "power query", "powerquery", "dax", "bi"],
+    "sql": ["sql", "t-sql", "tsql", "postgresql", "postgres", "mysql", "sql server", "bigquery", "sqlite"],
+    "python": ["python", "pandas", "numpy", "scikit-learn", "jupyter", "fastapi"],
+    "analisis de datos": ["analisis de datos", "análisis de datos", "data analytics", "estadistica", "estadística", "kpi", "kpis"],
+    "sap": ["sap", "sap erp", "sap s/4hana", "sap fi", "sap mm", "sap sd"],
+    "erp": ["erp", "softland", "defontana", "manager", "nubox", "odoo", "netsuite"],
+    "contabilidad": ["contabilidad", "conciliacion bancaria", "conciliación bancaria", "balance", "ifrs", "f29", "sii"],
+    "rrhh": ["rrhh", "recursos humanos", "remuneraciones", "finiquitos", "previred", "buk", "talana"],
+    "ingles": ["ingles", "inglés", "english", "b2", "c1"],
+    "atencion al cliente": ["atencion al cliente", "atención al cliente", "servicio al cliente", "postventa", "crm", "zendesk"],
+    "ventas": ["ventas", "b2b", "b2c", "prospeccion", "prospección", "cierre comercial", "salesforce", "hubspot"],
+    "logistica": ["logistica", "logística", "inventario", "wms", "bodega", "despacho", "abastecimiento"],
+    "licencia de conducir": ["licencia clase b", "licencia b", "clase a4", "clase a5", "licencia profesional"]
+  }
+}

@@ -143,6 +143,32 @@ export const salaryEstimateSchema = z.object({
 })
 export type SalaryEstimate = z.infer<typeof salaryEstimateSchema>
 
+export const unemploymentSexSchema = z.object({
+  rate: z.number().min(0).max(100),
+  se: z.number().nonnegative(),
+  n: z.number().int().nonnegative(),
+  gdl: z.number().int().nonnegative(),
+  quality: qualitySchema,
+  yearChangePp: z.number().nullable(),
+})
+
+export const searchDurationBucketSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  pct: z.number().min(0).max(100),
+  se: z.number().nonnegative(),
+  n: z.number().int().nonnegative(),
+  gdl: z.number().int().nonnegative(),
+  quality: qualitySchema,
+})
+
+export const searchDurationSchema = z.object({
+  n: z.number().int().nonnegative(),
+  gdl: z.number().int().nonnegative(),
+  medianMonths: z.number().nullable(),
+  buckets: z.array(searchDurationBucketSchema),
+})
+
 export const unemploymentSchema = z.object({
   region: z.string(),
   /** Trimestre móvil, por ejemplo "2026-08/2026-10". */
@@ -154,6 +180,13 @@ export const unemploymentSchema = z.object({
   quality: qualitySchema,
   /** Variación en puntos porcentuales frente al mismo trimestre del año anterior. */
   yearChangePp: z.number().nullable(),
+  bySex: z
+    .object({
+      men: unemploymentSexSchema,
+      women: unemploymentSexSchema,
+    })
+    .optional(),
+  searchDuration: searchDurationSchema.nullable().optional(),
   provenance: provenanceSchema,
 })
 export type Unemployment = z.infer<typeof unemploymentSchema>
@@ -228,8 +261,79 @@ export const thresholdsSchema = z.object({
   standardName: z.string(),
   standardSource: z.string(),
   notes: z.string(),
+  paramsWarnAgeDays: z.number().int().positive().default(35),
+  paramsFailAgeDays: z.number().int().positive().default(60),
 })
 export type Thresholds = z.infer<typeof thresholdsSchema>
+
+export const laborParamDetailSchema = z.object({
+  valor: z.number(),
+  unidad: z.string().min(1),
+  vigenteDesde: isoDate,
+  vigenteHasta: isoDate,
+  fuente: z.string().min(2),
+  url: z.url(),
+  consultadoEl: isoDate,
+})
+
+export const laborParamsSchema = z.object({
+  version: z.string().regex(/^\d{4}\.\d{2}$/, "Versión AAAA.MM"),
+  vigenteDesde: isoDate,
+  revisadoEl: isoDate,
+  vigenteHasta: isoDate,
+  fuentes: z.array(z.object({ nombre: z.string().min(3), url: z.url() })).min(1),
+  ufReferenciaClp: z.number().positive(),
+  utmReferenciaClp: z.number().positive(),
+  ingresoMinimoMensualClp: z.number().positive(),
+  ingresoMinimoMenor18Mayor65Clp: z.number().positive(),
+  topeImponibleAfpSaludUf: z.number().positive(),
+  topeImponibleAfcUf: z.number().positive(),
+  topeIndemnizacionUf: z.number().positive(),
+  topeAniosServicio: z.number().int().positive(),
+  saludMinimaPct: z.number().positive(),
+  afpCotizacionObligatoriaPct: z.number().positive(),
+  sisEmpleadorPct: z.number().nonnegative(),
+  mutualBasePct: z.number().nonnegative(),
+  cotizacionEmpleadorReformaPct: z.number().nonnegative(),
+  afcTrabajadorIndefinidoPct: z.number().nonnegative(),
+  afcEmpleadorIndefinidoPct: z.number().nonnegative(),
+  afcEmpleadorPlazoFijoPct: z.number().nonnegative(),
+  gratificacionTopeImmFactor: z.number().positive(),
+  parametrosDetalle: z.record(z.string(), laborParamDetailSchema),
+  afps: z.array(z.object({ nombre: z.string().min(1), comisionPct: z.number().nonnegative() })).min(1),
+  tramosSiiUtm: z
+    .array(
+      z.object({
+        hastaUtm: z.number().positive().nullable(),
+        factor: z.number().min(0).max(1),
+        rebajaUtm: z.number().nonnegative(),
+      }),
+    )
+    .min(2),
+  jornadaLey21561: z
+    .array(
+      z.object({
+        desde: isoDate,
+        hasta: isoDate.nullable(),
+        horasSemanales: z.number().positive(),
+      }),
+    )
+    .min(1),
+  afcPorcentajesIndefinido: z.array(z.number().nonnegative()).min(1),
+  afcPorcentajesPlazoFijo: z.array(z.number().nonnegative()).min(1),
+  afcFondoSolidarioTopes: z
+    .array(
+      z.object({
+        mes: z.number().int().positive(),
+        pct: z.number().nonnegative(),
+        minClp: z.number().nonnegative(),
+        maxClp: z.number().nonnegative(),
+      }),
+    )
+    .min(1),
+  feriadosLegales2026: z.array(isoDate),
+})
+export type LaborParamsSchemaType = z.infer<typeof laborParamsSchema>
 
 export const changelogSchema = z.object({
   date: isoDate,

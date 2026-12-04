@@ -9,7 +9,6 @@ import {
   MapPinIcon,
   SlidersHorizontalIcon,
 } from "lucide-react"
-import { AnimatePresence, MotionConfig, motion } from "motion/react"
 import Link from "next/link"
 import { type ReactNode, useMemo, useState } from "react"
 import { formatCLP, formatCLPShort } from "@/lib/format"
@@ -83,8 +82,7 @@ export function RadarHomeShowcase({
   const activeStepMeta = RADAR_STEPS.find((s) => s.id === step) ?? RADAR_STEPS[0]
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-center lg:gap-12">
+    <div className="grid gap-7 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-center lg:gap-12">
         {/* Columna izquierda: concisa en celular, con pasos interactivos en vez de párrafos largos */}
         <div className="space-y-6">
           <div className="space-y-3">
@@ -132,11 +130,7 @@ export function RadarHomeShowcase({
                       {item.title}
                     </span>
                     {selected && (
-                      <motion.span
-                        layoutId="radar-step-dot"
-                        className="size-2 shrink-0 rounded-full bg-foreground"
-                        transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                      />
+                      <span className="size-2 shrink-0 rounded-full bg-foreground" />
                     )}
                   </div>
                   <p className="mt-1 hidden text-xs leading-relaxed text-muted-foreground lg:block">
@@ -215,14 +209,9 @@ export function RadarHomeShowcase({
 
           {/* Escenario animado según el paso seleccionado */}
           <div className="p-4 sm:p-6">
-            <AnimatePresence mode="wait" initial={false}>
               {step === "radar" && (
-                <motion.div
+                <div
                   key={`radar-${activeRole.slug}`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.22, ease: "easeOut" }}
                   className="space-y-4"
                 >
                   {/* Expansión automática de sinónimos */}
@@ -239,17 +228,14 @@ export function RadarHomeShowcase({
                       También detecta avisos publicados como:
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {synonyms.map((syn, i) => (
-                        <motion.span
+                      {synonyms.map((syn) => (
+                        <span
                           key={syn}
-                          initial={{ opacity: 0, scale: 0.95 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: i * 0.05, duration: 0.18 }}
                           className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-white/[0.06] px-2.5 py-1 text-xs text-neutral-100"
                         >
                           <CheckIcon className="size-3 text-neutral-300" aria-hidden="true" />
                           {syn}
-                        </motion.span>
+                        </span>
                       ))}
                     </div>
                   </div>
@@ -279,27 +265,21 @@ export function RadarHomeShowcase({
                             <span className="text-neutral-300">{bar.weight}</span>
                           </div>
                           <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-                            <motion.div
-                              className="h-full rounded-full bg-white"
-                              initial={{ width: 0 }}
-                              animate={{ width: `${bar.pct}%` }}
-                              transition={{ duration: 0.38, ease: "easeOut" }}
+                            <div
+                              className="h-full rounded-full bg-white transition-[width] duration-300 ease-out"
+                              style={{ width: `${bar.pct}%` }}
                             />
                           </div>
                         </div>
                       ))}
                     </div>
                   </div>
-                </motion.div>
+                </div>
               )}
 
               {step === "sueldo" && (
-                <motion.div
+                <div
                   key={`sueldo-${activeRole.slug}`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.22, ease: "easeOut" }}
                   className="space-y-4"
                 >
                   <div className="rounded-2xl border border-white/12 bg-white/[0.04] p-4 sm:p-5">
@@ -316,11 +296,9 @@ export function RadarHomeShowcase({
                     {nationalDatum.p25 !== null && nationalDatum.p75 !== null && (
                       <div className="mt-4">
                         <div className="relative h-2.5 rounded-full bg-white/12" aria-hidden="true">
-                          <motion.span
+                          <span
                             className="absolute inset-y-0 rounded-full bg-white/35"
-                            initial={{ left: "20%", width: "10%" }}
-                            animate={{ left: "22%", width: "52%" }}
-                            transition={{ duration: 0.35 }}
+                            style={{ left: "22%", width: "52%" }}
                           />
                           <span className="absolute -top-1 left-[46%] h-4.5 w-1 rounded-full bg-white" />
                         </div>
@@ -351,16 +329,12 @@ export function RadarHomeShowcase({
                       ))}
                     </div>
                   )}
-                </motion.div>
+                </div>
               )}
 
               {step === "alerta" && (
-                <motion.div
+                <div
                   key={`alerta-${activeRole.slug}`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.22, ease: "easeOut" }}
                   className="space-y-4"
                 >
                   <div className="rounded-2xl border border-white/12 bg-white/[0.04] p-4">
@@ -413,9 +387,8 @@ export function RadarHomeShowcase({
                       ))}
                     </div>
                   </div>
-                </motion.div>
+                </div>
               )}
-            </AnimatePresence>
           </div>
 
           {/* Pie de conexión directa */}
@@ -436,7 +409,6 @@ export function RadarHomeShowcase({
           </div>
         </div>
       </div>
-    </MotionConfig>
   )
 }
 

@@ -1,7 +1,8 @@
 import "server-only"
 import type { EmbedChartId } from "@/components/embed/charts"
 import { getEdicion } from "@/content/indice/ediciones"
-import { groupName, isPublishable, longDate, majorGroups, rollingQuarterLabel, type SourceNote } from "@/lib/data/official"
+import umbralesConfig from "@/data/config/umbrales.json"
+import { groupName, isPublishable, longDate, majorGroups, regionName, rollingQuarterLabel, type SourceNote } from "@/lib/data/official"
 import {
   employedFor,
   employedSourceNote,
@@ -13,7 +14,8 @@ import {
   unemploymentFor,
   unemploymentSourceNote,
 } from "@/lib/data/views"
-import { formatCLP, formatRate } from "@/lib/format"
+import { formatCLP, formatNumber, formatRate } from "@/lib/format"
+import { getSearchCatalog } from "@/lib/jobs/catalog"
 
 // Todo sale de data/official (validado con zod). Una cifra que no cumple el estándar del INE se omite.
 
@@ -87,6 +89,24 @@ export function chartData(id: EmbedChartId): ChartData {
         id,
         title: "Sueldo mediano por región",
         description: "Sueldo líquido mensual mediano de todas las personas ocupadas, de mayor a menor",
+        rows,
+        note,
+        updatedLabel: longDate(note.downloadedAt),
+      }
+    }
+    case "indice-ocupados-grupos": {
+      const nat = unemploymentFor("nacional")
+      const note = employedSourceNote()
+      const rows = GROUP_CODES.flatMap((code) => {
+        const e = employedFor(code)
+        return e && isPublishable(e.employed.quality)
+          ? [{ label: majorGroups[code] ?? code, value: e.employed.value, display: formatNumber(e.employed.value) }]
+          : []
+      })
+      return {
+        id,
+        title: "Personas ocupadas por gran grupo ocupacional",
+        description: `Personas ocupadas en Chile por gran grupo CIUO-08.CL${nat ? `, trimestre ${rollingQuarterLabel(nat.period)}` : ""}`,
         rows,
         note,
         updatedLabel: longDate(note.downloadedAt),
@@ -194,4 +214,69 @@ export function notaParrafos(d: EdicionDatos): string[] {
 
   out.push("Esta nota describe las cifras de la edición. No explica sus causas ni predice su evolución.")
   return out
+}
+
+// ---------- Sección de ofertas propias (umbral de umbrales.json) ----------
+
+export const INDICE_OFFERS_MIN = umbralesConfig.minOffersForIndiceSection ?? 1000
+export const INDICE_SOURCES_MIN = umbralesConfig.minSourcesForIndiceSection ?? 3
+
+export interface IndiceOffersSummary {
+  totalOffers: number
+  sourceCount: number
+  meetsThreshold: boolean
+  checkedAt: string
+  topRegions: { region: string; count: number }[]
+  sources: { id: string; name: string; terms: string }[]
+}
+
+export async function indiceOffersSummary(): Promise<IndiceOffersSummary> {
+  try {
+    const catalog = await getSearchCatalog()
+    const chileOffers = catalog.offers.filter(
+      (o) => o.availability !== "closed" && o.source.id !== "jobicy" && !o.isInternationalRemote,
+    )
+    const sourceMap = new Map<string, { id: string; name: string; terms: string }>()
+    const regionCounts = new Map<string, number>()
+
+    for (const offer of chileOffers) {
+      if (!sourceMap.has(offer.source.id)) {
+        sourceMap.set(offer.source.id, {
+          id: offer.source.id,
+          name: offer.source.name,
+          terms: offer.source.terms,
+        })
+      }
+      if (offer.regionSlug) {
+        regionCounts.set(offer.regionSlug, (regionCounts.get(offer.regionSlug) ?? 0) + 1)
+      }
+    }
+
+    const totalOffers = chileOffers.length
+    const sourceCount = sourceMap.size
+    const meetsThreshold = totalOffers >= INDICE_OFFERS_MIN && sourceCount >= INDICE_SOURCES_MIN
+
+    const topRegions = [...regionCounts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([slug, count]) => ({ region: regionName(slug), count }))
+
+    return {
+      totalOffers,
+      sourceCount,
+      meetsThreshold,
+      checkedAt: catalog.checkedAt.slice(0, 10),
+      topRegions,
+      sources: [...sourceMap.values()],
+    }
+  } catch {
+    return {
+      totalOffers: 0,
+      sourceCount: 0,
+      meetsThreshold: false,
+      checkedAt: new Date().toISOString().slice(0, 10),
+      topRegions: [],
+      sources: [],
+    }
+  }
 }

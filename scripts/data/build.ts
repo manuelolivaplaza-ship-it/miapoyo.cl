@@ -117,6 +117,20 @@ const sueldos: SalaryEstimate[] = esi.estimates.map((e: Record<string, unknown>)
   })
 })
 
+const casenFile = path.join(OFFICIAL, "generated/casen-estimates.json")
+if (fs.existsSync(casenFile)) {
+  const rawCasen = z.array(salaryEstimateSchema).parse(JSON.parse(fs.readFileSync(casenFile, "utf8")))
+  const validCasen = rawCasen.filter(
+    (est) =>
+      est.ciuoLevel === 4 &&
+      /^\d{4}$/.test(est.ciuoCode) &&
+      est.n >= thresholds.minN &&
+      est.gdl >= thresholds.minGdl &&
+      thresholds.publishQualities.includes(est.stats.p50.quality),
+  )
+  sueldos.push(...validCasen)
+}
+
 // ---------- ENE ----------
 const eneProvenance = {
   sourceId: "ine-ene" as const,
@@ -140,6 +154,8 @@ const desempleo = (ene.unemployment as Record<string, unknown>[])
       gdl: u.gdl,
       quality: u.quality,
       yearChangePp: u.yearChangePp ?? null,
+      bySex: u.bySex ?? undefined,
+      searchDuration: u.searchDuration ?? undefined,
       provenance: eneProvenance,
     }),
   )

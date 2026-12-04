@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
 import cadenceJson from "@/data/config/cadencia.json"
@@ -393,6 +394,7 @@ export default function MetodologiaPage() {
           </Section>
         </div>
       </div>
+      <ContextualLinksBar />
     </>
   )
 }

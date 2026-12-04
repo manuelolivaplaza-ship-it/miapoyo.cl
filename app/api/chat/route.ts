@@ -1,12 +1,14 @@
-import { createHash } from "node:crypto"
 import { connection } from "next/server"
 import { z } from "zod"
 import { acceptsMutation, authenticatedAccount, fetchAccountProfile, privateJson } from "@/lib/account/server"
-import { type ChatTurn, isProviderBusy, logAiError, streamChat } from "@/lib/ai/client"
+import { reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
 import { systemPrompt } from "@/lib/ai/chat-prompt"
 import { runTool, TOOLS } from "@/lib/ai/chat-tools"
+import { type ChatTurn, isProviderBusy, logAiError, streamChat } from "@/lib/ai/client"
 import { AI_UNAVAILABLE_MESSAGE, aiConfigured, ia } from "@/lib/ai/config"
-import { clientIp, consumePersistent } from "@/lib/ai/rate-limit"
+import { applyGuestCookie, extractIpPrefix, resolveGuestIdentity } from "@/lib/ai/guest-identity"
+import { consumePersistent } from "@/lib/ai/rate-limit"
+import { requireTurnstile } from "@/lib/ai/turnstile"
 import { buildUserAiContext } from "@/lib/ai/user-context"
 import { getCargo, regionName } from "@/lib/data/official"
 
@@ -30,6 +32,7 @@ const bodySchema = z.object({
   mode: z.enum(["chat", "interview"]).default("chat"),
   cargo: z.string().max(80).optional(),
   reasoning: z.enum(["low", "medium"]).default("low"),
+  turnstileToken: z.string().max(4000).nullable().optional(),
   offerContext: z
     .object({
       title: z.string().max(180),
@@ -43,49 +46,88 @@ function fail(status: number, error: string, message: string, extra: Record<stri
   return Response.json({ error, message, ...extra }, { status, headers: { "Cache-Control": "no-store" } })
 }
 
-function deriveGuestHash(request: Request, ip: string): string {
-  const ua = request.headers.get("user-agent") ?? ""
-  const lang = request.headers.get("accept-language") ?? ""
-  return createHash("sha256").update(`${ip}|${ua}|${lang}`).digest("hex")
-}
-
 export async function POST(request: Request) {
   if (!acceptsMutation(request)) return privateJson({ message: "Solicitud no permitida." }, 403)
   const account = await authenticatedAccount(request)
   const isSignedIn = !account.error
   if (!aiConfigured()) return fail(503, "ai_unavailable", AI_UNAVAILABLE_MESSAGE)
 
+  const guest = isSignedIn ? null : resolveGuestIdentity(request)
+  const respond = (res: Response) => applyGuestCookie(res, guest?.cookieToSet)
+
   let parsed: z.infer<typeof bodySchema>
   try {
     const result = bodySchema.safeParse(await request.json())
-    if (!result.success) return fail(400, "bad_request", "No pudimos leer tu mensaje. Revisa que no supere el largo máximo.")
+    if (!result.success) {
+      return respond(fail(400, "bad_request", "No pudimos leer tu mensaje. Revisa que no supere el largo máximo."))
+    }
     parsed = result.data
   } catch {
-    return fail(400, "bad_request", "No pudimos leer tu mensaje.")
+    return respond(fail(400, "bad_request", "No pudimos leer tu mensaje."))
   }
-  if (parsed.messages.at(-1)?.role !== "user") return fail(400, "bad_request", "El último mensaje debe ser tuyo.")
+  if (parsed.messages.at(-1)?.role !== "user") {
+    return respond(fail(400, "bad_request", "El último mensaje debe ser tuyo."))
+  }
 
-  const cargo = parsed.mode === "interview" ? getCargo(parsed.cargo ?? "") : undefined
-  if (parsed.mode === "interview" && !cargo) return fail(400, "bad_cargo", "Elige un cargo para simular la entrevista.")
-
-  const userTurns = parsed.messages.filter((m) => m.role === "user").length
-  if (!isSignedIn && userTurns > 5) {
-    return fail(
-      429,
-      "guest_limit",
-      "Llegaste al límite de 5 mensajes sin cuenta. Crea una cuenta gratuita para seguir conversando y guardar tu historial.",
+  const maxMessageChars = isSignedIn ? ia.limits.chatMessageMaxChars : ia.guest.chatMessageMaxChars
+  const lastUserContent = parsed.messages.at(-1)?.content ?? ""
+  if (lastUserContent.length > maxMessageChars) {
+    return respond(
+      fail(400, "bad_request", `Tu mensaje supera el máximo de ${maxMessageChars} caracteres.`),
     )
   }
 
-  const ip = clientIp(request)
+  const cargo = parsed.mode === "interview" ? getCargo(parsed.cargo ?? "") : undefined
+  if (parsed.mode === "interview" && !cargo) {
+    return respond(fail(400, "bad_cargo", "Elige un cargo para simular la entrevista."))
+  }
+
+  const userTurns = parsed.messages.filter((m) => m.role === "user").length
+  if (!isSignedIn && userTurns > ia.guest.chatMaxTurns) {
+    return respond(
+      fail(
+        429,
+        "guest_limit",
+        `Llegaste al límite de ${ia.guest.chatMaxTurns} turnos por conversación sin cuenta. Crea una cuenta gratuita para seguir conversando y guardar tu historial.`,
+      ),
+    )
+  }
+
+  if (guest) {
+    const turnstile = await requireTurnstile(parsed.turnstileToken ?? null, guest.ipPrefix)
+    if (!turnstile.ok) {
+      return respond(
+        fail(
+          turnstile.status,
+          turnstile.status === 503 ? "turnstile_unavailable" : "bot_check_failed",
+          turnstile.error,
+        ),
+      )
+    }
+  }
+
+  const ipPrefix = guest ? guest.ipPrefix : extractIpPrefix(request)
   const limit = isSignedIn
-    ? await consumePersistent("message", `${account.user.id}:${ip}`)
-    : await consumePersistent("guestMessage", deriveGuestHash(request, ip))
+    ? await consumePersistent("message", `${account.user.id}:${ipPrefix}`)
+    : await consumePersistent("guestMessage", guest!.ipPrefix)
   if (!limit.ok) {
+    if (limit.unavailable) {
+      return respond(fail(503, "rate_limit_unavailable", limit.message))
+    }
     const message = isSignedIn
       ? limit.message
-      : "Usaste tus 5 mensajes gratuitos sin cuenta. Crea una cuenta gratuita para continuar."
-    return fail(429, "rate_limit", message, { retryAfterSeconds: limit.retryAfterSeconds })
+      : `Usaste tus ${ia.guest.messagesPerDay} mensajes gratuitos diarios sin cuenta. Crea una cuenta gratuita para continuar.`
+    return respond(fail(429, "rate_limit", message, { retryAfterSeconds: limit.retryAfterSeconds }))
+  }
+
+  const budget = await reserveAiBudget({
+    actorType: isSignedIn ? "user" : "guest",
+    actorId: isSignedIn ? account.user.id : guest!.guestId,
+    route: "/api/chat",
+    estimatedUsd: 0.005,
+  })
+  if (!budget.ok) {
+    return respond(fail(budget.status, budget.error, budget.message))
   }
 
   const [profileRes, resumeMeta] = isSignedIn
@@ -128,6 +170,9 @@ export async function POST(request: Request) {
     userProfileBlock: userProfileBlock || undefined,
   })
 
+  const maxTokens = isSignedIn ? ia.modelo.chatMaxTokens : ia.guest.chatMaxTokens
+  const maxToolRounds = isSignedIn ? ia.modelo.chatMaxToolRounds : ia.guest.chatMaxToolRounds
+
   const encoder = new TextEncoder()
   const abort = new AbortController()
   request.signal.addEventListener("abort", () => abort.abort())
@@ -144,15 +189,23 @@ export async function POST(request: Request) {
 
       const messages: ChatTurn[] = parsed.messages.map((m) => ({ role: m.role, content: m.content }))
       let emitted = false
+      let promptTokens = 0
+      let completionTokens = 0
+      let reasoningTokens = 0
+      let allowanceUsd: number | null = null
+      let roundsUsed = 0
+      let hadUsage = false
+
       try {
         let finished = false
-        for (let round = 0; round <= ia.modelo.chatMaxToolRounds && !finished; round++) {
+        for (let round = 0; round <= maxToolRounds && !finished; round++) {
+          roundsUsed = round + 1
           let firstOfRound = true
           const out = await streamChat(
             {
               system,
               messages,
-              maxTokens: ia.modelo.chatMaxTokens,
+              maxTokens,
               effort: parsed.reasoning,
               tools: TOOLS,
               signal: abort.signal,
@@ -164,6 +217,16 @@ export async function POST(request: Request) {
               send({ t: "text", v: delta })
             },
           )
+
+          if (out.usage) {
+            hadUsage = true
+            promptTokens += out.usage.promptTokens
+            completionTokens += out.usage.completionTokens
+            reasoningTokens += out.usage.reasoningTokens
+            if (out.usage.allowanceUsd !== null) {
+              allowanceUsd = (allowanceUsd ?? 0) + out.usage.allowanceUsd
+            }
+          }
 
           if (out.finishReason === "content_filter") {
             send({ t: "error", message: "No puedo ayudarte con eso. Prueba con otra pregunta sobre empleo o carrera." })
@@ -198,6 +261,19 @@ export async function POST(request: Request) {
           })
         }
       } finally {
+        await settleAiBudget(
+          budget.logIds,
+          hadUsage || emitted
+            ? {
+                promptTokens,
+                completionTokens,
+                reasoningTokens,
+                allowanceUsd,
+                toolRounds: roundsUsed,
+                estimatedUsdFallback: emitted ? 0.001 : 0,
+              }
+            : undefined,
+        )
         try {
           controller.close()
         } catch {
@@ -210,7 +286,9 @@ export async function POST(request: Request) {
     },
   })
 
-  return new Response(stream, {
-    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store, no-transform" },
-  })
+  return respond(
+    new Response(stream, {
+      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store, no-transform" },
+    }),
+  )
 }

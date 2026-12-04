@@ -4,6 +4,7 @@ import { ArrowUpRightIcon, SearchIcon } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { useSearchIndex } from "@/components/site/search-index-context"
 import { SearchRegionMenu } from "@/components/site/search-region-menu"
 import { track } from "@/lib/analytics"
 import { normalizeText } from "@/lib/jobs/match"
@@ -11,9 +12,9 @@ import { salarySearchResults, type SearchCareer, type SearchCargo, type SearchRe
 import { cn } from "@/lib/utils"
 
 interface SalarySearchProps {
-  cargos: SearchCargo[]
+  cargos?: SearchCargo[]
   careers?: SearchCareer[]
-  regions: SearchRegion[]
+  regions?: SearchRegion[]
   /** Cargos que se muestran al enfocar el campo vacío. */
   featured?: string[]
   variant?: "default" | "glass" | "dock"
@@ -43,7 +44,18 @@ function closestCargosFor(normalizedQuery: string, cargos: SearchCargo[], limit 
   return cargos.slice(0, limit)
 }
 
-export function SalarySearch({ cargos, careers = noCareers, regions, featured, variant = "default", shortcut = true }: SalarySearchProps) {
+export function SalarySearch({
+  cargos: cargosProp,
+  careers: careersProp,
+  regions: regionsProp,
+  featured,
+  variant = "default",
+  shortcut = true,
+}: SalarySearchProps) {
+  const index = useSearchIndex()
+  const cargos = cargosProp ?? index.cargos
+  const careers = careersProp ?? (variant === "dock" ? index.careers : noCareers)
+  const regions = regionsProp ?? index.regions
   const dock = variant === "dock"
   const minLength = dock ? 2 : 1
   const router = useRouter()

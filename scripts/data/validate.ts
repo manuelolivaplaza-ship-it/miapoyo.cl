@@ -13,6 +13,7 @@ import {
   employedSchema,
   informalitySchema,
   ipcSchema,
+  laborParamsSchema,
   publicationSchema,
   regionSchema,
   salaryEstimateSchema,
@@ -47,7 +48,40 @@ for (const [file, schema] of files) {
     console.error(`ERROR ${file}\n${z.prettifyError(result.error)}`)
   }
 }
-thresholdsSchema.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/config/umbrales.json"), "utf8")))
+const thresholds = thresholdsSchema.parse(
+  JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/config/umbrales.json"), "utf8")),
+)
+
+// Validar parametros-laborales.json y verificar antigüedad de revisadoEl / consultadoEl.
+const rawLaborParams = JSON.parse(fs.readFileSync(path.join(dir, "parametros-laborales.json"), "utf8"))
+const laborParamsParsed = laborParamsSchema.safeParse(rawLaborParams)
+if (laborParamsParsed.success) {
+  console.log("ok  parametros-laborales.json")
+  const nowMs = Date.now()
+  const dayMs = 86_400_000
+  const checkDateAge = (label: string, iso: string) => {
+    const parsedMs = Date.parse(`${iso}T00:00:00Z`)
+    if (Number.isNaN(parsedMs)) return
+    const ageDays = Math.floor((nowMs - parsedMs) / dayMs)
+    if (ageDays > thresholds.paramsFailAgeDays) {
+      failed = true
+      console.error(
+        `ERROR parametros-laborales.json: ${label} (${iso}) tiene ${ageDays} días (máximo permitido: ${thresholds.paramsFailAgeDays}).`,
+      )
+    } else if (ageDays > thresholds.paramsWarnAgeDays) {
+      console.warn(
+        `ADVERTENCIA parametros-laborales.json: ${label} (${iso}) tiene ${ageDays} días (umbral de aviso: ${thresholds.paramsWarnAgeDays}).`,
+      )
+    }
+  }
+  checkDateAge("revisadoEl", laborParamsParsed.data.revisadoEl)
+  for (const [key, detail] of Object.entries(laborParamsParsed.data.parametrosDetalle)) {
+    checkDateAge(`parametrosDetalle.${key}.consultadoEl`, detail.consultadoEl)
+  }
+} else {
+  failed = true
+  console.error(`ERROR parametros-laborales.json\n${z.prettifyError(laborParamsParsed.error)}`)
+}
 
 // Toda fuente usada en una cifra tiene que estar activa y con permiso de reutilización.
 const sources = z.array(sourceSchema).parse(JSON.parse(fs.readFileSync(path.join(dir, "fuentes.json"), "utf8")))
@@ -73,4 +107,17 @@ for (const d of datasets) {
 }
 
 if (failed) process.exit(1)
+
+const isProdOrIndexing = process.env.NODE_ENV === "production" || process.env.MIAPOYO_INDEXING === "on"
+if (isProdOrIndexing) {
+  const missingLegalVars: string[] = []
+  if (!process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()) missingLegalVars.push("NEXT_PUBLIC_CONTACT_EMAIL")
+  if (!process.env.NEXT_PUBLIC_LEGAL_ENTITY?.trim()) missingLegalVars.push("NEXT_PUBLIC_LEGAL_ENTITY")
+  if (missingLegalVars.length > 0) {
+    console.warn(
+      `ADVERTENCIA: faltan variables legales recomendadas para producción/indexación (${missingLegalVars.join(", ")}). Se mostrará texto de respaldo en /privacidad.`,
+    )
+  }
+}
+
 console.log("Datos oficiales válidos.")

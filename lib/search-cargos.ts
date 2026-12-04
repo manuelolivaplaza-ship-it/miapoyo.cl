@@ -5,7 +5,7 @@ import { formatCLPShort } from "@/lib/format"
 import type { SearchCareer, SearchCargo } from "@/lib/salary-search"
 import { isRegionalPair } from "@/lib/seo/publicacion"
 
-// Datos del buscador de sueldos (hero y barra inferior): cargos con su mediana de grupo y regiones publicadas.
+// Datos mínimos del buscador de sueldos serializados una sola vez vía SearchIndexProvider.
 export function searchCargos(): SearchCargo[] {
   return cargos.map((c) => {
     const p50 = salaryCells(c.dataGroup.code)?.p50

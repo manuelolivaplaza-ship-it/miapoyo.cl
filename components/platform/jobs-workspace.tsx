@@ -1,21 +1,37 @@
 "use client"
 
 import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core"
+import {
   ArrowRightIcon,
   ArrowUpIcon,
   ArrowUpRightIcon,
   Building2Icon,
+  CalendarIcon,
   CheckCircle2Icon,
   CheckIcon,
   ClockIcon,
+  DownloadIcon,
   EyeOffIcon,
   GlobeIcon,
+  GripVerticalIcon,
   LaptopIcon,
   MessagesSquareIcon,
   PlusIcon,
   SearchIcon,
   TargetIcon,
   Trash2Icon,
+  UserIcon,
   XIcon,
 } from "lucide-react"
 import Link from "next/link"
@@ -35,6 +51,14 @@ import { useCatalog } from "@/lib/jobs/catalog-client"
 import { type CatalogOffer } from "@/lib/jobs/catalog-model"
 import { salaryLabel } from "@/lib/jobs/catalog-normalize"
 import { normalizeText } from "@/lib/jobs/match"
+import {
+  exportKanbanCsv,
+  moveLocalKanbanItem,
+  removeLocalKanbanItem,
+  upsertLocalKanbanItem,
+  useLocalKanban,
+  type LocalKanbanItem,
+} from "@/lib/jobs/personal-store"
 import {
   computeRadar,
   effectiveRadarPreferences,
@@ -75,6 +99,7 @@ export function JobsWorkspace({
 }) {
   const { profile } = useProfile()
   const platform = usePlatformStore()
+  const localKanban = useLocalKanban()
   const searchParams = useSearchParams()
   const { catalog, error: catalogError } = useCatalog()
 
@@ -96,8 +121,15 @@ export function JobsWorkspace({
   const [mobileSheetMatch, setMobileSheetMatch] = useState<RadarMatch | null>(null)
   const [editingNotesId, setEditingNotesId] = useState<string | null>(null)
   const [notesInput, setNotesInput] = useState("")
+  const [followUpInput, setFollowUpInput] = useState("")
+  const [contactInput, setContactInput] = useState("")
+  const [salaryInput, setSalaryInput] = useState("")
+  const [activeDragId, setActiveDragId] = useState<string | null>(null)
 
-  if (!profile) return null
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor),
+  )
 
   const effectiveRadar = effectiveRadarPreferences(
     profile,
@@ -105,6 +137,34 @@ export function JobsWorkspace({
     platform.resumeSummary.extractedYears,
     cargos,
   )
+
+  const mergedAppsMap = useMemo(() => {
+    const map = new Map<string, LocalKanbanItem>()
+    for (const [id, rec] of Object.entries(platform.applications)) {
+      const local = localKanban[id]
+      map.set(id, {
+        offerId: rec.offerId,
+        status: rec.status,
+        snapshot: rec.snapshot,
+        notes: rec.notes || local?.notes || "",
+        followUpAt: rec.followUpAt ?? local?.followUpAt ?? null,
+        contact: local?.contact ?? "",
+        offeredSalary: local?.offeredSalary ?? null,
+        appliedAt: rec.appliedAt ?? local?.appliedAt ?? null,
+        updatedAt: rec.updatedAt,
+      })
+    }
+    for (const [id, local] of Object.entries(localKanban)) {
+      if (!map.has(id)) map.set(id, local)
+    }
+    return map
+  }, [platform.applications, localKanban])
+
+  const allApps = useMemo(
+    () => [...mergedAppsMap.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+    [mergedAppsMap],
+  )
+  const activeAppsCount = allApps.filter((a) => a.status !== "descartada").length
 
   const radarData = catalog
     ? computeRadar({
@@ -118,7 +178,7 @@ export function JobsWorkspace({
 
   const searchedMatches = radarData
     ? (filterJobs(radarData.allMatches, query) as RadarMatch[]).filter((m) => {
-        if (platform.applications[m.offer.id]?.status === "descartada") return false
+        if (mergedAppsMap.get(m.offer.id)?.status === "descartada") return false
         if (quickFilter === "directo") return m.fitsRole || m.high || m.presentSkills.length > 0
         if (quickFilter === "sueldo") return Boolean(m.offer.salary)
         return true
@@ -128,21 +188,91 @@ export function JobsWorkspace({
   const selectedDesktopMatch =
     searchedMatches.find((m) => m.offer.id === activeOfferId) ?? searchedMatches[0] ?? null
 
-  const allApps = Object.values(platform.applications).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-  const activeAppsCount = allApps.filter((a) => a.status !== "descartada").length
+  async function handleMoveOrUpdateApp(params: {
+    offerId: string
+    status: ApplicationStatus
+    snapshot: LocalKanbanItem["snapshot"]
+    notes?: string
+    followUpAt?: string | null
+    contact?: string
+    offeredSalary?: number | null
+  }) {
+    upsertLocalKanbanItem(params)
+    if (platform.ownerId) {
+      await saveApplication({
+        offerId: params.offerId,
+        status: params.status,
+        snapshot: params.snapshot,
+        notes: params.notes,
+      }).catch(() => undefined)
+    }
+  }
+
+  async function handleRemoveApp(offerId: string) {
+    removeLocalKanbanItem(offerId)
+    if (platform.ownerId) {
+      await removeApplication(offerId).catch(() => undefined)
+    }
+  }
+
+  function handleExportCsv() {
+    if (allApps.length === 0) return
+    const csv = exportKanbanCsv(allApps)
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `miapoyo-postulaciones-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  }
+
+  function handleDragStart(event: DragStartEvent) {
+    setActiveDragId(String(event.active.id))
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
+    setActiveDragId(null)
+    const { active, over } = event
+    if (!over) return
+    const targetStatus = String(over.id) as ApplicationStatus
+    if (!applicationStatuses.includes(targetStatus)) return
+    const item = mergedAppsMap.get(String(active.id))
+    if (!item || item.status === targetStatus) return
+    moveLocalKanbanItem(item.offerId, targetStatus)
+    if (platform.ownerId) {
+      void saveApplication({
+        offerId: item.offerId,
+        status: targetStatus,
+        snapshot: item.snapshot,
+      }).catch(() => undefined)
+    }
+  }
 
   async function handleDismissOffer(match: RadarMatch, hideCompany: boolean) {
-    await saveApplication({
+    await handleMoveOrUpdateApp({
       offerId: match.offer.id,
       status: "descartada",
       snapshot: snapshotFromOffer(match.offer),
     })
-    if (hideCompany && match.offer.company) {
+    if (hideCompany && match.offer.company && platform.ownerId) {
       const nextExcluded = [...new Set([...effectiveRadar.excludedCompanies, match.offer.company])].slice(0, 40)
       await updateAccountProfile({
         radar: { ...effectiveRadar, excludedCompanies: nextExcluded },
       }).catch(() => undefined)
     }
+  }
+
+  const effectiveProfile = profile ?? {
+    id: "local-guest",
+    createdAt: "",
+    cargo: "",
+    region: "",
+    modality: "Indiferente",
+    experience: "Sin experiencia",
+    radar: effectiveRadar,
   }
 
   return (
@@ -372,16 +502,15 @@ export function JobsWorkspace({
               className="hidden min-h-0 lg:sticky lg:top-0 lg:block lg:h-[calc(100dvh-8.25rem)]"
             >
               {selectedDesktopMatch && (
-                <ApplyCopilotPanel match={selectedDesktopMatch} profile={profile} />
+                <ApplyCopilotPanel match={selectedDesktopMatch} profile={effectiveProfile} />
               )}
             </aside>
           </div>
         )}
       </TabsContent>
 
-      {/* VISTA 2: TABLERO KANBAN / CRM DE POSTULACIONES */}
+      {/* VISTA 2: TABLERO KANBAN / CRM DE POSTULACIONES (LOCAL-FIRST SIN CUENTA + SYNC) */}
       <TabsContent value="tablero" className="mt-0 flex-1 p-4 sm:p-6">
-        {/* Filtro de etapa para móvil y descartadas */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1" role="group" aria-label="Filtrar etapa">
             {(["todas", "guardada", "postule", "entrevista", "oferta", "descartada"] as const).map((st) => {
@@ -397,7 +526,7 @@ export function JobsWorkspace({
                   aria-pressed={active}
                   onClick={() => setStageFilter(st)}
                   className={cn(
-                    "inline-flex min-h-8 items-center gap-1 rounded-md border px-2.5 text-xs font-medium transition-colors",
+                    "inline-flex min-h-9 items-center gap-1 rounded-md border px-2.5 text-xs font-medium transition-colors",
                     active
                       ? "border-foreground bg-foreground text-background"
                       : "border-black/[0.08] bg-background text-muted-foreground hover:text-foreground",
@@ -409,13 +538,32 @@ export function JobsWorkspace({
               )
             })}
           </div>
+
+          <div className="flex items-center gap-2">
+            {!platform.ownerId && (
+              <span className="text-[0.6875rem] text-muted-foreground">
+                Guardado en este navegador
+              </span>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={allApps.length === 0}
+              onClick={handleExportCsv}
+              className="min-h-9 gap-1.5 rounded-md px-3 text-xs"
+            >
+              <DownloadIcon className="size-3.5" aria-hidden="true" />
+              Exportar CSV
+            </Button>
+          </div>
         </div>
 
         {activeAppsCount === 0 && stageFilter === "todas" ? (
           <div className="rounded-xl border border-black/[0.08] p-8">
             <EmptyState
               title="Tu tablero aún está vacío"
-              description="Guarda ofertas o marca postulaciones desde el Radar para organizarlas por etapa, conservar sus requisitos y preparar entrevistas."
+              description="Guarda ofertas o marca postulaciones desde el Radar o el buscador para organizarlas por etapa, conservar sus requisitos y preparar entrevistas sin necesidad de cuenta."
               action={
                 <Button type="button" size="sm" onClick={() => setTab("radar")} className="min-h-9 rounded-lg">
                   Explorar el Radar
@@ -424,60 +572,83 @@ export function JobsWorkspace({
             />
           </div>
         ) : stageFilter === "todas" ? (
-          /* Vista Kanban de 4 columnas en escritorio */
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {KANBAN_COLUMNS.map((col) => {
-              const items = allApps.filter((a) => a.status === col.status)
-              return (
-                <section
-                  key={col.status}
-                  aria-label={col.title}
-                  className="flex min-h-64 flex-col rounded-xl border border-black/[0.07] bg-[#F8F8F7] p-3"
-                >
-                  <div className="mb-2.5 flex items-center justify-between px-1">
-                    <h2 className="text-xs font-semibold text-foreground">{col.title}</h2>
-                    <span className="rounded bg-black/[0.06] px-1.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground tabular-nums">
-                      {items.length}
-                    </span>
-                  </div>
-                  {items.length === 0 ? (
-                    <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-black/[0.08] p-4 text-center text-xs text-muted-foreground">
-                      Sin ofertas en {col.title.toLowerCase()}
-                    </div>
-                  ) : (
-                    <ul className="space-y-2.5">
-                      {items.map((record) => (
-                        <KanbanApplicationCard
-                          key={record.offerId}
-                          record={record}
-                          defaultCargoSlug={profile.cargo}
-                          editingNotes={editingNotesId === record.offerId}
-                          notesDraft={notesInput}
-                          onStartEditNotes={() => {
-                            setEditingNotesId(record.offerId)
-                            setNotesInput(record.notes)
-                          }}
-                          onChangeNotes={setNotesInput}
-                          onSaveNotes={async () => {
-                            await saveApplication({
-                              offerId: record.offerId,
-                              status: record.status,
-                              snapshot: record.snapshot,
-                              notes: notesInput.trim(),
-                            })
-                            setEditingNotesId(null)
-                          }}
-                          onCancelNotes={() => setEditingNotesId(null)}
-                        />
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              )
-            })}
-          </div>
+          <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              {KANBAN_COLUMNS.map((col) => {
+                const items = allApps.filter((a) => a.status === col.status)
+                return (
+                  <KanbanDroppableColumn key={col.status} status={col.status} title={col.title} count={items.length}>
+                    {items.length === 0 ? (
+                      <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-black/[0.08] p-4 text-center text-xs text-muted-foreground">
+                        Sin ofertas en {col.title.toLowerCase()}
+                      </div>
+                    ) : (
+                      <ul className="space-y-2.5">
+                        {items.map((record) => (
+                          <DraggableKanbanCard
+                            key={record.offerId}
+                            record={record}
+                            defaultCargoSlug={effectiveProfile.cargo}
+                            editing={editingNotesId === record.offerId}
+                            notesDraft={notesInput}
+                            followUpDraft={followUpInput}
+                            contactDraft={contactInput}
+                            salaryDraft={salaryInput}
+                            onStartEdit={() => {
+                              setEditingNotesId(record.offerId)
+                              setNotesInput(record.notes)
+                              setFollowUpInput(record.followUpAt ? record.followUpAt.slice(0, 10) : "")
+                              setContactInput(record.contact ?? "")
+                              setSalaryInput(record.offeredSalary ? String(record.offeredSalary) : "")
+                            }}
+                            onChangeNotes={setNotesInput}
+                            onChangeFollowUp={setFollowUpInput}
+                            onChangeContact={setContactInput}
+                            onChangeSalary={setSalaryInput}
+                            onSaveEdit={async () => {
+                              const parsedSalary = Number(salaryInput.replace(/\D/g, ""))
+                              await handleMoveOrUpdateApp({
+                                offerId: record.offerId,
+                                status: record.status,
+                                snapshot: record.snapshot,
+                                notes: notesInput.trim(),
+                                followUpAt: followUpInput ? followUpInput : null,
+                                contact: contactInput.trim(),
+                                offeredSalary: Number.isFinite(parsedSalary) && parsedSalary > 0 ? parsedSalary : null,
+                              })
+                              setEditingNotesId(null)
+                            }}
+                            onCancelEdit={() => setEditingNotesId(null)}
+                            onMoveStatus={(nextStatus) =>
+                              void handleMoveOrUpdateApp({
+                                offerId: record.offerId,
+                                status: nextStatus,
+                                snapshot: record.snapshot,
+                              })
+                            }
+                            onRemove={() => void handleRemoveApp(record.offerId)}
+                          />
+                        ))}
+                      </ul>
+                    )}
+                  </KanbanDroppableColumn>
+                )
+              })}
+            </div>
+            <DragOverlay>
+              {activeDragId && mergedAppsMap.get(activeDragId) ? (
+                <div className="rounded-lg border border-foreground/30 bg-background p-3 shadow-md">
+                  <p className="text-[0.6875rem] font-medium text-muted-foreground">
+                    {mergedAppsMap.get(activeDragId)!.snapshot.company || "Empresa"}
+                  </p>
+                  <p className="text-xs font-semibold text-foreground">
+                    {mergedAppsMap.get(activeDragId)!.snapshot.title}
+                  </p>
+                </div>
+              ) : null}
+            </DragOverlay>
+          </DndContext>
         ) : (
-          /* Lista filtrada cuando elige una etapa puntual o descartadas */
           <ul className="grid gap-3 md:grid-cols-2">
             {allApps
               .filter((a) => a.status === stageFilter)
@@ -485,24 +656,45 @@ export function JobsWorkspace({
                 <KanbanApplicationCard
                   key={record.offerId}
                   record={record}
-                  defaultCargoSlug={profile.cargo}
-                  editingNotes={editingNotesId === record.offerId}
+                  defaultCargoSlug={effectiveProfile.cargo}
+                  editing={editingNotesId === record.offerId}
                   notesDraft={notesInput}
-                  onStartEditNotes={() => {
+                  followUpDraft={followUpInput}
+                  contactDraft={contactInput}
+                  salaryDraft={salaryInput}
+                  onStartEdit={() => {
                     setEditingNotesId(record.offerId)
                     setNotesInput(record.notes)
+                    setFollowUpInput(record.followUpAt ? record.followUpAt.slice(0, 10) : "")
+                    setContactInput(record.contact ?? "")
+                    setSalaryInput(record.offeredSalary ? String(record.offeredSalary) : "")
                   }}
                   onChangeNotes={setNotesInput}
-                  onSaveNotes={async () => {
-                    await saveApplication({
+                  onChangeFollowUp={setFollowUpInput}
+                  onChangeContact={setContactInput}
+                  onChangeSalary={setSalaryInput}
+                  onSaveEdit={async () => {
+                    const parsedSalary = Number(salaryInput.replace(/\D/g, ""))
+                    await handleMoveOrUpdateApp({
                       offerId: record.offerId,
                       status: record.status,
                       snapshot: record.snapshot,
                       notes: notesInput.trim(),
+                      followUpAt: followUpInput ? followUpInput : null,
+                      contact: contactInput.trim(),
+                      offeredSalary: Number.isFinite(parsedSalary) && parsedSalary > 0 ? parsedSalary : null,
                     })
                     setEditingNotesId(null)
                   }}
-                  onCancelNotes={() => setEditingNotesId(null)}
+                  onCancelEdit={() => setEditingNotesId(null)}
+                  onMoveStatus={(nextStatus) =>
+                    void handleMoveOrUpdateApp({
+                      offerId: record.offerId,
+                      status: nextStatus,
+                      snapshot: record.snapshot,
+                    })
+                  }
+                  onRemove={() => void handleRemoveApp(record.offerId)}
                 />
               ))}
           </ul>
@@ -523,7 +715,7 @@ export function JobsWorkspace({
 
       <ApplyCopilotSheet
         match={mobileSheetMatch}
-        profile={profile}
+        profile={effectiveProfile}
         open={mobileSheetMatch !== null}
         onOpenChange={(open) => {
           if (!open) setMobileSheetMatch(null)
@@ -533,25 +725,92 @@ export function JobsWorkspace({
   )
 }
 
+function KanbanDroppableColumn({
+  status,
+  title,
+  count,
+  children,
+}: {
+  status: ApplicationStatus
+  title: string
+  count: number
+  children: React.ReactNode
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: status })
+  return (
+    <section
+      ref={setNodeRef}
+      aria-label={title}
+      className={cn(
+        "flex min-h-64 flex-col rounded-xl border bg-[#F8F8F7] p-3 transition-colors",
+        isOver ? "border-foreground/50 bg-muted/60" : "border-black/[0.07]",
+      )}
+    >
+      <div className="mb-2.5 flex items-center justify-between px-1">
+        <h2 className="text-xs font-semibold text-foreground">{title}</h2>
+        <span className="rounded bg-black/[0.06] px-1.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground tabular-nums">
+          {count}
+        </span>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+interface KanbanCardProps {
+  record: LocalKanbanItem
+  defaultCargoSlug?: string
+  editing: boolean
+  notesDraft: string
+  followUpDraft: string
+  contactDraft: string
+  salaryDraft: string
+  onStartEdit: () => void
+  onChangeNotes: (v: string) => void
+  onChangeFollowUp: (v: string) => void
+  onChangeContact: (v: string) => void
+  onChangeSalary: (v: string) => void
+  onSaveEdit: () => void
+  onCancelEdit: () => void
+  onMoveStatus: (nextStatus: ApplicationStatus) => void
+  onRemove: () => void
+  dragHandleProps?: Record<string, unknown>
+}
+
+function DraggableKanbanCard(props: KanbanCardProps) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+    id: props.record.offerId,
+  })
+  const style = transform
+    ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` }
+    : undefined
+
+  return (
+    <div ref={setNodeRef} style={style} className={cn(isDragging && "opacity-45")}>
+      <KanbanApplicationCard {...props} dragHandleProps={{ ...attributes, ...listeners }} />
+    </div>
+  )
+}
+
 function KanbanApplicationCard({
   record,
   defaultCargoSlug,
-  editingNotes,
+  editing,
   notesDraft,
-  onStartEditNotes,
+  followUpDraft,
+  contactDraft,
+  salaryDraft,
+  onStartEdit,
   onChangeNotes,
-  onSaveNotes,
-  onCancelNotes,
-}: {
-  record: ApplicationRecord
-  defaultCargoSlug?: string
-  editingNotes: boolean
-  notesDraft: string
-  onStartEditNotes: () => void
-  onChangeNotes: (v: string) => void
-  onSaveNotes: () => void
-  onCancelNotes: () => void
-}) {
+  onChangeFollowUp,
+  onChangeContact,
+  onChangeSalary,
+  onSaveEdit,
+  onCancelEdit,
+  onMoveStatus,
+  onRemove,
+  dragHandleProps,
+}: KanbanCardProps) {
   const { snapshot } = record
   const selectId = useId()
   const interviewHref = `/app/asistente?modo=entrevista&cargo=${encodeURIComponent(
@@ -561,15 +820,27 @@ function KanbanApplicationCard({
   return (
     <li className="rounded-lg border border-black/[0.08] bg-background p-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.02)]">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-[0.6875rem] font-medium text-muted-foreground">
-            {snapshot.company || "Empresa"} · {snapshot.sourceName}
-          </p>
-          <h3 className="mt-0.5 text-xs font-semibold leading-snug text-foreground">{snapshot.title}</h3>
+        <div className="flex min-w-0 items-start gap-1.5">
+          {dragHandleProps && (
+            <button
+              type="button"
+              {...dragHandleProps}
+              aria-label={`Arrastrar o mover con teclado ${snapshot.title}`}
+              className="mt-0.5 inline-flex size-7 shrink-0 cursor-grab items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing"
+            >
+              <GripVerticalIcon className="size-3.5" aria-hidden="true" />
+            </button>
+          )}
+          <div className="min-w-0">
+            <p className="truncate text-[0.6875rem] font-medium text-muted-foreground">
+              {snapshot.company || "Empresa"} · {snapshot.sourceName}
+            </p>
+            <h3 className="mt-0.5 text-xs font-semibold leading-snug text-foreground">{snapshot.title}</h3>
+          </div>
         </div>
         <button
           type="button"
-          onClick={() => removeApplication(record.offerId)}
+          onClick={onRemove}
           aria-label={`Eliminar ${snapshot.title} del tablero`}
           className="inline-flex size-7 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-destructive"
         >
@@ -577,11 +848,26 @@ function KanbanApplicationCard({
         </button>
       </div>
 
-      {record.appliedAt && (
-        <p className="mt-1.5 text-[0.6875rem] text-muted-foreground tabular-nums">
-          Postulaste el {new Date(record.appliedAt).toLocaleDateString("es-CL")}
-        </p>
-      )}
+      <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-muted-foreground tabular-nums">
+        {record.appliedAt && <span>Postulaste el {new Date(record.appliedAt).toLocaleDateString("es-CL")}</span>}
+        {record.followUpAt && (
+          <span className="inline-flex items-center gap-1 text-foreground">
+            <CalendarIcon className="size-3" aria-hidden="true" />
+            Seguimiento: {record.followUpAt.slice(0, 10)}
+          </span>
+        )}
+        {record.contact && (
+          <span className="inline-flex items-center gap-1">
+            <UserIcon className="size-3" aria-hidden="true" />
+            {record.contact}
+          </span>
+        )}
+        {record.offeredSalary ? (
+          <span className="font-medium text-foreground">
+            Ofrecido: {formatCLP(record.offeredSalary)}
+          </span>
+        ) : null}
+      </div>
 
       <div className="mt-2.5">
         <RichSelectMenu
@@ -593,33 +879,68 @@ function KanbanApplicationCard({
             value: st,
             label: applicationStatusLabels[st],
           }))}
-          onChange={(nextStatus) =>
-            void saveApplication({
-              offerId: record.offerId,
-              status: nextStatus,
-              snapshot: record.snapshot,
-            })
-          }
+          onChange={onMoveStatus}
         />
       </div>
 
-      {editingNotes ? (
-        <div className="mt-2.5 space-y-1.5">
-          <Label htmlFor={`${selectId}-notes`} className="sr-only">
-            Nota privada
-          </Label>
-          <Textarea
-            id={`${selectId}-notes`}
-            rows={2}
-            value={notesDraft}
-            onChange={(e) => onChangeNotes(e.target.value)}
-            className="rounded-md text-xs"
-          />
+      {editing ? (
+        <div className="mt-2.5 space-y-2 rounded-md border border-black/[0.08] bg-[#FAFAFA] p-2.5">
+          <div>
+            <Label htmlFor={`${selectId}-notes`} className="text-[0.6875rem] text-muted-foreground">
+              Notas privadas
+            </Label>
+            <Textarea
+              id={`${selectId}-notes`}
+              rows={2}
+              value={notesDraft}
+              onChange={(e) => onChangeNotes(e.target.value)}
+              className="mt-1 rounded-md bg-background text-xs"
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div>
+              <Label htmlFor={`${selectId}-followup`} className="text-[0.6875rem] text-muted-foreground">
+                Recordatorio
+              </Label>
+              <Input
+                id={`${selectId}-followup`}
+                type="date"
+                value={followUpDraft}
+                onChange={(e) => onChangeFollowUp(e.target.value)}
+                className="mt-1 h-8 rounded-md bg-background text-xs"
+              />
+            </div>
+            <div>
+              <Label htmlFor={`${selectId}-salary`} className="text-[0.6875rem] text-muted-foreground">
+                Sueldo ofrecido (CLP)
+              </Label>
+              <Input
+                id={`${selectId}-salary`}
+                inputMode="numeric"
+                placeholder="Ej: 1200000"
+                value={salaryDraft}
+                onChange={(e) => onChangeSalary(e.target.value)}
+                className="mt-1 h-8 rounded-md bg-background text-xs tabular-nums"
+              />
+            </div>
+          </div>
+          <div>
+            <Label htmlFor={`${selectId}-contact`} className="text-[0.6875rem] text-muted-foreground">
+              Contacto / reclutador
+            </Label>
+            <Input
+              id={`${selectId}-contact`}
+              value={contactDraft}
+              placeholder="Nombre, correo o teléfono"
+              onChange={(e) => onChangeContact(e.target.value)}
+              className="mt-1 h-8 rounded-md bg-background text-xs"
+            />
+          </div>
           <div className="flex gap-1.5">
-            <Button type="button" size="sm" onClick={onSaveNotes} className="min-h-7 rounded-md px-2.5 text-xs">
+            <Button type="button" size="sm" onClick={onSaveEdit} className="min-h-8 rounded-md px-2.5 text-xs">
               Guardar
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={onCancelNotes} className="min-h-7 rounded-md text-xs">
+            <Button type="button" variant="ghost" size="sm" onClick={onCancelEdit} className="min-h-8 rounded-md text-xs">
               Cancelar
             </Button>
           </div>
@@ -633,7 +954,7 @@ function KanbanApplicationCard({
           {(record.status === "postule" || record.status === "entrevista" || record.status === "oferta") && (
             <Link
               href={interviewHref}
-              className="inline-flex min-h-7 items-center gap-1 rounded-md bg-foreground px-2 text-[0.6875rem] font-medium text-background hover:bg-foreground/85"
+              className="inline-flex min-h-8 items-center gap-1 rounded-md bg-foreground px-2 text-[0.6875rem] font-medium text-background hover:bg-foreground/85"
             >
               <MessagesSquareIcon className="size-3" aria-hidden="true" />
               Entrevista
@@ -641,10 +962,10 @@ function KanbanApplicationCard({
           )}
           <button
             type="button"
-            onClick={onStartEditNotes}
-            className="inline-flex min-h-7 items-center rounded-md border border-black/[0.08] px-2 text-[0.6875rem] text-muted-foreground hover:bg-muted hover:text-foreground"
+            onClick={onStartEdit}
+            className="inline-flex min-h-8 items-center rounded-md border border-black/[0.08] px-2 text-[0.6875rem] text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            {record.notes ? "Editar nota" : "Nota"}
+            {record.notes || record.contact || record.followUpAt || record.offeredSalary ? "Editar detalles" : "Notas y detalles"}
           </button>
         </div>
 
@@ -652,7 +973,7 @@ function KanbanApplicationCard({
           href={snapshot.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-7 items-center gap-0.5 text-[0.6875rem] text-muted-foreground hover:text-foreground hover:underline"
+          className="inline-flex min-h-8 items-center gap-0.5 text-[0.6875rem] text-muted-foreground hover:text-foreground hover:underline"
         >
           Aviso
           <ArrowUpRightIcon className="size-3" aria-hidden="true" />

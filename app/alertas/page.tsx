@@ -1,3 +1,4 @@
+import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -8,7 +9,7 @@ import {
   SlidersHorizontalIcon,
 } from "lucide-react"
 import Link from "next/link"
-import { CvFaq, CvFrame, Reveal, sectionTitle } from "@/components/resume/cv-landing"
+import { CvFaq, CvFrame, Reveal, sectionTitle } from "@/components/site/editorial-frame"
 import { JsonLd } from "@/components/site/json-ld"
 import { cargos, pricesMonthLabel, regions } from "@/lib/data/official"
 import { salaryCells } from "@/lib/data/views"
@@ -264,6 +265,7 @@ export default function AlertasPage() {
 
         <CvFaq items={FAQ} />
       </CvFrame>
+      <ContextualLinksBar />
     </>
   )
 }

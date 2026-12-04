@@ -1,9 +1,15 @@
+import fs from "node:fs/promises"
+import path from "node:path"
 import Link from "next/link"
+import { Suspense } from "react"
+import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
 import { Badge } from "@/components/ui/badge"
+import { getDefaultSeedSources, SEED_VERIFIED_AT } from "@/lib/jobs/seed-sources"
 import { getSource, longDate, rollingQuarterLabel, sources } from "@/lib/data/official"
 import type { Source } from "@/lib/data/schema"
+import { offerSources } from "@/lib/jobs/sources"
 import { breadcrumbSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 
@@ -16,6 +22,12 @@ export const metadata = buildMetadata({
 })
 
 const STATUS_LABEL: Record<Source["status"], string> = {
+  activa: "Activa",
+  pendiente: "Pendiente",
+  excluida: "Excluida",
+}
+
+const OFFER_STATUS_LABEL: Record<string, string> = {
   activa: "Activa",
   pendiente: "Pendiente",
   excluida: "Excluida",
@@ -49,6 +61,218 @@ const hideNotes: Source["id"][] = ["bcentral-bde"]
 function period(s: Source) {
   if (!s.latestPeriod) return "sin dato"
   return /^\d{4}-\d{2}\/\d{4}-\d{2}$/.test(s.latestPeriod) ? rollingQuarterLabel(s.latestPeriod) : s.latestPeriod
+}
+
+async function loadPublicJobRegistrySummary() {
+  const hiddenDomains = new Set<string>()
+  const retiredDomains = new Set<string>()
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+
+  let dbActiveSources: Array<{
+    id: string
+    nombre: string
+    ats: string | null
+    dominio_empresa: string | null
+    estado: string
+    avisos_vigentes_chile: number
+    ultima_corrida: string | null
+  }> = []
+
+  if (supabaseUrl && serviceKey) {
+    try {
+      const headers = {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        Accept: "application/json",
+      }
+      const [optoutRes, sourcesRes] = await Promise.all([
+        fetch(
+          `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/miapoyo_source_optouts?select=domain,hide_name,status&status=in.(pending,confirmed)`,
+          { headers, cache: "no-store", signal: AbortSignal.timeout(3500) },
+        ),
+        fetch(
+          `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/miapoyo_job_sources?select=id,nombre,ats,dominio_empresa,estado,avisos_vigentes_chile,ultima_corrida&limit=300`,
+          { headers, cache: "no-store", signal: AbortSignal.timeout(3500) },
+        ),
+      ])
+
+      if (optoutRes.ok) {
+        const rows = (await optoutRes.json()) as Array<{ domain?: string; hide_name?: boolean }>
+        if (Array.isArray(rows)) {
+          for (const row of rows) {
+            if (!row.domain) continue
+            const dom = row.domain.toLowerCase().replace(/^www\./, "")
+            retiredDomains.add(dom)
+            if (row.hide_name) hiddenDomains.add(dom)
+          }
+        }
+      }
+
+      if (sourcesRes.ok) {
+        const rows = (await sourcesRes.json()) as typeof dbActiveSources
+        if (Array.isArray(rows)) dbActiveSources = rows
+      }
+    } catch {
+      // Fallback a archivo semilla local.
+    }
+  }
+
+  let snapshotCheckedAt: string | null = null
+  let snapshotCount = 0
+  try {
+    const raw = await fs.readFile(path.join(process.cwd(), "data/generated/jobs-snapshot.json"), "utf8")
+    const parsed = JSON.parse(raw) as { generatedAt?: string; checkedAt?: string; offers?: unknown[] } | unknown[]
+    if (Array.isArray(parsed)) {
+      snapshotCount = parsed.length
+    } else if (parsed && typeof parsed === "object") {
+      snapshotCheckedAt = parsed.generatedAt ?? parsed.checkedAt ?? null
+      snapshotCount = Array.isArray(parsed.offers) ? parsed.offers.length : 0
+    }
+  } catch {
+    // Snapshot local opcional.
+  }
+
+  const seedList = getDefaultSeedSources({ includePublicApis: true })
+  const combined =
+    dbActiveSources.length > 0
+      ? dbActiveSources.map((s) => ({
+          id: s.id,
+          name: s.nombre,
+          ats: s.ats ?? "ats",
+          domain: s.dominio_empresa?.toLowerCase().replace(/^www\./, "") ?? "",
+          estado: s.estado,
+          chileCount: s.avisos_vigentes_chile,
+          lastRun: s.ultima_corrida,
+        }))
+      : seedList.map((s) => ({
+          id: s.id,
+          name: s.nombre,
+          ats: s.ats,
+          domain: s.dominioEmpresa.toLowerCase().replace(/^www\./, ""),
+          estado: s.estado,
+          chileCount: s.chileReportado ?? 0,
+          lastRun: SEED_VERIFIED_AT,
+        }))
+
+  const visibleActive = combined.filter(
+    (item) =>
+      item.estado === "activa" &&
+      (!item.domain || (!hiddenDomains.has(item.domain) && !retiredDomains.has(item.domain))),
+  )
+  const lastRunDate =
+    snapshotCheckedAt ??
+    visibleActive.map((s) => s.lastRun).filter((v): v is string => Boolean(v)).sort().reverse()[0] ??
+    SEED_VERIFIED_AT
+
+  return {
+    activeCompanies: visibleActive,
+    activeTotalChile: visibleActive.reduce((sum, s) => sum + (s.chileCount || 0), 0),
+    blockedOrExcludedCount: combined.filter((s) => s.estado !== "activa").length,
+    retiredHiddenCount: hiddenDomains.size,
+    snapshotCount,
+    lastRunDate,
+  }
+}
+
+async function JobSourcesRegistrySection() {
+  const summary = await loadPublicJobRegistrySummary()
+  const formattedLastRun = summary.lastRunDate ? longDate(summary.lastRunDate.slice(0, 10)) : "sin registro"
+
+  return (
+    <section aria-labelledby="ofertas-fuentes-t" className="mt-14 border-t pt-10">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-2xl">
+          <h2 id="ofertas-fuentes-t" className="text-2xl font-semibold">
+            Fuentes de ofertas de empleo
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            MiApoyo solo indexa vacantes desde portales oficiales de empresas (ATS públicos), APIs con licencia
+            explícita y publicación directa de empleadores. Excluimos bolsas privadas y agregadores externos.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            href="/bot"
+            className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-4 text-sm font-medium text-foreground hover:border-foreground"
+          >
+            Sobre MiApoyoBot
+          </Link>
+          <Link
+            href="/empresas/retirar"
+            className="inline-flex min-h-11 items-center rounded-full bg-[#121210] px-4 text-sm font-medium text-white hover:bg-[#121210]/85"
+          >
+            Retirar avisos de mi empresa
+          </Link>
+        </div>
+      </div>
+
+      <dl className="mt-6 grid gap-4 rounded-xl border bg-[#FAFAFA] p-5 text-sm sm:grid-cols-3">
+        <div>
+          <dt className="font-medium text-foreground">Portales de empresas activos</dt>
+          <dd className="mt-1 text-lg font-semibold tabular-nums">{summary.activeCompanies.length}</dd>
+        </div>
+        <div>
+          <dt className="font-medium text-foreground">Vacantes en Chile reportadas</dt>
+          <dd className="mt-1 text-lg font-semibold tabular-nums">
+            {summary.snapshotCount > 0 ? summary.snapshotCount : summary.activeTotalChile}
+          </dd>
+        </div>
+        <div>
+          <dt className="font-medium text-foreground">Última verificación</dt>
+          <dd className="mt-1 text-sm text-muted-foreground">{formattedLastRun}</dd>
+        </div>
+      </dl>
+
+      <ul className="mt-6 space-y-4">
+        {offerSources.map((src) => (
+          <li key={src.id} className="rounded-xl border p-4 sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-base font-semibold text-foreground">{src.name}</h3>
+                {src.url && (
+                  <p className="mt-0.5 text-xs text-muted-foreground break-all">{src.url}</p>
+                )}
+              </div>
+              <Badge variant={src.status === "activa" ? "default" : "outline"}>
+                {OFFER_STATUS_LABEL[src.status] ?? src.status}
+              </Badge>
+            </div>
+            {src.notes && <p className="mt-2 text-sm text-muted-foreground">{src.notes}</p>}
+            {src.attribution && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                <span className="font-medium text-foreground">Atribución: </span>
+                {src.attribution}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {summary.activeCompanies.length > 0 && (
+        <div className="mt-8 space-y-3">
+          <h3 className="text-base font-semibold text-foreground">
+            Empresas con portal público activo ({summary.activeCompanies.length})
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            Si una empresa solicita su retiro con reserva de nombre, omitimos su razón social de este listado público.
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {summary.activeCompanies.map((company) => (
+              <li
+                key={company.id}
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.1] bg-[#FAFAFA] px-3 py-1 text-xs text-foreground"
+              >
+                <span>{company.name}</span>
+                <span className="text-muted-foreground">· {company.ats}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  )
 }
 
 export default function FuentesPage() {
@@ -180,7 +404,12 @@ export default function FuentesPage() {
             )
           })}
         </ul>
+
+        <Suspense fallback={<div className="mt-14 h-48 animate-pulse rounded-xl border bg-[#FAFAFA]" />}>
+          <JobSourcesRegistrySection />
+        </Suspense>
       </div>
+      <ContextualLinksBar excludePath="/fuentes" />
     </>
   )
 }

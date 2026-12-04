@@ -18,6 +18,22 @@ import { employedFor, regionList, salaryCells } from "@/lib/data/views"
 
 export const GROUP_CODES = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
+export const GROUP_SHORT_NAMES: Record<string, string> = {
+  "1": "Directores y gerentes",
+  "2": "Profesionales y especialistas",
+  "3": "Técnicos y profesionales de apoyo",
+  "4": "Administrativos y oficina",
+  "5": "Servicios, comercio y ventas",
+  "6": "Agricultura, silvicultura y pesca",
+  "7": "Oficios, mecánica y construcción",
+  "8": "Operadores y conductores",
+  "9": "Ocupaciones elementales",
+}
+
+export function shortGroupName(code: string): string {
+  return GROUP_SHORT_NAMES[code] ?? `Ocupaciones grupo ${code}`
+}
+
 const config = indexacion as { forceIndexCargos: string[]; minCargosRegionHub: number; minRegionalBlocks: number }
 
 type StatKey = "p10" | "p25" | "p50" | "p75" | "p90" | "media"

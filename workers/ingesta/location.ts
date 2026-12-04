@@ -1,0 +1,302 @@
+import comunasData from "../../data/official/comunas.json"
+import regionesData from "../../data/official/regiones.json"
+import type { NormalizedLocation } from "./types"
+
+interface ComunaEntry {
+  slug: string
+  nombre: string
+  regionSlug: string
+  regionIne: number
+  capital: boolean
+}
+
+interface RegionEntry {
+  slug: string
+  ineCode: number
+  name: string
+  officialName: string
+}
+
+const comunas = (comunasData as { comunas: ComunaEntry[] }).comunas
+const regiones = regionesData as RegionEntry[]
+
+export function normalizeGeoText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s/-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+const comunaByNorm = new Map<string, ComunaEntry>()
+for (const c of comunas) {
+  comunaByNorm.set(normalizeGeoText(c.nombre), c)
+  comunaByNorm.set(normalizeGeoText(c.slug.replace(/-/g, " ")), c)
+}
+
+const regionByNorm = new Map<string, RegionEntry>()
+for (const r of regiones) {
+  regionByNorm.set(normalizeGeoText(r.name), r)
+  regionByNorm.set(normalizeGeoText(r.officialName), r)
+  regionByNorm.set(normalizeGeoText(r.slug.replace(/-/g, " ")), r)
+}
+
+// Alias comunes en ATS internacionales y locales
+const REGION_ALIASES: Record<string, string> = {
+  rm: "metropolitana",
+  "region metropolitana": "metropolitana",
+  "santiago metropolitan": "metropolitana",
+  "santiago metropolitan region": "metropolitana",
+  "metropolitana de santiago": "metropolitana",
+  "gran santiago": "metropolitana",
+  "valparaiso region": "valparaiso",
+  "vina del mar": "valparaiso",
+  concepcion: "biobio",
+  "bio bio": "biobio",
+  "bio-bio": "biobio",
+  araucania: "araucania",
+  "o higgins": "ohiggins",
+  ohiggins: "ohiggins",
+  "los lagos": "los-lagos",
+  "los rios": "los-rios",
+}
+
+const NON_CHILE_COUNTRY_TOKENS = [
+  "argentina",
+  "brasil",
+  "brazil",
+  "colombia",
+  "mexico",
+  "peru",
+  "uruguay",
+  "paraguay",
+  "bolivia",
+  "ecuador",
+  "venezuela",
+  "costa rica",
+  "panama",
+  "guatemala",
+  "el salvador",
+  "honduras",
+  "nicaragua",
+  "dominicana",
+  "cuba",
+  "puerto rico",
+  "spain",
+  "espana",
+  "compostela",
+  "united states",
+  "estados unidos",
+  "canada",
+  "united kingdom",
+  "uk",
+  "germany",
+  "alemania",
+  "france",
+  "francia",
+  "portugal",
+  "india",
+  "philippines",
+  "poland",
+  "ukraine",
+  "romania",
+  "australia",
+  "singapore",
+  "japan",
+]
+
+const PROHIBITED_DOMAINS_OR_ACCOUNTS = [
+  "jobgether",
+  "jooble",
+  "neuvoo",
+  "talent.com",
+  "computrabajo",
+  "chiletrabajos",
+  "trabajando.cl",
+  "laborum",
+  "bumeran",
+  "indeed.com",
+  "glassdoor.com",
+  "ziprecruiter.com",
+  "simplyhired.com",
+  "remoterocketship",
+  "getonbrd.com/redirect",
+  "crossover.com",
+]
+
+export function isProhibitedAggregator(params: {
+  company?: string
+  applyUrl?: string
+  domain?: string
+}): boolean {
+  const combined = normalizeGeoText(
+    `${params.company ?? ""} ${params.applyUrl ?? ""} ${params.domain ?? ""}`,
+  )
+  return PROHIBITED_DOMAINS_OR_ACCOUNTS.some((token) => combined.includes(normalizeGeoText(token)))
+}
+
+function hasWordToken(haystack: string, token: string): boolean {
+  const padded = ` ${haystack} `
+  return padded.includes(` ${token} `)
+}
+
+function detectComunaAndRegion(normText: string): {
+  comuna?: ComunaEntry
+  regionSlug?: string
+} {
+  let matchedComuna: ComunaEntry | undefined
+  let bestLen = 0
+
+  for (const [normName, entry] of comunaByNorm) {
+    if (normName.length < 4) continue
+    if (hasWordToken(normText, normName) && normName.length > bestLen) {
+      matchedComuna = entry
+      bestLen = normName.length
+    }
+  }
+
+  if (matchedComuna) {
+    return { comuna: matchedComuna, regionSlug: matchedComuna.regionSlug }
+  }
+
+  for (const [alias, slug] of Object.entries(REGION_ALIASES)) {
+    if (hasWordToken(normText, alias)) {
+      return { regionSlug: slug }
+    }
+  }
+
+  for (const [normName, entry] of regionByNorm) {
+    if (normName.length >= 4 && hasWordToken(normText, normName)) {
+      return { regionSlug: entry.slug }
+    }
+  }
+
+  return {}
+}
+
+export function normalizeChileLocation(input: {
+  locationText?: string
+  countryCode?: string
+  isRemote?: boolean
+  isInternationalSource?: boolean
+}): NormalizedLocation {
+  const rawLoc = (input.locationText ?? "").trim()
+  const norm = normalizeGeoText(rawLoc)
+  const normCountry = normalizeGeoText(input.countryCode ?? "")
+
+  if (input.isInternationalSource) {
+    const parts = rawLoc
+      .split(/[,;|/]+/)
+      .map((p) => normalizeGeoText(p))
+      .filter(Boolean)
+    const acceptsChile = parts.some((p) =>
+      ["chile", "latam", "latin america", "latin america and caribbean", "anywhere", "worldwide"].includes(p),
+    )
+    if (!acceptsChile) {
+      return { isChile: false, isInternationalRemote: false, rejectedReason: "geo_not_chile_or_latam" }
+    }
+    const mentionsChileExplicitly = parts.includes("chile") || hasWordToken(norm, "chile")
+    return {
+      isChile: true,
+      isInternationalRemote: true,
+      coverage: mentionsChileExplicitly || parts.some((p) => p.includes("latam") || p.includes("latin america"))
+        ? "Remoto (acepta Chile)"
+        : "Remoto internacional",
+    }
+  }
+
+  const explicitChile =
+    normCountry === "cl" ||
+    normCountry === "chile" ||
+    hasWordToken(norm, "chile") ||
+    /\bcl\b/.test(norm)
+
+  const mentionsOtherCountry = NON_CHILE_COUNTRY_TOKENS.some((c) => hasWordToken(norm, c))
+  const mentionsLatam =
+    hasWordToken(norm, "latam") ||
+    hasWordToken(norm, "latin america") ||
+    hasWordToken(norm, "latinoamerica") ||
+    hasWordToken(norm, "south america") ||
+    hasWordToken(norm, "sudamerica")
+
+  if (explicitChile && (mentionsOtherCountry || mentionsLatam) && input.isRemote !== false) {
+    const geo = detectComunaAndRegion(norm)
+    return {
+      isChile: true,
+      isInternationalRemote: true,
+      regionSlug: geo.regionSlug,
+      comuna: geo.comuna?.nombre,
+      comunaSlug: geo.comuna?.slug,
+      coverage: "Remoto (acepta Chile)",
+    }
+  }
+
+  if (mentionsOtherCountry && !explicitChile) {
+    return { isChile: false, isInternationalRemote: false, rejectedReason: "non_chile_country" }
+  }
+
+  const geo = detectComunaAndRegion(norm)
+
+  // "Santiago" sin país explícito puede ser Santiago de Compostela o Santiago de Cuba si viene con otro país,
+  // pero ya descartamos NON_CHILE_COUNTRY_TOKENS arriba. Si es Santiago o comuna chilena única, aceptamos si
+  // tiene Chile explícito o comuna chilena clara (no ambigua).
+  if (explicitChile) {
+    return {
+      isChile: true,
+      isInternationalRemote: false,
+      regionSlug: geo.regionSlug ?? (hasWordToken(norm, "santiago") ? "metropolitana" : undefined),
+      comuna: geo.comuna?.nombre ?? (hasWordToken(norm, "santiago") ? "Santiago" : undefined),
+      comunaSlug: geo.comuna?.slug ?? (hasWordToken(norm, "santiago") ? "santiago" : undefined),
+    }
+  }
+
+  // Comunas chilenas inequívocas (excluyendo nombres genéricos que existen fuera de Chile como "san jose", "san antonio", "la union", "san carlos", "victoria", "santa cruz", "san fernando", "santiago", "florida", "san felipe", "san javier", "los angeles", "san vicente")
+  const AMBIGUOUS_OUTSIDE_CHILE = new Set([
+    "santiago",
+    "la-union",
+    "san-jose-de-maipo",
+    "san-antonio",
+    "san-carlos",
+    "victoria",
+    "santa-cruz",
+    "san-fernando",
+    "la-florida",
+    "florida",
+    "san-felipe",
+    "san-javier",
+    "los-angeles",
+    "san-vicente",
+    "conception",
+    "valencia",
+    "buenos-aires",
+    "independencia",
+    "providencia",
+    "la-reina",
+    "reina",
+    "las-condes",
+  ])
+
+  if (geo.comuna && !AMBIGUOUS_OUTSIDE_CHILE.has(geo.comuna.slug)) {
+    return {
+      isChile: true,
+      isInternationalRemote: false,
+      regionSlug: geo.regionSlug,
+      comuna: geo.comuna.nombre,
+      comunaSlug: geo.comuna.slug,
+    }
+  }
+
+  if (geo.regionSlug && (norm.includes("region") || geo.regionSlug === "metropolitana" || geo.regionSlug === "valparaiso" || geo.regionSlug === "biobio" || geo.regionSlug === "antofagasta")) {
+    return {
+      isChile: true,
+      isInternationalRemote: false,
+      regionSlug: geo.regionSlug,
+      comuna: geo.comuna?.nombre,
+      comunaSlug: geo.comuna?.slug,
+    }
+  }
+
+  return { isChile: false, isInternationalRemote: false, rejectedReason: "not_chile_location" }
+}

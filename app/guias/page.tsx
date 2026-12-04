@@ -1,7 +1,7 @@
 import { ArrowUpRightIcon, BookOpenIcon, FileDownIcon, ShieldCheckIcon } from "lucide-react"
 import Link from "next/link"
 import { GuiasHubExplorer, type HubGuideItem } from "@/components/guides/guias-hub-explorer"
-import { CvFrame } from "@/components/resume/cv-landing"
+import { CvFrame } from "@/components/site/editorial-frame"
 import { JsonLd } from "@/components/site/json-ld"
 import { clusters, visibleGuides } from "@/content/guias"
 import { breadcrumbSchema } from "@/lib/schema"

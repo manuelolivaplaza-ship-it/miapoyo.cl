@@ -15,6 +15,12 @@ import seguroDeCesantia from "./seguro-de-cesantia"
 import cursosGratis from "./cursos-gratis"
 import cursosSence from "./cursos-sence"
 import queEstudiar from "./que-estudiar"
+import ley40Horas from "./ley-40-horas"
+import sueldoMinimo from "./sueldo-minimo"
+import indemnizacionPorAnosDeServicio from "./indemnizacion-por-anos-de-servicio"
+import cartaDeRenuncia from "./carta-de-renuncia"
+import sueldoBrutoYLiquido from "./sueldo-bruto-y-liquido"
+import licenciaMedica from "./licencia-medica"
 
 // Registro de guías. Agregar aquí cada guía nueva.
 export const guides: Guide[] = [
@@ -33,6 +39,12 @@ export const guides: Guide[] = [
   cursosGratis,
   cursosSence,
   queEstudiar,
+  ley40Horas,
+  sueldoMinimo,
+  indemnizacionPorAnosDeServicio,
+  cartaDeRenuncia,
+  sueldoBrutoYLiquido,
+  licenciaMedica,
 ]
 
 export const clusters: { id: ClusterId; name: string; pillar: string }[] = [

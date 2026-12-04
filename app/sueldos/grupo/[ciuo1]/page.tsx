@@ -3,7 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ChartFigure } from "@/components/charts/chart-figure"
 import { LazyBarChart } from "@/components/charts/lazy"
-import { CvFrame } from "@/components/resume/cv-landing"
+import { CvFrame } from "@/components/site/editorial-frame"
 import { DataLevelBadge } from "@/components/salaries/data-level-badge"
 import { Distribution } from "@/components/salaries/distribution"
 import { FaqList } from "@/components/salaries/faq-list"
@@ -22,7 +22,7 @@ import {
 } from "@/lib/data/views"
 import { formatCLP, formatNumber, formatRate } from "@/lib/format"
 import { buildMetadata } from "@/lib/seo"
-import { dataYear, fitTitle, GROUP_CODES } from "@/lib/seo/publicacion"
+import { dataYear, GROUP_CODES, shortGroupName } from "@/lib/seo/publicacion"
 import {
   groupDatasetLd,
   groupOccupationLd,
@@ -35,32 +35,47 @@ export function generateStaticParams() {
   return GROUP_CODES.map((ciuo1) => ({ ciuo1 }))
 }
 
+function fitGroupTitle(short: string, year: string | null): string {
+  const y = year ?? "2025"
+  const candidates = [
+    `Sueldo de ${short} en Chile: mediana INE ${y}`,
+    `Sueldo de ${short} en Chile (${y})`,
+    `Sueldo de ${short} en Chile`,
+    `Sueldo ${short} Chile ${y}`,
+  ]
+  const fit = candidates.find((t) => t.length <= 60)
+  if (fit) return fit
+  const slice = candidates[candidates.length - 1].slice(0, 60)
+  const lastSpace = slice.lastIndexOf(" ")
+  return (lastSpace > 20 ? slice.slice(0, lastSpace) : slice).replace(/[ ,.:]+$/, "")
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ ciuo1: string }> }) {
   const { ciuo1 } = await params
   if (!GROUP_CODES.includes(ciuo1)) return {}
-  const name = groupName(ciuo1)
+  const short = shortGroupName(ciuo1)
   const national = salaryCells(ciuo1)
   const year = national ? dataYear(national.estimate) : null
   const p50 = national?.p50 ?? null
 
-  const title = fitTitle([
-    `Sueldos ${name} Chile`,
-    `Sueldos grupo CIUO ${ciuo1} Chile`,
-    `Grupo CIUO ${ciuo1} en Chile`,
-  ])
+  const title = fitGroupTitle(short, year)
 
   const description = [
-    `Sueldos del gran grupo ${name} (CIUO ${ciuo1}) en Chile${year ? ` (${year})` : ""}: mediana, percentiles p10 a p90 y 16 regiones según INE ESI.`,
-    `Sueldos del grupo ${name} (CIUO ${ciuo1}) en Chile según INE ESI.`,
-  ].find((d) => d.length <= 155) ?? `Sueldos del grupo CIUO ${ciuo1} en Chile.`
+    `Sueldo líquido de ${short} en Chile${year ? ` (${year})` : ""}: mediana, percentiles p10 a p90 y 16 regiones según INE ESI.`,
+    `Sueldo de ${short} en Chile según INE ESI.`,
+  ].find((d) => d.length <= 155) ?? `Sueldo de ${short} en Chile según INE ESI.`
 
-  return buildMetadata({
+  const meta = buildMetadata({
     title,
     description,
     path: `/sueldos/grupo/${ciuo1}`,
     noindex: p50 === null,
     ogKicker: `Gran grupo CIUO ${ciuo1}`,
   })
+  return {
+    ...meta,
+    title: { absolute: title },
+  }
 }
 
 export default async function GroupSalaryPage({ params }: { params: Promise<{ ciuo1: string }> }) {
@@ -415,6 +430,53 @@ export default async function GroupSalaryPage({ params }: { params: Promise<{ ci
               <ArrowRightIcon className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
+        </section>
+
+        <section aria-labelledby="recursos-grupo" className="p-4 py-10 md:p-8 md:py-14">
+          <h2 id="recursos-grupo" className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            Ofertas y guías útiles para este grupo
+          </h2>
+          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+            Revisa avisos laborales vigentes y guías prácticas para entender tu liquidación, jornada y derechos en Chile.
+          </p>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <li>
+              <Link
+                href="/empleos"
+                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+              >
+                <span>Ofertas de empleo en Chile</span>
+                <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/guias/sueldo-bruto-y-liquido"
+                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+              >
+                <span>Sueldo bruto y líquido</span>
+                <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/guias/ley-40-horas"
+                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+              >
+                <span>Ley de 40 horas en Chile</span>
+                <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/guias/finiquito"
+                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+              >
+                <span>Cómo calcular el finiquito</span>
+                <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </Link>
+            </li>
+          </ul>
         </section>
 
         <section aria-label="Preguntas frecuentes" className="p-4 py-10 md:p-8 md:py-14 [&>section]:mt-0">

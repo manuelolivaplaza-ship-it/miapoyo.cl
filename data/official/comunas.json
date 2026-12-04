@@ -1,0 +1,948 @@
+{
+  "source": "SUBDERE / INE División Político-Administrativa de Chile (centroides y adyacencia regional)",
+  "comunas": [
+    {
+      "slug": "arica",
+      "nombre": "Arica",
+      "regionSlug": "arica-y-parinacota",
+      "regionIne": 15,
+      "capital": true,
+      "lat": -18.4783,
+      "lon": -70.3126,
+      "cercanas": []
+    },
+    {
+      "slug": "iquique",
+      "nombre": "Iquique",
+      "regionSlug": "tarapaca",
+      "regionIne": 1,
+      "capital": true,
+      "lat": -20.2307,
+      "lon": -70.1357,
+      "cercanas": [
+        "alto-hospicio"
+      ]
+    },
+    {
+      "slug": "alto-hospicio",
+      "nombre": "Alto Hospicio",
+      "regionSlug": "tarapaca",
+      "regionIne": 1,
+      "capital": false,
+      "lat": -20.2689,
+      "lon": -70.1053,
+      "cercanas": [
+        "iquique"
+      ]
+    },
+    {
+      "slug": "antofagasta",
+      "nombre": "Antofagasta",
+      "regionSlug": "antofagasta",
+      "regionIne": 2,
+      "capital": true,
+      "lat": -23.6509,
+      "lon": -70.3975,
+      "cercanas": [
+        "calama"
+      ]
+    },
+    {
+      "slug": "calama",
+      "nombre": "Calama",
+      "regionSlug": "antofagasta",
+      "regionIne": 2,
+      "capital": false,
+      "lat": -22.4567,
+      "lon": -68.9237,
+      "cercanas": [
+        "antofagasta"
+      ]
+    },
+    {
+      "slug": "copiapo",
+      "nombre": "Copiapó",
+      "regionSlug": "atacama",
+      "regionIne": 3,
+      "capital": true,
+      "lat": -27.3668,
+      "lon": -70.3322,
+      "cercanas": [
+        "vallenar"
+      ]
+    },
+    {
+      "slug": "vallenar",
+      "nombre": "Vallenar",
+      "regionSlug": "atacama",
+      "regionIne": 3,
+      "capital": false,
+      "lat": -28.5762,
+      "lon": -70.7594,
+      "cercanas": [
+        "copiapo"
+      ]
+    },
+    {
+      "slug": "la-serena",
+      "nombre": "La Serena",
+      "regionSlug": "coquimbo",
+      "regionIne": 4,
+      "capital": true,
+      "lat": -29.9027,
+      "lon": -71.2519,
+      "cercanas": [
+        "coquimbo",
+        "ovalle"
+      ]
+    },
+    {
+      "slug": "coquimbo",
+      "nombre": "Coquimbo",
+      "regionSlug": "coquimbo",
+      "regionIne": 4,
+      "capital": false,
+      "lat": -29.9533,
+      "lon": -71.3395,
+      "cercanas": [
+        "la-serena",
+        "ovalle"
+      ]
+    },
+    {
+      "slug": "ovalle",
+      "nombre": "Ovalle",
+      "regionSlug": "coquimbo",
+      "regionIne": 4,
+      "capital": false,
+      "lat": -30.6011,
+      "lon": -71.1994,
+      "cercanas": [
+        "coquimbo",
+        "la-serena"
+      ]
+    },
+    {
+      "slug": "valparaiso",
+      "nombre": "Valparaíso",
+      "regionSlug": "valparaiso",
+      "regionIne": 5,
+      "capital": true,
+      "lat": -33.0472,
+      "lon": -71.6127,
+      "cercanas": [
+        "vina-del-mar",
+        "concon",
+        "quilpue",
+        "villa-alemana",
+        "quillota"
+      ]
+    },
+    {
+      "slug": "vina-del-mar",
+      "nombre": "Viña del Mar",
+      "regionSlug": "valparaiso",
+      "regionIne": 5,
+      "capital": false,
+      "lat": -33.0153,
+      "lon": -71.55,
+      "cercanas": [
+        "valparaiso",
+        "concon",
+        "quilpue",
+        "villa-alemana",
+        "quillota"
+      ]
+    },
+    {
+      "slug": "quilpue",
+      "nombre": "Quilpué",
+      "regionSlug": "valparaiso",
+      "regionIne": 5,
+      "capital": false,
+      "lat": -33.0475,
+      "lon": -71.4425,
+      "cercanas": [
+        "villa-alemana",
+        "vina-del-mar",
+        "concon",
+        "valparaiso",
+        "quillota"
+      ]
+    },
+    {
+      "slug": "villa-alemana",
+      "nombre": "Villa Alemana",
+      "regionSlug": "valparaiso",
+      "regionIne": 5,
+      "capital": false,
+      "lat": -33.0422,
+      "lon": -71.3733,
+      "cercanas": [
+        "quilpue",
+        "vina-del-mar",
+        "concon",
+        "quillota",
+        "valparaiso"
+      ]
+    },
+    {
+      "slug": "concon",
+      "nombre": "Concón",
+      "regionSlug": "valparaiso",
+      "regionIne": 5,
+      "capital": false,
+      "lat": -32.9261,
+      "lon": -71.5194,
+      "cercanas": [
+        "vina-del-mar",
+        "quilpue",
+        "valparaiso",
+        "villa-alemana",
+        "quillota"
+      ]
+    },
+    {
+      "slug": "quillota",
+      "nombre": "Quillota",
+      "regionSlug": "valparaiso",
+      "regionIne": 5,
+      "capital": false,
+      "lat": -32.8833,
+      "lon": -71.25,
+      "cercanas": [
+        "villa-alemana",
+        "quilpue",
+        "concon",
+        "vina-del-mar",
+        "valparaiso"
+      ]
+    },
+    {
+      "slug": "san-antonio",
+      "nombre": "San Antonio",
+      "regionSlug": "valparaiso",
+      "regionIne": 5,
+      "capital": false,
+      "lat": -33.5933,
+      "lon": -71.6217,
+      "cercanas": [
+        "valparaiso",
+        "quilpue",
+        "vina-del-mar",
+        "villa-alemana",
+        "concon"
+      ]
+    },
+    {
+      "slug": "los-andes",
+      "nombre": "Los Andes",
+      "regionSlug": "valparaiso",
+      "regionIne": 5,
+      "capital": false,
+      "lat": -32.8337,
+      "lon": -70.5983,
+      "cercanas": [
+        "quillota",
+        "villa-alemana",
+        "quilpue",
+        "concon",
+        "vina-del-mar"
+      ]
+    },
+    {
+      "slug": "santiago",
+      "nombre": "Santiago",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": true,
+      "lat": -33.4489,
+      "lon": -70.6693,
+      "cercanas": [
+        "estacion-central",
+        "independencia",
+        "san-miguel",
+        "recoleta",
+        "providencia"
+      ]
+    },
+    {
+      "slug": "providencia",
+      "nombre": "Providencia",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.4314,
+      "lon": -70.6093,
+      "cercanas": [
+        "nunoa",
+        "las-condes",
+        "recoleta",
+        "vitacura",
+        "macul"
+      ]
+    },
+    {
+      "slug": "las-condes",
+      "nombre": "Las Condes",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.4125,
+      "lon": -70.5831,
+      "cercanas": [
+        "vitacura",
+        "providencia",
+        "nunoa",
+        "la-reina",
+        "recoleta"
+      ]
+    },
+    {
+      "slug": "vitacura",
+      "nombre": "Vitacura",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.3917,
+      "lon": -70.5861,
+      "cercanas": [
+        "las-condes",
+        "providencia",
+        "huechuraba",
+        "recoleta",
+        "nunoa"
+      ]
+    },
+    {
+      "slug": "lo-barnechea",
+      "nombre": "Lo Barnechea",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.35,
+      "lon": -70.5167,
+      "cercanas": [
+        "vitacura",
+        "las-condes",
+        "la-reina",
+        "huechuraba",
+        "providencia"
+      ]
+    },
+    {
+      "slug": "nunoa",
+      "nombre": "Ñuñoa",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.4569,
+      "lon": -70.5978,
+      "cercanas": [
+        "providencia",
+        "macul",
+        "las-condes",
+        "la-reina",
+        "la-florida"
+      ]
+    },
+    {
+      "slug": "la-reina",
+      "nombre": "La Reina",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.445,
+      "lon": -70.5389,
+      "cercanas": [
+        "penalolen",
+        "las-condes",
+        "nunoa",
+        "vitacura",
+        "providencia"
+      ]
+    },
+    {
+      "slug": "macul",
+      "nombre": "Macul",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.4889,
+      "lon": -70.5986,
+      "cercanas": [
+        "nunoa",
+        "la-florida",
+        "san-miguel",
+        "providencia",
+        "penalolen"
+      ]
+    },
+    {
+      "slug": "penalolen",
+      "nombre": "Peñalolén",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.4864,
+      "lon": -70.5333,
+      "cercanas": [
+        "la-reina",
+        "macul",
+        "nunoa",
+        "la-florida",
+        "las-condes"
+      ]
+    },
+    {
+      "slug": "la-florida",
+      "nombre": "La Florida",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.5228,
+      "lon": -70.5983,
+      "cercanas": [
+        "macul",
+        "san-miguel",
+        "nunoa",
+        "penalolen",
+        "puente-alto"
+      ]
+    },
+    {
+      "slug": "puente-alto",
+      "nombre": "Puente Alto",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.6117,
+      "lon": -70.5758,
+      "cercanas": [
+        "la-florida",
+        "macul",
+        "san-bernardo",
+        "penalolen",
+        "san-miguel"
+      ]
+    },
+    {
+      "slug": "maipu",
+      "nombre": "Maipú",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.5106,
+      "lon": -70.7572,
+      "cercanas": [
+        "cerrillos",
+        "pudahuel",
+        "estacion-central",
+        "san-bernardo",
+        "san-miguel"
+      ]
+    },
+    {
+      "slug": "pudahuel",
+      "nombre": "Pudahuel",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.4417,
+      "lon": -70.7681,
+      "cercanas": [
+        "renca",
+        "maipu",
+        "estacion-central",
+        "cerrillos",
+        "quilicura"
+      ]
+    },
+    {
+      "slug": "quilicura",
+      "nombre": "Quilicura",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.3614,
+      "lon": -70.7289,
+      "cercanas": [
+        "renca",
+        "conchali",
+        "independencia",
+        "pudahuel",
+        "huechuraba"
+      ]
+    },
+    {
+      "slug": "huechuraba",
+      "nombre": "Huechuraba",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.3742,
+      "lon": -70.6358,
+      "cercanas": [
+        "recoleta",
+        "conchali",
+        "independencia",
+        "vitacura",
+        "providencia"
+      ]
+    },
+    {
+      "slug": "recoleta",
+      "nombre": "Recoleta",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.4058,
+      "lon": -70.6406,
+      "cercanas": [
+        "independencia",
+        "huechuraba",
+        "providencia",
+        "conchali",
+        "santiago"
+      ]
+    },
+    {
+      "slug": "independencia",
+      "nombre": "Independencia",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.415,
+      "lon": -70.6656,
+      "cercanas": [
+        "recoleta",
+        "conchali",
+        "santiago",
+        "huechuraba",
+        "estacion-central"
+      ]
+    },
+    {
+      "slug": "estacion-central",
+      "nombre": "Estación Central",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.4594,
+      "lon": -70.6956,
+      "cercanas": [
+        "santiago",
+        "cerrillos",
+        "independencia",
+        "san-miguel",
+        "renca"
+      ]
+    },
+    {
+      "slug": "san-miguel",
+      "nombre": "San Miguel",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.4956,
+      "lon": -70.6519,
+      "cercanas": [
+        "santiago",
+        "macul",
+        "estacion-central",
+        "la-florida",
+        "cerrillos"
+      ]
+    },
+    {
+      "slug": "san-bernardo",
+      "nombre": "San Bernardo",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.5922,
+      "lon": -70.6996,
+      "cercanas": [
+        "cerrillos",
+        "maipu",
+        "san-miguel",
+        "la-florida",
+        "puente-alto"
+      ]
+    },
+    {
+      "slug": "cerrillos",
+      "nombre": "Cerrillos",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.4953,
+      "lon": -70.7133,
+      "cercanas": [
+        "estacion-central",
+        "maipu",
+        "san-miguel",
+        "santiago",
+        "pudahuel"
+      ]
+    },
+    {
+      "slug": "conchali",
+      "nombre": "Conchalí",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.3853,
+      "lon": -70.6761,
+      "cercanas": [
+        "independencia",
+        "recoleta",
+        "huechuraba",
+        "renca",
+        "quilicura"
+      ]
+    },
+    {
+      "slug": "renca",
+      "nombre": "Renca",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.4028,
+      "lon": -70.7283,
+      "cercanas": [
+        "quilicura",
+        "conchali",
+        "pudahuel",
+        "independencia",
+        "estacion-central"
+      ]
+    },
+    {
+      "slug": "lampa",
+      "nombre": "Lampa",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.2861,
+      "lon": -70.8764,
+      "cercanas": [
+        "quilicura",
+        "renca",
+        "pudahuel",
+        "colina",
+        "conchali"
+      ]
+    },
+    {
+      "slug": "colina",
+      "nombre": "Colina",
+      "regionSlug": "metropolitana",
+      "regionIne": 13,
+      "capital": false,
+      "lat": -33.2025,
+      "lon": -70.675,
+      "cercanas": [
+        "quilicura",
+        "huechuraba",
+        "conchali",
+        "recoleta",
+        "renca"
+      ]
+    },
+    {
+      "slug": "rancagua",
+      "nombre": "Rancagua",
+      "regionSlug": "ohiggins",
+      "regionIne": 6,
+      "capital": true,
+      "lat": -34.1708,
+      "lon": -70.7444,
+      "cercanas": [
+        "san-fernando"
+      ]
+    },
+    {
+      "slug": "san-fernando",
+      "nombre": "San Fernando",
+      "regionSlug": "ohiggins",
+      "regionIne": 6,
+      "capital": false,
+      "lat": -34.5839,
+      "lon": -70.9889,
+      "cercanas": [
+        "rancagua"
+      ]
+    },
+    {
+      "slug": "talca",
+      "nombre": "Talca",
+      "regionSlug": "maule",
+      "regionIne": 7,
+      "capital": true,
+      "lat": -35.4264,
+      "lon": -71.6554,
+      "cercanas": [
+        "linares",
+        "curico"
+      ]
+    },
+    {
+      "slug": "curico",
+      "nombre": "Curicó",
+      "regionSlug": "maule",
+      "regionIne": 7,
+      "capital": false,
+      "lat": -34.9828,
+      "lon": -71.2394,
+      "cercanas": [
+        "talca",
+        "linares"
+      ]
+    },
+    {
+      "slug": "linares",
+      "nombre": "Linares",
+      "regionSlug": "maule",
+      "regionIne": 7,
+      "capital": false,
+      "lat": -35.8453,
+      "lon": -71.5978,
+      "cercanas": [
+        "talca",
+        "curico"
+      ]
+    },
+    {
+      "slug": "chillan",
+      "nombre": "Chillán",
+      "regionSlug": "nuble",
+      "regionIne": 16,
+      "capital": true,
+      "lat": -36.6066,
+      "lon": -72.1034,
+      "cercanas": []
+    },
+    {
+      "slug": "concepcion",
+      "nombre": "Concepción",
+      "regionSlug": "biobio",
+      "regionIne": 8,
+      "capital": true,
+      "lat": -36.8201,
+      "lon": -73.0444,
+      "cercanas": [
+        "san-pedro-de-la-paz",
+        "chiguayante",
+        "talcahuano",
+        "coronel",
+        "los-angeles"
+      ]
+    },
+    {
+      "slug": "talcahuano",
+      "nombre": "Talcahuano",
+      "regionSlug": "biobio",
+      "regionIne": 8,
+      "capital": false,
+      "lat": -36.7249,
+      "lon": -73.1168,
+      "cercanas": [
+        "san-pedro-de-la-paz",
+        "concepcion",
+        "chiguayante",
+        "coronel",
+        "los-angeles"
+      ]
+    },
+    {
+      "slug": "san-pedro-de-la-paz",
+      "nombre": "San Pedro de la Paz",
+      "regionSlug": "biobio",
+      "regionIne": 8,
+      "capital": false,
+      "lat": -36.8425,
+      "lon": -73.1056,
+      "cercanas": [
+        "concepcion",
+        "chiguayante",
+        "talcahuano",
+        "coronel",
+        "los-angeles"
+      ]
+    },
+    {
+      "slug": "chiguayante",
+      "nombre": "Chiguayante",
+      "regionSlug": "biobio",
+      "regionIne": 8,
+      "capital": false,
+      "lat": -36.9256,
+      "lon": -73.0281,
+      "cercanas": [
+        "concepcion",
+        "san-pedro-de-la-paz",
+        "coronel",
+        "talcahuano",
+        "los-angeles"
+      ]
+    },
+    {
+      "slug": "coronel",
+      "nombre": "Coronel",
+      "regionSlug": "biobio",
+      "regionIne": 8,
+      "capital": false,
+      "lat": -37.0167,
+      "lon": -73.1333,
+      "cercanas": [
+        "chiguayante",
+        "san-pedro-de-la-paz",
+        "concepcion",
+        "talcahuano",
+        "los-angeles"
+      ]
+    },
+    {
+      "slug": "los-angeles",
+      "nombre": "Los Ángeles",
+      "regionSlug": "biobio",
+      "regionIne": 8,
+      "capital": false,
+      "lat": -37.4689,
+      "lon": -72.3527,
+      "cercanas": [
+        "chiguayante",
+        "coronel",
+        "concepcion",
+        "san-pedro-de-la-paz",
+        "talcahuano"
+      ]
+    },
+    {
+      "slug": "temuco",
+      "nombre": "Temuco",
+      "regionSlug": "araucania",
+      "regionIne": 9,
+      "capital": true,
+      "lat": -38.7359,
+      "lon": -72.5904,
+      "cercanas": [
+        "padre-las-casas",
+        "villarrica"
+      ]
+    },
+    {
+      "slug": "padre-las-casas",
+      "nombre": "Padre Las Casas",
+      "regionSlug": "araucania",
+      "regionIne": 9,
+      "capital": false,
+      "lat": -38.7689,
+      "lon": -72.5961,
+      "cercanas": [
+        "temuco",
+        "villarrica"
+      ]
+    },
+    {
+      "slug": "villarrica",
+      "nombre": "Villarrica",
+      "regionSlug": "araucania",
+      "regionIne": 9,
+      "capital": false,
+      "lat": -39.2857,
+      "lon": -72.2279,
+      "cercanas": [
+        "padre-las-casas",
+        "temuco"
+      ]
+    },
+    {
+      "slug": "valdivia",
+      "nombre": "Valdivia",
+      "regionSlug": "los-rios",
+      "regionIne": 14,
+      "capital": true,
+      "lat": -39.8142,
+      "lon": -73.2459,
+      "cercanas": []
+    },
+    {
+      "slug": "puerto-montt",
+      "nombre": "Puerto Montt",
+      "regionSlug": "los-lagos",
+      "regionIne": 10,
+      "capital": true,
+      "lat": -41.4693,
+      "lon": -72.9424,
+      "cercanas": [
+        "puerto-varas",
+        "osorno",
+        "castro"
+      ]
+    },
+    {
+      "slug": "puerto-varas",
+      "nombre": "Puerto Varas",
+      "regionSlug": "los-lagos",
+      "regionIne": 10,
+      "capital": false,
+      "lat": -41.3195,
+      "lon": -72.9854,
+      "cercanas": [
+        "puerto-montt",
+        "osorno",
+        "castro"
+      ]
+    },
+    {
+      "slug": "osorno",
+      "nombre": "Osorno",
+      "regionSlug": "los-lagos",
+      "regionIne": 10,
+      "capital": false,
+      "lat": -40.574,
+      "lon": -73.1335,
+      "cercanas": [
+        "puerto-varas",
+        "puerto-montt",
+        "castro"
+      ]
+    },
+    {
+      "slug": "castro",
+      "nombre": "Castro",
+      "regionSlug": "los-lagos",
+      "regionIne": 10,
+      "capital": false,
+      "lat": -42.4721,
+      "lon": -73.7732,
+      "cercanas": [
+        "puerto-montt",
+        "puerto-varas",
+        "osorno"
+      ]
+    },
+    {
+      "slug": "coyhaique",
+      "nombre": "Coyhaique",
+      "regionSlug": "aysen",
+      "regionIne": 11,
+      "capital": true,
+      "lat": -45.5752,
+      "lon": -72.0662,
+      "cercanas": []
+    },
+    {
+      "slug": "punta-arenas",
+      "nombre": "Punta Arenas",
+      "regionSlug": "magallanes",
+      "regionIne": 12,
+      "capital": true,
+      "lat": -53.1638,
+      "lon": -70.9171,
+      "cercanas": []
+    }
+  ]
+}

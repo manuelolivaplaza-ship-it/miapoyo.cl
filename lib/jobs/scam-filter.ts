@@ -1,7 +1,5 @@
+import { getCurrentJornadaHours, getImm } from "@/lib/calculators/params"
 import type { CatalogOffer, OfferSalary, ScamFlag } from "./catalog-model"
-
-// Sueldo mínimo legal de referencia en Chile (500.000 CLP mensuales).
-const MIN_WAGE_CLP = 500_000
 
 const FREE_EMAIL_DOMAINS = new Set([
   "gmail.com",
@@ -90,6 +88,7 @@ export interface ScamEvaluationInput {
   description: string
   salary?: OfferSalary
   schedule?: string
+  weeklyHours?: number
   datePosted?: string
   employerRut?: string | null
   employerEmailDomain?: string | null
@@ -125,10 +124,11 @@ export function evaluateOfferScamRisk(input: ScamEvaluationInput): ScamEvaluatio
   }
 
   const clp = monthlyClpEquivalent(input.salary)
+  const minWageClp = getImm()
   if (clp) {
     const lowValue = clp.max ?? clp.min
     const highValue = clp.min ?? clp.max
-    if (input.schedule === "completa" && lowValue !== undefined && lowValue < MIN_WAGE_CLP * 0.5) {
+    if (input.schedule === "completa" && lowValue !== undefined && lowValue < minWageClp * 0.5) {
       flags.push({
         level: "high",
         code: "unrealistic_salary_low",
@@ -182,6 +182,15 @@ export function evaluateOfferScamRisk(input: ScamEvaluationInput): ScamEvaluatio
     }
   }
 
+  const maxLegalHours = getCurrentJornadaHours(input.now)
+  if (input.weeklyHours !== undefined && input.weeklyHours > maxLegalHours) {
+    flags.push({
+      level: "medium",
+      code: "weekly_hours_over_legal",
+      message: `La jornada declarada (${input.weeklyHours} h semanales) supera el máximo legal vigente (${maxLegalHours} h).`,
+    })
+  }
+
   const hasHigh = flags.some((f) => f.level === "high")
   const hasMedium = flags.some((f) => f.level === "medium")
   return {
@@ -200,6 +209,7 @@ export function applyScamFilterToOffer(
     description: offer.description,
     salary: offer.salary,
     schedule: offer.schedule,
+    weeklyHours: offer.weeklyHours,
     datePosted: offer.datePosted,
     employerRut: opts.employerRut,
     employerEmailDomain: opts.employerEmailDomain,

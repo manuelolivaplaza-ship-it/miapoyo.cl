@@ -142,10 +142,44 @@ const carta = doc(
   "Plantilla de carta de presentación",
 )
 
+const cartaRenuncia = doc(
+  [
+    p("[Ciudad], [día] de [mes] de [año]", { after: 200 }),
+    p("Señor/a [Nombre del empleador o representante legal]", { after: 20 }),
+    p("[Razón social de la empresa]", { after: 20 }),
+    p("RUT: [RUT de la empresa]", { after: 20 }),
+    p("Presente", { after: 200 }),
+    p("Asunto: Renuncia voluntaria al cargo de [nombre del cargo]", { bold: true, after: 200 }),
+    p("De mi consideración:", { after: 140 }),
+    p(
+      "Por medio de la presente, comunico a usted mi decisión irrevocable de presentar mi renuncia voluntaria al cargo de [nombre del cargo] que desempeño en [razón social de la empresa] desde el [fecha de inicio del contrato], en conformidad con lo dispuesto en el artículo 159 N° 2 del Código del Trabajo.",
+      { after: 140 },
+    ),
+    p(
+      "Mi último día de prestación de servicios será el [último día trabajado], dando cumplimiento al aviso previo de 30 días establecido en la ley.",
+      { after: 140 },
+    ),
+    p(
+      "Agradezco la oportunidad laboral brindada durante este período y manifiesto mi disposición para realizar una entrega ordenada de mis funciones y pendientes antes de la fecha indicada.",
+      { after: 200 },
+    ),
+    p("Atentamente,", { after: 280 }),
+    p("________________________________________", { after: 40 }),
+    p("[Nombre completo del trabajador/a]", { bold: true, after: 20 }),
+    p("RUT: [RUT del trabajador/a]", { after: 20 }),
+    p("Teléfono / Correo: [+56 9 número · correo@ejemplo.cl]", { after: 200 }),
+    tip(
+      "Guía: miapoyo.cl/guias/carta-de-renuncia. Para que tenga validez legal frente al empleador (art. 177 del Código del Trabajo), ratifica tu firma ante un ministro de fe: en la Inspección del Trabajo (presencial o en Mi DT con ClaveÚnica) o en una notaría.",
+    ),
+  ],
+  "Plantilla de carta de renuncia voluntaria (Chile)",
+)
+
 const files: [string, Document][] = [
   ["plantilla-curriculum-chile.docx", cvCronologico],
   ["plantilla-curriculum-sin-experiencia.docx", cvSinExperiencia],
   ["plantilla-carta-de-presentacion.docx", carta],
+  ["plantilla-carta-de-renuncia.docx", cartaRenuncia],
 ]
 
 async function main() {

@@ -66,6 +66,7 @@ export function CvTool({ cargos, regions }: { cargos: CargoOption[]; regions: Re
   const [marketing, setMarketing] = useState(false)
   const [status, setStatus] = useState<Status>("idle")
   const [error, setError] = useState<string | null>(null)
+  const [budgetExhausted, setBudgetExhausted] = useState(false)
   const [available, setAvailable] = useState<boolean | null>(null)
   const [result, setResult] = useState<CvAnalysisResult | null>(null)
 
@@ -107,6 +108,7 @@ export function CvTool({ cargos, regions }: { cargos: CargoOption[]; regions: Re
     event.preventDefault()
     if (available !== true || status !== "idle") return
     setError(null)
+    setBudgetExhausted(false)
     if (!cargo) return setError("Elige el cargo al que postulas.")
     if (inputMode === "file" && !file) return setError("Sube tu CV o pega su texto.")
     if (inputMode === "text" && text.trim().length < iaConfig.limits.cvMinChars) {
@@ -134,8 +136,13 @@ export function CvTool({ cargos, regions }: { cargos: CargoOption[]; regions: Re
       const json = (await res.json()) as CvAnalysisResult | ApiError
       if (!res.ok) {
         const e = json as ApiError
-        if (res.status === 429) track("rate_limit_hit", { kind: "analysis" })
-        if (res.status === 503 && e.error === "ai_unavailable") setAvailable(false)
+        if (res.status === 429) {
+          track("rate_limit_hit", { kind: "analysis" })
+          setBudgetExhausted(true)
+        }
+        if (res.status === 503 && (e.error === "ai_unavailable" || e.error === "turnstile_unavailable")) {
+          setAvailable(false)
+        }
         setError(e.message)
         setStatus("idle")
         return
@@ -160,6 +167,7 @@ export function CvTool({ cargos, regions }: { cargos: CargoOption[]; regions: Re
     setConsent(false)
     setMarketing(false)
     setError(null)
+    setBudgetExhausted(false)
     setStatus("idle")
     if (fileRef.current) fileRef.current.value = ""
   }
@@ -332,9 +340,17 @@ export function CvTool({ cargos, regions }: { cargos: CargoOption[]; regions: Re
       <div ref={botRef} aria-hidden="true" className="empty:hidden" />
 
       {error && available !== false && (
-        <p role="alert" className="rounded-lg border border-destructive/40 px-4 py-3 text-sm text-destructive">
-          {error}
-        </p>
+        <div role="alert" className="rounded-lg border border-destructive/40 px-4 py-3 text-sm text-destructive">
+          <p>{error}</p>
+          {budgetExhausted && (
+            <Link
+              href="/cuenta?seguir=/cv"
+              className="mt-2 inline-flex min-h-9 items-center font-medium text-foreground underline underline-offset-4 hover:no-underline"
+            >
+              Crear cuenta gratis
+            </Link>
+          )}
+        </div>
       )}
 
       {available === false && (

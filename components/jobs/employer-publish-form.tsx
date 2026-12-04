@@ -2,7 +2,8 @@
 
 import { ArrowRightIcon, CheckCircle2Icon, ShieldAlertIcon } from "lucide-react"
 import Link from "next/link"
-import { useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
+import { getTurnstileToken, turnstileSiteKey } from "@/lib/ai/turnstile-client"
 import {
   catalogScheduleLabels,
   contractLabels,
@@ -46,10 +47,18 @@ export function EmployerPublishForm({ regions }: Props) {
   const [url, setUrl] = useState("")
   const [description, setDescription] = useState("")
   const [termsAccepted, setTermsAccepted] = useState(false)
+  const [websiteHp, setWebsiteHp] = useState("")
+  const startedAtRef = useRef<number>(0)
+  const botRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    startedAtRef.current = Date.now()
+  }, [])
 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [successMsg, setSuccessMsg] = useState("")
+  const [previewUrl, setPreviewUrl] = useState("")
 
   const rutStatus = employerRut.trim() ? validateChileanRut(employerRut) : null
   const emailDomain = extractEmailDomain(employerEmail)
@@ -75,6 +84,11 @@ export function EmployerPublishForm({ regions }: Props) {
 
     setBusy(true)
     try {
+      let turnstileToken: string | null = null
+      if (turnstileSiteKey && botRef.current) {
+        turnstileToken = await getTurnstileToken(botRef.current).catch(() => null)
+      }
+
       const skills = skillsText
         .split(",")
         .map((s) => s.trim())
@@ -109,17 +123,21 @@ export function EmployerPublishForm({ regions }: Props) {
           url,
           description,
           termsAccepted: true,
+          website_hp: websiteHp,
+          startedAt: startedAtRef.current,
+          turnstileToken,
         }),
       })
 
-      const data = (await res.json().catch(() => ({}))) as { message?: string }
+      const data = (await res.json().catch(() => ({}))) as { message?: string; previewUrl?: string }
       if (!res.ok) {
         setError(data.message ?? "No pudimos enviar el aviso. Revisa los campos e intenta de nuevo.")
         return
       }
+      setPreviewUrl(data.previewUrl ?? "")
       setSuccessMsg(
         data.message ??
-          "Aviso recibido. Quedó en revisión de moderación y se publicará en el catálogo tras verificar los datos.",
+          "Aviso recibido. Revisa tu correo para confirmar la publicación y enviarla a moderación.",
       )
     } catch {
       setError("Error de conexión al enviar el formulario. Intenta nuevamente.")
@@ -134,8 +152,16 @@ export function EmployerPublishForm({ regions }: Props) {
         <div className="flex items-start gap-3">
           <CheckCircle2Icon className="mt-0.5 size-6 shrink-0 text-emerald-800" aria-hidden="true" />
           <div className="space-y-3">
-            <h2 className="text-lg font-semibold text-foreground">Aviso enviado a moderación</h2>
+            <h2 className="text-lg font-semibold text-foreground">Confirma tu correo electrónico</h2>
             <p className="text-sm leading-relaxed text-muted-foreground">{successMsg}</p>
+            {previewUrl && (
+              <p className="rounded-lg border border-dashed border-black/[0.15] bg-background px-3 py-2 text-xs text-muted-foreground">
+                Entorno local sin servicio de correo:{" "}
+                <a href={previewUrl} className="font-medium text-foreground underline underline-offset-4">
+                  abrir enlace de verificación
+                </a>
+              </p>
+            )}
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/empleos"
@@ -147,9 +173,11 @@ export function EmployerPublishForm({ regions }: Props) {
                 type="button"
                 onClick={() => {
                   setSuccessMsg("")
+                  setPreviewUrl("")
                   setTitle("")
                   setDescription("")
                   setUrl("")
+                  startedAtRef.current = Date.now()
                 }}
                 className="inline-flex min-h-11 items-center rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground hover:border-foreground"
               >
@@ -168,6 +196,19 @@ export function EmployerPublishForm({ regions }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8 rounded-2xl border border-black/[0.09] bg-background p-5 sm:p-8">
+      <div aria-hidden="true" className="sr-only">
+        <label htmlFor={`${baseId}-website-hp`}>Sitio adicional</label>
+        <input
+          id={`${baseId}-website-hp`}
+          name="website_hp"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={websiteHp}
+          onChange={(e) => setWebsiteHp(e.target.value)}
+        />
+      </div>
+      <div ref={botRef} aria-hidden="true" className="hidden" />
       <div className="space-y-4">
         <h2 className="text-base font-semibold text-foreground">1. Datos de la empresa</h2>
         <div className="grid gap-4 sm:grid-cols-2">

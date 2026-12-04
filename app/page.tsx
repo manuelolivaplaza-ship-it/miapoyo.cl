@@ -13,7 +13,7 @@ import {
   CvTemplates,
   Reveal,
   sectionTitle,
-} from "@/components/resume/cv-landing"
+} from "@/components/site/editorial-frame"
 import { CourseLink } from "@/components/site/course-link"
 import { JsonLd } from "@/components/site/json-ld"
 import { SourceNote } from "@/components/site/source-note"
@@ -26,7 +26,7 @@ import { formatCLP } from "@/lib/format"
 import { faqSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 import { isRegionalPair } from "@/lib/seo/publicacion"
-import { FEATURED_CARGOS as FEATURED, searchCargos, searchRegions } from "@/lib/search-cargos"
+import { FEATURED_CARGOS as FEATURED } from "@/lib/search-cargos"
 import { siteConfig } from "@/lib/site"
 import { templateSchema } from "@reactive-resume/schema/templates"
 import type { CourseId } from "@/types"
@@ -108,7 +108,7 @@ export default function HomePage() {
 
       {/* ACTO 0: PORTADA + BUSCADOR DIRECTO */}
       <HomeHero
-        search={<SalarySearch variant="glass" cargos={searchCargos()} regions={searchRegions()} featured={FEATURED} />}
+        search={<SalarySearch variant="glass" featured={FEATURED} />}
       />
 
       <CvFrame>
