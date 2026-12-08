@@ -1,12 +1,17 @@
+import fs from "node:fs/promises"
+import path from "node:path"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ShieldAlertIcon } from "lucide-react"
 import { Suspense } from "react"
+import { PermissionDateInput, SourceReviewActions } from "@/components/jobs/panel-fuentes-actions"
 import { Badge } from "@/components/ui/badge"
 import { PageHeader } from "@/components/site/page-header"
 import { getDefaultSeedSources, SEED_VERIFIED_AT } from "@/lib/jobs/seed-sources"
 import { requireAdmin } from "@/lib/account/admin"
 import { buildMetadata } from "@/lib/seo"
+import type { IngestionRunResult, SourceRunSummary } from "../../../workers/ingesta/types"
+import type { DiscoveryProposal } from "../../../workers/ingesta/discover"
 
 export const metadata: Metadata = {
   ...buildMetadata({
@@ -55,11 +60,33 @@ function supabaseAdminConfig() {
   return url && key ? { url: url.replace(/\/+$/, ""), key } : null
 }
 
+async function readJsonSafe<T>(relPath: string): Promise<T | null> {
+  try {
+    const raw = await fs.readFile(path.join(process.cwd(), relPath), "utf8")
+    return JSON.parse(raw) as T
+  } catch {
+    return null
+  }
+}
+
 async function fetchSourcesAndRuns(): Promise<{
   sources: JobSourceRow[]
   runs: JobRunRow[]
   fromDatabase: boolean
+  metricsBySource: Map<string, SourceRunSummary>
+  discoveryProposals: DiscoveryProposal[]
+  discoveryDate: string | null
 }> {
+  const [latestReport, latestDiscovery] = await Promise.all([
+    readJsonSafe<IngestionRunResult>("data/generated/ingesta-report-latest.json"),
+    readJsonSafe<{ fecha?: string; propuestas?: DiscoveryProposal[] }>("data/generated/descubrimiento-latest.json"),
+  ])
+  const metricsBySource = new Map<string, SourceRunSummary>(
+    (latestReport?.sourceResults ?? []).map((r) => [r.sourceId, r]),
+  )
+  const discoveryProposals = (latestDiscovery?.propuestas ?? []).filter((p) => p.estado === "propuesta")
+  const discoveryDate = latestDiscovery?.fecha ?? null
+
   const config = supabaseAdminConfig()
   if (config) {
     try {
@@ -84,7 +111,14 @@ async function fetchSourcesAndRuns(): Promise<{
       const sources = sourcesRes.ok ? ((await sourcesRes.json()) as JobSourceRow[]) : []
       const runs = runsRes.ok ? ((await runsRes.json()) as JobRunRow[]) : []
       if (Array.isArray(sources) && sources.length > 0) {
-        return { sources, runs: Array.isArray(runs) ? runs : [], fromDatabase: true }
+        return {
+          sources,
+          runs: Array.isArray(runs) ? runs : [],
+          fromDatabase: true,
+          metricsBySource,
+          discoveryProposals,
+          discoveryDate,
+        }
       }
     } catch {
       // Fallback a seed local.
@@ -92,25 +126,28 @@ async function fetchSourcesAndRuns(): Promise<{
   }
 
   const seedList = getDefaultSeedSources({ includePublicApis: true })
-  const fallbackSources: JobSourceRow[] = seedList.map((s) => ({
-    id: s.id,
-    nombre: s.nombre,
-    tipo: s.tipo ?? "ats-publico",
-    ats: s.ats ?? null,
-    dominio_empresa: s.dominioEmpresa || null,
-    robots_permite: s.estado !== "bloqueada",
-    terminos_url: s.terminosUrl ?? null,
-    estado: s.estado,
-    motivo_estado: typeof s.motivoEstado === "string" ? s.motivoEstado : null,
-    full_description_allowed: Boolean(s.fullDescriptionAllowed),
-    frecuencia_maxima: "6h",
-    ultima_corrida: SEED_VERIFIED_AT,
-    ultimo_resultado: s.estado === "activa" ? "seed" : s.estado,
-    avisos_vigentes_chile: s.estado === "activa" ? (s.chileReportado ?? 0) : 0,
-    consecutive_failures: 0,
-  }))
+  const fallbackSources: JobSourceRow[] = seedList.map((s) => {
+    const m = metricsBySource.get(s.id)
+    return {
+      id: s.id,
+      nombre: s.nombre,
+      tipo: s.tipo ?? "ats-publico",
+      ats: s.ats ?? null,
+      dominio_empresa: s.dominioEmpresa || null,
+      robots_permite: s.estado !== "bloqueada",
+      terminos_url: s.terminosUrl ?? null,
+      estado: s.estado,
+      motivo_estado: typeof s.motivoEstado === "string" ? s.motivoEstado : null,
+      full_description_allowed: Boolean(s.fullDescriptionAllowed),
+      frecuencia_maxima: "6h",
+      ultima_corrida: m?.lastSuccessAt ?? SEED_VERIFIED_AT,
+      ultimo_resultado: m?.status ?? (s.estado === "activa" ? "seed" : s.estado),
+      avisos_vigentes_chile: m ? (m.chileCount ?? 0) : s.estado === "activa" ? (s.chileReportado ?? 0) : 0,
+      consecutive_failures: m?.httpErrors ?? 0,
+    }
+  })
 
-  return { sources: fallbackSources, runs: [], fromDatabase: false }
+  return { sources: fallbackSources, runs: [], fromDatabase: false, metricsBySource, discoveryProposals, discoveryDate }
 }
 
 function formatDateTime(value: string | null): string {
@@ -165,12 +202,20 @@ async function SourcesAdminGate() {
     )
   }
 
-  const { sources, runs, fromDatabase } = await fetchSourcesAndRuns()
+  const [{ sources, runs, fromDatabase, metricsBySource, discoveryProposals, discoveryDate }, seedSources] =
+    await Promise.all([fetchSourcesAndRuns(), Promise.resolve(getDefaultSeedSources({ includePublicApis: true }))])
   const activeCount = sources.filter((s) => s.estado === "activa").length
   const blockedOrPendingCount = sources.filter(
-    (s) => s.estado === "bloqueada" || s.estado === "pendiente" || s.estado === "pausada" || s.estado === "retirada",
+    (s) =>
+      s.estado === "bloqueada" ||
+      s.estado === "pendiente" ||
+      s.estado === "pausada" ||
+      s.estado === "retirada" ||
+      s.estado === "revisar",
   ).length
   const totalChileOffers = sources.reduce((sum, s) => sum + (s.avisos_vigentes_chile || 0), 0)
+  const pendingReviewSources = sources.filter((s) => s.estado === "pendiente" || s.estado === "revisar")
+  const waitingPermissionSources = seedSources.filter((s) => s.esperandoPermiso || Boolean(s.envSwitch))
 
   return (
     <div className="space-y-10">
@@ -200,6 +245,138 @@ async function SourcesAdminGate() {
         </strong>
       </p>
 
+      <section aria-labelledby="propuestas-t" className="space-y-4">
+        <h2 id="propuestas-t" className="text-xl font-semibold">
+          Propuestas de descubrimiento ({discoveryProposals.length})
+          {discoveryDate ? ` · ${discoveryDate}` : ""}
+        </h2>
+        {discoveryProposals.length === 0 ? (
+          <p className="rounded-xl border p-5 text-sm text-muted-foreground">
+            No hay propuestas pendientes de aprobación en el último informe de descubrimiento.
+          </p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b bg-[#FAFAFA] text-xs font-semibold text-muted-foreground uppercase">
+                  <th className="px-4 py-3">Empresa</th>
+                  <th className="px-4 py-3">ATS / Endpoint</th>
+                  <th className="px-4 py-3">Total / Chile</th>
+                  <th className="px-4 py-3">Muestra (3 avisos)</th>
+                  <th className="px-4 py-3">Acción</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {discoveryProposals.map((p) => (
+                  <tr key={p.id} className="hover:bg-[#FAFAFA]">
+                    <td className="px-4 py-3">
+                      <div className="font-medium text-foreground">{p.empresa}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {p.dominioEmpresa || "sin dominio"} · {p.robots} · {p.descubiertoEn}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-xs">
+                      <div className="font-medium">{p.ats}</div>
+                      <div className="max-w-xs truncate text-muted-foreground">{p.endpoint}</div>
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {p.avisosTotal} / <strong>{p.avisosChile}</strong>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">
+                      <ul className="space-y-0.5">
+                        {p.muestra.slice(0, 3).map((m) => (
+                          <li key={m.title}>
+                            {m.title} ({m.location})
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                    <td className="px-4 py-3">
+                      <SourceReviewActions
+                        id={p.id}
+                        nombre={p.empresa}
+                        ats={p.ats}
+                        endpoint={p.endpoint}
+                        dominioEmpresa={p.dominioEmpresa}
+                        mode="proposal"
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {pendingReviewSources.length > 0 && (
+        <section aria-labelledby="revisar-t" className="space-y-4">
+          <h2 id="revisar-t" className="text-xl font-semibold">
+            Pendientes de revisión ({pendingReviewSources.length})
+          </h2>
+          <div className="overflow-x-auto rounded-xl border">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b bg-[#FAFAFA] text-xs font-semibold text-muted-foreground uppercase">
+                  <th className="px-4 py-3">Fuente</th>
+                  <th className="px-4 py-3">ATS</th>
+                  <th className="px-4 py-3">Motivo</th>
+                  <th className="px-4 py-3">Acción</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {pendingReviewSources.slice(0, 60).map((s) => (
+                  <tr key={s.id} className="hover:bg-[#FAFAFA]">
+                    <td className="px-4 py-3 font-medium">{s.nombre}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{s.ats}</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">{s.motivo_estado}</td>
+                    <td className="px-4 py-3">
+                      <SourceReviewActions id={s.id} nombre={s.nombre} ats={s.ats ?? undefined} mode="source" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {waitingPermissionSources.length > 0 && (
+        <section aria-labelledby="permiso-t" className="space-y-4">
+          <h2 id="permiso-t" className="text-xl font-semibold">
+            Esperando permiso por escrito ({waitingPermissionSources.length})
+          </h2>
+          <div className="overflow-x-auto rounded-xl border">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b bg-[#FAFAFA] text-xs font-semibold text-muted-foreground uppercase">
+                  <th className="px-4 py-3">Fuente</th>
+                  <th className="px-4 py-3">Interruptor</th>
+                  <th className="px-4 py-3">Motivo</th>
+                  <th className="px-4 py-3">Fecha de solicitud</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {waitingPermissionSources.map((s) => (
+                  <tr key={s.id} className="hover:bg-[#FAFAFA]">
+                    <td className="px-4 py-3 font-medium">{s.nombre}</td>
+                    <td className="px-4 py-3 text-xs">
+                      <Badge variant={s.estado === "activa" ? "default" : "outline"}>
+                        {s.envSwitch ? `${s.envSwitch}=${process.env[s.envSwitch] === "on" ? "on" : "off"}` : s.estado}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">{s.motivoEstado}</td>
+                    <td className="px-4 py-3">
+                      <PermissionDateInput id={s.id} initialDate={s.fechaSolicitudPermiso} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       <section aria-labelledby="fuentes-tabla-t" className="space-y-4">
         <h2 id="fuentes-tabla-t" className="text-xl font-semibold">
           Registro de fuentes ({sources.length})
@@ -211,51 +388,59 @@ async function SourcesAdminGate() {
                 <th className="px-4 py-3">Fuente</th>
                 <th className="px-4 py-3">ATS / Tipo</th>
                 <th className="px-4 py-3">Estado</th>
-                <th className="px-4 py-3">Chile</th>
-                <th className="px-4 py-3">Robots</th>
-                <th className="px-4 py-3">Términos</th>
-                <th className="px-4 py-3">Errores</th>
-                <th className="px-4 py-3">Última corrida</th>
+                <th className="px-4 py-3">Chile / Remoto</th>
+                <th className="px-4 py-3">% Comuna / Sueldo</th>
+                <th className="px-4 py-3">Nuevos / Venc / Dups</th>
+                <th className="px-4 py-3">Duración / HTTP err</th>
+                <th className="px-4 py-3">Último éxito</th>
               </tr>
             </thead>
             <tbody className="divide-y">
-              {sources.map((source) => (
-                <tr key={source.id} className="hover:bg-[#FAFAFA]">
-                  <td className="px-4 py-3">
-                    <div className="font-medium text-foreground">{source.nombre}</div>
-                    {source.dominio_empresa && (
-                      <div className="text-xs text-muted-foreground">{source.dominio_empresa}</div>
-                    )}
-                    {source.motivo_estado && (
-                      <div className="mt-0.5 text-xs text-muted-foreground">{source.motivo_estado}</div>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {source.ats ?? source.tipo}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge variant={source.estado === "activa" ? "default" : "outline"}>{source.estado}</Badge>
-                  </td>
-                  <td className="px-4 py-3 tabular-nums">{source.avisos_vigentes_chile}</td>
-                  <td className="px-4 py-3">{source.robots_permite ? "Permite" : "Bloquea"}</td>
-                  <td className="px-4 py-3">
-                    {source.terminos_url ? (
-                      <a
-                        href={source.terminos_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline underline-offset-4 hover:no-underline"
-                      >
-                        Ver
-                      </a>
-                    ) : (
-                      <span className="text-muted-foreground">sin enlace</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 tabular-nums">{source.consecutive_failures}</td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{formatDateTime(source.ultima_corrida)}</td>
-                </tr>
-              ))}
+              {sources.map((source) => {
+                const m = metricsBySource.get(source.id)
+                return (
+                  <tr key={source.id} className="hover:bg-[#FAFAFA]">
+                    <td className="px-4 py-3">
+                      <div className="font-medium text-foreground">{source.nombre}</div>
+                      {source.dominio_empresa && (
+                        <div className="text-xs text-muted-foreground">{source.dominio_empresa}</div>
+                      )}
+                      {source.motivo_estado && (
+                        <div className="mt-0.5 text-xs text-muted-foreground">{source.motivo_estado}</div>
+                      )}
+                      {m?.dropAlert && (
+                        <div className="mt-0.5 text-xs font-medium text-red-700">
+                          Alerta: caída {m.dropPct} % respecto a corrida previa
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {source.ats ?? source.tipo}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-1">
+                        <Badge variant={source.estado === "activa" ? "default" : "outline"}>{source.estado}</Badge>
+                        {m?.staleOver72h && <Badge variant="outline">No fresca (&gt;72h)</Badge>}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {m ? `${m.chileCount ?? 0} / ${m.remoteCount ?? 0}` : source.avisos_vigentes_chile}
+                    </td>
+                    <td className="px-4 py-3 text-xs tabular-nums text-muted-foreground">
+                      {m ? `${m.pctWithComuna ?? 0} % / ${m.pctWithSalary ?? 0} %` : "-"}
+                    </td>
+                    <td className="px-4 py-3 text-xs tabular-nums text-muted-foreground">
+                      {m ? `+${m.newCount ?? 0} / -${m.expiredCount ?? 0} / dup ${m.duplicatesDropped ?? 0}` : "-"}
+                    </td>
+                    <td className="px-4 py-3 text-xs tabular-nums text-muted-foreground">
+                      {m ? `${m.durationMs} ms / ${m.httpErrors ?? 0}` : `err ${source.consecutive_failures}`}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">
+                      {formatDateTime(m?.lastSuccessAt ?? source.ultima_corrida)}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

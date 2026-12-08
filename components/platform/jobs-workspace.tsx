@@ -16,6 +16,8 @@ import {
   ArrowRightIcon,
   ArrowUpIcon,
   ArrowUpRightIcon,
+  BookmarkCheckIcon,
+  BookmarkIcon,
   Building2Icon,
   CalendarIcon,
   CheckCircle2Icon,
@@ -49,7 +51,6 @@ import { useProfile } from "@/lib/alerts/use-local"
 import { formatCLP } from "@/lib/format"
 import { useCatalog } from "@/lib/jobs/catalog-client"
 import { type CatalogOffer } from "@/lib/jobs/catalog-model"
-import { salaryLabel } from "@/lib/jobs/catalog-normalize"
 import { normalizeText } from "@/lib/jobs/match"
 import {
   exportKanbanCsv,
@@ -81,7 +82,26 @@ import {
 import { cn } from "@/lib/utils"
 import { ApplyCopilotPanel, ApplyCopilotSheet } from "./apply-copilot"
 import { CargoMultiCombobox, RegionSearchSelect, RichSelectMenu, type RichSelectOption } from "./rich-pickers"
+import { CompanyMark, MatchRing, OfferFlags, matchReason, offerPay } from "./offer-meta"
 import { WorkspaceHeader } from "./workspace-header"
+
+type QuickFilter = "todas" | "alto" | "nuevas" | "sueldo" | "remoto"
+
+const QUICK_FILTERS: { id: QuickFilter; label: string }[] = [
+  { id: "todas", label: "Todas" },
+  { id: "alto", label: "Calce alto" },
+  { id: "nuevas", label: "Nuevas" },
+  { id: "sueldo", label: "Con sueldo" },
+  { id: "remoto", label: "Remotas" },
+]
+
+function passesQuickFilter(m: RadarMatch, filter: QuickFilter) {
+  if (filter === "alto") return m.high || m.score >= 70
+  if (filter === "nuevas") return m.isFresh
+  if (filter === "sueldo") return Boolean(m.offer.salary)
+  if (filter === "remoto") return m.offer.modality === "remoto"
+  return true
+}
 
 const KANBAN_COLUMNS: { status: ApplicationStatus; title: string }[] = [
   { status: "guardada", title: "Guardadas" },
@@ -112,11 +132,24 @@ export function JobsWorkspace({
   const initialStage = (searchParams?.get("etapa") as ApplicationStatus | null) ?? "todas"
 
   const [tab, setTab] = useState<string>(initialTab)
-  const [stageFilter, setStageFilter] = useState<ApplicationStatus | "todas">(
-    initialStage !== "todas" && applicationStatuses.includes(initialStage) ? initialStage : "todas",
-  )
+  // Si ya estás en Empleos y un enlace cambia ?vista= (por ejemplo «Más preferencias»), la pestaña lo sigue.
+  const [lastInitialTab, setLastInitialTab] = useState(initialTab)
+  if (initialTab !== lastInitialTab) {
+    setLastInitialTab(initialTab)
+    setTab(initialTab)
+  }
+  const validInitialStage =
+    initialStage !== "todas" && applicationStatuses.includes(initialStage) ? initialStage : "todas"
+  const [stageFilter, setStageFilter] = useState<ApplicationStatus | "todas">(validInitialStage)
+  // Los accesos por etapa del panel lateral cambian ?etapa= sin recargar: el filtro los sigue.
+  const [lastInitialStage, setLastInitialStage] = useState(validInitialStage)
+  if (validInitialStage !== lastInitialStage) {
+    setLastInitialStage(validInitialStage)
+    setStageFilter(validInitialStage)
+  }
   const [query, setQuery] = useState("")
-  const [quickFilter, setQuickFilter] = useState<"todas" | "directo" | "sueldo">("todas")
+  const [quickFilter, setQuickFilter] = useState<QuickFilter>("todas")
+  const [sort, setSort] = useState<"calce" | "recientes">("calce")
   const [activeOfferId, setActiveOfferId] = useState<string | null>(searchParams?.get("oferta") ?? null)
   const [mobileSheetMatch, setMobileSheetMatch] = useState<RadarMatch | null>(null)
   const [editingNotesId, setEditingNotesId] = useState<string | null>(null)
@@ -176,14 +209,17 @@ export function JobsWorkspace({
       })
     : null
 
-  const searchedMatches = radarData
-    ? (filterJobs(radarData.allMatches, query) as RadarMatch[]).filter((m) => {
-        if (mergedAppsMap.get(m.offer.id)?.status === "descartada") return false
-        if (quickFilter === "directo") return m.fitsRole || m.high || m.presentSkills.length > 0
-        if (quickFilter === "sueldo") return Boolean(m.offer.salary)
-        return true
-      })
+  const baseMatches = radarData
+    ? (filterJobs(radarData.allMatches, query) as RadarMatch[]).filter(
+        (m) => mergedAppsMap.get(m.offer.id)?.status !== "descartada",
+      )
     : []
+  const quickCounts = Object.fromEntries(
+    QUICK_FILTERS.map(({ id }) => [id, baseMatches.filter((m) => passesQuickFilter(m, id)).length]),
+  ) as Record<QuickFilter, number>
+  const filteredMatches = baseMatches.filter((m) => passesQuickFilter(m, quickFilter))
+  const searchedMatches =
+    sort === "recientes" ? [...filteredMatches].sort((a, b) => a.daysOld - b.daysOld || b.score - a.score) : filteredMatches
 
   const selectedDesktopMatch =
     searchedMatches.find((m) => m.offer.id === activeOfferId) ?? searchedMatches[0] ?? null
@@ -276,7 +312,7 @@ export function JobsWorkspace({
   }
 
   return (
-    <Tabs value={tab} onValueChange={setTab} className="flex flex-1 flex-col gap-0">
+    <Tabs value={tab} onValueChange={setTab} className="flex flex-1 flex-col gap-0 lg:min-h-0">
       <WorkspaceHeader
         section="Empleos"
         title="Radar y postulaciones"
@@ -300,36 +336,54 @@ export function JobsWorkspace({
         }
       />
 
-      {/* VISTA 1: ESTACIÓN MAESTRO-DETALLE DEL RADAR */}
-      <TabsContent value="radar" className="mt-0 flex flex-1 flex-col">
-        {/* Barra de búsqueda y filtros */}
-        <div className="flex flex-col gap-2.5 border-b border-black/[0.07] bg-[#FAFAFA] px-4 py-2.5 sm:flex-row sm:items-center sm:px-6">
-          <div className="relative flex-1">
-            <SearchIcon
-              className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Label htmlFor="radar-search" className="sr-only">
-              Filtrar por cargo, empresa o herramienta
-            </Label>
-            <Input
-              id="radar-search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filtrar por título, empresa o habilidad (ej. SQL, Python)…"
-              className="h-9 rounded-lg bg-background pl-8.5 text-xs"
-            />
+      {/* VISTA 1: RADAR (lista + detalle del aviso) */}
+      <TabsContent value="radar" className="mt-0 flex flex-1 flex-col lg:min-h-0">
+        {/* Búsqueda, orden y filtros rápidos */}
+        <div className="border-b border-black/[0.07] bg-background px-4 py-3 sm:px-6 lg:border-transparent lg:px-10 lg:pt-0 lg:pb-5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <SearchIcon
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Label htmlFor="radar-search" className="sr-only">
+                Buscar por cargo, empresa o herramienta
+              </Label>
+              <Input
+                id="radar-search"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Busca cargo, empresa o herramienta"
+                className="h-11 rounded-xl border-black/[0.1] bg-[#FAFAF9] pl-10 text-sm"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground" id="radar-sort-label">
+                Ordenar
+              </span>
+              <RichSelectMenu
+                value={sort}
+                onChange={setSort}
+                ariaLabel="Ordenar ofertas"
+                size="sm"
+                align="end"
+                options={[
+                  { value: "calce", label: "Mejor calce", description: "Cargo, herramientas y fecha" },
+                  { value: "recientes", label: "Más recientes", description: "Publicadas hace menos días" },
+                ]}
+                className="min-w-40"
+              />
+            </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filtros rápidos">
-            {(
-              [
-                ["todas", "Todas"],
-                ["directo", "Con coincidencias"],
-                ["sueldo", "Con sueldo"],
-              ] as const
-            ).map(([id, label]) => {
+          <div
+            role="group"
+            aria-label="Filtros rápidos"
+            className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+          >
+            {QUICK_FILTERS.map(({ id, label }) => {
               const active = quickFilter === id
+              const count = quickCounts[id]
               return (
                 <button
                   key={id}
@@ -337,13 +391,14 @@ export function JobsWorkspace({
                   aria-pressed={active}
                   onClick={() => setQuickFilter(id)}
                   className={cn(
-                    "inline-flex min-h-8 items-center rounded-md border px-2.5 text-xs font-medium transition-colors",
+                    "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors",
                     active
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-black/[0.08] bg-background text-muted-foreground hover:text-foreground",
+                      ? "border-brand bg-brand text-white lg:border-[var(--app-ink)] lg:bg-[var(--app-ink)]"
+                      : "border-black/[0.1] bg-background text-foreground hover:border-black/30",
                   )}
                 >
                   {label}
+                  <span className={cn("tabular-nums", active ? "text-background/70" : "text-muted-foreground")}>{count}</span>
                 </button>
               )
             })}
@@ -351,21 +406,21 @@ export function JobsWorkspace({
         </div>
 
         {!catalog && !catalogError ? (
-          <div className="p-6">
-            <LoadingRows rows={5} label="Analizando ofertas vigentes" />
+          <div className="p-4 sm:p-6 lg:p-10">
+            <LoadingRows rows={5} label="Buscando ofertas vigentes" />
           </div>
         ) : catalogError ? (
           <div className="p-6">
             <ErrorState
               title="No pudimos conectar con el catálogo"
-              description="Revisa tus postulaciones guardadas e intenta de nuevo en unos minutos."
+              description="Tus postulaciones guardadas siguen disponibles. Intenta de nuevo en unos minutos."
             />
           </div>
         ) : searchedMatches.length === 0 ? (
           <div className="p-8">
             <EmptyState
-              title="Sin resultados para este filtro"
-              description="Limpia la búsqueda o ajusta tus cargos y habilidades en Preferencias."
+              title={query ? `No hay ofertas para «${query}»` : "No hay ofertas con este filtro"}
+              description="Prueba con otra palabra, quita el filtro o suma cargos y herramientas en Preferencias."
               action={
                 <Button
                   type="button"
@@ -375,132 +430,152 @@ export function JobsWorkspace({
                     setQuery("")
                     setQuickFilter("todas")
                   }}
-                  className="min-h-9 rounded-lg"
+                  className="min-h-10 rounded-lg"
                 >
-                  Restablecer filtros
+                  Ver todas las ofertas
                 </Button>
               }
             />
           </div>
         ) : (
-          <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:divide-x lg:divide-black/[0.07]">
-            {/* Lista maestra compacta a la izquierda */}
-            <ul
-              aria-label="Lista de ofertas compatibles"
-              className="divide-y divide-black/[0.06] lg:max-h-[calc(100dvh-8.25rem)] lg:overflow-y-auto"
-            >
-              {searchedMatches.slice(0, 50).map((match) => {
-                const { offer, score, freshnessLabel, isFresh, presentSkills, ineSalary } = match
-                const tracked = platform.applications[offer.id]
-                const isSelected = selectedDesktopMatch?.offer.id === offer.id
-                return (
-                  <li
-                    key={offer.id}
-                    className={cn(
-                      "transition-colors",
-                      isSelected ? "lg:bg-[#F5F5F4]" : "hover:bg-[#FAFAFA]",
-                    )}
-                  >
-                    <div className="p-4 sm:px-5">
-                      <div className="flex items-start justify-between gap-3">
+          <div className="grid flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.15fr)] lg:gap-4 lg:px-10 lg:pb-8">
+            {/* Lista de ofertas */}
+            <div className="bg-[#F6F6F4] lg:min-h-0 lg:overflow-y-auto lg:rounded-[1.75rem] lg:bg-white/50 lg:[scrollbar-width:none]">
+              <p className="px-4 pt-4 text-xs text-muted-foreground sm:px-6" aria-live="polite">
+                <span className="font-medium text-foreground tabular-nums">{searchedMatches.length}</span>{" "}
+                {searchedMatches.length === 1 ? "oferta" : "ofertas"} · {sort === "calce" ? "mejor calce primero" : "más recientes primero"}
+                {searchedMatches.length > 50 && " · mostrando 50"}
+              </p>
+              <ul aria-label="Ofertas para ti" className="space-y-2.5 p-3 sm:px-5 sm:py-4">
+                {searchedMatches.slice(0, 50).map((match) => {
+                  const { offer, score, isFresh, freshnessLabel } = match
+                  const tracked = mergedAppsMap.get(offer.id)
+                  const isSelected = selectedDesktopMatch?.offer.id === offer.id
+                  const pay = offerPay(match)
+                  const place = [
+                    offer.modality && offer.modality !== "no_informada" ? modalityLabels[offer.modality] : null,
+                    offer.comuna || offer.coverage || null,
+                    freshnessLabel,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
+                  return (
+                    <li key={offer.id}>
+                      <article
+                        className={cn(
+                          "card-pop overflow-hidden",
+                          isSelected && "lg:border-[var(--app-ink)] lg:ring-1 lg:ring-[var(--app-ink)]",
+                        )}
+                      >
                         <button
                           type="button"
+                          aria-current={isSelected ? "true" : undefined}
                           onClick={() => {
                             setActiveOfferId(offer.id)
                             if (window.innerWidth < 1024) setMobileSheetMatch(match)
                           }}
-                          className="min-w-0 flex-1 text-left"
+                          className="block w-full p-4 text-left focus-visible:-outline-offset-2 sm:p-5"
                         >
-                          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                            <span className="font-medium text-foreground">{offer.company || "Empresa"}</span>
-                            <span>·</span>
-                            <span className={isFresh ? "font-medium text-foreground" : ""}>{freshnessLabel}</span>
-                            <span>·</span>
-                            <span>{offer.modality ? modalityLabels[offer.modality] : "Remoto"}</span>
+                          <div className="flex items-start gap-3.5">
+                            <CompanyMark name={offer.company} />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span className="truncate text-xs font-medium text-foreground">
+                                  {offer.company || "Empresa verificada"}
+                                </span>
+                                {isFresh && (
+                                  <span className="shrink-0 rounded bg-brand px-1.5 py-px text-[0.625rem] font-semibold text-white">
+                                    Nueva
+                                  </span>
+                                )}
+                              </div>
+                              <h2 className="mt-0.5 line-clamp-2 text-[0.9375rem] font-semibold leading-snug text-foreground">
+                                {offer.title}
+                              </h2>
+                              <p className="mt-1 truncate text-xs text-muted-foreground">{place}</p>
+                            </div>
+                            <MatchRing score={score} />
                           </div>
-                          <h2 className="mt-1 text-sm font-semibold leading-snug text-foreground">
-                            {offer.title}
-                          </h2>
-                        </button>
-
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          {tracked && (
-                            <span className="rounded bg-muted px-1.5 py-0.5 text-[0.6875rem] font-medium text-foreground">
-                              {applicationStatusLabels[tracked.status]}
-                            </span>
-                          )}
-                          <span
-                            className={cn(
-                              "rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums",
-                              score >= 70
-                                ? "bg-foreground text-background"
-                                : "border border-black/[0.08] bg-background text-foreground",
-                            )}
-                          >
-                            {score}%
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5 text-[0.6875rem] text-muted-foreground">
-                          {offer.salary ? (
-                            <span className="font-medium text-foreground">{salaryLabel(offer.salary)}</span>
-                          ) : ineSalary ? (
-                            <span>Ref. INE: {formatCLP(ineSalary.p50)}</span>
-                          ) : null}
-                          {presentSkills.slice(0, 3).map((skill) => (
+                          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs sm:pl-[3.625rem]">
                             <span
-                              key={skill}
-                              className="inline-flex items-center gap-0.5 rounded bg-muted/80 px-1.5 py-0.5 font-medium text-foreground"
+                              className={cn(
+                                "rounded-md px-2 py-1",
+                                offer.salary ? "bg-[#F1F1EE] font-medium text-foreground" : "text-muted-foreground",
+                              )}
                             >
-                              <CheckIcon className="size-2.5" aria-hidden="true" />
-                              {skill}
+                              {pay.primary}
                             </span>
-                          ))}
-                        </div>
-
-                        <div className="flex items-center gap-1">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setMobileSheetMatch(match)}
-                            className="min-h-8 rounded-md px-2.5 text-xs lg:hidden"
-                          >
-                            Preparar
-                          </Button>
-                          <button
-                            type="button"
-                            onClick={() => handleDismissOffer(match, false)}
-                            className="inline-flex min-h-7 items-center rounded px-1.5 text-[0.6875rem] text-muted-foreground hover:bg-muted hover:text-foreground"
-                          >
-                            Descartar
-                          </button>
-                          {offer.company && (
+                            <OfferFlags match={match} />
+                            {tracked && tracked.status !== "descartada" && (
+                              <span className="rounded-md border border-foreground px-2 py-0.5 text-[0.6875rem] font-medium text-foreground">
+                                {applicationStatusLabels[tracked.status]}
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                        <div className="flex items-center justify-between gap-2 border-t border-dashed border-foreground/25 py-1.5 pr-2 pl-4 sm:pl-5">
+                          <p className="min-w-0 truncate text-xs text-muted-foreground">
+                            <CheckIcon className="mr-1 inline size-3 -translate-y-px text-foreground" aria-hidden="true" />
+                            {matchReason(match)}
+                          </p>
+                          <div className="flex shrink-0 items-center">
                             <button
                               type="button"
-                              onClick={() => handleDismissOffer(match, true)}
-                              title={`Ocultar futuros avisos de ${offer.company}`}
-                              aria-label={`Ocultar futuros avisos de ${offer.company}`}
-                              className="inline-flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                              aria-pressed={Boolean(tracked && tracked.status !== "descartada")}
+                              aria-label={
+                                tracked && tracked.status !== "descartada"
+                                  ? `${offer.title}: en tu tablero`
+                                  : `Guardar ${offer.title}`
+                              }
+                              title={tracked && tracked.status !== "descartada" ? "En tu tablero" : "Guardar"}
+                              onClick={() => {
+                                if (tracked && tracked.status === "guardada") void handleRemoveApp(offer.id)
+                                else if (!tracked || tracked.status === "descartada")
+                                  void handleMoveOrUpdateApp({
+                                    offerId: offer.id,
+                                    status: "guardada",
+                                    snapshot: snapshotFromOffer(offer),
+                                  })
+                              }}
+                              className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                             >
-                              <EyeOffIcon className="size-3.5" aria-hidden="true" />
+                              {tracked && tracked.status !== "descartada" ? (
+                                <BookmarkCheckIcon className="size-4 text-foreground" aria-hidden="true" />
+                              ) : (
+                                <BookmarkIcon className="size-4" aria-hidden="true" />
+                              )}
                             </button>
-                          )}
+                            <button
+                              type="button"
+                              onClick={() => handleDismissOffer(match, false)}
+                              aria-label={`Descartar ${offer.title}`}
+                              title="Descartar"
+                              className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            >
+                              <XIcon className="size-4" aria-hidden="true" />
+                            </button>
+                            {offer.company && (
+                              <button
+                                type="button"
+                                onClick={() => handleDismissOffer(match, true)}
+                                title={`No mostrar más avisos de ${offer.company}`}
+                                aria-label={`No mostrar más avisos de ${offer.company}`}
+                                className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                              >
+                                <EyeOffIcon className="size-4" aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
+                      </article>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
 
-            {/* Panel derecho fijo (Detalle + Co-Piloto de Postulación) en escritorio */}
-            <aside
-              aria-label="Co-Piloto de postulación"
-              className="hidden min-h-0 lg:sticky lg:top-0 lg:block lg:h-[calc(100dvh-8.25rem)]"
-            >
+            {/* Detalle del aviso seleccionado (escritorio) */}
+            <aside aria-label="Detalle del aviso" className="hidden bg-background lg:block lg:min-h-0 lg:overflow-hidden lg:rounded-[1.75rem] lg:[--background:#ffffff]">
               {selectedDesktopMatch && (
                 <ApplyCopilotPanel match={selectedDesktopMatch} profile={effectiveProfile} />
               )}
@@ -528,7 +603,7 @@ export function JobsWorkspace({
                   className={cn(
                     "inline-flex min-h-9 items-center gap-1 rounded-md border px-2.5 text-xs font-medium transition-colors",
                     active
-                      ? "border-foreground bg-foreground text-background"
+                      ? "border-brand bg-brand text-white lg:border-[var(--app-ink)] lg:bg-[var(--app-ink)]"
                       : "border-black/[0.08] bg-background text-muted-foreground hover:text-foreground",
                   )}
                 >

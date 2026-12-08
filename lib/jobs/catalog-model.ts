@@ -91,6 +91,8 @@ export const offerSchema = z.object({
   source: z.object({ id: z.string(), name: z.string(), terms: z.string(), aggregates: z.boolean() }),
   url: z.string().max(900).refine((value) => Boolean(httpsUrl(value))),
   language: z.string().trim().min(2).max(10).optional(),
+  requiresEnglish: z.boolean().optional(),
+  sourceListingUrl: z.string().max(900).refine((value) => Boolean(httpsUrl(value))).optional(),
   lastVerifiedAt: z.string().max(40).optional(),
   weeklyHours: z.number().int().min(1).max(60).optional(),
   inclusionLaw21015: z.boolean().optional(),

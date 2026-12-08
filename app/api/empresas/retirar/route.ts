@@ -146,6 +146,7 @@ function invalidateCatalog() {
   clearCatalogCache()
   revalidateTag("jobs-catalog", "max")
   revalidatePath("/empleos")
+  revalidatePath("/empresas")
   revalidatePath("/fuentes")
 }
 

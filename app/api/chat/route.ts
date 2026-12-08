@@ -4,6 +4,7 @@ import { acceptsMutation, authenticatedAccount, fetchAccountProfile, privateJson
 import { isGuestAiAvailable, requireGuestAiReady, reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
 import { systemPrompt } from "@/lib/ai/chat-prompt"
 import { runTool, TOOLS } from "@/lib/ai/chat-tools"
+import { toolIdSchema } from "@/lib/assistant/cards"
 import { type ChatTurn, isProviderBusy, logAiError, streamChat } from "@/lib/ai/client"
 import { AI_UNAVAILABLE_MESSAGE, aiConfigured, ia } from "@/lib/ai/config"
 import { consumeGuestConversationTurn } from "@/lib/ai/guest-conversations"
@@ -274,7 +275,21 @@ export async function POST(request: Request) {
               } catch {
                 args = {}
               }
-              const result = runTool(call.function.name, args)
+              let result: { content: string }
+              if (call.function.name === "abrir_herramienta") {
+                // El formulario lo dibuja el navegador; el modelo solo recibe la confirmación.
+                const tool = toolIdSchema.safeParse((args as { herramienta?: unknown })?.herramienta)
+                if (tool.success) send({ t: "card", card: { kind: "herramienta", tool: tool.data } })
+                result = {
+                  content: JSON.stringify(
+                    tool.success
+                      ? { mostrado: true, mensaje: "La persona ya ve el formulario. Invítala en una frase a completarlo; no repitas sus campos." }
+                      : { error: "Herramienta desconocida" },
+                  ),
+                }
+              } else {
+                result = runTool(call.function.name, args)
+              }
               inputChars += result.content.length
               messages.push({ role: "tool", tool_call_id: call.id, content: result.content })
             }

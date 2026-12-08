@@ -35,21 +35,23 @@ function defaultValidThrough(datePosted: string): string {
   return new Date(base + 30 * 86_400_000).toISOString().slice(0, 10)
 }
 
+export const REMOTE_ONLY_AGGREGATOR_IDS = new Set(["jobicy", "himalayas", "remoteok"])
+
 export function isPublicoOrGetonboard(offer: CatalogOffer): boolean {
   const nivel = (offer as CatalogOffer & { nivel?: string }).nivel
-  return nivel === "publico" || offer.source.id === "getonboard"
+  return nivel === "publico" || offer.source.id === "getonboard" || REMOTE_ONLY_AGGREGATOR_IDS.has(offer.source.id)
 }
 
 /**
  * Emite JobPosting JSON-LD SOLO para ofertas directas en Chile o ATS autorizados
- * donde fullDescriptionAllowed === true y availability === "active" (nunca jobicy, remoto internacional, nivel publico ni getonboard).
+ * donde fullDescriptionAllowed === true y availability === "active" (nunca jobicy, himalayas, remoteok, remoto internacional, nivel publico ni getonboard).
  * Incluye validThrough siempre, y baseSalary UNICAMENTE si fue declarado por el empleador.
  */
 export function jobPostingLd(offer: CatalogOffer, regionLabel?: string): Ld | null {
   if (!offer.fullDescriptionAllowed || offer.availability !== "active") {
     return null
   }
-  if (offer.source.id === "jobicy" || offer.isInternationalRemote || isPublicoOrGetonboard(offer)) {
+  if (REMOTE_ONLY_AGGREGATOR_IDS.has(offer.source.id) || offer.isInternationalRemote || isPublicoOrGetonboard(offer)) {
     return null
   }
 

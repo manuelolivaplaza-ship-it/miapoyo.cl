@@ -1,0 +1,53 @@
+name: Descubrimiento semanal de empleadores
+
+on:
+  schedule:
+    - cron: "0 4 * * 0"
+  workflow_dispatch:
+    inputs:
+      max_minutes:
+        description: "Presupuesto máximo en minutos"
+        required: false
+        default: "30"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: descubrimiento-semanal
+  cancel-in-progress: true
+
+jobs:
+  descubrir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar descubrimiento semanal
+        env:
+          MIAPOYO_BOT_UA: ${{ vars.MIAPOYO_BOT_UA || 'MiApoyoBot/1.0 (+https://miapoyo.cl/bot)' }}
+          DISCOVERY_MAX_MINUTES: ${{ github.event.inputs.max_minutes || vars.DISCOVERY_MAX_MINUTES || '30' }}
+          DISCOVERY_AUTO_ACTIVATE: ${{ vars.DISCOVERY_AUTO_ACTIVATE || 'off' }}
+        run: npm run fuentes:descubrir
+
+      - name: Guardar informe semanal si hay novedades
+        run: |
+          if [ -f data/generated/descubrimiento-latest.json ] && ! git diff --quiet data/generated/descubrimiento-latest.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/generated/descubrimiento-*.json
+            git commit -m "chore(ingesta): informe semanal de descubrimiento"
+            git push
+          fi

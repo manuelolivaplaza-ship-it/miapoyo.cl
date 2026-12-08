@@ -16,6 +16,7 @@ export type SourceEstado =
   | "retirada"
   | "excluida"
   | "revisar"
+  | "propuesta"
 
 export type AtsProvider =
   | "greenhouse"
@@ -26,8 +27,21 @@ export type AtsProvider =
   | "recruitee"
   | "personio"
   | "bamboohr"
+  | "breezy"
+  | "sap-csb"
+  | "genoma"
+  | "gupy"
+  | "himalayas"
+  | "remoteok"
   | "getonboard"
   | "jobicy"
+  | "empleos-publicos"
+  | "bne-sence"
+  | "omil"
+  | "workday"
+  | "eightfold"
+  | "pinpoint"
+  | "successfactors-legacy"
   | "smartrecruiters"
   | "buk"
   | "crawler"
@@ -53,6 +67,13 @@ export interface SeedSource {
   consecutiveFailures?: number
   consecutiveEmpty?: number
   pausedUntil?: string | null
+  envSwitch?: string
+  esperandoPermiso?: boolean
+  fechaSolicitudPermiso?: string
+  calidad?: string
+  medidoEn?: string
+  sector?: string
+  prefixFilter?: string
 }
 
 export interface AlsoPublishedRef {
@@ -114,6 +135,9 @@ export interface IngestedJob {
   datePosted: string
   validThrough: string
   language?: string
+  requiresEnglish?: boolean
+  sourceListingUrl?: string
+  firstSeenAt?: string
   lastVerifiedAt: string
 }
 
@@ -134,9 +158,12 @@ export interface RawAdapterJob {
   seniorityHint?: "inicial" | "intermedia" | "avanzada"
   rawDescription?: string
   applyUrl: string
+  sourceListingUrl?: string
   datePosted?: string
   validThrough?: string
+  firstSeenAt?: string
   language?: string
+  requiresEnglish?: boolean
   companyLogoUrl?: string
   skillsHint?: string[]
   isInternationalRemote?: boolean
@@ -162,6 +189,18 @@ export interface SourceRunSummary {
   fetchedCount: number
   chileValidCount: number
   afterScamFilterCount: number
+  chileCount?: number
+  remoteCount?: number
+  newCount?: number
+  expiredCount?: number
+  pctWithComuna?: number
+  pctWithSalary?: number
+  duplicatesDropped?: number
+  httpErrors?: number
+  lastSuccessAt?: string
+  dropAlert?: boolean
+  dropPct?: number
+  staleOver72h?: boolean
   errorMessage?: string
 }
 
@@ -228,6 +267,8 @@ export interface SnapshotOfferCard {
   datePosted: string
   validThrough: string
   language?: string
+  requiresEnglish?: boolean
+  sourceListingUrl?: string
 }
 
 export interface SnapshotPayload {

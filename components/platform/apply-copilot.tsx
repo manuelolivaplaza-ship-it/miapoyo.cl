@@ -2,16 +2,20 @@
 
 import {
   ArrowUpRightIcon,
+  BookmarkCheckIcon,
   BookmarkIcon,
   CheckCircle2Icon,
   CheckIcon,
   CopyIcon,
   FileTextIcon,
+  Loader2Icon,
   MessagesSquareIcon,
+  MinusIcon,
   PlusIcon,
+  PenLineIcon,
 } from "lucide-react"
 import Link from "next/link"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -19,8 +23,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { accountRequest, updateAccountProfile } from "@/lib/account/session"
 import type { LocalProfile } from "@/lib/alerts/types"
 import { track } from "@/lib/analytics"
-import { formatCLP } from "@/lib/format"
-import { salaryLabel } from "@/lib/jobs/catalog-normalize"
+import { contractLabels } from "@/lib/jobs/catalog-model"
 import { snapshotFromOffer, type RadarMatch } from "@/lib/jobs/radar"
 import { modalityLabels, scheduleLabels } from "@/lib/jobs/types"
 import { saveApplication, usePlatformStore } from "@/lib/platform/client-store"
@@ -29,6 +32,52 @@ import {
   defaultRadarPreferences,
   type ApplicationStatus,
 } from "@/lib/platform/types"
+import { cn } from "@/lib/utils"
+import { CompanyMark, MatchRing, OfferFlags, SalaryCompare, offerPay } from "./offer-meta"
+
+/** Datos concretos del aviso, en el orden en que alguien decide si postular. */
+function offerFacts(match: RadarMatch) {
+  const { offer, freshnessLabel } = match
+  return [
+    offer.modality && offer.modality !== "no_informada" ? modalityLabels[offer.modality] : null,
+    offer.comuna || offer.coverage || null,
+    offer.schedule ? scheduleLabels[offer.schedule] : null,
+    offer.contract ? contractLabels[offer.contract] : null,
+    freshnessLabel,
+  ].filter((f): f is string => Boolean(f))
+}
+
+/** Cabecera del aviso: empresa, título en serif y datos. La usa el panel de escritorio y la hoja móvil. */
+export function OfferHeading({ match, status }: { match: RadarMatch; status?: ApplicationStatus | null }) {
+  const { offer, score } = match
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <CompanyMark name={offer.company} size="lg" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-foreground">{offer.company || "Empresa verificada"}</p>
+            <p className="truncate text-xs text-muted-foreground">Publicado en {offer.source.name}</p>
+          </div>
+        </div>
+        <MatchRing score={score} size={56} />
+      </div>
+      <h2 className="display mt-4 text-[1.75rem] leading-[1.08] text-foreground sm:text-[2rem]">{offer.title}</h2>
+      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Datos del aviso">
+        {offerFacts(match).map((fact) => (
+          <li key={fact} className="rounded-md bg-[#F1F1EE] px-2 py-1 text-xs text-foreground">
+            {fact}
+          </li>
+        ))}
+        {status && (
+          <li className="rounded-md bg-brand px-2 py-1 text-xs font-medium text-white">
+            En tu tablero: {applicationStatusLabels[status]}
+          </li>
+        )}
+      </ul>
+    </div>
+  )
+}
 
 export function ApplyCopilotPanel({
   match,
@@ -47,13 +96,15 @@ export function ApplyCopilotPanel({
   const [openedExternal, setOpenedExternal] = useState(false)
   const [addingSkill, setAddingSkill] = useState<string | null>(null)
   const [notesDraft, setNotesDraft] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [savedFlash, setSavedFlash] = useState(false)
 
-  const { offer, score, presentSkills, missingRequired, missing, ineSalary, freshnessLabel } = match
+  const { offer, presentSkills, missingRequired, missing, ineSalary, calza, teFalta, noSabemos } = match
   const existingRecord = platform.applications[offer.id]
   const activePitch = pitchText ?? existingRecord?.pitch ?? null
   const currentStatus: ApplicationStatus | null = existingRecord?.status ?? null
   const snapshot = snapshotFromOffer(offer)
-  const declaredSalary = offer.salary ? salaryLabel(offer.salary) : null
+  const pay = offerPay(match)
   const notesValue = notesDraft !== null ? notesDraft : (existingRecord?.notes ?? "")
 
   async function handleAddRealSkill(skill: string) {
@@ -133,68 +184,57 @@ export function ApplyCopilotPanel({
     setOpenedExternal(false)
   }
 
+  async function handleSave() {
+    await saveApplication({
+      offerId: offer.id,
+      status: existingRecord?.status ?? "guardada",
+      snapshot,
+      notes: notesValue.trim(),
+      pitch: activePitch,
+    })
+    setSavedFlash(true)
+    setTimeout(() => setSavedFlash(false), 2000)
+  }
+
   const interviewHref = `/app/asistente?modo=entrevista&cargo=${encodeURIComponent(
     offer.cargoSlug ?? ineSalary?.cargoSlug ?? profile.cargo ?? "",
   )}&oferta=${encodeURIComponent(offer.id)}`
 
   const suggestedSkills = (missingRequired.length > 0 ? missingRequired : missing).slice(0, 8)
+  const fits = calza.map((c) => c.replace(/\.$/, ""))
+  const gaps = teFalta.map((c) => c.replace(/\.$/, ""))
+  const description = offer.description?.trim() ?? ""
+  const longDescription = description.length > 420
 
   return (
     <div key={offer.id} className="flex h-full flex-col bg-background">
-      {/* Cabecera del inspector */}
-      {!compact && (
-        <div className="border-b border-black/[0.07] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-medium text-foreground">{offer.company || "Empresa verificada"}</span>
-              <span>·</span>
-              <span>{freshnessLabel}</span>
-              <span>·</span>
-              <span>{offer.modality ? modalityLabels[offer.modality] : "Remoto"}</span>
-              {offer.schedule && (
-                <>
-                  <span>·</span>
-                  <span>{scheduleLabels[offer.schedule]}</span>
-                </>
-              )}
-            </div>
-            <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-foreground tabular-nums">
-              {score}% calce
-            </span>
-          </div>
-          <h2 className="mt-2 text-lg font-semibold leading-snug tracking-tight text-foreground">
-            {offer.title}
-          </h2>
-          {currentStatus && (
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              Estado en tu tablero:{" "}
-              <span className="font-medium text-foreground">{applicationStatusLabels[currentStatus]}</span>
-            </p>
-          )}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className={cn("border-b border-black/[0.07] p-5 sm:p-7", compact && "pt-2 pr-14 sm:pt-4 sm:pr-16")}>
+          <OfferHeading match={match} status={currentStatus} />
         </div>
-      )}
 
-      {/* Contenido desplazable */}
-      <div className="flex-1 divide-y divide-black/[0.06] overflow-y-auto">
         {openedExternal && currentStatus !== "postule" && (
-          <div role="status" className="bg-muted/55 p-4">
-            <p className="text-xs font-semibold text-foreground">
-              ¿Enviaste tu postulación en {offer.source.name}?
+          <div role="status" className="border-b border-black/[0.07] bg-foreground p-5 text-background sm:px-7">
+            <p className="text-sm font-semibold">¿Enviaste tu postulación en {offer.source.name}?</p>
+            <p className="mt-1 text-xs text-background/75">
+              Guardamos copia de los requisitos y te recordamos hacer seguimiento en 7 días.
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Guardaremos copia de los requisitos y agendaremos recordatorio en 7 días.
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              <Button type="button" size="sm" onClick={handleMarkApplied} className="min-h-9 rounded-lg px-3 text-xs">
-                <CheckCircle2Icon className="size-3.5" aria-hidden="true" />
-                Marcar como Postulé
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleMarkApplied}
+                className="min-h-10 rounded-lg bg-background px-4 text-xs font-semibold text-foreground hover:bg-background/90"
+              >
+                <CheckCircle2Icon className="size-4" aria-hidden="true" />
+                Sí, ya postulé
               </Button>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => setOpenedExternal(false)}
-                className="min-h-9 rounded-lg text-xs"
+                className="min-h-10 rounded-lg text-xs text-background hover:bg-background/10 hover:text-background"
               >
                 Todavía no
               </Button>
@@ -203,222 +243,275 @@ export function ApplyCopilotPanel({
         )}
 
         {currentStatus === "postule" && (
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-muted/35 px-5 py-3.5 text-xs">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.07] bg-[#F1F1EE] px-5 py-4 sm:px-7">
+            <div className="text-xs">
               <p className="font-semibold text-foreground">Postulación registrada</p>
-              <p className="text-muted-foreground">Los requisitos del aviso quedaron respaldados.</p>
+              <p className="text-muted-foreground">Los requisitos del aviso quedaron respaldados en tu tablero.</p>
             </div>
-            <Button asChild variant="outline" size="sm" className="min-h-9 rounded-lg bg-background text-xs">
+            <Button asChild size="sm" className="min-h-10 rounded-lg px-4 text-xs">
               <Link href={interviewHref}>
                 <MessagesSquareIcon className="size-3.5" aria-hidden="true" />
-                Simular entrevista
+                Ensayar entrevista
               </Link>
             </Button>
           </div>
         )}
 
-        {/* 1. Matriz de requisitos vs perfil */}
-        <section aria-label="Requisitos y calce" className="space-y-3 p-5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-foreground">Calce de habilidades</h3>
-            <span className="text-[0.6875rem] text-muted-foreground tabular-nums">
-              {presentSkills.length} coincidencias
-            </span>
-          </div>
-
-          {presentSkills.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {presentSkills.map((skill) => (
-                <span
-                  key={skill}
-                  className="inline-flex items-center gap-1 rounded-md border border-black/10 bg-muted/50 px-2 py-0.5 text-xs font-medium text-foreground"
-                >
-                  <CheckIcon className="size-3" aria-hidden="true" />
-                  {skill}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              Aún no detectamos habilidades compartidas entre este aviso y tu perfil actual.
-            </p>
-          )}
-
-          {suggestedSkills.length > 0 && (
-            <div className="pt-1">
-              <p className="text-[0.6875rem] text-muted-foreground">
-                Pedidas en el aviso que no figuran en tu perfil (clic para sumar si la manejas):
-              </p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {suggestedSkills.map((skill) => (
-                  <button
-                    key={skill}
-                    type="button"
-                    disabled={addingSkill === skill}
-                    onClick={() => handleAddRealSkill(skill)}
-                    className="inline-flex min-h-8 items-center gap-1 rounded-md border border-dashed border-black/20 px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-foreground hover:bg-muted hover:text-foreground"
-                  >
-                    <PlusIcon className="size-3" aria-hidden="true" />
-                    {skill}
-                  </button>
+        <div className="divide-y divide-black/[0.07]">
+          {/* 1. Por qué calzas */}
+          <section aria-labelledby={`calce-${offer.id}`} className="p-5 sm:px-7 sm:py-6">
+            <h3 id={`calce-${offer.id}`} className="text-sm font-semibold text-foreground">
+              Por qué calzas
+            </h3>
+            {(fits.length > 0 || gaps.length > 0 || noSabemos.length > 0) && (
+              <ul className="mt-3 space-y-2 text-[0.8125rem]">
+                {fits.map((f) => (
+                  <li key={f} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                      <CheckIcon className="size-3" aria-hidden="true" />
+                    </span>
+                    <span className="text-foreground">{f}</span>
+                  </li>
                 ))}
-              </div>
-            </div>
-          )}
-        </section>
+                {gaps.map((g) => (
+                  <li key={g} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-black/20 text-muted-foreground">
+                      <MinusIcon className="size-3" aria-hidden="true" />
+                    </span>
+                    <span className="text-muted-foreground">{g}</span>
+                  </li>
+                ))}
+                {noSabemos.length > 0 && (
+                  <li className="pl-7.5 text-xs text-muted-foreground">
+                    El aviso no informa: {noSabemos.slice(0, 4).join(", ")}.
+                  </li>
+                )}
+              </ul>
+            )}
 
-        {/* 2. Sueldo declarado + Referencia oficial INE */}
-        <section aria-label="Referencia salarial" className="space-y-2.5 p-5">
-          <h3 className="text-xs font-semibold text-foreground">Referencia salarial</h3>
-          {declaredSalary && (
-            <div className="flex items-baseline justify-between text-xs">
-              <span className="text-muted-foreground">Informado en el aviso</span>
-              <span className="font-semibold text-foreground tabular-nums">{declaredSalary}</span>
-            </div>
-          )}
-          {ineSalary ? (
-            <div className="rounded-lg border border-black/[0.07] bg-[#FAFAFA] p-3.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs text-muted-foreground">Mediana líquida INE ({ineSalary.scopeLabel})</span>
-                <span className="text-sm font-semibold text-foreground tabular-nums">{formatCLP(ineSalary.p50)}</span>
-              </div>
-              {ineSalary.p25 && ineSalary.p75 && (
-                <div className="mt-2.5 space-y-1">
-                  <div className="relative h-1.5 rounded-full bg-black/8" aria-hidden="true">
-                    <div className="absolute inset-y-0 right-[22%] left-[22%] rounded-full bg-black/25" />
-                    <div className="absolute -top-0.5 left-1/2 h-2.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground" />
-                  </div>
-                  <div className="flex justify-between text-[0.6875rem] text-muted-foreground tabular-nums">
-                    <span>P25: {formatCLP(ineSalary.p25)}</span>
-                    <span>P75: {formatCLP(ineSalary.p75)}</span>
-                  </div>
+            <div className="mt-4">
+              <p className="text-xs text-muted-foreground">
+                {presentSkills.length > 0
+                  ? `${presentSkills.length} ${presentSkills.length === 1 ? "herramienta tuya aparece" : "herramientas tuyas aparecen"} en el aviso`
+                  : "Aún no hay herramientas en común entre el aviso y tu perfil"}
+              </p>
+              {presentSkills.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {presentSkills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="inline-flex min-h-7 items-center gap-1 rounded-md bg-foreground px-2 text-xs font-medium text-background"
+                    >
+                      <CheckIcon className="size-3" aria-hidden="true" />
+                      {skill}
+                    </span>
+                  ))}
                 </div>
               )}
-              <p className="mt-2 text-[0.6875rem] text-muted-foreground">
-                Grupo ocupacional «{ineSalary.groupName}» (INE, ESI).
+              {suggestedSkills.length > 0 && (
+                <>
+                  <p className="mt-3 text-xs text-muted-foreground">También pide · toca las que ya manejas para sumarlas</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {suggestedSkills.map((skill) => (
+                      <button
+                        key={skill}
+                        type="button"
+                        disabled={addingSkill === skill}
+                        onClick={() => handleAddRealSkill(skill)}
+                        aria-label={`Sumar ${skill} a mis habilidades`}
+                        className="inline-flex min-h-8 items-center gap-1 rounded-md border border-dashed border-black/25 px-2 text-xs text-foreground transition-colors hover:border-solid hover:border-foreground disabled:opacity-60"
+                      >
+                        <PlusIcon className="size-3" aria-hidden="true" />
+                        {skill}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
+
+          {/* 2. Sueldo */}
+          <section aria-labelledby={`sueldo-${offer.id}`} className="p-5 sm:px-7 sm:py-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 id={`sueldo-${offer.id}`} className="text-sm font-semibold text-foreground">
+                Sueldo
+              </h3>
+              <p className="text-right text-[0.8125rem]">
+                <span className={offer.salary ? "font-semibold text-foreground" : "text-muted-foreground"}>{pay.primary}</span>
+                {pay.secondary && pay.foreign && <span className="block text-xs text-muted-foreground">{pay.secondary}</span>}
               </p>
             </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              Sin monto en CLP en el aviso. Consulta referencias por cargo en{" "}
-              <Link href="/sueldos" className="underline underline-offset-4 hover:text-foreground">
-                Sueldos INE
-              </Link>
-              .
-            </p>
-          )}
-        </section>
-
-        {/* 3. Presentación breve */}
-        <section aria-label="Mensaje de postulación" className="space-y-2.5 p-5">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h3 className="text-xs font-semibold text-foreground">Mensaje para el reclutador</h3>
-              <p className="text-[0.6875rem] text-muted-foreground">Basado solo en tus habilidades reales.</p>
+            <div className="mt-4">
+              {ineSalary ? (
+                <SalaryCompare match={match} />
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  No hay referencia oficial para este cargo. Revisa otros en{" "}
+                  <Link href="/sueldos" className="font-medium text-foreground underline underline-offset-4 hover:no-underline">
+                    Sueldos INE
+                  </Link>
+                  .
+                </p>
+              )}
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={generatingPitch}
-              onClick={handleGeneratePitch}
-              className="min-h-8 rounded-lg text-xs"
-            >
-              {generatingPitch ? "Redactando…" : activePitch ? "Ver guardado" : "Generar texto"}
-            </Button>
-          </div>
-          {pitchError && (
-            <p role="alert" className="text-xs text-destructive">
-              {pitchError}
-            </p>
-          )}
-          {activePitch && (
-            <div className="space-y-2 rounded-lg border border-black/[0.07] bg-[#FAFAFA] p-3 text-xs leading-relaxed">
-              <p className="text-foreground">{activePitch}</p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleCopyPitch}
-                className="min-h-8 rounded-md bg-background text-xs"
+          </section>
+
+          {/* 3. El aviso */}
+          {description && (
+            <section aria-labelledby={`aviso-${offer.id}`} className="p-5 sm:px-7 sm:py-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 id={`aviso-${offer.id}`} className="text-sm font-semibold text-foreground">
+                  Sobre el aviso
+                </h3>
+                <div className="flex flex-wrap gap-1.5">
+                  <OfferFlags match={match} />
+                </div>
+              </div>
+              <p
+                className={cn(
+                  "mt-3 whitespace-pre-line text-[0.8125rem] leading-relaxed text-foreground/80",
+                  !expanded && "line-clamp-6",
+                )}
               >
-                <CopyIcon className="size-3" aria-hidden="true" />
-                {copied ? "Copiado" : "Copiar texto"}
-              </Button>
-            </div>
-          )}
-        </section>
-
-        {/* 4. Resumen del aviso + CV + Notas */}
-        <section aria-label="Detalles y notas" className="space-y-3 p-5">
-          {offer.description && (
-            <div>
-              <h3 className="text-xs font-semibold text-foreground">Extracto del aviso</h3>
-              <p className="mt-1 line-clamp-4 text-xs leading-relaxed text-muted-foreground">
-                {offer.description}
+                {description}
               </p>
-            </div>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                {longDescription && (
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    onClick={() => setExpanded((v) => !v)}
+                    className="inline-flex min-h-9 items-center text-xs font-medium text-foreground underline underline-offset-4 hover:no-underline"
+                  >
+                    {expanded ? "Ver menos" : "Leer todo"}
+                  </button>
+                )}
+                <a
+                  href={offer.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-9 items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Ver el aviso original en {offer.source.name}
+                  <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </section>
           )}
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <Button asChild variant="outline" size="sm" className="min-h-9 rounded-lg text-xs">
-              <Link href={`/app/cv/editor?oferta=${encodeURIComponent(offer.id)}`}>
-                <FileTextIcon className="size-3.5" aria-hidden="true" />
-                Adaptar o exportar CV
-              </Link>
-            </Button>
-          </div>
+          {/* 4. Mensaje para el reclutador */}
+          <section aria-labelledby={`mensaje-${offer.id}`} className="p-5 sm:px-7 sm:py-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 id={`mensaje-${offer.id}`} className="text-sm font-semibold text-foreground">
+                  Mensaje para el reclutador
+                </h3>
+                <p className="mt-0.5 text-xs text-muted-foreground">Breve, con tus herramientas reales y sin inventar logros.</p>
+              </div>
+              {!activePitch && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={generatingPitch}
+                  onClick={handleGeneratePitch}
+                  className="min-h-10 rounded-lg px-3.5 text-xs"
+                >
+                  {generatingPitch ? (
+                    <Loader2Icon className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  ) : (
+                    <PenLineIcon className="size-3.5" aria-hidden="true" />
+                  )}
+                  {generatingPitch ? "Redactando…" : "Redactar mensaje"}
+                </Button>
+              )}
+            </div>
+            {pitchError && (
+              <p role="alert" className="mt-2 text-xs text-destructive">
+                {pitchError}
+              </p>
+            )}
+            {activePitch && (
+              <div className="mt-3 rounded-xl border border-black/[0.08] bg-[#FAFAF9] p-4">
+                <p className="text-[0.8125rem] leading-relaxed text-foreground">{activePitch}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopyPitch}
+                  className="mt-3 min-h-9 rounded-lg bg-background text-xs"
+                >
+                  {copied ? <CheckIcon className="size-3.5" aria-hidden="true" /> : <CopyIcon className="size-3.5" aria-hidden="true" />}
+                  {copied ? "Copiado" : "Copiar mensaje"}
+                </Button>
+              </div>
+            )}
+          </section>
 
-          <div className="grid gap-1.5 pt-1">
-            <Label htmlFor={`notes-${offer.id}`} className="text-xs font-medium">
-              Nota privada de seguimiento
-            </Label>
-            <Textarea
-              id={`notes-${offer.id}`}
-              rows={2}
-              value={notesValue}
-              onChange={(e) => setNotesDraft(e.target.value)}
-              placeholder="Ej. Pretensión indicada, nombre de contacto o fecha de entrevista."
-              className="rounded-lg text-xs"
-            />
-          </div>
-        </section>
+          {/* 5. Preparación y notas */}
+          <section aria-label="Preparación y notas" className="space-y-4 p-5 sm:px-7 sm:py-6">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Link
+                href={`/app/cv/editor?oferta=${encodeURIComponent(offer.id)}`}
+                className="flex min-h-14 items-center gap-3 rounded-xl border border-black/[0.08] px-3.5 py-2.5 transition-colors hover:border-foreground/40"
+              >
+                <FileTextIcon className="size-4 shrink-0" aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="block text-[0.8125rem] font-medium text-foreground">Adaptar mi CV</span>
+                  <span className="block text-[0.6875rem] text-muted-foreground">Para este aviso, en el editor</span>
+                </span>
+              </Link>
+              <Link
+                href={interviewHref}
+                className="flex min-h-14 items-center gap-3 rounded-xl border border-black/[0.08] px-3.5 py-2.5 transition-colors hover:border-foreground/40"
+              >
+                <MessagesSquareIcon className="size-4 shrink-0" aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="block text-[0.8125rem] font-medium text-foreground">Ensayar entrevista</span>
+                  <span className="block text-[0.6875rem] text-muted-foreground">Preguntas basadas en este aviso</span>
+                </span>
+              </Link>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor={`notes-${offer.id}`} className="text-xs font-medium">
+                Nota privada
+              </Label>
+              <Textarea
+                id={`notes-${offer.id}`}
+                rows={2}
+                value={notesValue}
+                onChange={(e) => setNotesDraft(e.target.value)}
+                placeholder="Pretensión de renta, nombre de contacto o fecha de entrevista"
+                className="rounded-lg text-[0.8125rem]"
+              />
+            </div>
+          </section>
+        </div>
       </div>
 
-      {/* Barra de acción inferior */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.07] bg-background px-5 py-3.5">
+      {/* Barra de acción fija */}
+      <div className="flex items-center gap-2 border-t border-black/[0.07] bg-background px-5 py-3 sm:px-7">
         <Button
           type="button"
           variant="outline"
           size="sm"
-          onClick={() =>
-            saveApplication({
-              offerId: offer.id,
-              status: existingRecord?.status ?? "guardada",
-              snapshot,
-              notes: notesValue.trim(),
-              pitch: activePitch,
-            })
-          }
-          className="min-h-10 rounded-lg px-3.5 text-xs"
+          onClick={() => void handleSave()}
+          aria-label={existingRecord ? "Guardar cambios de esta oferta" : "Guardar oferta en mi tablero"}
+          className="min-h-11 rounded-lg px-3.5 text-xs"
         >
-          {existingRecord ? (
-            <>
-              <CheckCircle2Icon className="size-3.5" aria-hidden="true" />
-              Guardar cambios
-            </>
+          {existingRecord || savedFlash ? (
+            <BookmarkCheckIcon className="size-4" aria-hidden="true" />
           ) : (
-            <>
-              <BookmarkIcon className="size-3.5" aria-hidden="true" />
-              Guardar oferta
-            </>
+            <BookmarkIcon className="size-4" aria-hidden="true" />
           )}
+          <span>{savedFlash ? "Guardado" : existingRecord ? "Guardar notas" : "Guardar"}</span>
         </Button>
 
-        <Button asChild size="sm" onClick={handleOpenPortal} className="min-h-10 rounded-lg px-4 text-xs">
-          <a href={offer.url} target="_blank" rel="noopener noreferrer">
-            Postular en {offer.source.name}
-            <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+        <Button asChild size="sm" onClick={handleOpenPortal} className="min-h-11 min-w-0 flex-1 rounded-lg px-4 text-[0.8125rem] font-semibold">
+          <a href={offer.url} target="_blank" rel="noopener noreferrer" aria-label={`Postular en ${offer.source.name} (abre en una pestaña nueva)`}>
+            <span className="truncate">Postular en {offer.source.name}</span>
+            <ArrowUpRightIcon className="size-4 shrink-0" aria-hidden="true" />
           </a>
         </Button>
       </div>
@@ -437,20 +530,54 @@ export function ApplyCopilotSheet({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  // Arrastre del asa: la hoja sigue al dedo y se cierra si baja más de 120 px.
+  const [dragY, setDragY] = useState(0)
+  const dragStart = useRef<number | null>(null)
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setDragY(0)
+  }
+
   if (!match) return null
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-full flex-col overflow-hidden p-0 sm:max-w-lg">
-        <SheetHeader className="border-b border-black/[0.07] px-5 py-4 text-left pr-12">
-          <p className="text-xs text-muted-foreground">
-            {match.offer.company || "Empresa verificada"} · {match.score}% de calce
-          </p>
-          <SheetTitle className="text-base font-semibold leading-snug">{match.offer.title}</SheetTitle>
-          <SheetDescription className="sr-only">
-            Estación de postulación asistida y respaldo de oferta.
-          </SheetDescription>
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+    >
+      <SheetContent
+        side="bottom"
+        style={dragY > 0 ? { transform: `translateY(${dragY}px)`, transition: "none" } : undefined}
+        className="flex flex-col gap-0 overflow-hidden rounded-t-[1.75rem] border-black/[0.08] p-0 shadow-[0_-12px_40px_-12px_rgb(0_0_0/0.25)] data-[side=bottom]:mx-auto data-[side=bottom]:h-[92dvh] data-[side=bottom]:max-w-2xl data-[side=bottom]:duration-300 data-[side=bottom]:data-open:slide-in-from-bottom-full data-[side=bottom]:data-closed:slide-out-to-bottom-full sm:data-[side=bottom]:h-[88dvh] sm:data-[side=bottom]:border-x"
+      >
+        <div
+          className="flex shrink-0 cursor-grab touch-none justify-center pt-2.5 pb-1 active:cursor-grabbing"
+          onPointerDown={(e) => {
+            dragStart.current = e.clientY
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerMove={(e) => {
+            if (dragStart.current === null) return
+            setDragY(Math.max(0, e.clientY - dragStart.current))
+          }}
+          onPointerUp={() => {
+            dragStart.current = null
+            if (dragY > 120) onOpenChange(false)
+            else setDragY(0)
+          }}
+          onPointerCancel={() => {
+            dragStart.current = null
+            setDragY(0)
+          }}
+          aria-hidden="true"
+        >
+          <span className="h-1.5 w-11 rounded-full bg-black/15" />
+        </div>
+        <SheetHeader className="sr-only">
+          <SheetTitle>{match.offer.title}</SheetTitle>
+          <SheetDescription>Detalle del aviso, calce con tu perfil y acciones para postular.</SheetDescription>
         </SheetHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1">
           <ApplyCopilotPanel match={match} profile={profile} compact />
         </div>
       </SheetContent>

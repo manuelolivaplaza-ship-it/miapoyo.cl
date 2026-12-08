@@ -75,6 +75,21 @@ export const TOOLS: OpenAiTool[] = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "abrir_herramienta",
+      description:
+        "Muestra en el chat un formulario interactivo de MiApoyo. «aviso»: analizar un aviso de empleo contra el perfil. «sueldo»: comparar una oferta de sueldo con el INE. «carta»: escribir una carta de presentación. «entrevista»: simular una entrevista. Úsala cuando la persona quiera hacer una de esas cosas y aún no te dio los datos.",
+      parameters: {
+        type: "object",
+        properties: {
+          herramienta: { type: "string", enum: ["aviso", "sueldo", "carta", "entrevista"] },
+        },
+        required: ["herramienta"],
+      },
+    },
+  },
 ]
 
 const sueldoInput = z.object({ cargo: z.string().min(1).max(120), region: z.string().max(80).optional() })

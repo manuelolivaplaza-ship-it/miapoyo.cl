@@ -334,6 +334,140 @@ export function RegionSearchSelect({
 }
 
 /**
+ * Selector de un cargo con buscador, para listas largas (40+ cargos) donde un <select> obliga a recorrer todo.
+ * Muestra la mediana líquida INE nacional al costado de cada cargo.
+ */
+export function CargoSearchSelect({
+  id,
+  value,
+  onChange,
+  cargos,
+  placeholder = "Elige un cargo",
+}: {
+  id?: string
+  value: string
+  onChange: (slug: string) => void
+  cargos: Array<Pick<CargoRefOption, "slug" | "name" | "groupName"> & { nationalP50?: number | null }>
+  placeholder?: string
+}) {
+  const [open, setOpen] = useState(false)
+  const [search, setSearch] = useState("")
+  const inputRef = useRef<HTMLInputElement>(null)
+  const searchId = useId()
+
+  const selected = cargos.find((c) => c.slug === value) ?? null
+  const filtered = useMemo(() => {
+    const q = normalizeText(search)
+    if (!q) return cargos
+    return cargos.filter((c) => normalizeText(c.name).includes(q) || normalizeText(c.groupName).includes(q))
+  }, [cargos, search])
+
+  return (
+    <PopoverPrimitive.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) setSearch("")
+      }}
+    >
+      <PopoverPrimitive.Trigger asChild>
+        <button
+          id={id}
+          type="button"
+          className="group flex min-h-10 w-full items-center justify-between gap-2 rounded-lg border border-input bg-background px-3 py-2 text-left text-sm transition-colors outline-none hover:bg-[#FAFAFA] focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/15 data-[state=open]:border-foreground"
+        >
+          <span className={cn("truncate", selected ? "text-foreground" : "text-muted-foreground")}>
+            {selected ? selected.name : placeholder}
+          </span>
+          <ChevronDownIcon
+            className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-180"
+            aria-hidden="true"
+          />
+        </button>
+      </PopoverPrimitive.Trigger>
+
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content
+          align="start"
+          sideOffset={6}
+          collisionPadding={12}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault()
+            inputRef.current?.focus()
+          }}
+          className="z-50 w-(--radix-popover-trigger-width) min-w-64 overflow-hidden rounded-xl border border-black/[0.1] bg-popover text-popover-foreground shadow-[0_12px_32px_-8px_rgb(0_0_0/0.16)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
+        >
+          <div className="flex items-center gap-2 border-b border-black/[0.07] px-3 py-2">
+            <SearchIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <label htmlFor={searchId} className="sr-only">
+              Buscar cargo
+            </label>
+            <input
+              ref={inputRef}
+              id={searchId}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && filtered.length > 0) {
+                  e.preventDefault()
+                  onChange(filtered[0].slug)
+                  setOpen(false)
+                }
+              }}
+              placeholder="Escribe un cargo, ej. analista…"
+              className="min-h-8 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            />
+          </div>
+          <div role="listbox" aria-label="Cargos" className="max-h-72 space-y-0.5 overflow-y-auto p-1.5">
+            {filtered.length === 0 ? (
+              <p className="px-3 py-4 text-center text-xs text-muted-foreground">Sin cargos para «{search}»</p>
+            ) : (
+              filtered.map((c) => {
+                const isSelected = c.slug === value
+                return (
+                  <button
+                    key={c.slug}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      onChange(c.slug)
+                      setOpen(false)
+                    }}
+                    className={cn(
+                      "flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors",
+                      isSelected ? "bg-[#F4F4F2]" : "hover:bg-[#FAFAFA]",
+                    )}
+                  >
+                    <span className="min-w-0">
+                      <span className={cn("block truncate text-[0.8125rem] text-foreground", isSelected && "font-semibold")}>
+                        {c.name}
+                      </span>
+                      <span className="block truncate text-[0.6875rem] text-muted-foreground">{c.groupName}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      {c.nationalP50 && (
+                        <span
+                          title="Mediana líquida INE nacional"
+                          className="rounded bg-black/[0.05] px-1.5 py-0.5 text-[0.6875rem] text-muted-foreground tabular-nums"
+                        >
+                          {formatCLP(c.nationalP50)}
+                        </span>
+                      )}
+                      {isSelected && <CheckIcon className="size-3.5 text-foreground" aria-hidden="true" />}
+                    </span>
+                  </button>
+                )
+              })
+            )}
+          </div>
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
+  )
+}
+
+/**
  * Paleta desplegable buscable para sumar hasta 6 cargos objetivo.
  * Muestra el gran grupo ocupacional y la mediana salarial INE al costado de cada cargo,
  * y permite también escribir un cargo personalizado si no aparece en la lista.

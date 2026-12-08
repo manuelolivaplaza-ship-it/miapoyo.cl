@@ -49,6 +49,12 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://miapoyo.cl' }}
+          HIMALAYAS_API_KEY: ${{ secrets.HIMALAYAS_API_KEY }}
+          SOURCE_EMPLEOS_PUBLICOS: ${{ vars.SOURCE_EMPLEOS_PUBLICOS || 'off' }}
+          SOURCE_BNE: ${{ vars.SOURCE_BNE || 'off' }}
+          SOURCE_OMIL: ${{ vars.SOURCE_OMIL || 'off' }}
+          SOURCE_WORKDAY: ${{ vars.SOURCE_WORKDAY || 'off' }}
+          SOURCE_EIGHTFOLD: ${{ vars.SOURCE_EIGHTFOLD || 'off' }}
         run: |
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             npm run ingesta:dry-run

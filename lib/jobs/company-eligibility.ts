@@ -5,10 +5,14 @@ export const EXCLUDED_COMPANY_SLUGS = new Set([
   "get-on-board",
   "getonboard",
   "jobicy",
+  "himalayas",
+  "remoteok",
+  "remote-ok",
   "miapoyo",
 ])
 
 const RESERVED_COMPANY_SLUGS = new Set(["publicar", "conectar", "panel"])
+const REMOTE_AGGREGATOR_IDS = new Set(["jobicy", "himalayas", "remoteok"])
 
 export function resolveCompanyProfileSlug(offer: CatalogOffer): string | undefined {
   const name = offer.company?.trim()
@@ -20,7 +24,7 @@ export function resolveCompanyProfileSlug(offer: CatalogOffer): string | undefin
 export function isEligibleCompanyProfileOffer(offer: CatalogOffer): boolean {
   if (offer.availability === "closed") return false
   if (offer.isInternationalRemote) return false
-  if (offer.source.id === "jobicy") return false
+  if (REMOTE_AGGREGATOR_IDS.has(offer.source.id)) return false
 
   const companyName = offer.company?.trim()
   if (!companyName || companyName.toLowerCase() === "get on board") return false

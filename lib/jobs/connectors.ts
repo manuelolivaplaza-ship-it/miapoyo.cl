@@ -646,7 +646,12 @@ const publicJobRowSchema = z.object({
 })
 
 function enforceDescriptionPolicy(offer: CatalogOffer, nivel?: string): CatalogOffer {
-  const isRestrictedSource = nivel === "publico" || offer.source.id === "getonboard" || offer.source.id === "ats-publicos"
+  const isRestrictedSource =
+    nivel === "publico" ||
+    offer.source.id === "getonboard" ||
+    offer.source.id === "ats-publicos" ||
+    offer.source.id === "himalayas" ||
+    offer.source.id === "remoteok"
   const allowed = !isRestrictedSource && Boolean(offer.fullDescriptionAllowed)
   return {
     ...offer,
@@ -686,7 +691,14 @@ export const snapshotConnector: CatalogConnector = {
               source: {
                 id: sourceId ?? "ats-publicos",
                 name: sourceName ?? "Fuente pública",
-                terms: sourceId === "getonboard" ? "https://www.getonbrd.com/about/tos" : "https://miapoyo.cl/fuentes",
+                terms:
+                  sourceId === "getonboard"
+                    ? "https://www.getonbrd.com/about/tos"
+                    : sourceId === "himalayas"
+                      ? "https://himalayas.app/terms"
+                      : sourceId === "remoteok"
+                        ? "https://remoteok.com/terms"
+                        : "https://miapoyo.cl/fuentes",
                 aggregates: true,
               },
             }

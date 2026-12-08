@@ -27,6 +27,7 @@
     "ingesta:run": "tsx workers/ingesta/index.ts",
     "ingesta:dry-run": "tsx workers/ingesta/index.ts --dry-run",
     "fuentes:descubrir": "tsx workers/ingesta/discover.ts",
+    "empresas:verificar-enlaces": "tsx scripts/jobs/verify-hiring-links.ts",
     "test": "tsx scripts/test/run.ts",
     "start:indexed": "node scripts/start-indexed.mjs"
   },

@@ -1,6 +1,7 @@
 import { publishedJobAggregates } from "@/lib/jobs/aggregate-server"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
 import { segments, urlsetXml, xmlResponse } from "@/lib/sitemaps"
+import { REMOTE_ONLY_AGGREGATOR_IDS } from "@/lib/structured-data/empleos"
 
 export async function GET() {
   const [{ offers }, stats] = await Promise.all([
@@ -10,7 +11,7 @@ export async function GET() {
   const activeAvisos = offers
     .filter(
       (o) =>
-        o.source.id !== "jobicy" &&
+        !REMOTE_ONLY_AGGREGATOR_IDS.has(o.source.id) &&
         !("isInternationalRemote" in o && o.isInternationalRemote === true) &&
         "fullDescriptionAllowed" in o &&
         o.fullDescriptionAllowed === true,

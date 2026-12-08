@@ -25,10 +25,12 @@ import { salaryCells } from "@/lib/data/views"
 import { publishedJobAggregates } from "@/lib/jobs/aggregate-server"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
 import { contracts, modalities, schedules } from "@/lib/jobs/catalog-model"
+import { getVisibleHiringCompanies } from "@/lib/jobs/hiring-directory"
 import { programbiUrl } from "@/lib/programbi"
 import { buildMetadata } from "@/lib/seo"
 import { empleosFacetas } from "@/lib/sitemaps/segments/empleos-facetas"
 import { empresasFromOffers } from "@/lib/sitemaps/segments/empresas"
+import { REMOTE_ONLY_AGGREGATOR_IDS } from "@/lib/structured-data/empleos"
 import { cn } from "@/lib/utils"
 
 const base = {
@@ -215,8 +217,8 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
                   Fuentes de ofertas y su estado actual
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  El catálogo incluye avisos remotos de Jobicy cuya cobertura declarada admite postulaciones desde
-                  Chile. Solo sumamos portales locales cuando sus responsables autorizan expresamente la reutilización.
+                  El catálogo incluye avisos publicados directamente por empresas en Chile mediante sus sistemas de
+                  selección y ofertas remotas elegibles para Chile y LatAm desde Himalayas, Remote OK y Jobicy.
                 </p>
               </div>
               <div className="mt-5">
@@ -406,17 +408,23 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
     q || region || comuna || modalidad || jornada || contrato || horas || inclusion || sinExperiencia || primerEmpleo,
   )
 
-  const [catalog, aggregation] = await Promise.all([
+  const [catalog, aggregation, hiringCompanies] = await Promise.all([
     getSearchCatalog(),
     filtered ? Promise.resolve([]) : publishedJobAggregates(),
+    getVisibleHiringCompanies(),
   ])
 
   const onlyRemote = catalog.offers.length > 0 && catalog.offers.every((offer) => offer.modality === "remoto")
   const hasSourceError = catalog.sources.some(({ state }) => state === "error")
 
-  // Serializa solo los 24 avisos iniciales para reducir el payload RSC y adelgaza salaryMap a los códigos usados.
-  const serializableOffers: JobCardOffer[] = catalog.offers
-    .filter((offer) => offer.availability !== "closed")
+  // Serializa solo los 24 avisos iniciales de la pestana activa para reducir el payload RSC.
+  const tabPool = catalog.offers.filter((offer) => {
+    if (offer.availability === "closed") return false
+    const isRemoteItem = Boolean(offer.isInternationalRemote || REMOTE_ONLY_AGGREGATOR_IDS.has(offer.source.id))
+    return tab === "internacional" ? isRemoteItem : !isRemoteItem
+  })
+
+  const serializableOffers: JobCardOffer[] = tabPool
     .slice(0, INITIAL_OFFERS_LIMIT)
     .map((offer) => ({
       id: offer.id,
@@ -441,6 +449,8 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
       source: offer.source,
       url: offer.url,
       language: offer.language,
+      requiresEnglish: offer.requiresEnglish,
+      sourceListingUrl: offer.sourceListingUrl,
       lastVerifiedAt: offer.lastVerifiedAt,
       weeklyHours: offer.weeklyHours,
       inclusionLaw21015: offer.inclusionLaw21015,
@@ -476,7 +486,7 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
   }))
 
   const chileOnlyOffers = catalog.offers.filter(
-    (o) => o.availability !== "closed" && !o.isInternationalRemote && o.source.id !== "jobicy",
+    (o) => o.availability !== "closed" && !o.isInternationalRemote && !REMOTE_ONLY_AGGREGATOR_IDS.has(o.source.id),
   )
   const indexableFacets = empleosFacetas(chileOnlyOffers)
   const indexableEmpresas = await empresasFromOffers(chileOnlyOffers)
@@ -504,6 +514,7 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
         sources={catalog.sources}
         hasSourceError={hasSourceError}
         onlyRemote={onlyRemote}
+        hiringCompanies={hiringCompanies}
       />
 
       {(indexableFacets.length > 0 || indexableEmpresas.length > 0) && (

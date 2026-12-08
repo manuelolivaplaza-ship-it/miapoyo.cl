@@ -1,6 +1,6 @@
 "use client"
 
-import { CheckIcon, PlusIcon, XIcon } from "lucide-react"
+import { CheckIcon, Loader2Icon, PlusIcon, XIcon } from "lucide-react"
 import Link from "next/link"
 import { useId, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -60,6 +60,7 @@ export function OnboardingWizard({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const customSkills = skills.filter((s) => !SUGGESTED_SKILLS.some((sug) => sug.toLowerCase() === s.toLowerCase()))
   const selectedCargo = cargos.find((c) => c.slug === cargoSlug) ?? null
   const regionalSalary = selectedCargo && regionSlug ? selectedCargo.byRegion[regionSlug] : null
   const refP50 = regionalSalary?.p50 ?? selectedCargo?.nationalP50 ?? null
@@ -172,7 +173,7 @@ export function OnboardingWizard({
 
       <div className="mx-auto grid w-full max-w-5xl gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)] lg:py-8">
         <div className="rounded-xl border border-black/[0.08] bg-background p-5 sm:p-6">
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">
+          <h2 className="display text-[1.625rem] leading-tight text-foreground">
             {step === 1 ? "¿Qué cargo buscas y bajo qué modalidad?" : "Tu experiencia y herramientas"}
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -304,9 +305,14 @@ export function OnboardingWizard({
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor={`${id}-skill`} className="text-xs font-medium">
-                  Herramientas o habilidades clave
-                </Label>
+                <div className="flex items-baseline justify-between gap-2">
+                  <Label htmlFor={`${id}-skill`} className="text-xs font-medium">
+                    Herramientas o habilidades clave
+                  </Label>
+                  <span className="text-[0.6875rem] text-muted-foreground tabular-nums" aria-live="polite">
+                    {skills.length === 0 ? "Ninguna elegida" : `${skills.length} ${skills.length === 1 ? "elegida" : "elegidas"}`}
+                  </span>
+                </div>
                 <div className="flex gap-2">
                   <Input
                     id={`${id}-skill`}
@@ -349,22 +355,21 @@ export function OnboardingWizard({
                   })}
                 </div>
 
-                {skills.length > 0 && (
+                {customSkills.length > 0 && (
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                    <span>Seleccionadas ({skills.length}):</span>
-                    {skills
-                      .filter((s) => !SUGGESTED_SKILLS.some((sug) => sug.toLowerCase() === s.toLowerCase()))
-                      .map((custom) => (
-                        <button
-                          key={custom}
-                          type="button"
-                          onClick={() => toggleSkill(custom)}
-                          className="inline-flex min-h-7 items-center gap-1 rounded-md border bg-muted px-2 text-foreground"
-                        >
-                          {custom}
-                          <XIcon className="size-3" aria-hidden="true" />
-                        </button>
-                      ))}
+                    <span>Agregadas por ti:</span>
+                    {customSkills.map((custom) => (
+                      <button
+                        key={custom}
+                        type="button"
+                        onClick={() => toggleSkill(custom)}
+                        aria-label={`Quitar ${custom}`}
+                        className="inline-flex min-h-8 items-center gap-1 rounded-md border bg-muted px-2 text-foreground"
+                      >
+                        {custom}
+                        <XIcon className="size-3" aria-hidden="true" />
+                      </button>
+                    ))}
                   </div>
                 )}
               </div>
@@ -379,8 +384,9 @@ export function OnboardingWizard({
                 <Button type="button" variant="ghost" size="sm" onClick={() => setStep(1)} className="min-h-10 rounded-lg">
                   Atrás
                 </Button>
-                <Button type="submit" size="sm" disabled={saving} className="min-h-10 rounded-lg px-5">
-                  {saving ? "Guardando…" : "Guardar y abrir mi radar"}
+                <Button type="submit" size="sm" disabled={saving} aria-busy={saving} className="min-h-10 rounded-lg px-5 disabled:opacity-100">
+                  {saving && <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+                  {saving ? "Armando tu radar…" : "Guardar y abrir mi radar"}
                 </Button>
               </div>
             </form>

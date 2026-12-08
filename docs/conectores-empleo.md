@@ -60,3 +60,15 @@ El worker verifica `robots.txt` y `Crawl-delay` antes de consultar un host, resp
 ### Descubrimiento de fuentes (`npm run fuentes:descubrir`)
 
 El comando `npm run fuentes:descubrir` (`workers/ingesta/discover.ts`) audita la lista semilla de empresas y tableros ATS en Chile (`data/config/fuentes-empresas.seed.json`), valida que el dominio no corresponda a bolsas excluidas, verifica `robots.txt`, mide cuántas vacantes corresponden a Chile o remoto con cobertura en Chile y clasifica cada fuente como `activa`, `pendiente` o `bloqueada` (dejando constancia del motivo para invitarlas a `/empresas/conectar` si corresponde).
+
+
+## Conectores y formatos agregados en v7
+
+- **SAP SuccessFactors CSB (`sap-csb`)**: únicamente en dominio propio de la empresa (por ejemplo `empleos.duoc.cl`, `empleos.codelco.cl`, `carrera.sonda.com`, `jobs.engie.com`). Lee `sitemap.xml` (`/job/`) con caché incremental por `lastmod`, tope de 300 páginas por corrida y parser de microdatos `schema.org/JobPosting`. Bloquea cualquier host `*.successfactors.com`.
+- **Breezy HR (`breezy`)**: `https://{slug}.breezy.hr/json`.
+- **Teamtailor NA (`teamtailor`)**: soporta tanto `*.teamtailor.com/jobs.rss` como `*.na.teamtailor.com/jobs.rss`.
+- **Genoma (`genoma`)**: `jobs.genoma.work/sitemap.xml` filtrado por prefijo de empresa; queda en estado `pendiente` hasta aprobar términos en `/panel/fuentes`.
+- **Gupy (`gupy`)**: `sitemap.xml` + JSON-LD `JobPosting`, filtrando estrictamente `addressCountry` Chile.
+- **Crawler genérico (`crawler`)**: lee en orden sitemap de avisos, JSON-LD `JobPosting` y microdatos `JobPosting` (sin selectores HTML ad hoc), con tope de 300 páginas por corrida.
+- **Himalayas (`himalayas`) y Remote OK (`remoteok`)**: solo pestaña remoto, sin `JobPosting` ni inclusión en sitemaps. Himalayas conserva `applicationLink` intacto y enlaza a «Fuente: Himalayas»; Remote OK incluye enlace dofollow «Fuente: Remote OK» sin logo.
+- **OMIL (`omil`, detrás de `SOURCE_OMIL=on`)**: acepta archivo CSV o JSON (`OMIL_FEED_PATH`) con columnas/campos obligatorios `municipio`, `responsable`, `titulo`, `empresa`, `comuna`, `region`, `fecha_publicacion`, `vigencia_hasta`, `url_postulacion`.

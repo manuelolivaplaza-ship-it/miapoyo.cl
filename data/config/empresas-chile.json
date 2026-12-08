@@ -1,0 +1,4410 @@
+[
+  {
+    "nombre": "Falabella",
+    "slug": "falabella",
+    "dominio": "falabella.com",
+    "urlSitio": "https://www.falabella.com/falabella-cl",
+    "sector": "retail",
+    "etiquetas": [
+      "ipsa",
+      "retail"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Cencosud",
+    "slug": "cencosud",
+    "dominio": "cencosud.com",
+    "urlSitio": "https://www.cencosud.com",
+    "sector": "retail",
+    "etiquetas": [
+      "ipsa",
+      "retail"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Ripley",
+    "slug": "ripley",
+    "dominio": "ripley.cl",
+    "urlSitio": "https://www.ripley.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "ipsa",
+      "retail"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Paris",
+    "slug": "paris",
+    "dominio": "paris.cl",
+    "urlSitio": "https://www.paris.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Walmart Chile",
+    "slug": "walmart-chile",
+    "dominio": "walmartchile.cl",
+    "urlSitio": "https://www.walmartchile.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Lider",
+    "slug": "lider",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "SMU",
+    "slug": "smu",
+    "dominio": "smu.cl",
+    "urlSitio": "https://www.smu.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "ipsa",
+      "retail"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Unimarc",
+    "slug": "unimarc",
+    "dominio": "unimarc.cl",
+    "urlSitio": "https://www.unimarc.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Tottus",
+    "slug": "tottus",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Sodimac",
+    "slug": "sodimac",
+    "dominio": "sodimac.cl",
+    "urlSitio": "https://www.sodimac.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Easy",
+    "slug": "easy",
+    "dominio": "easy.cl",
+    "urlSitio": "https://www.easy.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Hites",
+    "slug": "hites",
+    "dominio": "hites.com",
+    "urlSitio": "https://www.hites.com",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "La Polar",
+    "slug": "la-polar",
+    "dominio": "lapolar.cl",
+    "urlSitio": "https://www.lapolar.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Abcdin",
+    "slug": "abcdin",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Forus",
+    "slug": "forus",
+    "dominio": "forus.cl",
+    "urlSitio": "https://www.forus.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Sportex",
+    "slug": "sportex",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Dafiti",
+    "slug": "dafiti",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail",
+      "tech"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Mercado Libre",
+    "slug": "mercado-libre",
+    "dominio": "careers-meli.mercadolibre.com",
+    "urlSitio": "https://careers-meli.mercadolibre.com",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Linio",
+    "slug": "linio",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Jumbo",
+    "slug": "jumbo",
+    "dominio": "jumbo.cl",
+    "urlSitio": "https://www.jumbo.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Santa Isabel",
+    "slug": "santa-isabel",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Cruz Verde",
+    "slug": "cruz-verde",
+    "dominio": "cruzverde.cl",
+    "urlSitio": "https://www.cruzverde.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud",
+      "retail"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "Salcobrand",
+    "slug": "salcobrand",
+    "dominio": "salcobrand.cl",
+    "urlSitio": "https://www.salcobrand.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud",
+      "retail"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "Farmacias Ahumada",
+    "slug": "farmacias-ahumada",
+    "dominio": "farmaciasahumada.cl",
+    "urlSitio": "https://www.farmaciasahumada.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud",
+      "retail"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "Preunic",
+    "slug": "preunic",
+    "dominio": "preunic.cl",
+    "urlSitio": "https://www.preunic.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Corona",
+    "slug": "corona",
+    "dominio": "corona.cl",
+    "urlSitio": "https://www.corona.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Tricot",
+    "slug": "tricot",
+    "dominio": "tricot.cl",
+    "urlSitio": "https://www.tricot.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Fashion Park",
+    "slug": "fashion-park",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Construmart",
+    "slug": "construmart",
+    "dominio": "construmart.cl",
+    "urlSitio": "https://www.construmart.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "MTS",
+    "slug": "mts",
+    "dominio": "mts.cl",
+    "urlSitio": "https://www.mts.cl",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Banco de Chile",
+    "slug": "banco-de-chile",
+    "dominio": "portales.bancochile.cl",
+    "urlSitio": "https://portales.bancochile.cl",
+    "sector": "banca",
+    "etiquetas": [
+      "ipsa",
+      "banca"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "BancoEstado",
+    "slug": "bancoestado",
+    "dominio": "bancoestado.cl",
+    "urlSitio": "https://www.bancoestado.cl",
+    "sector": "estado",
+    "etiquetas": [
+      "estado",
+      "banca"
+    ],
+    "origenPublico": "estado"
+  },
+  {
+    "nombre": "Banco Santander Chile",
+    "slug": "banco-santander-chile",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "banca",
+    "etiquetas": [
+      "ipsa",
+      "banca"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Santander",
+    "slug": "santander",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "banca",
+    "etiquetas": [
+      "banca"
+    ],
+    "origenPublico": "banca"
+  },
+  {
+    "nombre": "BCI",
+    "slug": "bci",
+    "dominio": "bci.cl",
+    "urlSitio": "https://www.bci.cl",
+    "sector": "banca",
+    "etiquetas": [
+      "ipsa",
+      "banca"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Itau",
+    "slug": "itau",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "banca",
+    "etiquetas": [
+      "ipsa",
+      "banca"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Scotiabank",
+    "slug": "scotiabank",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "banca",
+    "etiquetas": [
+      "banca"
+    ],
+    "origenPublico": "banca"
+  },
+  {
+    "nombre": "Banco Security",
+    "slug": "banco-security",
+    "dominio": "bancosecurity.cl",
+    "urlSitio": "https://www.bancosecurity.cl",
+    "sector": "banca",
+    "etiquetas": [
+      "banca"
+    ],
+    "origenPublico": "banca"
+  },
+  {
+    "nombre": "Banco Falabella",
+    "slug": "banco-falabella",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "banca",
+    "etiquetas": [
+      "banca"
+    ],
+    "origenPublico": "banca"
+  },
+  {
+    "nombre": "Banco Ripley",
+    "slug": "banco-ripley",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "banca",
+    "etiquetas": [
+      "banca"
+    ],
+    "origenPublico": "banca"
+  },
+  {
+    "nombre": "BICE",
+    "slug": "bice",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "banca",
+    "etiquetas": [
+      "banca"
+    ],
+    "origenPublico": "banca"
+  },
+  {
+    "nombre": "Banco Consorcio",
+    "slug": "banco-consorcio",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "banca",
+    "etiquetas": [
+      "banca"
+    ],
+    "origenPublico": "banca"
+  },
+  {
+    "nombre": "Banco Internacional",
+    "slug": "banco-internacional",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "banca",
+    "etiquetas": [
+      "banca"
+    ],
+    "origenPublico": "banca"
+  },
+  {
+    "nombre": "Coopeuch",
+    "slug": "coopeuch",
+    "dominio": "coopeuch.cl",
+    "urlSitio": "https://www.coopeuch.cl",
+    "sector": "banca",
+    "etiquetas": [
+      "banca"
+    ],
+    "origenPublico": "banca"
+  },
+  {
+    "nombre": "Caja Los Andes",
+    "slug": "caja-los-andes",
+    "dominio": "cajalosandes.cl",
+    "urlSitio": "https://www.cajalosandes.cl",
+    "sector": "banca",
+    "etiquetas": [
+      "banca"
+    ],
+    "origenPublico": "banca"
+  },
+  {
+    "nombre": "Caja Los Heroes",
+    "slug": "caja-los-heroes",
+    "dominio": "losheroes.cl",
+    "urlSitio": "https://www.losheroes.cl",
+    "sector": "banca",
+    "etiquetas": [
+      "banca"
+    ],
+    "origenPublico": "banca"
+  },
+  {
+    "nombre": "Tenpo",
+    "slug": "tenpo",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Mach",
+    "slug": "mach",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Fintual",
+    "slug": "fintual",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Xepelin",
+    "slug": "xepelin",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Buda",
+    "slug": "buda",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Khipu",
+    "slug": "khipu",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Flow",
+    "slug": "flow",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Kushki",
+    "slug": "kushki",
+    "dominio": "kushki.com",
+    "urlSitio": "https://www.kushki.com",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Global66",
+    "slug": "global66",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Chita",
+    "slug": "chita",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Toku",
+    "slug": "toku",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Clay",
+    "slug": "clay",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Floid",
+    "slug": "floid",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Fintoc",
+    "slug": "fintoc",
+    "dominio": "fintoc.com",
+    "urlSitio": "https://fintoc.com",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Mercado Pago",
+    "slug": "mercado-pago",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Getnet",
+    "slug": "getnet",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Transbank",
+    "slug": "transbank",
+    "dominio": "transbank.cl",
+    "urlSitio": "https://www.transbank.cl",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Klap",
+    "slug": "klap",
+    "dominio": "klap.cl",
+    "urlSitio": "https://www.klap.cl",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Haulmer",
+    "slug": "haulmer",
+    "dominio": "haulmer.com",
+    "urlSitio": "https://www.haulmer.com",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Webpay",
+    "slug": "webpay",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Betterfly",
+    "slug": "betterfly",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "insurtech",
+    "etiquetas": [
+      "insurtech"
+    ],
+    "origenPublico": "insurtech"
+  },
+  {
+    "nombre": "Kovix",
+    "slug": "kovix",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "insurtech",
+    "etiquetas": [
+      "insurtech"
+    ],
+    "origenPublico": "insurtech"
+  },
+  {
+    "nombre": "Consorcio",
+    "slug": "consorcio",
+    "dominio": "consorcio.cl",
+    "urlSitio": "https://www.consorcio.cl",
+    "sector": "seguros",
+    "etiquetas": [
+      "seguros"
+    ],
+    "origenPublico": "seguros"
+  },
+  {
+    "nombre": "MetLife Chile",
+    "slug": "metlife-chile",
+    "dominio": "metlife.cl",
+    "urlSitio": "https://www.metlife.cl",
+    "sector": "seguros",
+    "etiquetas": [
+      "seguros"
+    ],
+    "origenPublico": "seguros"
+  },
+  {
+    "nombre": "BICE Vida",
+    "slug": "bice-vida",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "seguros",
+    "etiquetas": [
+      "seguros"
+    ],
+    "origenPublico": "seguros"
+  },
+  {
+    "nombre": "Sura",
+    "slug": "sura",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "seguros",
+    "etiquetas": [
+      "seguros"
+    ],
+    "origenPublico": "seguros"
+  },
+  {
+    "nombre": "Principal",
+    "slug": "principal",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "seguros",
+    "etiquetas": [
+      "seguros"
+    ],
+    "origenPublico": "seguros"
+  },
+  {
+    "nombre": "Zurich",
+    "slug": "zurich",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "seguros",
+    "etiquetas": [
+      "seguros"
+    ],
+    "origenPublico": "seguros"
+  },
+  {
+    "nombre": "HDI Seguros",
+    "slug": "hdi-seguros",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "seguros",
+    "etiquetas": [
+      "seguros"
+    ],
+    "origenPublico": "seguros"
+  },
+  {
+    "nombre": "Mapfre",
+    "slug": "mapfre",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "seguros",
+    "etiquetas": [
+      "seguros"
+    ],
+    "origenPublico": "seguros"
+  },
+  {
+    "nombre": "AFP Habitat",
+    "slug": "afp-habitat",
+    "dominio": "afphabitat.cl",
+    "urlSitio": "https://www.afphabitat.cl",
+    "sector": "afp",
+    "etiquetas": [
+      "afp"
+    ],
+    "origenPublico": "afp"
+  },
+  {
+    "nombre": "AFP Capital",
+    "slug": "afp-capital",
+    "dominio": "afpcapital.cl",
+    "urlSitio": "https://www.afpcapital.cl",
+    "sector": "afp",
+    "etiquetas": [
+      "afp"
+    ],
+    "origenPublico": "afp"
+  },
+  {
+    "nombre": "AFP Cuprum",
+    "slug": "afp-cuprum",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "afp",
+    "etiquetas": [
+      "afp"
+    ],
+    "origenPublico": "afp"
+  },
+  {
+    "nombre": "AFP Provida",
+    "slug": "afp-provida",
+    "dominio": "provida.cl",
+    "urlSitio": "https://www.provida.cl",
+    "sector": "afp",
+    "etiquetas": [
+      "afp"
+    ],
+    "origenPublico": "afp"
+  },
+  {
+    "nombre": "AFP Modelo",
+    "slug": "afp-modelo",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "afp",
+    "etiquetas": [
+      "afp"
+    ],
+    "origenPublico": "afp"
+  },
+  {
+    "nombre": "AFP Uno",
+    "slug": "afp-uno",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "afp",
+    "etiquetas": [
+      "afp"
+    ],
+    "origenPublico": "afp"
+  },
+  {
+    "nombre": "LarrainVial",
+    "slug": "larrainvial",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "finanzas",
+    "etiquetas": [
+      "finanzas"
+    ],
+    "origenPublico": "finanzas"
+  },
+  {
+    "nombre": "BTG Pactual",
+    "slug": "btg-pactual",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "finanzas",
+    "etiquetas": [
+      "finanzas"
+    ],
+    "origenPublico": "finanzas"
+  },
+  {
+    "nombre": "Credicorp Capital",
+    "slug": "credicorp-capital",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "finanzas",
+    "etiquetas": [
+      "finanzas"
+    ],
+    "origenPublico": "finanzas"
+  },
+  {
+    "nombre": "Bolsa de Santiago",
+    "slug": "bolsa-de-santiago",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "finanzas",
+    "etiquetas": [
+      "finanzas"
+    ],
+    "origenPublico": "finanzas"
+  },
+  {
+    "nombre": "Codelco",
+    "slug": "codelco",
+    "dominio": "codelco.com",
+    "urlSitio": "https://www.codelco.com",
+    "sector": "estado",
+    "etiquetas": [
+      "estado",
+      "mineria"
+    ],
+    "origenPublico": "estado"
+  },
+  {
+    "nombre": "ENAP",
+    "slug": "enap",
+    "dominio": "enap.cl",
+    "urlSitio": "https://www.enap.cl",
+    "sector": "estado",
+    "etiquetas": [
+      "estado",
+      "energia"
+    ],
+    "origenPublico": "estado"
+  },
+  {
+    "nombre": "Metro de Santiago",
+    "slug": "metro-de-santiago",
+    "dominio": "metro.cl",
+    "urlSitio": "https://www.metro.cl",
+    "sector": "estado",
+    "etiquetas": [
+      "estado",
+      "transporte"
+    ],
+    "origenPublico": "estado"
+  },
+  {
+    "nombre": "EFE",
+    "slug": "efe",
+    "dominio": "efe.cl",
+    "urlSitio": "https://www.efe.cl",
+    "sector": "estado",
+    "etiquetas": [
+      "estado",
+      "transporte"
+    ],
+    "origenPublico": "estado"
+  },
+  {
+    "nombre": "Correos de Chile",
+    "slug": "correos-de-chile",
+    "dominio": "correos.cl",
+    "urlSitio": "https://www.correos.cl",
+    "sector": "estado",
+    "etiquetas": [
+      "estado",
+      "logistica"
+    ],
+    "origenPublico": "estado"
+  },
+  {
+    "nombre": "ENAMI",
+    "slug": "enami",
+    "dominio": "enami.cl",
+    "urlSitio": "https://www.enami.cl",
+    "sector": "estado",
+    "etiquetas": [
+      "estado",
+      "mineria"
+    ],
+    "origenPublico": "estado"
+  },
+  {
+    "nombre": "Antofagasta Minerals",
+    "slug": "antofagasta-minerals",
+    "dominio": "aminerals.cl",
+    "urlSitio": "https://www.aminerals.cl",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Antofagasta plc",
+    "slug": "antofagasta-plc",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "BHP",
+    "slug": "bhp",
+    "dominio": "bhp.com",
+    "urlSitio": "https://www.bhp.com",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Anglo American",
+    "slug": "anglo-american",
+    "dominio": "angloamerican.com",
+    "urlSitio": "https://www.angloamerican.com",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Escondida",
+    "slug": "escondida",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Collahuasi",
+    "slug": "collahuasi",
+    "dominio": "collahuasi.cl",
+    "urlSitio": "https://www.collahuasi.cl",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Teck",
+    "slug": "teck",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Freeport",
+    "slug": "freeport",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Kinross",
+    "slug": "kinross",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Lundin Mining",
+    "slug": "lundin-mining",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "SQM",
+    "slug": "sqm",
+    "dominio": "sqm.com",
+    "urlSitio": "https://www.sqm.com",
+    "sector": "mineria",
+    "etiquetas": [
+      "ipsa",
+      "mineria"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Albemarle",
+    "slug": "albemarle",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "CAP",
+    "slug": "cap",
+    "dominio": "cap.cl",
+    "urlSitio": "https://www.cap.cl",
+    "sector": "mineria",
+    "etiquetas": [
+      "ipsa",
+      "mineria"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Glencore",
+    "slug": "glencore",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Barrick",
+    "slug": "barrick",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Komatsu",
+    "slug": "komatsu",
+    "dominio": "komatsulatinoamerica.com",
+    "urlSitio": "https://www.komatsulatinoamerica.com",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Finning",
+    "slug": "finning",
+    "dominio": "finning.com",
+    "urlSitio": "https://www.finning.com",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Sandvik",
+    "slug": "sandvik",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Epiroc",
+    "slug": "epiroc",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Metso",
+    "slug": "metso",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Enaex",
+    "slug": "enaex",
+    "dominio": "enaex.com",
+    "urlSitio": "https://www.enaex.com",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Orica",
+    "slug": "orica",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Sigdo Koppers",
+    "slug": "sigdo-koppers",
+    "dominio": "sk.cl",
+    "urlSitio": "https://www.sk.cl",
+    "sector": "industria",
+    "etiquetas": [
+      "ipsa",
+      "industria"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Enel Chile",
+    "slug": "enel-chile",
+    "dominio": "enel.cl",
+    "urlSitio": "https://www.enel.cl",
+    "sector": "energia",
+    "etiquetas": [
+      "ipsa",
+      "energia"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Colbun",
+    "slug": "colbun",
+    "dominio": "colbun.cl",
+    "urlSitio": "https://www.colbun.cl",
+    "sector": "energia",
+    "etiquetas": [
+      "ipsa",
+      "energia"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Engie",
+    "slug": "engie",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "energia",
+    "etiquetas": [
+      "ipsa",
+      "energia"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "AES Andes",
+    "slug": "aes-andes",
+    "dominio": "aesandes.com",
+    "urlSitio": "https://www.aesandes.com",
+    "sector": "energia",
+    "etiquetas": [
+      "energia"
+    ],
+    "origenPublico": "energia"
+  },
+  {
+    "nombre": "CGE",
+    "slug": "cge",
+    "dominio": "cge.cl",
+    "urlSitio": "https://www.cge.cl",
+    "sector": "energia",
+    "etiquetas": [
+      "energia"
+    ],
+    "origenPublico": "energia"
+  },
+  {
+    "nombre": "Aguas Andinas",
+    "slug": "aguas-andinas",
+    "dominio": "aguasandinas.cl",
+    "urlSitio": "https://www.aguasandinas.cl",
+    "sector": "utilities",
+    "etiquetas": [
+      "ipsa",
+      "utilities"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Essbio",
+    "slug": "essbio",
+    "dominio": "essbio.cl",
+    "urlSitio": "https://www.essbio.cl",
+    "sector": "utilities",
+    "etiquetas": [
+      "utilities"
+    ],
+    "origenPublico": "utilities"
+  },
+  {
+    "nombre": "Esval",
+    "slug": "esval",
+    "dominio": "esval.cl",
+    "urlSitio": "https://www.esval.cl",
+    "sector": "utilities",
+    "etiquetas": [
+      "utilities"
+    ],
+    "origenPublico": "utilities"
+  },
+  {
+    "nombre": "Metrogas",
+    "slug": "metrogas",
+    "dominio": "metrogas.cl",
+    "urlSitio": "https://www.metrogas.cl",
+    "sector": "energia",
+    "etiquetas": [
+      "energia"
+    ],
+    "origenPublico": "energia"
+  },
+  {
+    "nombre": "Copec",
+    "slug": "copec",
+    "dominio": "ww2.copec.cl",
+    "urlSitio": "https://ww2.copec.cl",
+    "sector": "energia",
+    "etiquetas": [
+      "ipsa",
+      "energia"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Shell",
+    "slug": "shell",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "energia",
+    "etiquetas": [
+      "energia"
+    ],
+    "origenPublico": "energia"
+  },
+  {
+    "nombre": "Enex",
+    "slug": "enex",
+    "dominio": "enex.cl",
+    "urlSitio": "https://www.enex.cl",
+    "sector": "energia",
+    "etiquetas": [
+      "energia"
+    ],
+    "origenPublico": "energia"
+  },
+  {
+    "nombre": "Abastible",
+    "slug": "abastible",
+    "dominio": "abastible.cl",
+    "urlSitio": "https://www.abastible.cl",
+    "sector": "energia",
+    "etiquetas": [
+      "energia"
+    ],
+    "origenPublico": "energia"
+  },
+  {
+    "nombre": "Lipigas",
+    "slug": "lipigas",
+    "dominio": "lipigas.cl",
+    "urlSitio": "https://www.lipigas.cl",
+    "sector": "energia",
+    "etiquetas": [
+      "energia"
+    ],
+    "origenPublico": "energia"
+  },
+  {
+    "nombre": "Gasco",
+    "slug": "gasco",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "energia",
+    "etiquetas": [
+      "energia"
+    ],
+    "origenPublico": "energia"
+  },
+  {
+    "nombre": "Statkraft",
+    "slug": "statkraft",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "energia",
+    "etiquetas": [
+      "energia"
+    ],
+    "origenPublico": "energia"
+  },
+  {
+    "nombre": "Atlas Renewable Energy",
+    "slug": "atlas-renewable-energy",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "energia",
+    "etiquetas": [
+      "energia"
+    ],
+    "origenPublico": "energia"
+  },
+  {
+    "nombre": "Grenergy",
+    "slug": "grenergy",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "energia",
+    "etiquetas": [
+      "energia"
+    ],
+    "origenPublico": "energia"
+  },
+  {
+    "nombre": "Acciona",
+    "slug": "acciona",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "energia",
+    "etiquetas": [
+      "energia",
+      "construccion"
+    ],
+    "origenPublico": "energia"
+  },
+  {
+    "nombre": "Entel",
+    "slug": "entel",
+    "dominio": "entel.cl",
+    "urlSitio": "https://www.entel.cl",
+    "sector": "telco",
+    "etiquetas": [
+      "ipsa",
+      "telco"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Movistar",
+    "slug": "movistar",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "telco",
+    "etiquetas": [
+      "telco"
+    ],
+    "origenPublico": "telco"
+  },
+  {
+    "nombre": "Telefonica",
+    "slug": "telefonica",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "telco",
+    "etiquetas": [
+      "telco"
+    ],
+    "origenPublico": "telco"
+  },
+  {
+    "nombre": "Claro",
+    "slug": "claro",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "telco",
+    "etiquetas": [
+      "telco"
+    ],
+    "origenPublico": "telco"
+  },
+  {
+    "nombre": "WOM",
+    "slug": "wom",
+    "dominio": "wom.cl",
+    "urlSitio": "https://www.wom.cl",
+    "sector": "telco",
+    "etiquetas": [
+      "telco"
+    ],
+    "origenPublico": "telco"
+  },
+  {
+    "nombre": "VTR",
+    "slug": "vtr",
+    "dominio": "vtr.com",
+    "urlSitio": "https://vtr.com",
+    "sector": "telco",
+    "etiquetas": [
+      "telco"
+    ],
+    "origenPublico": "telco"
+  },
+  {
+    "nombre": "GTD",
+    "slug": "gtd",
+    "dominio": "gtd.cl",
+    "urlSitio": "https://www.gtd.cl",
+    "sector": "telco",
+    "etiquetas": [
+      "telco"
+    ],
+    "origenPublico": "telco"
+  },
+  {
+    "nombre": "Mundo",
+    "slug": "mundo",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "telco",
+    "etiquetas": [
+      "telco"
+    ],
+    "origenPublico": "telco"
+  },
+  {
+    "nombre": "LATAM Airlines",
+    "slug": "latam-airlines",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "transporte",
+    "etiquetas": [
+      "ipsa",
+      "transporte"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Sky Airline",
+    "slug": "sky-airline",
+    "dominio": "skyairline.com",
+    "urlSitio": "https://www.skyairline.com",
+    "sector": "transporte",
+    "etiquetas": [
+      "transporte"
+    ],
+    "origenPublico": "transporte"
+  },
+  {
+    "nombre": "JetSMART",
+    "slug": "jetsmart",
+    "dominio": "jetsmart.com",
+    "urlSitio": "https://jetsmart.com",
+    "sector": "transporte",
+    "etiquetas": [
+      "transporte"
+    ],
+    "origenPublico": "transporte"
+  },
+  {
+    "nombre": "Turbus",
+    "slug": "turbus",
+    "dominio": "turbus.cl",
+    "urlSitio": "https://www.turbus.cl",
+    "sector": "transporte",
+    "etiquetas": [
+      "transporte"
+    ],
+    "origenPublico": "transporte"
+  },
+  {
+    "nombre": "Cabify",
+    "slug": "cabify",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech",
+      "transporte"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Uber",
+    "slug": "uber",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech",
+      "transporte"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "DiDi",
+    "slug": "didi",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech",
+      "transporte"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Rappi",
+    "slug": "rappi",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "PedidosYa",
+    "slug": "pedidosya",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Cornershop",
+    "slug": "cornershop",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Chilexpress",
+    "slug": "chilexpress",
+    "dominio": "chilexpress.cl",
+    "urlSitio": "https://www.chilexpress.cl",
+    "sector": "logistica",
+    "etiquetas": [
+      "logistica"
+    ],
+    "origenPublico": "logistica"
+  },
+  {
+    "nombre": "Starken",
+    "slug": "starken",
+    "dominio": "starken.cl",
+    "urlSitio": "https://www.starken.cl",
+    "sector": "logistica",
+    "etiquetas": [
+      "logistica"
+    ],
+    "origenPublico": "logistica"
+  },
+  {
+    "nombre": "Blue Express",
+    "slug": "blue-express",
+    "dominio": "blue.cl",
+    "urlSitio": "https://www.blue.cl",
+    "sector": "logistica",
+    "etiquetas": [
+      "logistica"
+    ],
+    "origenPublico": "logistica"
+  },
+  {
+    "nombre": "DHL",
+    "slug": "dhl",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "logistica",
+    "etiquetas": [
+      "logistica"
+    ],
+    "origenPublico": "logistica"
+  },
+  {
+    "nombre": "Agrosuper",
+    "slug": "agrosuper",
+    "dominio": "agrosuper.cl",
+    "urlSitio": "https://www.agrosuper.cl",
+    "sector": "alimentos",
+    "etiquetas": [
+      "ipsa",
+      "alimentos"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "CCU",
+    "slug": "ccu",
+    "dominio": "ccu.cl",
+    "urlSitio": "https://www.ccu.cl",
+    "sector": "alimentos",
+    "etiquetas": [
+      "ipsa",
+      "alimentos"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Embotelladora Andina",
+    "slug": "embotelladora-andina",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "ipsa",
+      "alimentos"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Coca-Cola",
+    "slug": "coca-cola",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Carozzi",
+    "slug": "carozzi",
+    "dominio": "carozzi.cl",
+    "urlSitio": "https://www.carozzi.cl",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Watts",
+    "slug": "watts",
+    "dominio": "watts.cl",
+    "urlSitio": "https://www.watts.cl",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Soprole",
+    "slug": "soprole",
+    "dominio": "soprole.cl",
+    "urlSitio": "https://www.soprole.cl",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Colun",
+    "slug": "colun",
+    "dominio": "colun.cl",
+    "urlSitio": "https://www.colun.cl",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Nestle",
+    "slug": "nestle",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Unilever",
+    "slug": "unilever",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consumo",
+    "etiquetas": [
+      "consumo"
+    ],
+    "origenPublico": "consumo"
+  },
+  {
+    "nombre": "Ariztia",
+    "slug": "ariztia",
+    "dominio": "ariztia.com",
+    "urlSitio": "https://www.ariztia.com",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Concha y Toro",
+    "slug": "concha-y-toro",
+    "dominio": "conchaytoro.com",
+    "urlSitio": "https://www.conchaytoro.com",
+    "sector": "alimentos",
+    "etiquetas": [
+      "ipsa",
+      "alimentos"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Vina San Pedro",
+    "slug": "vina-san-pedro",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Iansa",
+    "slug": "iansa",
+    "dominio": "iansa.cl",
+    "urlSitio": "https://www.iansa.cl",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Evercrisp",
+    "slug": "evercrisp",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Ideal",
+    "slug": "ideal",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Mondelez",
+    "slug": "mondelez",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "PepsiCo",
+    "slug": "pepsico",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "AB InBev",
+    "slug": "ab-inbev",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Heineken",
+    "slug": "heineken",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Arauco",
+    "slug": "arauco",
+    "dominio": "arauco.com",
+    "urlSitio": "https://www.arauco.com",
+    "sector": "industria",
+    "etiquetas": [
+      "industria"
+    ],
+    "origenPublico": "industria"
+  },
+  {
+    "nombre": "CMPC",
+    "slug": "cmpc",
+    "dominio": "cmpc.com",
+    "urlSitio": "https://www.cmpc.com",
+    "sector": "industria",
+    "etiquetas": [
+      "ipsa",
+      "industria"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Masisa",
+    "slug": "masisa",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "industria",
+    "etiquetas": [
+      "industria"
+    ],
+    "origenPublico": "industria"
+  },
+  {
+    "nombre": "Cementos Bio Bio",
+    "slug": "cementos-bio-bio",
+    "dominio": "cbb.cl",
+    "urlSitio": "https://www.cbb.cl",
+    "sector": "industria",
+    "etiquetas": [
+      "industria"
+    ],
+    "origenPublico": "industria"
+  },
+  {
+    "nombre": "Melon",
+    "slug": "melon",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "industria",
+    "etiquetas": [
+      "industria"
+    ],
+    "origenPublico": "industria"
+  },
+  {
+    "nombre": "Mallplaza",
+    "slug": "mallplaza",
+    "dominio": "mallplaza.com",
+    "urlSitio": "https://www.mallplaza.com",
+    "sector": "inmobiliaria",
+    "etiquetas": [
+      "ipsa",
+      "inmobiliaria"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Parque Arauco",
+    "slug": "parque-arauco",
+    "dominio": "parquearauco.com",
+    "urlSitio": "https://www.parquearauco.com",
+    "sector": "inmobiliaria",
+    "etiquetas": [
+      "ipsa",
+      "inmobiliaria"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Cencosud Shopping",
+    "slug": "cencosud-shopping",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "inmobiliaria",
+    "etiquetas": [
+      "inmobiliaria"
+    ],
+    "origenPublico": "inmobiliaria"
+  },
+  {
+    "nombre": "Socovesa",
+    "slug": "socovesa",
+    "dominio": "socovesa.cl",
+    "urlSitio": "https://www.socovesa.cl",
+    "sector": "construccion",
+    "etiquetas": [
+      "construccion"
+    ],
+    "origenPublico": "construccion"
+  },
+  {
+    "nombre": "Salfacorp",
+    "slug": "salfacorp",
+    "dominio": "salfacorp.com",
+    "urlSitio": "https://www.salfacorp.com",
+    "sector": "construccion",
+    "etiquetas": [
+      "construccion"
+    ],
+    "origenPublico": "construccion"
+  },
+  {
+    "nombre": "Besalco",
+    "slug": "besalco",
+    "dominio": "besalco.cl",
+    "urlSitio": "https://www.besalco.cl",
+    "sector": "construccion",
+    "etiquetas": [
+      "construccion"
+    ],
+    "origenPublico": "construccion"
+  },
+  {
+    "nombre": "Echeverria Izquierdo",
+    "slug": "echeverria-izquierdo",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "construccion",
+    "etiquetas": [
+      "construccion"
+    ],
+    "origenPublico": "construccion"
+  },
+  {
+    "nombre": "Ingevec",
+    "slug": "ingevec",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "construccion",
+    "etiquetas": [
+      "construccion"
+    ],
+    "origenPublico": "construccion"
+  },
+  {
+    "nombre": "Clinica Alemana",
+    "slug": "clinica-alemana",
+    "dominio": "alemana.cl",
+    "urlSitio": "https://www.alemana.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "Clinica Las Condes",
+    "slug": "clinica-las-condes",
+    "dominio": "clinicalascondes.cl",
+    "urlSitio": "https://www.clinicalascondes.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "RedSalud",
+    "slug": "redsalud",
+    "dominio": "redsalud.cl",
+    "urlSitio": "https://www.redsalud.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "Clinica Santa Maria",
+    "slug": "clinica-santa-maria",
+    "dominio": "clinicasantamaria.cl",
+    "urlSitio": "https://www.clinicasantamaria.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "Banmedica",
+    "slug": "banmedica",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "UC Christus",
+    "slug": "uc-christus",
+    "dominio": "ucchristus.cl",
+    "urlSitio": "https://www.ucchristus.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "Clinica Davila",
+    "slug": "clinica-davila",
+    "dominio": "davila.cl",
+    "urlSitio": "https://www.davila.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "IntegraMedica",
+    "slug": "integramedica",
+    "dominio": "integramedica.cl",
+    "urlSitio": "https://www.integramedica.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "Isapre Colmena",
+    "slug": "isapre-colmena",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "Isapre Cruz Blanca",
+    "slug": "isapre-cruz-blanca",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "Achs",
+    "slug": "achs",
+    "dominio": "achs.cl",
+    "urlSitio": "https://www.achs.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "Mutual de Seguridad",
+    "slug": "mutual-de-seguridad",
+    "dominio": "mutual.cl",
+    "urlSitio": "https://www.mutual.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "IST",
+    "slug": "ist",
+    "dominio": "ist.cl",
+    "urlSitio": "https://www.ist.cl",
+    "sector": "salud",
+    "etiquetas": [
+      "salud"
+    ],
+    "origenPublico": "salud"
+  },
+  {
+    "nombre": "Universidad de Chile",
+    "slug": "universidad-de-chile",
+    "dominio": "uchile.cl",
+    "urlSitio": "https://uchile.cl",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Pontificia Universidad Catolica",
+    "slug": "pontificia-universidad-catolica",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Universidad de Santiago",
+    "slug": "universidad-de-santiago",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Universidad Adolfo Ibanez",
+    "slug": "universidad-adolfo-ibanez",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Universidad de los Andes",
+    "slug": "universidad-de-los-andes",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Universidad del Desarrollo",
+    "slug": "universidad-del-desarrollo",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Universidad Andres Bello",
+    "slug": "universidad-andres-bello",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Duoc UC",
+    "slug": "duoc-uc",
+    "dominio": "duoc.cl",
+    "urlSitio": "https://www.duoc.cl",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Inacap",
+    "slug": "inacap",
+    "dominio": "inacap.cl",
+    "urlSitio": "https://www.inacap.cl",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Universidad San Sebastian",
+    "slug": "universidad-san-sebastian",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Universidad Mayor",
+    "slug": "universidad-mayor",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Universidad Diego Portales",
+    "slug": "universidad-diego-portales",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Universidad de Concepcion",
+    "slug": "universidad-de-concepcion",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Universidad Tecnica Federico Santa Maria",
+    "slug": "universidad-tecnica-federico-santa-maria",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Laureate",
+    "slug": "laureate",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "universidad",
+    "etiquetas": [
+      "universidad"
+    ],
+    "origenPublico": "universidad"
+  },
+  {
+    "nombre": "Sonda",
+    "slug": "sonda",
+    "dominio": "sonda.com",
+    "urlSitio": "https://www.sonda.com",
+    "sector": "tech",
+    "etiquetas": [
+      "ipsa",
+      "tech"
+    ],
+    "origenPublico": "ipsa"
+  },
+  {
+    "nombre": "Globant",
+    "slug": "globant",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Accenture",
+    "slug": "accenture",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consultoria",
+    "etiquetas": [
+      "consultoria"
+    ],
+    "origenPublico": "consultoria"
+  },
+  {
+    "nombre": "Deloitte",
+    "slug": "deloitte",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consultoria",
+    "etiquetas": [
+      "consultoria"
+    ],
+    "origenPublico": "consultoria"
+  },
+  {
+    "nombre": "PwC",
+    "slug": "pwc",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consultoria",
+    "etiquetas": [
+      "consultoria"
+    ],
+    "origenPublico": "consultoria"
+  },
+  {
+    "nombre": "EY",
+    "slug": "ey",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consultoria",
+    "etiquetas": [
+      "consultoria"
+    ],
+    "origenPublico": "consultoria"
+  },
+  {
+    "nombre": "KPMG",
+    "slug": "kpmg",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consultoria",
+    "etiquetas": [
+      "consultoria"
+    ],
+    "origenPublico": "consultoria"
+  },
+  {
+    "nombre": "Everis",
+    "slug": "everis",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "NTT Data",
+    "slug": "ntt-data",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "IBM",
+    "slug": "ibm",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Microsoft",
+    "slug": "microsoft",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Google",
+    "slug": "google",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Amazon",
+    "slug": "amazon",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Oracle",
+    "slug": "oracle",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "SAP",
+    "slug": "sap",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Cisco",
+    "slug": "cisco",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Huawei",
+    "slug": "huawei",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Kyndryl",
+    "slug": "kyndryl",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Indra",
+    "slug": "indra",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Tata Consultancy Services",
+    "slug": "tata-consultancy-services",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Evertec",
+    "slug": "evertec",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Equifax",
+    "slug": "equifax",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Experian",
+    "slug": "experian",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Nubox",
+    "slug": "nubox",
+    "dominio": "nubox.com",
+    "urlSitio": "https://nubox.com",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Defontana",
+    "slug": "defontana",
+    "dominio": "defontana.com",
+    "urlSitio": "https://www.defontana.com",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Buk",
+    "slug": "buk",
+    "dominio": "buk.cl",
+    "urlSitio": "https://www.buk.cl",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Talana",
+    "slug": "talana",
+    "dominio": "web.talana.com",
+    "urlSitio": "https://web.talana.com",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "GeoVictoria",
+    "slug": "geovictoria",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Fracttal",
+    "slug": "fracttal",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Bsale",
+    "slug": "bsale",
+    "dominio": "bsale.cl",
+    "urlSitio": "https://www.bsale.cl",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Jumpseller",
+    "slug": "jumpseller",
+    "dominio": "jumpseller.cl",
+    "urlSitio": "https://jumpseller.cl",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Simple",
+    "slug": "simple",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Agendapro",
+    "slug": "agendapro",
+    "dominio": "agendapro.com",
+    "urlSitio": "https://agendapro.com",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Reservo",
+    "slug": "reservo",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Houm",
+    "slug": "houm",
+    "dominio": "houm.com",
+    "urlSitio": "https://houm.com",
+    "sector": "proptech",
+    "etiquetas": [
+      "proptech"
+    ],
+    "origenPublico": "proptech"
+  },
+  {
+    "nombre": "Propital",
+    "slug": "propital",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "proptech",
+    "etiquetas": [
+      "proptech"
+    ],
+    "origenPublico": "proptech"
+  },
+  {
+    "nombre": "Toctoc",
+    "slug": "toctoc",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "proptech",
+    "etiquetas": [
+      "proptech"
+    ],
+    "origenPublico": "proptech"
+  },
+  {
+    "nombre": "Portal Inmobiliario",
+    "slug": "portal-inmobiliario",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "proptech",
+    "etiquetas": [
+      "proptech"
+    ],
+    "origenPublico": "proptech"
+  },
+  {
+    "nombre": "Notco",
+    "slug": "notco",
+    "dominio": "notco.com",
+    "urlSitio": "https://notco.com",
+    "sector": "foodtech",
+    "etiquetas": [
+      "foodtech"
+    ],
+    "origenPublico": "foodtech"
+  },
+  {
+    "nombre": "Rocketbot",
+    "slug": "rocketbot",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Kame",
+    "slug": "kame",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Lemontech",
+    "slug": "lemontech",
+    "dominio": "lemontech.com",
+    "urlSitio": "https://lemontech.com",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Wherex",
+    "slug": "wherex",
+    "dominio": "wherex.com",
+    "urlSitio": "https://wherex.com",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Instacrops",
+    "slug": "instacrops",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "agtech",
+    "etiquetas": [
+      "agtech"
+    ],
+    "origenPublico": "agtech"
+  },
+  {
+    "nombre": "Mercat",
+    "slug": "mercat",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Destacame",
+    "slug": "destacame",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Zippedi",
+    "slug": "zippedi",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Ubiqum",
+    "slug": "ubiqum",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Platanus",
+    "slug": "platanus",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Fintonic",
+    "slug": "fintonic",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Examedi",
+    "slug": "examedi",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "healthtech",
+    "etiquetas": [
+      "healthtech"
+    ],
+    "origenPublico": "healthtech"
+  },
+  {
+    "nombre": "Medismart",
+    "slug": "medismart",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "healthtech",
+    "etiquetas": [
+      "healthtech"
+    ],
+    "origenPublico": "healthtech"
+  },
+  {
+    "nombre": "Doctoralia",
+    "slug": "doctoralia",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "healthtech",
+    "etiquetas": [
+      "healthtech"
+    ],
+    "origenPublico": "healthtech"
+  },
+  {
+    "nombre": "Skydropx",
+    "slug": "skydropx",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "logistica",
+    "etiquetas": [
+      "logistica"
+    ],
+    "origenPublico": "logistica"
+  },
+  {
+    "nombre": "Shipit",
+    "slug": "shipit",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "logistica",
+    "etiquetas": [
+      "logistica"
+    ],
+    "origenPublico": "logistica"
+  },
+  {
+    "nombre": "Envia",
+    "slug": "envia",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "logistica",
+    "etiquetas": [
+      "logistica"
+    ],
+    "origenPublico": "logistica"
+  },
+  {
+    "nombre": "Beetrack",
+    "slug": "beetrack",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "logistica",
+    "etiquetas": [
+      "logistica"
+    ],
+    "origenPublico": "logistica"
+  },
+  {
+    "nombre": "DispatchTrack",
+    "slug": "dispatchtrack",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "logistica",
+    "etiquetas": [
+      "logistica"
+    ],
+    "origenPublico": "logistica"
+  },
+  {
+    "nombre": "Simpliroute",
+    "slug": "simpliroute",
+    "dominio": "simpliroute.com",
+    "urlSitio": "https://simpliroute.com",
+    "sector": "logistica",
+    "etiquetas": [
+      "logistica"
+    ],
+    "origenPublico": "logistica"
+  },
+  {
+    "nombre": "Driv.in",
+    "slug": "driv-in",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "logistica",
+    "etiquetas": [
+      "logistica"
+    ],
+    "origenPublico": "logistica"
+  },
+  {
+    "nombre": "Tawa",
+    "slug": "tawa",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Cumplo",
+    "slug": "cumplo",
+    "dominio": "cumplo.cl",
+    "urlSitio": "https://www.cumplo.cl",
+    "sector": "fintech",
+    "etiquetas": [
+      "fintech"
+    ],
+    "origenPublico": "fintech"
+  },
+  {
+    "nombre": "Frontec",
+    "slug": "frontec",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Arkho",
+    "slug": "arkho",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Apiux",
+    "slug": "apiux",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Tinet",
+    "slug": "tinet",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Coderhouse",
+    "slug": "coderhouse",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "edtech",
+    "etiquetas": [
+      "edtech"
+    ],
+    "origenPublico": "edtech"
+  },
+  {
+    "nombre": "Desafio Latam",
+    "slug": "desafio-latam",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "edtech",
+    "etiquetas": [
+      "edtech"
+    ],
+    "origenPublico": "edtech"
+  },
+  {
+    "nombre": "Laboratoria",
+    "slug": "laboratoria",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "edtech",
+    "etiquetas": [
+      "edtech"
+    ],
+    "origenPublico": "edtech"
+  },
+  {
+    "nombre": "Crehana",
+    "slug": "crehana",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "edtech",
+    "etiquetas": [
+      "edtech"
+    ],
+    "origenPublico": "edtech"
+  },
+  {
+    "nombre": "Platzi",
+    "slug": "platzi",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "edtech",
+    "etiquetas": [
+      "edtech"
+    ],
+    "origenPublico": "edtech"
+  },
+  {
+    "nombre": "Brain Food",
+    "slug": "brain-food",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Imagemaker",
+    "slug": "imagemaker",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Moldeable",
+    "slug": "moldeable",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Kayum",
+    "slug": "kayum",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Exsis",
+    "slug": "exsis",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "BairesDev",
+    "slug": "bairesdev",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Applaudo",
+    "slug": "applaudo",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Wizeline",
+    "slug": "wizeline",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Endava",
+    "slug": "endava",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "EPAM",
+    "slug": "epam",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Thoughtworks",
+    "slug": "thoughtworks",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Encora",
+    "slug": "encora",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Softtek",
+    "slug": "softtek",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Stefanini",
+    "slug": "stefanini",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Kinesso",
+    "slug": "kinesso",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "marketing",
+    "etiquetas": [
+      "marketing"
+    ],
+    "origenPublico": "marketing"
+  },
+  {
+    "nombre": "Cabify Chile",
+    "slug": "cabify-chile",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Despegar",
+    "slug": "despegar",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Spotify",
+    "slug": "spotify",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Walmart",
+    "slug": "walmart",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Adidas",
+    "slug": "adidas",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Nike",
+    "slug": "nike",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "H&M",
+    "slug": "h-m",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Zara",
+    "slug": "zara",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "IKEA",
+    "slug": "ikea",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Decathlon",
+    "slug": "decathlon",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "retail",
+    "etiquetas": [
+      "retail"
+    ],
+    "origenPublico": "retail"
+  },
+  {
+    "nombre": "Samsung",
+    "slug": "samsung",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "tech",
+    "etiquetas": [
+      "tech"
+    ],
+    "origenPublico": "tech"
+  },
+  {
+    "nombre": "Natura",
+    "slug": "natura",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consumo",
+    "etiquetas": [
+      "consumo"
+    ],
+    "origenPublico": "consumo"
+  },
+  {
+    "nombre": "Avon",
+    "slug": "avon",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consumo",
+    "etiquetas": [
+      "consumo"
+    ],
+    "origenPublico": "consumo"
+  },
+  {
+    "nombre": "LOreal",
+    "slug": "loreal",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consumo",
+    "etiquetas": [
+      "consumo"
+    ],
+    "origenPublico": "consumo"
+  },
+  {
+    "nombre": "Procter & Gamble",
+    "slug": "procter-gamble",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consumo",
+    "etiquetas": [
+      "consumo"
+    ],
+    "origenPublico": "consumo"
+  },
+  {
+    "nombre": "Kimberly-Clark",
+    "slug": "kimberly-clark",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consumo",
+    "etiquetas": [
+      "consumo"
+    ],
+    "origenPublico": "consumo"
+  },
+  {
+    "nombre": "Bayer",
+    "slug": "bayer",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "industria",
+    "etiquetas": [
+      "industria"
+    ],
+    "origenPublico": "industria"
+  },
+  {
+    "nombre": "Siemens",
+    "slug": "siemens",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "industria",
+    "etiquetas": [
+      "industria"
+    ],
+    "origenPublico": "industria"
+  },
+  {
+    "nombre": "ABB",
+    "slug": "abb",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "industria",
+    "etiquetas": [
+      "industria"
+    ],
+    "origenPublico": "industria"
+  },
+  {
+    "nombre": "Schneider Electric",
+    "slug": "schneider-electric",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "industria",
+    "etiquetas": [
+      "industria"
+    ],
+    "origenPublico": "industria"
+  },
+  {
+    "nombre": "Honeywell",
+    "slug": "honeywell",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "industria",
+    "etiquetas": [
+      "industria"
+    ],
+    "origenPublico": "industria"
+  },
+  {
+    "nombre": "3M",
+    "slug": "3m",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "industria",
+    "etiquetas": [
+      "industria"
+    ],
+    "origenPublico": "industria"
+  },
+  {
+    "nombre": "Caterpillar",
+    "slug": "caterpillar",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Liebherr",
+    "slug": "liebherr",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Weir",
+    "slug": "weir",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "FLSmidth",
+    "slug": "flsmidth",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Hatch",
+    "slug": "hatch",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Worley",
+    "slug": "worley",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Jacobs",
+    "slug": "jacobs",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "WSP",
+    "slug": "wsp",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consultoria",
+    "etiquetas": [
+      "consultoria"
+    ],
+    "origenPublico": "consultoria"
+  },
+  {
+    "nombre": "Wood",
+    "slug": "wood",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Fluor",
+    "slug": "fluor",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Bechtel",
+    "slug": "bechtel",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "mineria",
+    "etiquetas": [
+      "mineria"
+    ],
+    "origenPublico": "mineria"
+  },
+  {
+    "nombre": "Sodexo",
+    "slug": "sodexo",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "servicios",
+    "etiquetas": [
+      "servicios"
+    ],
+    "origenPublico": "servicios"
+  },
+  {
+    "nombre": "Aramark",
+    "slug": "aramark",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "servicios",
+    "etiquetas": [
+      "servicios"
+    ],
+    "origenPublico": "servicios"
+  },
+  {
+    "nombre": "ISS",
+    "slug": "iss",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "servicios",
+    "etiquetas": [
+      "servicios"
+    ],
+    "origenPublico": "servicios"
+  },
+  {
+    "nombre": "Securitas",
+    "slug": "securitas",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "servicios",
+    "etiquetas": [
+      "servicios"
+    ],
+    "origenPublico": "servicios"
+  },
+  {
+    "nombre": "Prosegur",
+    "slug": "prosegur",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "servicios",
+    "etiquetas": [
+      "servicios"
+    ],
+    "origenPublico": "servicios"
+  },
+  {
+    "nombre": "G4S",
+    "slug": "g4s",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "servicios",
+    "etiquetas": [
+      "servicios"
+    ],
+    "origenPublico": "servicios"
+  },
+  {
+    "nombre": "Adecco",
+    "slug": "adecco",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consultora",
+    "etiquetas": [
+      "consultora"
+    ],
+    "origenPublico": "consultora"
+  },
+  {
+    "nombre": "Randstad",
+    "slug": "randstad",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consultora",
+    "etiquetas": [
+      "consultora"
+    ],
+    "origenPublico": "consultora"
+  },
+  {
+    "nombre": "ManpowerGroup",
+    "slug": "manpowergroup",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consultora",
+    "etiquetas": [
+      "consultora"
+    ],
+    "origenPublico": "consultora"
+  },
+  {
+    "nombre": "Hays",
+    "slug": "hays",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consultora",
+    "etiquetas": [
+      "consultora"
+    ],
+    "origenPublico": "consultora"
+  },
+  {
+    "nombre": "Michael Page",
+    "slug": "michael-page",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consultora",
+    "etiquetas": [
+      "consultora"
+    ],
+    "origenPublico": "consultora"
+  },
+  {
+    "nombre": "Kelly Services",
+    "slug": "kelly-services",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "consultora",
+    "etiquetas": [
+      "consultora"
+    ],
+    "origenPublico": "consultora"
+  },
+  {
+    "nombre": "Teleperformance",
+    "slug": "teleperformance",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "servicios",
+    "etiquetas": [
+      "servicios"
+    ],
+    "origenPublico": "servicios"
+  },
+  {
+    "nombre": "Konecta",
+    "slug": "konecta",
+    "dominio": "grupokonecta.com",
+    "urlSitio": "https://www.grupokonecta.com",
+    "sector": "servicios",
+    "etiquetas": [
+      "servicios"
+    ],
+    "origenPublico": "servicios"
+  },
+  {
+    "nombre": "Atento",
+    "slug": "atento",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "servicios",
+    "etiquetas": [
+      "servicios"
+    ],
+    "origenPublico": "servicios"
+  },
+  {
+    "nombre": "Sitel",
+    "slug": "sitel",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "servicios",
+    "etiquetas": [
+      "servicios"
+    ],
+    "origenPublico": "servicios"
+  },
+  {
+    "nombre": "Concentrix",
+    "slug": "concentrix",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "servicios",
+    "etiquetas": [
+      "servicios"
+    ],
+    "origenPublico": "servicios"
+  },
+  {
+    "nombre": "TaskUs",
+    "slug": "taskus",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "servicios",
+    "etiquetas": [
+      "servicios"
+    ],
+    "origenPublico": "servicios"
+  },
+  {
+    "nombre": "Accor",
+    "slug": "accor",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "turismo",
+    "etiquetas": [
+      "turismo"
+    ],
+    "origenPublico": "turismo"
+  },
+  {
+    "nombre": "Marriott",
+    "slug": "marriott",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "turismo",
+    "etiquetas": [
+      "turismo"
+    ],
+    "origenPublico": "turismo"
+  },
+  {
+    "nombre": "Hilton",
+    "slug": "hilton",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "turismo",
+    "etiquetas": [
+      "turismo"
+    ],
+    "origenPublico": "turismo"
+  },
+  {
+    "nombre": "Enjoy",
+    "slug": "enjoy",
+    "dominio": "enjoy.cl",
+    "urlSitio": "https://www.enjoy.cl",
+    "sector": "turismo",
+    "etiquetas": [
+      "turismo"
+    ],
+    "origenPublico": "turismo"
+  },
+  {
+    "nombre": "Dreams",
+    "slug": "dreams",
+    "dominio": "mundodreams.com",
+    "urlSitio": "https://www.mundodreams.com",
+    "sector": "turismo",
+    "etiquetas": [
+      "turismo"
+    ],
+    "origenPublico": "turismo"
+  },
+  {
+    "nombre": "Starbucks",
+    "slug": "starbucks",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "McDonalds",
+    "slug": "mcdonalds",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Burger King",
+    "slug": "burger-king",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Domino's",
+    "slug": "domino-s",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Papa John's",
+    "slug": "papa-john-s",
+    "dominio": "",
+    "urlSitio": "",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Juan Maestro",
+    "slug": "juan-maestro",
+    "dominio": "juanmaestro.cl",
+    "urlSitio": "https://www.juanmaestro.cl",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Doggis",
+    "slug": "doggis",
+    "dominio": "doggis.cl",
+    "urlSitio": "https://www.doggis.cl",
+    "sector": "alimentos",
+    "etiquetas": [
+      "alimentos"
+    ],
+    "origenPublico": "alimentos"
+  },
+  {
+    "nombre": "Grupo Falabella",
+    "slug": "grupo-falabella",
+    "dominio": "falabella.com.co",
+    "urlSitio": "https://www.falabella.com.co",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Santander Chile",
+    "slug": "santander-chile",
+    "dominio": "banco.santander.cl",
+    "urlSitio": "https://banco.santander.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Itau Chile",
+    "slug": "itau-chile",
+    "dominio": "itau.cl",
+    "urlSitio": "https://www.itau.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Scotiabank Chile",
+    "slug": "scotiabank-chile",
+    "dominio": "scotiabankchile.cl",
+    "urlSitio": "https://www.scotiabankchile.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Engie Chile",
+    "slug": "engie-chile",
+    "dominio": "engie.cl",
+    "urlSitio": "https://www.engie.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Movistar Chile",
+    "slug": "movistar-chile",
+    "dominio": "ww2.movistar.cl",
+    "urlSitio": "https://ww2.movistar.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Claro Chile",
+    "slug": "claro-chile",
+    "dominio": "clarochile.cl",
+    "urlSitio": "https://www.clarochile.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "LATAM",
+    "slug": "latam",
+    "dominio": "latamairlines.com",
+    "urlSitio": "https://www.latamairlines.com",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Coca-Cola Andina",
+    "slug": "coca-cola-andina",
+    "dominio": "koandina.com",
+    "urlSitio": "https://www.koandina.com",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Nestle Chile",
+    "slug": "nestle-chile",
+    "dominio": "nestle.cl",
+    "urlSitio": "https://www.nestle.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Colmena",
+    "slug": "colmena",
+    "dominio": "colmena.cl",
+    "urlSitio": "https://www.colmena.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "PUC",
+    "slug": "puc",
+    "dominio": "uc.cl",
+    "urlSitio": "https://www.uc.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "USACH",
+    "slug": "usach",
+    "dominio": "usach.cl",
+    "urlSitio": "https://www.usach.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "UAI",
+    "slug": "uai",
+    "dominio": "uai.cl",
+    "urlSitio": "https://www.uai.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "UANDES",
+    "slug": "uandes",
+    "dominio": "uandes.cl",
+    "urlSitio": "https://www.uandes.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "UDD",
+    "slug": "udd",
+    "dominio": "udd.cl",
+    "urlSitio": "https://www.udd.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "UNAB",
+    "slug": "unab",
+    "dominio": "unab.cl",
+    "urlSitio": "https://www.unab.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "USS",
+    "slug": "uss",
+    "dominio": "uss.cl",
+    "urlSitio": "https://www.uss.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "UMayor",
+    "slug": "umayor",
+    "dominio": "umayor.cl",
+    "urlSitio": "https://www.umayor.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "UDP",
+    "slug": "udp",
+    "dominio": "udp.cl",
+    "urlSitio": "https://www.udp.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "UdeC",
+    "slug": "udec",
+    "dominio": "udec.cl",
+    "urlSitio": "https://www.udec.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "USM",
+    "slug": "usm",
+    "dominio": "usm.cl",
+    "urlSitio": "https://usm.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Entel Ocean",
+    "slug": "entel-ocean",
+    "dominio": "entel.cl",
+    "urlSitio": "https://www.entel.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Sura Chile",
+    "slug": "sura-chile",
+    "dominio": "sura.cl",
+    "urlSitio": "https://www.sura.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Achs Salud",
+    "slug": "achs-salud",
+    "dominio": "achssalud.cl",
+    "urlSitio": "https://www.achssalud.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Starbucks Chile",
+    "slug": "starbucks-chile",
+    "dominio": "starbucks.cl",
+    "urlSitio": "https://www.starbucks.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Teleperformance Chile",
+    "slug": "teleperformance-chile",
+    "dominio": "teleperformance.com",
+    "urlSitio": "https://www.teleperformance.com",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Securitas Chile",
+    "slug": "securitas-chile",
+    "dominio": "securitas.cl",
+    "urlSitio": "https://www.securitas.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Prosegur Chile",
+    "slug": "prosegur-chile",
+    "dominio": "prosegur.cl",
+    "urlSitio": "https://www.prosegur.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Sodexo Chile",
+    "slug": "sodexo-chile",
+    "dominio": "sodexo.cl",
+    "urlSitio": "https://www.sodexo.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  },
+  {
+    "nombre": "Aramark Chile",
+    "slug": "aramark-chile",
+    "dominio": "aramark.cl",
+    "urlSitio": "https://www.aramark.cl",
+    "sector": "general",
+    "etiquetas": [
+      "dominio-verificado"
+    ],
+    "origenPublico": "lista-publica-chile"
+  }
+]

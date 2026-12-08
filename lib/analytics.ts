@@ -6,6 +6,7 @@
 export type AnalyticsEvent =
   // Navegación y datos
   | "search_submit"
+  | "search_suggestion_select"
   | "salary_view"
   | "skills_view"
   | "guide_view"
@@ -23,6 +24,7 @@ export type AnalyticsEvent =
   | "chat_start"
   | "chat_message"
   | "interview_sim_start"
+  | "chat_tool_use"
   | "rate_limit_hit"
   // Alertas v1 (P6)
   | "alert_create"

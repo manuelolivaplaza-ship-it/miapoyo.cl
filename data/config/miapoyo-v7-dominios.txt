@@ -1,0 +1,157 @@
+Falabella|https://www.falabella.com/falabella-cl
+Grupo Falabella|https://www.falabella.com.co
+Cencosud|https://www.cencosud.com
+Ripley|https://www.ripley.cl
+Walmart Chile|https://www.walmartchile.cl
+SMU|https://www.smu.cl
+Sodimac|https://www.sodimac.cl
+Hites|https://www.hites.com
+La Polar|https://www.lapolar.cl
+Forus|https://www.forus.cl
+Tricot|https://www.tricot.cl
+Cruz Verde|https://www.cruzverde.cl
+Salcobrand|https://www.salcobrand.cl
+Farmacias Ahumada|https://www.farmaciasahumada.cl
+Banco de Chile|https://portales.bancochile.cl
+BancoEstado|https://www.bancoestado.cl
+Santander Chile|https://banco.santander.cl
+BCI|https://www.bci.cl
+Itau Chile|https://www.itau.cl
+Scotiabank Chile|https://www.scotiabankchile.cl
+Banco Security|https://www.bancosecurity.cl
+Coopeuch|https://www.coopeuch.cl
+Caja Los Andes|https://www.cajalosandes.cl
+Caja Los Heroes|https://www.losheroes.cl
+Consorcio|https://www.consorcio.cl
+AFP Habitat|https://www.afphabitat.cl
+AFP Provida|https://www.provida.cl
+AFP Capital|https://www.afpcapital.cl
+Codelco|https://www.codelco.com
+ENAP|https://www.enap.cl
+Metro de Santiago|https://www.metro.cl
+EFE|https://www.efe.cl
+Correos de Chile|https://www.correos.cl
+ENAMI|https://www.enami.cl
+Antofagasta Minerals|https://www.aminerals.cl
+BHP|https://www.bhp.com
+Anglo American|https://www.angloamerican.com
+Collahuasi|https://www.collahuasi.cl
+SQM|https://www.sqm.com
+CAP|https://www.cap.cl
+Finning|https://www.finning.com
+Komatsu|https://www.komatsulatinoamerica.com
+Enaex|https://www.enaex.com
+Sigdo Koppers|https://www.sk.cl
+Enel Chile|https://www.enel.cl
+Colbun|https://www.colbun.cl
+Engie Chile|https://www.engie.cl
+AES Andes|https://www.aesandes.com
+CGE|https://www.cge.cl
+Aguas Andinas|https://www.aguasandinas.cl
+Essbio|https://www.essbio.cl
+Esval|https://www.esval.cl
+Metrogas|https://www.metrogas.cl
+Copec|https://ww2.copec.cl
+Enex|https://www.enex.cl
+Abastible|https://www.abastible.cl
+Lipigas|https://www.lipigas.cl
+Entel|https://www.entel.cl
+Movistar Chile|https://ww2.movistar.cl
+Claro Chile|https://www.clarochile.cl
+WOM|https://www.wom.cl
+VTR|https://vtr.com
+GTD|https://www.gtd.cl
+LATAM|https://www.latamairlines.com
+Sky Airline|https://www.skyairline.com
+JetSMART|https://jetsmart.com
+Turbus|https://www.turbus.cl
+Chilexpress|https://www.chilexpress.cl
+Starken|https://www.starken.cl
+Blue Express|https://www.blue.cl
+Agrosuper|https://www.agrosuper.cl
+CCU|https://www.ccu.cl
+Coca-Cola Andina|https://www.koandina.com
+Carozzi|https://www.carozzi.cl
+Watts|https://www.watts.cl
+Soprole|https://www.soprole.cl
+Colun|https://www.colun.cl
+Nestle Chile|https://www.nestle.cl
+Ariztia|https://www.ariztia.com
+Concha y Toro|https://www.conchaytoro.com
+Iansa|https://www.iansa.cl
+Arauco|https://www.arauco.com
+CMPC|https://www.cmpc.com
+Cementos Bio Bio|https://www.cbb.cl
+Mallplaza|https://www.mallplaza.com
+Parque Arauco|https://www.parquearauco.com
+Socovesa|https://www.socovesa.cl
+Salfacorp|https://www.salfacorp.com
+Besalco|https://www.besalco.cl
+Clinica Alemana|https://www.alemana.cl
+Clinica Las Condes|https://www.clinicalascondes.cl
+RedSalud|https://www.redsalud.cl
+Clinica Santa Maria|https://www.clinicasantamaria.cl
+UC Christus|https://www.ucchristus.cl
+Clinica Davila|https://www.davila.cl
+IntegraMedica|https://www.integramedica.cl
+Colmena|https://www.colmena.cl
+ACHS|https://www.achs.cl
+Mutual de Seguridad|https://www.mutual.cl
+IST|https://www.ist.cl
+Universidad de Chile|https://uchile.cl
+PUC|https://www.uc.cl
+USACH|https://www.usach.cl
+UAI|https://www.uai.cl
+UANDES|https://www.uandes.cl
+UDD|https://www.udd.cl
+UNAB|https://www.unab.cl
+Duoc UC|https://www.duoc.cl
+Inacap|https://www.inacap.cl
+USS|https://www.uss.cl
+UMayor|https://www.umayor.cl
+UDP|https://www.udp.cl
+UdeC|https://www.udec.cl
+USM|https://usm.cl
+Sonda|https://www.sonda.com
+Entel Ocean|https://www.entel.cl
+Nubox|https://nubox.com
+Defontana|https://www.defontana.com
+Buk|https://www.buk.cl
+Talana|https://web.talana.com
+Bsale|https://www.bsale.cl
+Jumpseller|https://jumpseller.cl
+Agendapro|https://agendapro.com
+Lemontech|https://lemontech.com
+Wherex|https://wherex.com
+SimpliRoute|https://simpliroute.com
+Cumplo|https://www.cumplo.cl
+Houm|https://houm.com
+NotCo|https://notco.com
+Kushki|https://www.kushki.com
+Fintoc|https://fintoc.com
+Transbank|https://www.transbank.cl
+Klap|https://www.klap.cl
+Haulmer|https://www.haulmer.com
+Sura Chile|https://www.sura.cl
+MetLife Chile|https://www.metlife.cl
+Achs Salud|https://www.achssalud.cl
+Enjoy|https://www.enjoy.cl
+Dreams|https://www.mundodreams.com
+Starbucks Chile|https://www.starbucks.cl
+Juan Maestro|https://www.juanmaestro.cl
+Doggis|https://www.doggis.cl
+Teleperformance Chile|https://www.teleperformance.com
+Konecta|https://www.grupokonecta.com
+Securitas Chile|https://www.securitas.cl
+Prosegur Chile|https://www.prosegur.cl
+Sodexo Chile|https://www.sodexo.cl
+Aramark Chile|https://www.aramark.cl
+Unimarc|https://www.unimarc.cl
+Jumbo|https://www.jumbo.cl
+Paris|https://www.paris.cl
+Easy|https://www.easy.cl
+Construmart|https://www.construmart.cl
+MTS|https://www.mts.cl
+Corona|https://www.corona.cl
+Preunic|https://www.preunic.cl
+Mercado Libre|https://careers-meli.mercadolibre.com

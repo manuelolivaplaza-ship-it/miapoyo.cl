@@ -4,7 +4,7 @@ import { Chat } from "@/components/assistant/chat"
 import { LoadingRows } from "@/components/site/states"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import iaConfig from "@/data/config/ia.json"
-import { cargos } from "@/lib/data/official"
+import { cargos, regions } from "@/lib/data/official"
 import { buildMetadata } from "@/lib/seo"
 
 export const metadata = buildMetadata({
@@ -44,9 +44,9 @@ const FAQ = [
       "Eliges un cargo o partes desde un aviso guardado en tus postulaciones. El asistente te hace una pregunta a la vez, entrega retroalimentación breve después de cada respuesta y sigue con la siguiente.",
   },
   {
-    question: "¿Qué diferencia hay entre Respuesta ágil y Análisis profundo?",
+    question: "¿Qué hace el botón «A fondo»?",
     answer:
-      "Respuesta ágil prioriza entregas rápidas para dudas directas. Análisis profundo dedica más pasos de revisión antes de responder, útil para evaluar respuestas de entrevista o cruzar varios antecedentes.",
+      "Por defecto el asistente responde rápido. Con «A fondo» dedica más pasos de revisión antes de responder, útil para evaluar respuestas de entrevista o cruzar varios antecedentes.",
   },
   {
     question: "¿Hay un límite de uso?",
@@ -66,10 +66,11 @@ function AssistantLoading() {
 
 export default function AppAsistentePage() {
   const interviewCargos = cargos.map((c) => ({ slug: c.slug, name: c.name }))
+  const regionOptions = regions.map((r) => ({ slug: r.slug, name: r.name }))
 
   return (
     <Suspense fallback={<AssistantLoading />}>
-      <Chat cargos={interviewCargos} embeddedInApp>
+      <Chat cargos={interviewCargos} regions={regionOptions} embeddedInApp>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Conoce cómo se calculan los sueldos y el desempleo en la{" "}
           <Link href="/metodologia" className="font-medium text-foreground underline underline-offset-4 hover:no-underline">

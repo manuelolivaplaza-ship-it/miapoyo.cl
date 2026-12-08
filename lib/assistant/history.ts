@@ -1,5 +1,6 @@
 import { z } from "zod"
 import iaConfig from "@/data/config/ia.json"
+import { chatCardSchema } from "./cards"
 
 export const CHAT_HISTORY_PAGE_SIZE = 24
 export const SAVED_MESSAGE_LIMIT = 200
@@ -8,6 +9,7 @@ export const assistantMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
   content: z.string().trim().min(1).max(12_000),
   shown: z.string().trim().min(1).max(200).optional(),
+  card: chatCardSchema.optional(),
 }).refine((message) => message.role !== "user" || message.content.length <= iaConfig.limits.chatMessageMaxChars)
 
 export const saveChatSchema = z.object({

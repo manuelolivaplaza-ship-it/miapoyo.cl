@@ -1,0 +1,2422 @@
+{
+ "fecha": "2026-12-04",
+ "autor": "Radar",
+ "ua": "MiApoyoBot/0.1 (+https://miapoyo.cl/bot)",
+ "resumen": {
+  "idea1_por_nombre": {
+   "empresas": 368,
+   "slugs": 810,
+   "requests": 8100,
+   "boards_con_avisos": 50,
+   "boards_con_chile": 18,
+   "nuevos_fuera_semilla": 3
+  },
+  "idea1_por_directorio": {
+   "greenhouse": {
+    "boards_sondeados_aprox": 600,
+    "boards_con_chile": 12,
+    "avisos_chile": 46
+   },
+   "ashby": {
+    "boards_sondeados_aprox": 1100,
+    "boards_con_chile": 18,
+    "avisos_chile": 185
+   },
+   "workable": {
+    "boards_sondeados_aprox": 1100,
+    "boards_con_chile": 56,
+    "avisos_chile": 245
+   },
+   "recruitee": {
+    "boards_sondeados_aprox": 400,
+    "boards_con_chile": 2,
+    "avisos_chile": 2
+   },
+   "personio": {
+    "boards_sondeados_aprox": 400,
+    "boards_con_chile": 2,
+    "avisos_chile": 3
+   },
+   "lever": "no medido (sondeo interrumpido por tiempo)",
+   "nota": "boards_sondeados_aprox redondeado al centenar inferior; sondeo parcial del directorio (umbral de open_roles por ATS), interrumpido a los ~25 min"
+  },
+  "idea2_3_careers_scan": {
+   "empresas": 157,
+   "sin_respuesta_a_bot": 31
+  },
+  "activables_nuevas": 106,
+  "avisos_chile_activables_medidos": 885
+ },
+ "fuentes": [
+  {
+   "idea": 1,
+   "empresa": "Finning",
+   "ats": "teamtailor",
+   "slug": "finning",
+   "endpoint": "https://finning.na.teamtailor.com/jobs.rss",
+   "avisos_total": 92,
+   "avisos_chile": 70,
+   "estado": "activable",
+   "fuente_descubrimiento": "prueba de slug por nombre (lista de 368 empresas)",
+   "robots": "permite (revisado en ATS)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "Carozzi",
+   "ats": "teamtailor",
+   "slug": "carozzi",
+   "endpoint": "https://carozzi.na.teamtailor.com/jobs.rss",
+   "avisos_total": 64,
+   "avisos_chile": 52,
+   "estado": "activable",
+   "fuente_descubrimiento": "prueba de slug por nombre (lista de 368 empresas)",
+   "robots": "permite (revisado en ATS)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "Cumplo",
+   "ats": "breezy",
+   "slug": "cumplo",
+   "endpoint": "https://cumplo.breezy.hr/json",
+   "avisos_total": 1,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "fuente_descubrimiento": "prueba de slug por nombre (lista de 368 empresas)",
+   "robots": "permite (revisado en ATS)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "abakus-center",
+   "ats": "workable",
+   "slug": "abakus-center",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/abakus-center",
+   "avisos_total": 27,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Педагог по ментальной арифметике - Школа Абакус"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "anyone-ai",
+   "ats": "ashby",
+   "slug": "anyone-ai",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/anyone-ai",
+   "avisos_total": 230,
+   "avisos_chile": 20,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Human Data Evals Lead (Remote/US/LATAM)",
+    "Strategic Project Lead (Remote/US/LATAM)",
+    "Human Data Manager"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "agency",
+   "ats": "greenhouse",
+   "slug": "agency",
+   "endpoint": "https://boards-api.greenhouse.io/v1/boards/agency/jobs",
+   "avisos_total": 827,
+   "avisos_chile": 13,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Conversions Operations Specialist - Freelance Project",
+    "Custody Operations Specialist - Freelance Project",
+    "Customer Support Agent - Freelance Project"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "apt-resources",
+   "ats": "workable",
+   "slug": "apt-resources",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/apt-resources",
+   "avisos_total": 642,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Handyman / Electrician for a Luxury Hotel - Europe"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "cas",
+   "ats": "ashby",
+   "slug": "cas",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/cas",
+   "avisos_total": 10,
+   "avisos_chile": 6,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "US Tax Accountant",
+    "US Controller",
+    "Project Manager, Business Operations"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "avomind",
+   "ats": "workable",
+   "slug": "avomind",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/avomind",
+   "avisos_total": 353,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "After-Sales Support Specialist - Latin America"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "azumo",
+   "ats": "workable",
+   "slug": "azumo",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/azumo",
+   "avisos_total": 62,
+   "avisos_chile": 9,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "AI Engineer - Generative AI and Agents",
+    "AI-Augmented Software Engineer",
+    "Business Analyst - Latin America - Remote"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "cache",
+   "ats": "workable",
+   "slug": "cache",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/cache",
+   "avisos_total": 105,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Content Creator",
+    "Social Media Manager"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "ElevenLabs",
+   "ats": "ashby",
+   "slug": "ElevenLabs",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/ElevenLabs",
+   "avisos_total": 95,
+   "avisos_chile": 4,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "B2B Marketing - LATAM Southern Cone",
+    "Enterprise Account Executive - Chile",
+    "Deployment Strategist - Chile"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "artefactlinkedin",
+   "ats": "greenhouse",
+   "slug": "artefactlinkedin",
+   "endpoint": "https://boards-api.greenhouse.io/v1/boards/artefactlinkedin/jobs",
+   "avisos_total": 138,
+   "avisos_chile": 4,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Data Consultant (Chile)",
+    "DATA CONSULTANT Spanish Latam",
+    "Data Engineer Spanish Latam"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "clients-blackbox-inc",
+   "ats": "workable",
+   "slug": "clients-blackbox-inc",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/clients-blackbox-inc",
+   "avisos_total": 2474,
+   "avisos_chile": 32,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Ad Creative Video Editor",
+    "Advertising Video Editor",
+    "Creative Project Manager"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "community-sports-partners",
+   "ats": "workable",
+   "slug": "community-sports-partners",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/community-sports-partners",
+   "avisos_total": 224,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Customer Service & Sales Agent",
+    "Customer Service & Sales Agent"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "authenticbrandsgroup",
+   "ats": "greenhouse",
+   "slug": "authenticbrandsgroup",
+   "endpoint": "https://boards-api.greenhouse.io/v1/boards/authenticbrandsgroup/jobs",
+   "avisos_total": 40,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Manager, Business Development - CASA"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "creativechaos",
+   "ats": "workable",
+   "slug": "creativechaos",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/creativechaos",
+   "avisos_total": 217,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Principal AI Engineer",
+    "Principal AI Process Orchestrator"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "crewbloom",
+   "ats": "workable",
+   "slug": "crewbloom",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/crewbloom",
+   "avisos_total": 81,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Sales Development Representative - Spanish Bilingual"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "crystalia-glass",
+   "ats": "workable",
+   "slug": "crystalia-glass",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/crystalia-glass",
+   "avisos_total": 166,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Sales Executive (US Market)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "cxg",
+   "ats": "workable",
+   "slug": "cxg",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/cxg",
+   "avisos_total": 1593,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Evaluador/a en Tiendas Premium y de Lujo - Santiago de Chile, CL"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "dacodes-mx",
+   "ats": "workable",
+   "slug": "dacodes-mx",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/dacodes-mx",
+   "avisos_total": 153,
+   "avisos_chile": 10,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Informatica IDMC Architect / Tech Lead (IICS) -LATAM Only",
+    "Ingeniero/a de Datos Senior - Snowflake - México & LATAM - Intermediate English",
+    "Kubernetes Technical Support Engineer (LATAM) English Required"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "axon",
+   "ats": "greenhouse",
+   "slug": "axon",
+   "endpoint": "https://boards-api.greenhouse.io/v1/boards/axon/jobs",
+   "avisos_total": 478,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Training Logistics and Operations Manager (LATAM)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "hirehangar",
+   "ats": "ashby",
+   "slug": "hirehangar",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/hirehangar",
+   "avisos_total": 123,
+   "avisos_chile": 83,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Senior Multimedia Specialist (YouTube & Podcast)",
+    "Senior Editor",
+    "Copywriter"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "devpro",
+   "ats": "workable",
+   "slug": "devpro",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/devpro",
+   "avisos_total": 110,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Information Security Specialist - OP02341"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "inbeat-agency",
+   "ats": "ashby",
+   "slug": "inbeat-agency",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/inbeat-agency",
+   "avisos_total": 18,
+   "avisos_chile": 3,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Lead Influencer Manager ",
+    "IT Manager ",
+    "UGC Manager"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "distribusion",
+   "ats": "recruitee",
+   "slug": "distribusion",
+   "endpoint": "https://distribusion.recruitee.com/api/offers/",
+   "avisos_total": 25,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Customer Support Agent - LATAM (all genders)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "euromonitor",
+   "ats": "workable",
+   "slug": "euromonitor",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/euromonitor",
+   "avisos_total": 71,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "New Business Sales Executive",
+    "Research Analyst"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "everyday-dose-inc",
+   "ats": "workable",
+   "slug": "everyday-dose-inc",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/everyday-dose-inc",
+   "avisos_total": 39,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Senior Performance Creative Editor (Contract)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "kraken.com",
+   "ats": "ashby",
+   "slug": "kraken.com",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/kraken.com",
+   "avisos_total": 46,
+   "avisos_chile": 19,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Senior Software Engineer - Rust - Consumer",
+    "Senior Software Engineer - Rust - Backend - Pro",
+    "Software Engineer - Rust - Consumer"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "latamcent",
+   "ats": "ashby",
+   "slug": "latamcent",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/latamcent",
+   "avisos_total": 20,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "AI Implementation Specialist",
+    "Product Manager "
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "lavendo",
+   "ats": "ashby",
+   "slug": "lavendo",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/lavendo",
+   "avisos_total": 16,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Recruiter, Agency (Remote)",
+    "Talent Sourcer, Agency (Remote)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "fpmarkets",
+   "ats": "workable",
+   "slug": "fpmarkets",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/fpmarkets",
+   "avisos_total": 86,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Business Development Manager - LATAM (Remote)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "freelance-latin-america",
+   "ats": "workable",
+   "slug": "freelance-latin-america",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/freelance-latin-america",
+   "avisos_total": 73,
+   "avisos_chile": 3,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Senior Backend Developer",
+    "Senior Paid Social Media Buyer",
+    "Senior Social Media Manager"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "gomining",
+   "ats": "workable",
+   "slug": "gomining",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/gomining",
+   "avisos_total": 168,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "BDM (Affiliates & Partnerships) MENA/LatAm"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "gramian",
+   "ats": "workable",
+   "slug": "gramian",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/gramian",
+   "avisos_total": 288,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Software Engineer - Technical Document Reviewer",
+    "Software Engineers & Code Owners - AI Code Licensing Program"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "hadley-designs",
+   "ats": "workable",
+   "slug": "hadley-designs",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/hadley-designs",
+   "avisos_total": 15,
+   "avisos_chile": 4,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Amazon Account Manager",
+    "Amazon Brand Manager",
+    "Director of Recruiting"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "hire-resolve-the-top-recruitment-agency",
+   "ats": "workable",
+   "slug": "hire-resolve-the-top-recruitment-agency",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/hire-resolve-the-top-recruitment-agency",
+   "avisos_total": 1651,
+   "avisos_chile": 6,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Banqueting Manager",
+    "Food & Beverage / Fine Dining Server",
+    "Front Office & Guest Relations Specialist"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "hirehawk",
+   "ats": "workable",
+   "slug": "hirehawk",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/hirehawk",
+   "avisos_total": 290,
+   "avisos_chile": 8,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Civil Litigation Paralegal (Remote) | LATAM",
+    "Creator Partnerships Manager (Remote) | LATAM",
+    "Demand Writer Support Specialist (Remote) |"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "huzzle",
+   "ats": "workable",
+   "slug": "huzzle",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/huzzle",
+   "avisos_total": 2076,
+   "avisos_chile": 30,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Account Executive",
+    "Account Executive - Remote",
+    "Account Executive - Rental Industry"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "imachines",
+   "ats": "workable",
+   "slug": "imachines",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/imachines",
+   "avisos_total": 71,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Senior Site Reliability Engineer"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "innovatrics",
+   "ats": "workable",
+   "slug": "innovatrics",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/innovatrics",
+   "avisos_total": 9,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Solution Delivery Engineer",
+    "System Engineer"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "gsbsolutions1",
+   "ats": "recruitee",
+   "slug": "gsbsolutions1",
+   "endpoint": "https://gsbsolutions1.recruitee.com/api/offers/",
+   "avisos_total": 53,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Ingeniero de Soporte Técnico / Chile - Santiago de Chile"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "orchard",
+   "ats": "ashby",
+   "slug": "orchard",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/orchard",
+   "avisos_total": 27,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Senior Enterprise Account Executive [Chile]"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "jobhire",
+   "ats": "workable",
+   "slug": "jobhire",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/jobhire",
+   "avisos_total": 8,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "CRM/ CVM / Lifecycle/Retention Marketing Lead (US b2c subscription only)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "oyster",
+   "ats": "ashby",
+   "slug": "oyster",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/oyster",
+   "avisos_total": 12,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Senior Accountant (LATAM)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "cloudbedsthirdpartyboard",
+   "ats": "greenhouse",
+   "slug": "cloudbedsthirdpartyboard",
+   "endpoint": "https://boards-api.greenhouse.io/v1/boards/cloudbedsthirdpartyboard/jobs",
+   "avisos_total": 91,
+   "avisos_chile": 4,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Customer Support Coach",
+    "Customer Support & Onboarding Specialist - Accounting",
+    "Mid Market Onboarding Coach"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "jove",
+   "ats": "workable",
+   "slug": "jove",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/jove",
+   "avisos_total": 151,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Inside Sales Executive, North America",
+    "Sales Account Executive - Enterprise, North America"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "keller-executive-search",
+   "ats": "workable",
+   "slug": "keller-executive-search",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/keller-executive-search",
+   "avisos_total": 158,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Operations Administrator"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "lago-1",
+   "ats": "workable",
+   "slug": "lago-1",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/lago-1",
+   "avisos_total": 417,
+   "avisos_chile": 6,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Ad Buyer (Talent pool)",
+    "B2B Marketing Graphic Designer",
+    "Cases Specialist (Talent pool)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "pragmatike",
+   "ats": "ashby",
+   "slug": "pragmatike",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/pragmatike",
+   "avisos_total": 63,
+   "avisos_chile": 4,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Founding Recruiter (tech freelance) ",
+    "Full-Stack Engineer (LATAM Remote) - FR speakers",
+    "Ingénieur(e) Full-Stack | Télétravail LATAM"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "meteocontrol",
+   "ats": "personio",
+   "slug": "meteocontrol",
+   "endpoint": "https://meteocontrol.jobs.personio.de/xml",
+   "avisos_total": 37,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Project Manager LATAM (all genders)",
+    "Sales Account Manager LATAM (all genders)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "rehire",
+   "ats": "ashby",
+   "slug": "rehire",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/rehire",
+   "avisos_total": 102,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Consultor SAP SucessFactors ECP"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "mangonelawfirm",
+   "ats": "workable",
+   "slug": "mangonelawfirm",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/mangonelawfirm",
+   "avisos_total": 11,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Bilingual Immigration Operations Manager (English-Spanish)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "metova",
+   "ats": "workable",
+   "slug": "metova",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/metova",
+   "avisos_total": 52,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "AI Engineer",
+    "Full-Stack Software Engineer"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "datadog",
+   "ats": "greenhouse",
+   "slug": "datadog",
+   "endpoint": "https://boards-api.greenhouse.io/v1/boards/datadog/jobs",
+   "avisos_total": 391,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Strategic Account Executive"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "datavant2",
+   "ats": "greenhouse",
+   "slug": "datavant2",
+   "endpoint": "https://boards-api.greenhouse.io/v1/boards/datavant2/jobs",
+   "avisos_total": 154,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Health Information Specialist I",
+    "Health Information Specialist I"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "SearchApi",
+   "ats": "ashby",
+   "slug": "SearchApi",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/SearchApi",
+   "avisos_total": 12,
+   "avisos_chile": 12,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Ruby Engineer - Web Scraping (Remote)",
+    "Senior Infrastructure Engineer",
+    "Anti-Bot Engineer"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "neo-gg",
+   "ats": "workable",
+   "slug": "neo-gg",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/neo-gg",
+   "avisos_total": 67,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Operations & Expansion Lead (LATAM)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "silver",
+   "ats": "ashby",
+   "slug": "silver",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/silver",
+   "avisos_total": 35,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Wonderful - Site CTO"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "omilia-natural-language-solutions-ua-ltd",
+   "ats": "workable",
+   "slug": "omilia-natural-language-solutions-ua-ltd",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/omilia-natural-language-solutions-ua-ltd",
+   "avisos_total": 51,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Senior Conversational AI Delivery Engineer"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "ebury",
+   "ats": "greenhouse",
+   "slug": "ebury",
+   "endpoint": "https://boards-api.greenhouse.io/v1/boards/ebury/jobs",
+   "avisos_total": 180,
+   "avisos_chile": 4,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Credit Risk Manager - Chile",
+    "Junior FX Structurer",
+    "Key Account Director"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "pairedrecruiting",
+   "ats": "workable",
+   "slug": "pairedrecruiting",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/pairedrecruiting",
+   "avisos_total": 152,
+   "avisos_chile": 4,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "AI Chat Sales Rep (Text Message Sales, LATAM/Remote)",
+    "Chat Sales Representative (Text Message Sales, LATAM/Remote)",
+    "Meta Ads Media Buyer for US Digital Marketing Agency (Remote)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "partner-one-capital",
+   "ats": "workable",
+   "slug": "partner-one-capital",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/partner-one-capital",
+   "avisos_total": 94,
+   "avisos_chile": 5,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "CRM Software Engineer",
+    "DevOps Automation Specialist",
+    "Global Data Center Capacity Planning Manager"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "pavago",
+   "ats": "workable",
+   "slug": "pavago",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/pavago",
+   "avisos_total": 2618,
+   "avisos_chile": 22,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Accountant | Accounts Receivable, Accounts Payable & Commissions",
+    "Accounting Manager | U.S. GAAP",
+    "AI Engineer / AI Automation Specialist"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "tessera-labs",
+   "ats": "ashby",
+   "slug": "tessera-labs",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/tessera-labs",
+   "avisos_total": 43,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "SAP Record to Report Architect"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "the-flex",
+   "ats": "ashby",
+   "slug": "the-flex",
+   "endpoint": "https://api.ashbyhq.com/posting-api/job-board/the-flex",
+   "avisos_total": 21,
+   "avisos_chile": 11,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Founder in Residence ",
+    "Founding Growth Marketer",
+    "Airbnb Co-Host: Grow With an AI Startup"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "puulse-marketing",
+   "ats": "workable",
+   "slug": "puulse-marketing",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/puulse-marketing",
+   "avisos_total": 30,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Social Media & Communications Designer | Fluent C2 English Role"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "feverup",
+   "ats": "greenhouse",
+   "slug": "feverup",
+   "endpoint": "https://boards-api.greenhouse.io/v1/boards/feverup/jobs",
+   "avisos_total": 593,
+   "avisos_chile": 3,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Event Producer",
+    "Growth Strategy Manager- Portuguese Speaker- Based in Buenos Aires",
+    "Sales Executive "
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "reallygreatteachers",
+   "ats": "workable",
+   "slug": "reallygreatteachers",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/reallygreatteachers",
+   "avisos_total": 21,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Specialized Online ESL Teacher - Remote Special Needs Instructor"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "remote-talent-latam",
+   "ats": "workable",
+   "slug": "remote-talent-latam",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/remote-talent-latam",
+   "avisos_total": 84,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "SEO Content Writer | Remote | LATAM Only | 90010"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "scalesource-1",
+   "ats": "workable",
+   "slug": "scalesource-1",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/scalesource-1",
+   "avisos_total": 78,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Bilingual Veterinary Receptionist - Remote (LATAM & Caribbean)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "shadow-light-studios",
+   "ats": "workable",
+   "slug": "shadow-light-studios",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/shadow-light-studios",
+   "avisos_total": 156,
+   "avisos_chile": 7,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Executive Assistant and Operations VA",
+    "Executive Assistant and Operations VA",
+    "Sales Development Representative / SDR"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "sidekicktool",
+   "ats": "workable",
+   "slug": "sidekicktool",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/sidekicktool",
+   "avisos_total": 12,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "eCommerce Video Editor"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "supportyourapp",
+   "ats": "workable",
+   "slug": "supportyourapp",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/supportyourapp",
+   "avisos_total": 423,
+   "avisos_chile": 7,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "(English C1) Technical Support Consultant, VPS & Trading (Remote)",
+    "(English C1) Technical Support Consultant, VPS & Trading (remote)",
+    "(English C1) Technical Support Consultant, VPS & Trading (remote)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "surglobal",
+   "ats": "workable",
+   "slug": "surglobal",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/surglobal",
+   "avisos_total": 81,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Head of People"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "sweat-pants-agency",
+   "ats": "workable",
+   "slug": "sweat-pants-agency",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/sweat-pants-agency",
+   "avisos_total": 223,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Paid Search Strategist, DTC eCommerce (Remote)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "talentgratorjobs",
+   "ats": "workable",
+   "slug": "talentgratorjobs",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/talentgratorjobs",
+   "avisos_total": 30,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Social Media & Content Strategist"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "teltonika",
+   "ats": "workable",
+   "slug": "teltonika",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/teltonika",
+   "avisos_total": 216,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Human Resources Generalist",
+    "Sales Representative | Telematics"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "widergy",
+   "ats": "personio",
+   "slug": "widergy",
+   "endpoint": "https://widergy.jobs.personio.de/xml",
+   "avisos_total": 5,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Chile - Client Solutions Specialist"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "uptalent-dot-i-o",
+   "ats": "workable",
+   "slug": "uptalent-dot-i-o",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/uptalent-dot-i-o",
+   "avisos_total": 1050,
+   "avisos_chile": 10,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Civil Engineer with Microstation Geopak experience",
+    "Engineering Project Management Coordinator (Full-Time, Remote, for US Company)",
+    "Paid Ads Marketing Expert (Fully Remote, Full-Time, Part-Time)"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "horacemannagents",
+   "ats": "greenhouse",
+   "slug": "horacemannagents",
+   "endpoint": "https://boards-api.greenhouse.io/v1/boards/horacemannagents/jobs",
+   "avisos_total": 387,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "chile-explicito",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Insurance Agent - Valparaiso, IN"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "valsoft-corp",
+   "ats": "workable",
+   "slug": "valsoft-corp",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/valsoft-corp",
+   "avisos_total": 296,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Project Engineer"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "valutico-2",
+   "ats": "workable",
+   "slug": "valutico-2",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/valutico-2",
+   "avisos_total": 41,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Account Executive - Virtual Data Rooms (LATAM)",
+    "Sales Development Representative (SDR) - Virtual Data Rooms: LATAM"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "wecloneyou",
+   "ats": "workable",
+   "slug": "wecloneyou",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/wecloneyou",
+   "avisos_total": 74,
+   "avisos_chile": 2,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Group Product Manager (Consumer Fintech)",
+    "Virtual Assistant - Customer Service"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 1,
+   "empresa": "weekday-1",
+   "ats": "workable",
+   "slug": "weekday-1",
+   "endpoint": "https://apply.workable.com/api/v1/widget/accounts/weekday-1",
+   "avisos_total": 1336,
+   "avisos_chile": 1,
+   "estado": "activable",
+   "calidad": "remoto-multipais (revisar)",
+   "fuente_descubrimiento": "directorio público CC0 job-board-directory (kalebconfer-sys) + sondeo API propia",
+   "muestra_titulos": [
+    "Business Analyst: Non-US Raters"
+   ],
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "Duoc UC",
+   "ats": "sap-successfactors-csb (dominio propio)",
+   "endpoint": "https://empleos.duoc.cl/sitemap.xml",
+   "avisos_total": 156,
+   "avisos_chile": 154,
+   "estado": "activable",
+   "extraccion": "sitemap /job/ + microdatos schema.org JobPosting",
+   "robots": "permite /job/ (bloquea /applybutton/, /services/ ...)",
+   "nota": "",
+   "sector": "universidad",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "Codelco",
+   "ats": "sap-successfactors-csb (dominio propio)",
+   "endpoint": "https://empleos.codelco.cl/sitemap.xml",
+   "avisos_total": 16,
+   "avisos_chile": null,
+   "estado": "activable",
+   "extraccion": "sitemap /job/ + microdatos schema.org JobPosting",
+   "robots": "permite /job/ (bloquea /applybutton/, /services/ ...)",
+   "nota": "empresa chilena; URL no trae ciudad, ubicación por verificar en microdatos",
+   "sector": "estatal-mineria",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "Sonda",
+   "ats": "sap-successfactors-csb (dominio propio)",
+   "endpoint": "https://carrera.sonda.com/sitemap.xml",
+   "avisos_total": 163,
+   "avisos_chile": 33,
+   "estado": "activable",
+   "extraccion": "sitemap /job/ + microdatos schema.org JobPosting",
+   "robots": "permite /job/ (bloquea /applybutton/, /services/ ...)",
+   "nota": "",
+   "sector": "tecnologia",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "ENGIE",
+   "ats": "sap-successfactors-csb (dominio propio)",
+   "endpoint": "https://jobs.engie.com/sitemap.xml",
+   "avisos_total": 1631,
+   "avisos_chile": 7,
+   "estado": "activable",
+   "extraccion": "sitemap /job/ + microdatos schema.org JobPosting",
+   "robots": "permite /job/ (bloquea /applybutton/, /services/ ...)",
+   "nota": "",
+   "sector": "energia",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "SURA Asset Management (AFP Capital)",
+   "ats": "sap-successfactors-csb (dominio propio)",
+   "endpoint": "https://empleos.sura-am.com/sitemap.xml",
+   "avisos_total": 3,
+   "avisos_chile": 0,
+   "estado": "activable",
+   "extraccion": "sitemap /job/ + microdatos schema.org JobPosting",
+   "robots": "permite /job/ (bloquea /applybutton/, /services/ ...)",
+   "nota": "3 avisos, todos Perú hoy",
+   "sector": "afp",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "Scotiabank",
+   "ats": "sap-successfactors-csb (dominio propio)",
+   "endpoint": "https://jobs.scotiabank.com/sitemap.xml",
+   "avisos_total": 0,
+   "avisos_chile": 0,
+   "estado": "no medido",
+   "extraccion": "sitemap /job/ + microdatos schema.org JobPosting",
+   "robots": "permite /job/ (bloquea /applybutton/, /services/ ...)",
+   "nota": "sitemap sin URLs /job/ en la lectura de hoy: no medido",
+   "sector": "banca",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "puma-chile",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /puma-chile/)",
+   "avisos_total": 37,
+   "avisos_chile": 37,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "abc-cl",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /abc-cl/)",
+   "avisos_total": 35,
+   "avisos_chile": 35,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "tarragona-cl",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /tarragona-cl/)",
+   "avisos_total": 37,
+   "avisos_chile": 37,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "sky-airline",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /sky-airline/)",
+   "avisos_total": 5,
+   "avisos_chile": 5,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "mutual-de-seguros-de-chle",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /mutual-de-seguros-de-chle/)",
+   "avisos_total": 5,
+   "avisos_chile": 5,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "hotel-awa",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /hotel-awa/)",
+   "avisos_total": 5,
+   "avisos_chile": 5,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "the-english-school",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /the-english-school/)",
+   "avisos_total": 4,
+   "avisos_chile": 4,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "lippi",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /lippi/)",
+   "avisos_total": 4,
+   "avisos_chile": 4,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "maihue",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /maihue/)",
+   "avisos_total": 1,
+   "avisos_chile": 1,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "interclinica",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /interclinica/)",
+   "avisos_total": 2,
+   "avisos_chile": 2,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "grupo-saesa",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /grupo-saesa/)",
+   "avisos_total": 3,
+   "avisos_chile": 3,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "wherex",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /wherex/)",
+   "avisos_total": 7,
+   "avisos_chile": 7,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "starbucks",
+   "ats": "genoma (ATS chileno)",
+   "endpoint": "https://jobs.genoma.work/sitemap.xml (prefijo /starbucks/)",
+   "avisos_total": 2,
+   "avisos_chile": 2,
+   "estado": "activable-tras-revisar-terminos",
+   "extraccion": "sitemap + JSON-LD JobPosting (addressCountry verificado en muestra)",
+   "robots": "robots.txt vacío (sin Disallow)",
+   "nota": "Chile inferido por empresa; confirmar addressCountry por aviso",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 3,
+   "empresa": "Coca-Cola Andina",
+   "ats": "gupy",
+   "endpoint": "https://koandina.gupy.io/sitemap.xml",
+   "avisos_total": 88,
+   "avisos_chile": null,
+   "estado": "activable",
+   "extraccion": "sitemap + JSON-LD",
+   "robots": "Allow / (Disallow /companies, /candidates)",
+   "nota": "las 2 muestras eran Brasil; avisos en Chile no medido",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Ripley",
+   "ats": "cornerstone csod",
+   "enlace_detectado": "api.csod.com",
+   "estado": "link-out",
+   "motivo": "listado por JS desde api.csod.com, sin API pública documentada; robots Crawl-delay 10",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "La Polar",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "abc.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Salcobrand",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "empresassb.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Farmacias Ahumada",
+   "ats": "buk",
+   "enlace_detectado": "farmaciasahumada.buk.cl",
+   "estado": "link-out",
+   "motivo": "robots Disallow para todo bot salvo Twitter/LinkedIn",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Caja Los Heroes",
+   "ats": "buk",
+   "enlace_detectado": "losheroes.buk.cl",
+   "estado": "link-out",
+   "motivo": "robots Disallow para todo bot salvo Twitter/LinkedIn",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "AFP Habitat",
+   "ats": "computrabajo (perfil)",
+   "enlace_detectado": "computrabajo.com/",
+   "estado": "link-out",
+   "motivo": "portal de empleo: solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "ENAP",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "enap.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Metro de Santiago",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "metro.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "EFE",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "efe.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Correos de Chile",
+   "ats": "laborum (perfil)",
+   "enlace_detectado": "laborum.cl/perfiles/empresa_empresa-de-correos-de-chile_12002750.html",
+   "estado": "link-out",
+   "motivo": "portal de empleo: solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 2,
+   "empresa": "Antofagasta Minerals",
+   "ats": "sap successfactors (career8)",
+   "enlace_detectado": "career8.successfactors.com/career?company=AMSAP&amp;career_ns=job_listing_summary&amp;navBarLevel=JOB_SEARCH&amp;_s.crb=%2BIK13hXi7dR48r/89RprbXT%2B%2",
+   "estado": "bloqueada",
+   "motivo": "career8.successfactors.com robots Disallow: /",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 2,
+   "empresa": "AES Andes",
+   "ats": "workday",
+   "enlace_detectado": "aes.wd1.myworkdayjobs.com/AES_MCAC/jobs",
+   "estado": "requiere-permiso",
+   "motivo": "Cloudflare devuelve 429 «Security Check» a nuestro bot en robots.txt y siteMap.xml",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Lipigas",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "lipigas.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "WOM",
+   "ats": "buk",
+   "enlace_detectado": "wom.buk.cl",
+   "estado": "link-out",
+   "motivo": "robots Disallow para todo bot salvo Twitter/LinkedIn",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "GTD",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "grupogtd.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Chilexpress",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "chilexpress.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "CCU",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "staticcdn.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Coca-Cola Andina",
+   "ats": "hiringroom",
+   "enlace_detectado": "cocacolaandina.hiringroom.com",
+   "estado": "link-out",
+   "motivo": "sin endpoint público ni sitemap encontrado",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Coca-Cola Andina",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "www.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Colun",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "colun.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "CMPC",
+   "ats": "cornerstone csod",
+   "enlace_detectado": "api.csod.com",
+   "estado": "link-out",
+   "motivo": "listado por JS desde api.csod.com, sin API pública documentada; robots Crawl-delay 10",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Cementos Bio Bio",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "empleoscbb.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Socovesa",
+   "ats": "buk",
+   "enlace_detectado": "sistemauno.buk.cl",
+   "estado": "link-out",
+   "motivo": "robots Disallow para todo bot salvo Twitter/LinkedIn",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "RedSalud",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "redsalud.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Clinica Santa Maria",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "clinicasantamaria.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Clinica Davila",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "davila.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "IST",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "ist.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Universidad de Chile",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "externouchile.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "PUC",
+   "ats": "laborum (perfil)",
+   "enlace_detectado": "laborum.cl/perfiles/empresa_pontificia-universidad-catolica-de-chile_12000654.html",
+   "estado": "link-out",
+   "motivo": "portal de empleo: solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "UANDES",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "staticcdn.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "UMayor",
+   "ats": "hiringroom",
+   "enlace_detectado": "www.hiringroom.com",
+   "estado": "link-out",
+   "motivo": "sin endpoint público ni sitemap encontrado",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "UDP",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "staticcdn.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "USM",
+   "ats": "hiringroom",
+   "enlace_detectado": "usm.hiringroom.com",
+   "estado": "link-out",
+   "motivo": "sin endpoint público ni sitemap encontrado",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Buk",
+   "ats": "buk",
+   "enlace_detectado": "info.buk.cl",
+   "estado": "link-out",
+   "motivo": "robots Disallow para todo bot salvo Twitter/LinkedIn",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Agendapro",
+   "ats": "buk",
+   "enlace_detectado": "agendapro-rrhh.buk.cl",
+   "estado": "link-out",
+   "motivo": "robots Disallow para todo bot salvo Twitter/LinkedIn",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Cumplo",
+   "ats": "buk",
+   "enlace_detectado": "cumplo.buk.cl",
+   "estado": "link-out",
+   "motivo": "robots Disallow para todo bot salvo Twitter/LinkedIn",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Juan Maestro",
+   "ats": "computrabajo (perfil)",
+   "enlace_detectado": "computrabajo.com/",
+   "estado": "link-out",
+   "motivo": "portal de empleo: solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Doggis",
+   "ats": "computrabajo (perfil)",
+   "enlace_detectado": "computrabajo.com/",
+   "estado": "link-out",
+   "motivo": "portal de empleo: solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Paris",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "bupa.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Easy",
+   "ats": "trabajando.cl marca blanca",
+   "enlace_detectado": "bupa.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal de empleo: excluido para ingesta; solo enlace",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 2,
+   "empresa": "Mercado Libre",
+   "ats": "eightfold",
+   "enlace_detectado": "mercadolibre.eightfold.ai",
+   "estado": "requiere-permiso",
+   "motivo": "robots Disallow / salvo /careers; términos no revisados",
+   "avisos_chile": null,
+   "nota": "conteo de avisos no medido (no se copia)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "SGS",
+   "ats": "smartrecruiters",
+   "enlace_detectado": "https://jobs.smartrecruiters.com/SGS",
+   "estado": "link-out",
+   "motivo": "api.smartrecruiters.com robots Disallow /",
+   "medido": "2026-12-03 (v5)"
+  },
+  {
+   "idea": 4,
+   "empresa": "Accor",
+   "ats": "smartrecruiters",
+   "enlace_detectado": "https://jobs.smartrecruiters.com/Accor",
+   "estado": "link-out",
+   "motivo": "api.smartrecruiters.com robots Disallow /",
+   "medido": "2026-12-03 (v5)"
+  },
+  {
+   "idea": 4,
+   "empresa": "Red Bull",
+   "ats": "smartrecruiters",
+   "enlace_detectado": "https://jobs.smartrecruiters.com/RedBull",
+   "estado": "link-out",
+   "motivo": "api.smartrecruiters.com robots Disallow /",
+   "medido": "2026-12-03 (v5)"
+  },
+  {
+   "idea": 4,
+   "empresa": "AECOM",
+   "ats": "smartrecruiters",
+   "enlace_detectado": "https://jobs.smartrecruiters.com/AECOM2",
+   "estado": "link-out",
+   "motivo": "api.smartrecruiters.com robots Disallow /",
+   "medido": "2026-12-03 (v5)"
+  },
+  {
+   "idea": 4,
+   "empresa": "Bosch",
+   "ats": "smartrecruiters",
+   "enlace_detectado": "https://jobs.smartrecruiters.com/BoschGroup",
+   "estado": "link-out",
+   "motivo": "api.smartrecruiters.com robots Disallow /",
+   "medido": "2026-12-03 (v5)"
+  },
+  {
+   "idea": 4,
+   "empresa": "Statkraft",
+   "ats": "smartrecruiters",
+   "enlace_detectado": "https://jobs.smartrecruiters.com/Statkraft1",
+   "estado": "link-out",
+   "motivo": "api.smartrecruiters.com robots Disallow /",
+   "medido": "2026-12-03 (v5)"
+  },
+  {
+   "idea": 4,
+   "empresa": "Experian",
+   "ats": "smartrecruiters",
+   "enlace_detectado": "https://jobs.smartrecruiters.com/Experian",
+   "estado": "link-out",
+   "motivo": "api.smartrecruiters.com robots Disallow /",
+   "medido": "2026-12-03 (v5)"
+  },
+  {
+   "idea": 4,
+   "empresa": "Lesaffre",
+   "ats": "smartrecruiters",
+   "enlace_detectado": "https://jobs.smartrecruiters.com/Lesaffre",
+   "estado": "link-out",
+   "motivo": "api.smartrecruiters.com robots Disallow /",
+   "medido": "2026-12-03 (v5)"
+  },
+  {
+   "idea": 4,
+   "empresa": "Anglo American / De Beers",
+   "ats": "smartrecruiters",
+   "enlace_detectado": "https://jobs.smartrecruiters.com/AngloAmericanDeBeersGroup",
+   "estado": "link-out",
+   "motivo": "api.smartrecruiters.com robots Disallow /",
+   "medido": "2026-12-03 (v5)"
+  },
+  {
+   "idea": 4,
+   "empresa": "Genfar",
+   "ats": "smartrecruiters",
+   "enlace_detectado": "https://jobs.smartrecruiters.com/Genfar",
+   "estado": "link-out",
+   "motivo": "api.smartrecruiters.com robots Disallow /",
+   "medido": "2026-12-03 (v5)"
+  },
+  {
+   "idea": 4,
+   "empresa": "NielsenIQ",
+   "ats": "smartrecruiters",
+   "enlace_detectado": "https://jobs.smartrecruiters.com/NielsenIQ",
+   "estado": "link-out",
+   "motivo": "api.smartrecruiters.com robots Disallow /",
+   "medido": "2026-12-03 (v5)"
+  },
+  {
+   "idea": 4,
+   "empresa": "Jooycar",
+   "ats": "smartrecruiters",
+   "enlace_detectado": "https://jobs.smartrecruiters.com/jooycar",
+   "estado": "link-out",
+   "motivo": "api.smartrecruiters.com robots Disallow /",
+   "medido": "2026-12-03 (v5)"
+  },
+  {
+   "idea": 4,
+   "empresa": "Falabella (muevete.falabella.com)",
+   "ats": "sitio propio",
+   "estado": "link-out",
+   "motivo": "robots permite, pero sin sitemap de avisos ni JobPosting detectado hoy; extractor específico no medido",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "Walmart Chile (postulawalmartchile.cl)",
+   "ats": "sitio propio",
+   "estado": "link-out",
+   "motivo": "robots permite, pero sin sitemap de avisos ni JobPosting detectado hoy; extractor específico no medido",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 4,
+   "empresa": "BCI (trabajaenbci.cl)",
+   "ats": "sitio propio",
+   "estado": "link-out",
+   "motivo": "robots permite, pero sin sitemap de avisos ni JobPosting detectado hoy; extractor específico no medido",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 5,
+   "empresa": "Empleos Públicos (Servicio Civil)",
+   "endpoint": "https://www.empleospublicos.cl",
+   "estado": "requiere-permiso",
+   "motivo": "403 a nuestro bot incluso en robots.txt",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 5,
+   "empresa": "Bolsa Nacional de Empleo (SENCE)",
+   "endpoint": "https://www.bne.gob.cl/buscar-empleo",
+   "estado": "requiere-permiso",
+   "motivo": "búsqueda protegida con reCAPTCHA; fichas /ofertas/{id} sin JobPosting; sin dataset en datos.gob.cl",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 5,
+   "empresa": "OMIL municipales",
+   "estado": "requiere-permiso",
+   "motivo": "sin fuente pública central; convenio por municipio",
+   "avisos_chile": null,
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 5,
+   "empresa": "Hospitales públicos",
+   "estado": "no medido",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 6,
+   "empresa": "Himalayas",
+   "endpoint": "https://himalayas.app/jobs/api/search?country=CL",
+   "avisos_chile_incl_worldwide": 4669,
+   "avisos_chile_sin_worldwide": 3627,
+   "avisos_chile_sin_ia_training": 3109,
+   "estado": "activable",
+   "condiciones": "Apply con applicationLink sin cambios; enlace visible a Himalayas; no pasar a Google Jobs/JobPosting ni a otros agregadores; quitar vencidos; caché ≥1 h",
+   "nota": "totalCount es estimación de la API (puede venir alto)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 6,
+   "empresa": "Remote OK",
+   "endpoint": "https://remoteok.com/api",
+   "avisos_total": 100,
+   "avisos_latam_o_mundo": 7,
+   "estado": "activable",
+   "condiciones": "enlace dofollow al aviso en Remote OK y mencionar Remote OK; sin logo",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 6,
+   "empresa": "Jobicy",
+   "endpoint": "https://jobicy.com/api/v2/remote-jobs?geo=latam",
+   "avisos_total": 100,
+   "estado": "activa (ya integrada)",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 6,
+   "empresa": "We Work Remotely",
+   "endpoint": "https://weworkremotely.com/remote-jobs.rss",
+   "avisos_total": 100,
+   "avisos_anywhere": 80,
+   "estado": "requiere-permiso",
+   "motivo": "la página RSS permite uso con atribución, pero los términos de API prohíben «job search service» y exigen postular vía WWR",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 6,
+   "empresa": "Working Nomads",
+   "endpoint": "https://www.workingnomads.com/api/exposed_jobs/",
+   "avisos_total": 38,
+   "avisos_latam_o_mundo": 11,
+   "estado": "requiere-permiso",
+   "motivo": "ToS 3.1(d) prohíbe usar el servicio para un producto competidor",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 6,
+   "empresa": "Remotive",
+   "endpoint": "https://remotive.com/api/remote-jobs",
+   "avisos_total": 16,
+   "estado": "bloqueada",
+   "motivo": "robots Disallow /api/*; términos prohíben mostrar avisos para captar registros",
+   "medido": "2026-12-04"
+  },
+  {
+   "idea": 6,
+   "empresa": "Arbeitnow",
+   "endpoint": "https://www.arbeitnow.com/api/job-board-api",
+   "avisos_total": 300,
+   "avisos_latam_o_mundo": 1,
+   "estado": "descartada",
+   "motivo": "uso comercial requiere tarifa; casi sin oferta para Chile",
+   "medido": "2026-12-04"
+  }
+ ]
+}

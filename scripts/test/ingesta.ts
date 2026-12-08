@@ -4,7 +4,7 @@ import comunasData from "../../data/official/comunas.json"
 import seedEmpresasJson from "../../data/config/fuentes-empresas.seed.json"
 import fuentesOfertas from "../../data/config/fuentes-ofertas.json"
 import sinonimosData from "../../data/config/sinonimos-empleo.json"
-import { getDefaultSeedSources, normalizeSeedEntry } from "../../lib/jobs/seed-sources"
+import { getDefaultSeedSources, normalizeSeedCatalog, normalizeSeedEntry } from "../../lib/jobs/seed-sources"
 import {
   analyzeSearchQuery,
   createJobSearchIndex,
@@ -302,11 +302,15 @@ function testSeedSources() {
   assert.ok(Array.isArray(seedEmpresasJson), "fuentes-empresas.seed.json debe ser un arreglo de nivel superior")
   assert.equal(seedEmpresasJson.length, 53, "fuentes-empresas.seed.json debe contener exactamente 53 fuentes")
 
+  const baseSeed = normalizeSeedCatalog(seedEmpresasJson)
+  assert.equal(baseSeed.filter((s) => s.estado === "activa").length, 41, "La semilla v5 base debe tener 41 activas")
+  assert.equal(baseSeed.filter((s) => s.estado === "bloqueada").length, 12, "La semilla v5 base debe tener 12 bloqueadas")
+
   const seedOnly = getDefaultSeedSources({ includePublicApis: false })
   const active = seedOnly.filter((s) => s.estado === "activa")
   const blocked = seedOnly.filter((s) => s.estado === "bloqueada")
-  assert.equal(active.length, 41, "La semilla debe tener exactamente 41 fuentes ATS activas")
-  assert.equal(blocked.length, 12, "La semilla debe tener exactamente 12 fuentes bloqueadas (SmartRecruiters)")
+  assert.ok(active.length >= 41, "La semilla fusionada debe tener >= 41 fuentes ATS activas")
+  assert.ok(blocked.length >= 12, "La semilla fusionada debe tener >= 12 fuentes bloqueadas")
   assert.ok(
     seedOnly.filter((s) => s.ats === "smartrecruiters" || s.ats === "buk").every((s) => s.estado === "bloqueada"),
     "Ninguna fuente SmartRecruiters o Buk puede quedar activa",

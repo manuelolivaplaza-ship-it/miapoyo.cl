@@ -1,0 +1,368 @@
+Falabella|ipsa,retail
+Cencosud|ipsa,retail
+Ripley|ipsa,retail
+Paris|retail
+Walmart Chile|retail
+Lider|retail
+SMU|ipsa,retail
+Unimarc|retail
+Tottus|retail
+Sodimac|retail
+Easy|retail
+Hites|retail
+La Polar|retail
+Abcdin|retail
+Forus|retail
+Sportex|retail
+Dafiti|retail,tech
+Mercado Libre|tech
+Linio|retail
+Jumbo|retail
+Santa Isabel|retail
+Cruz Verde|salud,retail
+Salcobrand|salud,retail
+Farmacias Ahumada|salud,retail
+Preunic|retail
+Corona|retail
+Tricot|retail
+Fashion Park|retail
+Construmart|retail
+MTS|retail
+Banco de Chile|ipsa,banca
+BancoEstado|estado,banca
+Banco Santander Chile|ipsa,banca
+Santander|banca
+BCI|ipsa,banca
+Itau|ipsa,banca
+Scotiabank|banca
+Banco Security|banca
+Banco Falabella|banca
+Banco Ripley|banca
+BICE|banca
+Banco Consorcio|banca
+Banco Internacional|banca
+Coopeuch|banca
+Caja Los Andes|banca
+Caja Los Heroes|banca
+Tenpo|fintech
+Mach|fintech
+Fintual|fintech
+Xepelin|fintech
+Buda|fintech
+Khipu|fintech
+Flow|fintech
+Kushki|fintech
+Global66|fintech
+Chita|fintech
+Toku|fintech
+Clay|fintech
+Floid|fintech
+Fintoc|fintech
+Mercado Pago|fintech
+Getnet|fintech
+Transbank|fintech
+Klap|fintech
+Haulmer|fintech
+Webpay|fintech
+Betterfly|insurtech
+Kovix|insurtech
+Consorcio|seguros
+MetLife Chile|seguros
+BICE Vida|seguros
+Sura|seguros
+Principal|seguros
+Zurich|seguros
+HDI Seguros|seguros
+Mapfre|seguros
+AFP Habitat|afp
+AFP Capital|afp
+AFP Cuprum|afp
+AFP Provida|afp
+AFP Modelo|afp
+AFP Uno|afp
+LarrainVial|finanzas
+BTG Pactual|finanzas
+Credicorp Capital|finanzas
+Bolsa de Santiago|finanzas
+Codelco|estado,mineria
+ENAP|estado,energia
+Metro de Santiago|estado,transporte
+EFE|estado,transporte
+Correos de Chile|estado,logistica
+ENAMI|estado,mineria
+Antofagasta Minerals|mineria
+Antofagasta plc|mineria
+BHP|mineria
+Anglo American|mineria
+Escondida|mineria
+Collahuasi|mineria
+Teck|mineria
+Freeport|mineria
+Kinross|mineria
+Lundin Mining|mineria
+SQM|ipsa,mineria
+Albemarle|mineria
+CAP|ipsa,mineria
+Glencore|mineria
+Barrick|mineria
+Komatsu|mineria
+Finning|mineria
+Sandvik|mineria
+Epiroc|mineria
+Metso|mineria
+Enaex|mineria
+Orica|mineria
+Sigdo Koppers|ipsa,industria
+Enel Chile|ipsa,energia
+Colbun|ipsa,energia
+Engie|ipsa,energia
+AES Andes|energia
+CGE|energia
+Aguas Andinas|ipsa,utilities
+Essbio|utilities
+Esval|utilities
+Metrogas|energia
+Copec|ipsa,energia
+Shell|energia
+Enex|energia
+Abastible|energia
+Lipigas|energia
+Gasco|energia
+Statkraft|energia
+Atlas Renewable Energy|energia
+Grenergy|energia
+Acciona|energia,construccion
+Entel|ipsa,telco
+Movistar|telco
+Telefonica|telco
+Claro|telco
+WOM|telco
+VTR|telco
+GTD|telco
+Mundo|telco
+LATAM Airlines|ipsa,transporte
+Sky Airline|transporte
+JetSMART|transporte
+Turbus|transporte
+Cabify|tech,transporte
+Uber|tech,transporte
+DiDi|tech,transporte
+Rappi|tech
+PedidosYa|tech
+Cornershop|tech
+Chilexpress|logistica
+Starken|logistica
+Blue Express|logistica
+DHL|logistica
+Agrosuper|ipsa,alimentos
+CCU|ipsa,alimentos
+Embotelladora Andina|ipsa,alimentos
+Coca-Cola|alimentos
+Carozzi|alimentos
+Watts|alimentos
+Soprole|alimentos
+Colun|alimentos
+Nestle|alimentos
+Unilever|consumo
+Ariztia|alimentos
+Concha y Toro|ipsa,alimentos
+Vina San Pedro|alimentos
+Iansa|alimentos
+Evercrisp|alimentos
+Ideal|alimentos
+Mondelez|alimentos
+PepsiCo|alimentos
+AB InBev|alimentos
+Heineken|alimentos
+Arauco|industria
+CMPC|ipsa,industria
+Masisa|industria
+Cementos Bio Bio|industria
+Melon|industria
+Mallplaza|ipsa,inmobiliaria
+Parque Arauco|ipsa,inmobiliaria
+Cencosud Shopping|inmobiliaria
+Socovesa|construccion
+Salfacorp|construccion
+Besalco|construccion
+Echeverria Izquierdo|construccion
+Ingevec|construccion
+Clinica Alemana|salud
+Clinica Las Condes|salud
+RedSalud|salud
+Clinica Santa Maria|salud
+Banmedica|salud
+UC Christus|salud
+Clinica Davila|salud
+IntegraMedica|salud
+Isapre Colmena|salud
+Isapre Cruz Blanca|salud
+Achs|salud
+Mutual de Seguridad|salud
+IST|salud
+Universidad de Chile|universidad
+Pontificia Universidad Catolica|universidad
+Universidad de Santiago|universidad
+Universidad Adolfo Ibanez|universidad
+Universidad de los Andes|universidad
+Universidad del Desarrollo|universidad
+Universidad Andres Bello|universidad
+Duoc UC|universidad
+Inacap|universidad
+Universidad San Sebastian|universidad
+Universidad Mayor|universidad
+Universidad Diego Portales|universidad
+Universidad de Concepcion|universidad
+Universidad Tecnica Federico Santa Maria|universidad
+Laureate|universidad
+Sonda|ipsa,tech
+Globant|tech
+Accenture|consultoria
+Deloitte|consultoria
+PwC|consultoria
+EY|consultoria
+KPMG|consultoria
+Everis|tech
+NTT Data|tech
+IBM|tech
+Microsoft|tech
+Google|tech
+Amazon|tech
+Oracle|tech
+SAP|tech
+Cisco|tech
+Huawei|tech
+Kyndryl|tech
+Indra|tech
+Tata Consultancy Services|tech
+Evertec|tech
+Equifax|tech
+Experian|tech
+Nubox|tech
+Defontana|tech
+Buk|tech
+Talana|tech
+GeoVictoria|tech
+Fracttal|tech
+Bsale|tech
+Jumpseller|tech
+Simple|tech
+Agendapro|tech
+Reservo|tech
+Houm|proptech
+Propital|proptech
+Toctoc|proptech
+Portal Inmobiliario|proptech
+Notco|foodtech
+NotCo|foodtech
+Rocketbot|tech
+Kame|tech
+Lemontech|tech
+Wherex|tech
+Instacrops|agtech
+Mercat|tech
+Destacame|fintech
+Zippedi|tech
+Ubiqum|tech
+Platanus|tech
+Fintonic|fintech
+Examedi|healthtech
+Medismart|healthtech
+Doctoralia|healthtech
+Skydropx|logistica
+Shipit|logistica
+Envia|logistica
+Beetrack|logistica
+DispatchTrack|logistica
+Simpliroute|logistica
+SimpliRoute|logistica
+Driv.in|logistica
+Tawa|tech
+Cumplo|fintech
+Frontec|tech
+Arkho|tech
+Apiux|tech
+Tinet|tech
+Coderhouse|edtech
+Desafio Latam|edtech
+Laboratoria|edtech
+Crehana|edtech
+Platzi|edtech
+Brain Food|tech
+Imagemaker|tech
+Moldeable|tech
+Kayum|tech
+Exsis|tech
+BairesDev|tech
+Applaudo|tech
+Wizeline|tech
+Endava|tech
+EPAM|tech
+Thoughtworks|tech
+Encora|tech
+Softtek|tech
+Stefanini|tech
+Kinesso|marketing
+Cabify Chile|tech
+Despegar|tech
+Spotify|tech
+Walmart|retail
+Adidas|retail
+Nike|retail
+H&M|retail
+Zara|retail
+IKEA|retail
+Decathlon|retail
+Samsung|tech
+Natura|consumo
+Avon|consumo
+LOreal|consumo
+Procter & Gamble|consumo
+Kimberly-Clark|consumo
+Bayer|industria
+Siemens|industria
+ABB|industria
+Schneider Electric|industria
+Honeywell|industria
+3M|industria
+Caterpillar|mineria
+Liebherr|mineria
+Weir|mineria
+FLSmidth|mineria
+Hatch|mineria
+Worley|mineria
+Jacobs|mineria
+WSP|consultoria
+Wood|mineria
+Fluor|mineria
+Bechtel|mineria
+Sodexo|servicios
+Aramark|servicios
+ISS|servicios
+Securitas|servicios
+Prosegur|servicios
+G4S|servicios
+Adecco|consultora
+Randstad|consultora
+ManpowerGroup|consultora
+Hays|consultora
+Michael Page|consultora
+Kelly Services|consultora
+Teleperformance|servicios
+Konecta|servicios
+Atento|servicios
+Sitel|servicios
+Concentrix|servicios
+TaskUs|servicios
+Accor|turismo
+Marriott|turismo
+Hilton|turismo
+Enjoy|turismo
+Dreams|turismo
+Starbucks|alimentos
+McDonalds|alimentos
+Burger King|alimentos
+Domino's|alimentos
+Papa John's|alimentos
+Juan Maestro|alimentos
+Doggis|alimentos

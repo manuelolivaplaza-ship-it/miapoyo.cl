@@ -96,6 +96,31 @@ function DetailBody({
           <span className="rounded-full border border-black/[0.08] bg-muted/40 px-2 py-0.5 text-[11px]">
             {sourceChip}
           </span>
+          {offer.isInternationalRemote && (offer.requiresEnglish || offer.language === "en") && (
+            <span className="rounded-full border border-black/[0.1] bg-background px-2 py-0.5 text-[11px] font-medium text-foreground">
+              Requiere inglés
+            </span>
+          )}
+          {offer.source.id === "himalayas" && (
+            <a
+              href={offer.sourceListingUrl || "https://himalayas.app"}
+              target="_blank"
+              rel="noopener"
+              className="rounded-full border border-black/[0.08] bg-background px-2 py-0.5 text-[11px] font-medium text-foreground underline underline-offset-2"
+            >
+              Fuente: Himalayas
+            </a>
+          )}
+          {offer.source.id === "remoteok" && (
+            <a
+              href={offer.sourceListingUrl || offer.url}
+              target="_blank"
+              rel="noopener"
+              className="rounded-full border border-black/[0.08] bg-background px-2 py-0.5 text-[11px] font-medium text-foreground underline underline-offset-2"
+            >
+              Fuente: Remote OK
+            </a>
+          )}
         </div>
 
         <h2 className="display text-2xl leading-tight text-foreground">{offer.title}</h2>

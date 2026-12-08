@@ -144,6 +144,27 @@ const COMUNA_ALIASES: Record<string, string> = {
   concon: "concon",
 }
 
+const FALSE_POSITIVE_PHRASES = [
+  "santiago de queretaro",
+  "santiago queretaro",
+  "santiago de compostela",
+  "santiago de los caballeros",
+  "santiago de cuba",
+  "santiago del estero",
+  "santiago de veraguas",
+  "santiago de cali",
+  "valparaiso in",
+  "valparaiso indiana",
+  "valparaiso us",
+  "valparaiso zacatecas",
+  "los angeles ca",
+  "san antonio tx",
+  "santa cruz de la sierra",
+  "santa cruz de tenerife",
+  "santa cruz ca",
+  "la florida fl",
+]
+
 const NON_CHILE_COUNTRY_TOKENS = [
   "argentina",
   "brasil",
@@ -168,8 +189,10 @@ const NON_CHILE_COUNTRY_TOKENS = [
   "spain",
   "espana",
   "compostela",
+  "queretaro",
   "united states",
   "estados unidos",
+  "usa",
   "canada",
   "united kingdom",
   "uk",
@@ -301,7 +324,9 @@ export function normalizeChileLocation(input: {
       .map((p) => normalizeGeoText(p))
       .filter(Boolean)
     const acceptsChile = parts.some((p) =>
-      ["chile", "latam", "latin america", "latin america and caribbean", "anywhere", "worldwide"].includes(p),
+      ["chile", "latam", "latin america", "latin america and caribbean", "south america", "anywhere", "worldwide"].includes(p) ||
+      p.includes("latin america") ||
+      p.includes("latam"),
     )
     if (!acceptsChile) {
       return { isChile: false, isInternationalRemote: false, rejectedReason: "geo_not_chile_or_latam" }
@@ -316,6 +341,18 @@ export function normalizeChileLocation(input: {
     }
   }
 
+  const mentionsOtherCountry = NON_CHILE_COUNTRY_TOKENS.some((c) => hasWordToken(norm, c))
+  const isFalsePositivePhrase =
+    FALSE_POSITIVE_PHRASES.some((phrase) => hasWordToken(norm, phrase)) ||
+    (hasWordToken(norm, "chile chico") && mentionsOtherCountry)
+
+  if (isFalsePositivePhrase && !hasWordToken(norm, "chile") && normCountry !== "cl") {
+    return { isChile: false, isInternationalRemote: false, rejectedReason: "non_chile_false_positive" }
+  }
+  if (hasWordToken(norm, "chile chico") && mentionsOtherCountry) {
+    return { isChile: false, isInternationalRemote: false, rejectedReason: "non_chile_false_positive" }
+  }
+
   const explicitChile =
     normCountry === "cl" ||
     normCountry === "chile" ||
@@ -328,16 +365,20 @@ export function normalizeChileLocation(input: {
     hasWordToken(norm, "el golf") ||
     hasWordToken(norm, "chicureo")
 
-  const mentionsOtherCountry = NON_CHILE_COUNTRY_TOKENS.some((c) => hasWordToken(norm, c))
   const mentionsLatam =
     hasWordToken(norm, "latam") ||
     hasWordToken(norm, "latin america") ||
     hasWordToken(norm, "latinoamerica") ||
     hasWordToken(norm, "south america") ||
     hasWordToken(norm, "sudamerica")
+  const mentionsWorldwide =
+    hasWordToken(norm, "worldwide") ||
+    hasWordToken(norm, "anywhere") ||
+    hasWordToken(norm, "global")
 
-  if (explicitChile && (mentionsOtherCountry || mentionsLatam) && input.isRemote !== false) {
-    const geo = detectComunaAndRegion(norm)
+  const geo = detectComunaAndRegion(norm)
+
+  if (explicitChile && (mentionsOtherCountry || mentionsLatam || mentionsWorldwide) && (input.isRemote !== false || !geo.comuna)) {
     return {
       isChile: true,
       isInternationalRemote: true,
@@ -348,11 +389,17 @@ export function normalizeChileLocation(input: {
     }
   }
 
+  if (mentionsLatam && (input.isRemote === true || hasWordToken(norm, "remote") || hasWordToken(norm, "remoto"))) {
+    return {
+      isChile: true,
+      isInternationalRemote: true,
+      coverage: "Remoto (acepta Chile)",
+    }
+  }
+
   if (mentionsOtherCountry && !explicitChile) {
     return { isChile: false, isInternationalRemote: false, rejectedReason: "non_chile_country" }
   }
-
-  const geo = detectComunaAndRegion(norm)
 
   // "Santiago" sin país explícito puede ser Santiago de Compostela o Santiago de Cuba si viene con otro país,
   // pero ya descartamos NON_CHILE_COUNTRY_TOKENS arriba. Si es Santiago o comuna chilena única, aceptamos si
@@ -414,4 +461,66 @@ export function normalizeChileLocation(input: {
   }
 
   return { isChile: false, isInternationalRemote: false, rejectedReason: "not_chile_location" }
+}
+
+const ES_STOPWORDS = new Set([
+  "para",
+  "con",
+  "sobre",
+  "buscamos",
+  "empresa",
+  "equipo",
+  "experiencia",
+  "requisitos",
+  "funciones",
+  "beneficios",
+  "postular",
+  "modalidad",
+  "contrato",
+  "sueldo",
+  "trabajo",
+  "nuestro",
+  "somos",
+  "cargo",
+])
+
+const EN_STOPWORDS = new Set([
+  "the",
+  "and",
+  "with",
+  "for",
+  "you",
+  "will",
+  "our",
+  "team",
+  "experience",
+  "requirements",
+  "responsibilities",
+  "benefits",
+  "looking",
+  "join",
+  "role",
+  "work",
+  "remote",
+  "skills",
+])
+
+const REQUIRES_ENGLISH_RE =
+  /(?:fluent\s+english|english\s+(?:required|fluency|proficiency)|proficient\s+in\s+english|advanced\s+english|ingl[eé]s\s+(?:avanzado|fluido|excluyente|requerido|intermedio-?avanzado)|b2\/?c1\s*(?:english|ingl[eé]s)|c1\/?c2\s*(?:english|ingl[eé]s))/i
+
+export function detectJobLanguage(
+  title: string,
+  description?: string,
+): { language: "es" | "en"; requiresEnglish: boolean } {
+  const sample = `${title} ${(description ?? "").replace(/<[^>]+>/g, " ").slice(0, 1200)}`
+  const tokens = normalizeGeoText(sample).split(/\s+/).filter(Boolean)
+  let esScore = 0
+  let enScore = 0
+  for (const tok of tokens) {
+    if (ES_STOPWORDS.has(tok)) esScore++
+    if (EN_STOPWORDS.has(tok)) enScore++
+  }
+  const language: "es" | "en" = enScore > esScore ? "en" : "es"
+  const requiresEnglish = language === "en" || REQUIRES_ENGLISH_RE.test(sample)
+  return { language, requiresEnglish }
 }

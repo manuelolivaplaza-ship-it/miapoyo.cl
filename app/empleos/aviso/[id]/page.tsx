@@ -24,7 +24,7 @@ import { salaryLabel } from "@/lib/jobs/catalog-normalize"
 import { formatOfferSeoTitle } from "@/lib/jobs/offer-title"
 import { modalityLabels } from "@/lib/jobs/types"
 import { buildMetadata } from "@/lib/seo"
-import { isPublicoOrGetonboard, jobPostingLd } from "@/lib/structured-data/empleos"
+import { isPublicoOrGetonboard, jobPostingLd, REMOTE_ONLY_AGGREGATOR_IDS } from "@/lib/structured-data/empleos"
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -110,7 +110,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     !isClosed &&
       !restricted &&
       offer.fullDescriptionAllowed &&
-      offer.source.id !== "jobicy" &&
+      !REMOTE_ONLY_AGGREGATOR_IDS.has(offer.source.id) &&
       !offer.isInternationalRemote,
   )
   const { pageTitle, fullTitle } = formatOfferSeoTitle(offer.title, offer.company)
@@ -368,9 +368,13 @@ async function OfferDetailContent({ params }: Props) {
               <p>
                 Fuente:{" "}
                 <a
-                  href={offer.source.terms}
+                  href={
+                    offer.source.id === "himalayas" || offer.source.id === "remoteok"
+                      ? offer.sourceListingUrl || offer.url
+                      : offer.source.terms
+                  }
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel={offer.source.id === "remoteok" ? "noopener" : "noopener noreferrer"}
                   className="font-medium text-foreground underline underline-offset-2"
                 >
                   {offer.source.name}

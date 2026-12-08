@@ -2,10 +2,15 @@
 
 import {
   ArrowRightIcon,
+  BanknoteIcon,
+  KeyRoundIcon,
+  Link2Icon,
+  MailIcon,
+  PhoneIcon,
+  UserRoundIcon,
   BriefcaseBusinessIcon,
   CheckCircle2Icon,
   CheckIcon,
-  CircleIcon,
   DownloadIcon,
   EyeIcon,
   EyeOffIcon,
@@ -64,6 +69,7 @@ import { profileToResume } from "@/lib/resume/profile-bridge"
 import { toReactiveResume } from "@/lib/resume/rr-bridge"
 import { exportEncryptedCv, removeAccountCv } from "@/lib/resume/storage"
 import { cn } from "@/lib/utils"
+import { CargoSearchSelect } from "./rich-pickers"
 import { WorkspaceHeader } from "./workspace-header"
 
 export interface ProfileCargoOption {
@@ -219,7 +225,6 @@ function ProfileEditor({
     return { cargo: selectedCargo, national, regional }
   }, [region, salaryBenchmarks, selectedCargo])
 
-  const reachedLevel = currentLevel(profile)
   const doneCount = completedLevelsCount(profile)
 
   function addSkillChip() {
@@ -545,79 +550,98 @@ function ProfileEditor({
 
   return (
     <Tabs value={tab} onValueChange={setTab} className="flex flex-1 flex-col gap-0">
-      <WorkspaceHeader
-        section="Configuración"
-        title="Perfil y trayectoria"
-        subtitle={`Nivel ${reachedLevel} de 4 verificado · Conectado con tu Currículum, Radar y Asistente IA`}
-        actions={
-          <TabsList className="no-scrollbar h-9 max-w-full justify-start overflow-x-auto rounded-lg bg-muted/70 p-0.5">
-            <TabsTrigger value="identidad" className="h-8 rounded-md px-3 text-xs">
-              Contacto y especialidad
-            </TabsTrigger>
-            <TabsTrigger value="trayectoria" className="h-8 rounded-md px-3 text-xs">
-              Historial laboral
-              {workHistory.length + educationHistory.length > 0 ? (
-                <span className="ml-1 text-muted-foreground tabular-nums">
-                  ({workHistory.length + educationHistory.length})
-                </span>
-              ) : null}
-            </TabsTrigger>
-            <TabsTrigger value="cuenta" className="h-8 rounded-md px-3 text-xs">
-              Cuenta y datos
-            </TabsTrigger>
-          </TabsList>
-        }
-      />
-
-      <div className="space-y-6 p-4 sm:p-6 lg:p-7">
-        {/* Franja de verificación progresiva de 4 niveles */}
+      <div className="space-y-6 p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 lg:p-7">
+        {/* Ficha del perfil: en el teléfono es una tarjeta con borde negro; en escritorio, la cabecera plana de la sección */}
         <section
-          aria-label="Niveles de completitud de tu perfil"
-          className="overflow-hidden rounded-xl border border-black/[0.08] bg-background"
+          aria-labelledby="perfil-titulo"
+          className="relative overflow-hidden rounded-[1.75rem] border border-foreground bg-[radial-gradient(120%_100%_at_100%_0%,#ffffff_0%,#f4f4f2_55%,#ebebe8_100%)] lg:-mx-7 lg:-mt-7 lg:rounded-none lg:border-0 lg:border-b lg:border-black/[0.07] lg:bg-none"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.07] bg-[#FAFAFA] px-4 py-2.5 sm:px-5">
-            <p className="text-xs font-medium text-foreground">
-              Progreso de tu perfil profesional:{" "}
-              <span className="text-muted-foreground">{doneCount} de 4 niveles completados</span>
-            </p>
-            <span className="text-[0.6875rem] text-muted-foreground">
-              Al registrarte solo pedimos tu correo; suma el resto cuando quieras.
-            </span>
+          <div className="relative flex flex-col gap-5 p-5 pr-16 sm:flex-row sm:items-center sm:gap-7 sm:p-7 lg:gap-6 lg:px-10 lg:pt-8 lg:pb-7">
+            <div className="relative shrink-0 self-start sm:self-center">
+              <ProfileRing done={doneCount} />
+              <span className="absolute -right-1 -bottom-1 rounded-full border-2 border-white bg-foreground px-2 py-0.5 text-[0.6875rem] font-semibold text-white tabular-nums">
+                {doneCount}/4
+              </span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-brand lg:hidden">Perfil y cuenta</p>
+              <h1
+                id="perfil-titulo"
+                className="display mt-1 text-[2rem] leading-[1.02] text-foreground sm:text-[2.75rem] lg:mt-0 lg:font-sans lg:text-[1.75rem] lg:leading-tight lg:font-semibold lg:tracking-[-0.035em]"
+              >
+                {name.trim() || "Tu perfil profesional"}
+              </h1>
+              <p className="mt-1.5 text-[0.8125rem] text-foreground/70">
+                {[selectedCargo?.name ?? (headline.trim() || null), selectedRegionName || null].filter(Boolean).join(" · ") ||
+                  "Cuéntanos a qué te dedicas y dónde buscas trabajo"}
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tus datos de contacto">
+                <ContactChip icon={<MailIcon className="size-3.5" aria-hidden="true" />} value={profile.email} empty="Correo" onAdd={() => setTab("cuenta")} />
+                <ContactChip icon={<PhoneIcon className="size-3.5" aria-hidden="true" />} value={phone.trim()} empty="Agregar celular" onAdd={() => setTab("identidad")} />
+                <ContactChip icon={<Link2Icon className="size-3.5" aria-hidden="true" />} value={linkedinUrl.trim().replace(/^https?:\/\/(www\.)?/, "")} empty="Agregar LinkedIn" onAdd={() => setTab("identidad")} />
+              </ul>
+            </div>
           </div>
-          <ol className="grid divide-y sm:grid-cols-2 sm:divide-x sm:divide-y lg:grid-cols-4 lg:divide-y-0">
+        </section>
+
+        {/* Los 4 niveles, cada uno en su tarjeta: tocar lleva a la pestaña donde se completa */}
+        <section aria-labelledby="niveles-titulo">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="niveles-titulo" className="text-base font-semibold tracking-tight text-foreground">
+              {doneCount >= 4 ? "Perfil completo" : `Te ${4 - doneCount === 1 ? "falta 1 nivel" : `faltan ${4 - doneCount} niveles`}`}
+            </h2>
+            <p className="hidden text-xs text-muted-foreground sm:block">Al registrarte solo pedimos tu correo</p>
+          </div>
+          <ol className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
             {ACCOUNT_LEVELS.map((lvl) => {
               const complete = isLevelComplete(profile, lvl)
-              const targetTab =
-                lvl.level === 1 ? "cuenta" : lvl.level === 4 ? "trayectoria" : "identidad"
+              const current = !complete && ACCOUNT_LEVELS.find((l) => !isLevelComplete(profile, l))?.level === lvl.level
+              const targetTab = lvl.level === 1 ? "cuenta" : lvl.level === 4 ? "trayectoria" : "identidad"
+              const Icon = LEVEL_ICONS[lvl.level - 1]
               return (
-                <li key={lvl.level}>
+                <li key={lvl.level} className="flex">
                   <button
                     type="button"
                     onClick={() => setTab(targetTab)}
-                    className="flex h-full w-full flex-col items-start p-4 text-left transition-colors hover:bg-[#FAFAFA]"
+                    aria-current={current ? "step" : undefined}
+                    className={cn("card-pop flex w-full flex-col p-3.5 text-left", current && "border-brand ring-1 ring-brand")}
                   >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span className="text-[0.6875rem] font-medium text-muted-foreground">
-                        Nivel {lvl.level} · {lvl.shortTitle}
+                    <span className="flex items-center justify-between gap-2">
+                      <span
+                        className={cn(
+                          "tile size-9",
+                          complete ? "border-foreground bg-foreground text-white" : current ? "border-brand bg-white text-brand" : "",
+                        )}
+                      >
+                        {complete ? <CheckIcon className="size-4" aria-hidden="true" /> : <Icon className="size-4" aria-hidden="true" />}
                       </span>
-                      {complete ? (
-                        <span className="inline-flex size-4 items-center justify-center rounded-full bg-foreground text-background">
-                          <CheckIcon className="size-2.5" aria-hidden="true" />
-                        </span>
-                      ) : (
-                        <CircleIcon className="size-4 text-muted-foreground/45" aria-hidden="true" />
-                      )}
-                    </div>
-                    <p className="mt-1 text-xs font-semibold text-foreground">{lvl.title}</p>
-                    <p className="mt-1 line-clamp-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
-                      {lvl.purpose}
-                    </p>
+                      <span className="text-[0.6875rem] font-medium text-muted-foreground tabular-nums">Nivel {lvl.level}</span>
+                    </span>
+                    <span className="mt-2.5 block text-[0.8125rem] font-semibold text-foreground">{lvl.shortTitle}</span>
+                    <span className={cn("mt-auto block pt-1.5 text-[0.6875rem] font-medium", current ? "text-brand" : "text-muted-foreground")}>
+                      {complete ? "Completo" : current ? "Completar →" : "Pendiente"}
+                    </span>
                   </button>
                 </li>
               )
             })}
           </ol>
         </section>
+
+        <TabsList className="no-scrollbar h-auto w-full justify-start gap-1 overflow-x-auto rounded-full border border-foreground bg-white p-1 sm:w-fit">
+          <TabsTrigger value="identidad" className="h-9 flex-none rounded-full px-4 text-xs data-active:bg-foreground data-active:text-white data-active:shadow-none">
+            Contacto y especialidad
+          </TabsTrigger>
+          <TabsTrigger value="trayectoria" className="h-9 flex-none rounded-full px-4 text-xs data-active:bg-foreground data-active:text-white data-active:shadow-none">
+            Historial laboral
+            {workHistory.length + educationHistory.length > 0 ? (
+              <span className="ml-1 opacity-70 tabular-nums">({workHistory.length + educationHistory.length})</span>
+            ) : null}
+          </TabsTrigger>
+          <TabsTrigger value="cuenta" className="h-9 flex-none rounded-full px-4 text-xs data-active:bg-foreground data-active:text-white data-active:shadow-none">
+            Cuenta y datos
+          </TabsTrigger>
+        </TabsList>
 
         {formStatus && (
           <p
@@ -646,10 +670,13 @@ function ProfileEditor({
             >
               <section
                 aria-labelledby="nivel2-contacto"
-                className="rounded-xl border border-black/[0.08] bg-background"
+                className="card-pop overflow-hidden"
               >
-                <div className="border-b border-black/[0.07] px-5 py-4">
-                  <h2 id="nivel2-contacto" className="text-sm font-semibold text-foreground">
+                <div className="border-b border-dashed border-black/15 px-5 py-4">
+                  <span className="tile mb-2.5 size-9" aria-hidden="true">
+                    <PhoneIcon className="size-4" />
+                  </span>
+                  <h2 id="nivel2-contacto" className="text-[0.9375rem] font-semibold text-foreground">
                     Nivel 2 · Identidad y contacto
                   </h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">
@@ -669,7 +696,7 @@ function ProfileEditor({
                       onChange={(e) => setName(e.target.value)}
                       autoComplete="name"
                       placeholder="Ej. Camila Rojas Soto"
-                      className="h-10 rounded-lg text-sm"
+                      className="h-11 rounded-xl text-sm"
                     />
                   </div>
 
@@ -686,7 +713,7 @@ function ProfileEditor({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+56 9 1234 5678"
-                      className="h-10 rounded-lg text-sm"
+                      className="h-11 rounded-xl text-sm"
                     />
                   </div>
 
@@ -699,7 +726,7 @@ function ProfileEditor({
                       name="region"
                       value={region}
                       onChange={(e) => setRegion(e.target.value)}
-                      className="w-full! [&_select]:h-10"
+                      className="w-full! [&_select]:h-11 [&_select]:rounded-xl"
                     >
                       <NativeSelectOption value="">Todo Chile</NativeSelectOption>
                       {regions.map((r) => (
@@ -720,7 +747,7 @@ function ProfileEditor({
                       value={linkedinUrl}
                       onChange={(e) => setLinkedinUrl(e.target.value)}
                       placeholder="linkedin.com/in/tu-perfil"
-                      className="h-10 rounded-lg text-sm"
+                      className="h-11 rounded-xl text-sm"
                     />
                   </div>
                 </div>
@@ -728,10 +755,13 @@ function ProfileEditor({
 
               <section
                 aria-labelledby="nivel3-especialidad"
-                className="rounded-xl border border-black/[0.08] bg-background"
+                className="card-pop overflow-hidden"
               >
-                <div className="border-b border-black/[0.07] px-5 py-4">
-                  <h2 id="nivel3-especialidad" className="text-sm font-semibold text-foreground">
+                <div className="border-b border-dashed border-black/15 px-5 py-4">
+                  <span className="tile mb-2.5 size-9" aria-hidden="true">
+                    <BriefcaseBusinessIcon className="size-4" />
+                  </span>
+                  <h2 id="nivel3-especialidad" className="text-[0.9375rem] font-semibold text-foreground">
                     Nivel 3 · A qué te dedicas y qué buscas
                   </h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">
@@ -744,20 +774,7 @@ function ProfileEditor({
                     <Label htmlFor={`${baseId}-cargo`} className="text-xs font-medium">
                       Cargo principal de referencia
                     </Label>
-                    <NativeSelect
-                      id={`${baseId}-cargo`}
-                      name="cargo"
-                      value={cargo}
-                      onChange={(e) => setCargo(e.target.value)}
-                      className="w-full! [&_select]:h-10"
-                    >
-                      <NativeSelectOption value="">Elige un cargo</NativeSelectOption>
-                      {cargos.map((c) => (
-                        <NativeSelectOption key={c.slug} value={c.slug}>
-                          {c.name}
-                        </NativeSelectOption>
-                      ))}
-                    </NativeSelect>
+                    <CargoSearchSelect id={`${baseId}-cargo`} value={cargo} onChange={setCargo} cargos={cargos} />
                   </div>
 
                   <div className="grid gap-1.5">
@@ -770,7 +787,7 @@ function ProfileEditor({
                       value={headline}
                       onChange={(e) => setHeadline(e.target.value)}
                       placeholder="Ej. Analista de datos comerciales y BI"
-                      className="h-10 rounded-lg text-sm"
+                      className="h-11 rounded-xl text-sm"
                     />
                   </div>
 
@@ -783,7 +800,7 @@ function ProfileEditor({
                       name="experience"
                       value={experience}
                       onChange={(e) => setExperience(e.target.value)}
-                      className="w-full! [&_select]:h-10"
+                      className="w-full! [&_select]:h-11 [&_select]:rounded-xl"
                     >
                       <NativeSelectOption value="">Elige una opción</NativeSelectOption>
                       {EXPERIENCE_OPTIONS.map((option) => (
@@ -803,7 +820,7 @@ function ProfileEditor({
                       name="education"
                       value={education}
                       onChange={(e) => setEducation(e.target.value)}
-                      className="w-full! [&_select]:h-10"
+                      className="w-full! [&_select]:h-11 [&_select]:rounded-xl"
                     >
                       <NativeSelectOption value="">Elige una opción</NativeSelectOption>
                       {EDUCATION_OPTIONS.map((option) => (
@@ -823,7 +840,7 @@ function ProfileEditor({
                       name="modality"
                       value={modality}
                       onChange={(e) => setModality(e.target.value)}
-                      className="w-full! [&_select]:h-10"
+                      className="w-full! [&_select]:h-11 [&_select]:rounded-xl"
                     >
                       <NativeSelectOption value="">Elige una opción</NativeSelectOption>
                       {MODALITY_OPTIONS.map((option) => (
@@ -850,7 +867,7 @@ function ProfileEditor({
                           }
                         }}
                         placeholder="Ej. Excel, SQL, SAP, atención a clientes…"
-                        className="h-10 rounded-lg text-sm"
+                        className="h-11 rounded-xl text-sm"
                       />
                       <Button
                         type="button"
@@ -882,7 +899,7 @@ function ProfileEditor({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.07] bg-[#FAFAFA] px-5 py-3.5">
-                  <Button type="submit" size="sm" className="min-h-10 rounded-lg px-4 text-xs" disabled={saving}>
+                  <Button type="submit" size="sm" className="min-h-11 rounded-xl px-4 text-xs" disabled={saving}>
                     {saving ? "Guardando…" : "Guardar contacto y especialidad"}
                   </Button>
                   <Button
@@ -895,7 +912,7 @@ function ProfileEditor({
                       })
                     }}
                     disabled={saving}
-                    className="min-h-10 rounded-lg bg-background px-3.5 text-xs"
+                    className="min-h-11 rounded-xl bg-background px-3.5 text-xs"
                   >
                     Continuar al Nivel 4 (Historial laboral)
                     <ArrowRightIcon className="size-3.5" aria-hidden="true" />
@@ -925,10 +942,13 @@ function ProfileEditor({
               {/* Resumen profesional */}
               <section
                 aria-labelledby="resumen-profesional-titulo"
-                className="rounded-xl border border-black/[0.08] bg-background"
+                className="card-pop overflow-hidden"
               >
-                <div className="border-b border-black/[0.07] px-5 py-4">
-                  <h2 id="resumen-profesional-titulo" className="text-sm font-semibold text-foreground">
+                <div className="border-b border-dashed border-black/15 px-5 py-4">
+                  <span className="tile mb-2.5 size-9" aria-hidden="true">
+                    <FileTextIcon className="size-4" />
+                  </span>
+                  <h2 id="resumen-profesional-titulo" className="text-[0.9375rem] font-semibold text-foreground">
                     Resumen profesional
                   </h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">
@@ -969,11 +989,14 @@ function ProfileEditor({
               {/* Historial laboral */}
               <section
                 aria-labelledby="historial-laboral-titulo"
-                className="rounded-xl border border-black/[0.08] bg-background"
+                className="card-pop overflow-hidden"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.07] px-5 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-black/15 px-5 py-4">
                   <div>
-                    <h2 id="historial-laboral-titulo" className="text-sm font-semibold text-foreground">
+                    <span className="tile mb-2.5 size-9" aria-hidden="true">
+                      <BriefcaseBusinessIcon className="size-4" />
+                    </span>
+                    <h2 id="historial-laboral-titulo" className="text-[0.9375rem] font-semibold text-foreground">
                       Experiencias laborales y proyectos
                     </h2>
                     <p className="mt-0.5 text-xs text-muted-foreground">
@@ -1144,11 +1167,14 @@ function ProfileEditor({
               {/* Estudios y certificaciones */}
               <section
                 aria-labelledby="estudios-titulo"
-                className="rounded-xl border border-black/[0.08] bg-background"
+                className="card-pop overflow-hidden"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.07] px-5 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-black/15 px-5 py-4">
                   <div>
-                    <h2 id="estudios-titulo" className="text-sm font-semibold text-foreground">
+                    <span className="tile mb-2.5 size-9" aria-hidden="true">
+                      <GraduationCapIcon className="size-4" />
+                    </span>
+                    <h2 id="estudios-titulo" className="text-[0.9375rem] font-semibold text-foreground">
                       Estudios, carreras y certificaciones
                     </h2>
                     <p className="mt-0.5 text-xs text-muted-foreground">
@@ -1302,11 +1328,14 @@ function ProfileEditor({
           <div className="max-w-2xl space-y-6">
             <section
               aria-labelledby="nivel1-cuenta"
-              className="rounded-xl border border-black/[0.08] bg-background p-5 sm:p-6"
+              className="card-pop overflow-hidden p-5 sm:p-6"
             >
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 id="nivel1-cuenta" className="text-sm font-semibold text-foreground">
+                  <span className="tile mb-2.5 size-9" aria-hidden="true">
+                    <MailIcon className="size-4" />
+                  </span>
+                  <h2 id="nivel1-cuenta" className="text-[0.9375rem] font-semibold text-foreground">
                     Nivel 1 · Credenciales de acceso
                   </h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">
@@ -1324,9 +1353,12 @@ function ProfileEditor({
 
             <section
               aria-labelledby="tus-datos-titulo"
-              className="rounded-xl border border-black/[0.08] bg-background p-5 sm:p-6"
+              className="card-pop overflow-hidden p-5 sm:p-6"
             >
-              <h2 id="tus-datos-titulo" className="text-sm font-semibold text-foreground">
+              <span className="tile mb-2.5 size-9" aria-hidden="true">
+                <DownloadIcon className="size-4" />
+              </span>
+              <h2 id="tus-datos-titulo" className="text-[0.9375rem] font-semibold text-foreground">
                 Portabilidad, sesión y borrado
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -1449,9 +1481,12 @@ function ChangePasswordCard() {
   return (
     <section
       aria-labelledby="cambiar-clave-titulo"
-      className="rounded-xl border border-black/[0.08] bg-background p-5 sm:p-6"
+      className="card-pop overflow-hidden p-5 sm:p-6"
     >
-      <h2 id="cambiar-clave-titulo" className="text-sm font-semibold text-foreground">
+      <span className="tile mb-2.5 size-9" aria-hidden="true">
+        <KeyRoundIcon className="size-4" />
+      </span>
+      <h2 id="cambiar-clave-titulo" className="text-[0.9375rem] font-semibold text-foreground">
         Cambiar contraseña
       </h2>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -1472,7 +1507,7 @@ function ChangePasswordCard() {
               maxLength={128}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-10 rounded-lg pr-10 text-sm"
+              className="h-11 rounded-xl pr-10 text-sm"
             />
             <button
               type="button"
@@ -1498,7 +1533,7 @@ function ChangePasswordCard() {
               maxLength={128}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="h-10 rounded-lg pr-10 text-sm"
+              className="h-11 rounded-xl pr-10 text-sm"
             />
             <button
               type="button"
@@ -1565,9 +1600,12 @@ function RightProfileColumn({
       {/* Tarjeta de sincronización viva con Currículum y Asistente IA */}
       <aside
         aria-labelledby="conexiones-perfil"
-        className="rounded-xl border border-black/[0.08] bg-background p-5"
+        className="card-pop overflow-hidden p-5"
       >
-        <h2 id="conexiones-perfil" className="text-sm font-semibold text-foreground">
+        <span className="tile mb-2.5 size-9" aria-hidden="true">
+          <Link2Icon className="size-4" />
+        </span>
+        <h2 id="conexiones-perfil" className="text-[0.9375rem] font-semibold text-foreground">
           Conectado con tus herramientas
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -1610,9 +1648,12 @@ function RightProfileColumn({
       </aside>
 
       {/* Referencia salarial INE */}
-      <aside aria-labelledby="sueldo-ine-titulo" className="rounded-xl border border-black/[0.08] bg-background">
-        <div className="border-b border-black/[0.07] px-5 py-4">
-          <h2 id="sueldo-ine-titulo" className="text-sm font-semibold text-foreground">
+      <aside aria-labelledby="sueldo-ine-titulo" className="card-pop overflow-hidden">
+        <div className="border-b border-dashed border-black/15 px-5 py-4">
+          <span className="tile mb-2.5 size-9" aria-hidden="true">
+            <BanknoteIcon className="size-4" />
+          </span>
+          <h2 id="sueldo-ine-titulo" className="text-[0.9375rem] font-semibold text-foreground">
             Referencia de sueldo líquido (INE)
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
@@ -1683,5 +1724,71 @@ function RightProfileColumn({
         </div>
       </aside>
     </div>
+  )
+}
+
+const LEVEL_ICONS = [MailIcon, PhoneIcon, BriefcaseBusinessIcon, GraduationCapIcon]
+
+/** Avatar con el ícono de persona en vidrio y un anillo azul que marca cuántos niveles van. */
+function ProfileRing({ done }: { done: number }) {
+  const size = 96
+  const stroke = 4
+  const r = (size - stroke) / 2
+  const c = 2 * Math.PI * r
+  return (
+    <span className="relative inline-grid size-24 place-items-center" role="img" aria-label={`Perfil ${done} de 4 niveles`}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 -rotate-90" aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={stroke} className="text-black/10" />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - Math.min(4, done) / 4)}
+          className="text-brand-bright"
+        />
+      </svg>
+      <span className="glass glass-dense grid size-[4.75rem] place-items-center rounded-full text-foreground">
+        <UserRoundIcon className="size-9" aria-hidden="true" />
+      </span>
+    </span>
+  )
+}
+
+/** Dato de contacto en píldora; si falta, queda punteado y lleva a completarlo. */
+function ContactChip({
+  icon,
+  value,
+  empty,
+  onAdd,
+}: {
+  icon: React.ReactNode
+  value?: string | null
+  empty: string
+  onAdd: () => void
+}) {
+  if (value) {
+    return (
+      <li className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border border-foreground bg-white px-3 text-xs font-medium text-foreground">
+        {icon}
+        <span className="truncate">{value}</span>
+      </li>
+    )
+  }
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onAdd}
+        className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-dashed border-black/30 bg-white/70 px-3 text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-white"
+      >
+        <PlusIcon className="size-3.5" aria-hidden="true" />
+        {empty}
+      </button>
+    </li>
   )
 }

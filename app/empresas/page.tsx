@@ -2,13 +2,16 @@ import { ArrowRightIcon, Building2Icon, ShieldCheckIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
+import { HiringCompaniesDirectory } from "@/components/jobs/hiring-companies-directory"
 import { LoadingRows } from "@/components/site/states"
 import indexacion from "@/data/config/indexacion.json"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
 import { isEligibleCompanyProfileOffer, resolveCompanyProfileSlug } from "@/lib/jobs/company-eligibility"
 import { computeCompanyMetrics } from "@/lib/jobs/company-metrics"
+import { getVisibleHiringCompanies } from "@/lib/jobs/hiring-directory"
 import { buildMetadata } from "@/lib/seo"
 import { empleosFacetas } from "@/lib/sitemaps/segments/empleos-facetas"
+import { REMOTE_ONLY_AGGREGATOR_IDS } from "@/lib/structured-data/empleos"
 
 export const instant = false
 
@@ -77,7 +80,7 @@ async function buildCompanyDirectory(): Promise<{
   list.sort((a, b) => b.activeCount - a.activeCount || a.name.localeCompare(b.name, "es-CL"))
   const indexableCount = list.filter((c) => c.indexable).length
   const chileOffers = catalog.offers.filter(
-    (o) => o.availability !== "closed" && !o.isInternationalRemote && o.source.id !== "jobicy",
+    (o) => o.availability !== "closed" && !o.isInternationalRemote && !REMOTE_ONLY_AGGREGATOR_IDS.has(o.source.id),
   )
   const indexableFacets = empleosFacetas(chileOffers)
 
@@ -100,7 +103,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function CompaniesDirectoryContent() {
-  const { companies, indexableCount, indexableFacets } = await buildCompanyDirectory()
+  const [{ companies, indexableCount, indexableFacets }, hiringCompanies] = await Promise.all([
+    buildCompanyDirectory(),
+    getVisibleHiringCompanies(),
+  ])
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
@@ -195,6 +201,8 @@ async function CompaniesDirectoryContent() {
           </ul>
         )}
       </section>
+
+      <HiringCompaniesDirectory companies={hiringCompanies} />
 
       {indexableFacets.length > 0 && (
         <nav

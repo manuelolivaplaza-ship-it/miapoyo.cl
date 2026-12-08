@@ -17,11 +17,13 @@ import {
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { HiringCompaniesDirectory } from "@/components/jobs/hiring-companies-directory"
 import { JobCardV5, formatRelativeTimeEs } from "@/components/jobs/job-card-v5"
 import { JobFilters, type FilterCounts, type JobFilterState } from "@/components/jobs/job-filters"
 import { JobSearchBar } from "@/components/jobs/job-search-bar"
 import comunasJson from "@/data/official/comunas.json"
 import { track } from "@/lib/analytics"
+import type { HiringCompanyEntry } from "@/lib/jobs/hiring-directory"
 import type {
   CatalogContract,
   CatalogModality,
@@ -87,6 +89,8 @@ export interface JobCardOffer {
   source: { id: string; name: string; terms: string; aggregates: boolean }
   url: string
   language?: string
+  requiresEnglish?: boolean
+  sourceListingUrl?: string
   lastVerifiedAt?: string
   weeklyHours?: number
   inclusionLaw21015?: boolean
@@ -160,6 +164,7 @@ interface EmpleosHubStudioProps {
   sources: CatalogSourceInfo[]
   hasSourceError: boolean
   onlyRemote: boolean
+  hiringCompanies?: HiringCompanyEntry[]
 }
 
 const SAVED_SEARCHES_KEY = "miapoyo:busquedas-guardadas:v1"
@@ -260,6 +265,7 @@ export function EmpleosHubStudio({
   salaryMap,
   cargosIndex,
   hasSourceError,
+  hiringCompanies = [],
 }: EmpleosHubStudioProps) {
   const platform = usePlatformStore()
   const searchInputRef = useRef<HTMLInputElement | null>(null)
@@ -350,11 +356,25 @@ export function EmpleosHubStudio({
   const dismissedSet = useMemo(() => new Set(dismissedIds), [dismissedIds])
 
   const chileOffers = useMemo(
-    () => allOffers.filter((o) => !o.isInternationalRemote && o.source.id !== "jobicy"),
+    () =>
+      allOffers.filter(
+        (o) =>
+          !o.isInternationalRemote &&
+          o.source.id !== "jobicy" &&
+          o.source.id !== "himalayas" &&
+          o.source.id !== "remoteok",
+      ),
     [allOffers],
   )
   const internationalOffers = useMemo(
-    () => allOffers.filter((o) => o.isInternationalRemote || o.source.id === "jobicy"),
+    () =>
+      allOffers.filter(
+        (o) =>
+          o.isInternationalRemote ||
+          o.source.id === "jobicy" ||
+          o.source.id === "himalayas" ||
+          o.source.id === "remoteok",
+      ),
     [allOffers],
   )
   const activePool = tab === "chile" ? chileOffers : internationalOffers
@@ -1373,6 +1393,13 @@ export function EmpleosHubStudio({
                     </button>
                   </div>
                 )}
+
+                {tab === "chile" &&
+                  hiringCompanies.length > 0 &&
+                  results.length <= 5 &&
+                  Boolean(query || region || comuna || filters.modalidad || filters.jornada || filters.contrato) && (
+                    <HiringCompaniesDirectory companies={hiringCompanies} compact />
+                  )}
               </div>
             )}
           </div>

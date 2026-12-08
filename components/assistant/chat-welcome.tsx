@@ -1,90 +1,89 @@
-import { BriefcaseBusinessIcon, GraduationCapIcon, MessagesSquareIcon } from "lucide-react"
+import type { ToolId } from "@/lib/assistant/cards"
+import { cn } from "@/lib/utils"
+import { TOOL_META } from "./chat-tool-panel"
 
-const suggestions = [
-  {
-    icon: BriefcaseBusinessIcon,
-    label: "Consultar sueldos INE",
-    detail: "Mediana líquida y rango por región según la ESI.",
-    question: "¿Cuánto gana un analista de datos en Chile?",
-  },
-  {
-    icon: GraduationCapIcon,
-    label: "Salidas laborales",
-    detail: "Cargos afines y empleabilidad oficial en Chile.",
-    question: "¿En qué cargos puede trabajar un ingeniero comercial en Chile?",
-  },
-  {
-    icon: MessagesSquareIcon,
-    label: "Practicar entrevista",
-    detail: "Una pregunta a la vez con retroalimentación directa.",
-  },
-]
+const STARTERS: ToolId[] = ["aviso", "sueldo", "entrevista", "carta"]
 
+const SHORT: Record<ToolId, string> = {
+  aviso: "Analizar un aviso",
+  sueldo: "¿Es buena mi oferta?",
+  entrevista: "Simular entrevista",
+  carta: "Carta de presentación",
+}
+
+/** Saludo al centro y, en el teléfono, tarjetas deslizables justo sobre el campo de texto. */
 export function ChatWelcome({
-  onDraft,
-  onInterview,
+  onTool,
   embeddedInApp = false,
+  firstName,
+  signedIn,
 }: {
-  onDraft: (question: string) => void
-  onInterview: () => void
+  onTool: (tool: ToolId) => void
   embeddedInApp?: boolean
+  firstName?: string
+  signedIn: boolean
 }) {
-  if (embeddedInApp) {
-    return (
-      <div className="mx-auto my-auto w-full max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            ¿Qué quieres consultar o preparar hoy?
-          </h2>
-          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            Respuestas conectadas a los datos oficiales del INE y simulador de entrevistas por cargo.
-          </p>
-        </div>
+  const Heading = embeddedInApp ? "h2" : "h1"
+  return (
+    <div className="flex w-full flex-1 flex-col lg:justify-end">
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-6 py-8 text-center lg:flex-none lg:pb-7">
+        <Heading className="display text-[1.875rem] leading-[1.08] text-balance text-foreground sm:text-[2.375rem]">
+          {firstName ? `Hola, ${firstName}. ¿En qué te ayudo?` : "¿En qué te puedo ayudar?"}
+        </Heading>
+        <p className="mt-2.5 max-w-md text-sm leading-relaxed text-muted-foreground">
+          {signedIn
+            ? "Analiza avisos, compara ofertas con el INE y ensaya entrevistas, con tu perfil como contexto."
+            : "Analiza avisos, compara ofertas con el INE y ensaya entrevistas. Gratis con tu cuenta."}
+        </p>
+      </div>
 
-        <ul className="mt-6 grid gap-2.5 sm:grid-cols-3">
-          {suggestions.map(({ icon: Icon, label, detail, question }) => (
-            <li key={label}>
+      <ul
+        aria-label="Herramientas para empezar"
+        className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 pb-3 lg:hidden"
+      >
+        {STARTERS.map((tool) => {
+          const meta = TOOL_META[tool]
+          const Icon = meta.icon
+          return (
+            <li key={tool} className="flex shrink-0 snap-start">
               <button
                 type="button"
-                onClick={() => (question ? onDraft(question) : onInterview())}
-                className="flex h-full w-full flex-col items-start rounded-xl border border-black/[0.08] bg-[#FAFAFA] p-3.5 text-left transition-colors hover:border-foreground/30 hover:bg-background"
+                onClick={() => onTool(tool)}
+                className="flex w-[12.5rem] flex-col rounded-2xl border border-black/10 bg-white px-3.5 py-3 text-left transition-colors hover:border-black/25 active:bg-[#f7f7f6]"
               >
-                <span className="grid size-8 place-items-center rounded-lg border border-black/[0.08] bg-background text-foreground">
-                  <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                </span>
-                <span className="mt-2.5 text-xs font-semibold text-foreground">{label}</span>
-                <span className="mt-1 text-[0.6875rem] leading-relaxed text-muted-foreground">{detail}</span>
+                <Icon className="size-[1.125rem] text-foreground" aria-hidden="true" />
+                <span className="mt-2 text-sm font-semibold text-foreground">{SHORT[tool]}</span>
+                <span className="mt-0.5 line-clamp-2 text-[0.8125rem] leading-snug text-muted-foreground">{meta.detail}</span>
               </button>
             </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
-
-  return (
-    <div className="mx-auto my-auto w-full max-w-3xl px-4 py-8 text-center sm:px-6 sm:py-12">
-      <h1 className="display mx-auto max-w-[16ch] text-[clamp(2.5rem,6.2vw,4.75rem)] sm:max-w-none">
-        ¿En qué te puedo <em>ayudar?</em>
-      </h1>
-      <p className="mx-auto mt-3 max-w-[30rem] text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:text-base">
-        Consulta sueldos en Chile, explora carreras o prepárate para una entrevista.
-      </p>
-
-      <ul className="mt-6 flex flex-wrap justify-center gap-2 sm:mt-8">
-        {suggestions.map(({ icon: Icon, label, question }) => (
-          <li key={label}>
-            <button
-              type="button"
-              onClick={() => (question ? onDraft(question) : onInterview())}
-              className="flex min-h-11 items-center gap-2 rounded-full border bg-background px-3 text-[0.8125rem] font-medium text-muted-foreground transition-colors hover:border-foreground/25 hover:bg-muted hover:text-foreground sm:px-3.5 sm:text-sm"
-            >
-              <Icon className="size-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />
-              {label}
-            </button>
-          </li>
-        ))}
+          )
+        })}
       </ul>
     </div>
+  )
+}
+
+/** En escritorio, las herramientas van en píldoras bajo el campo de texto centrado. */
+export function WelcomeStarters({ onTool, className }: { onTool: (tool: ToolId) => void; className?: string }) {
+  return (
+    <ul aria-label="Herramientas para empezar" className={cn("flex flex-wrap justify-center gap-2", className)}>
+      {STARTERS.map((tool) => {
+        const meta = TOOL_META[tool]
+        const Icon = meta.icon
+        return (
+          <li key={tool}>
+            <button
+              type="button"
+              onClick={() => onTool(tool)}
+              title={meta.detail}
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-black/10 bg-white px-4 text-sm text-foreground/80 transition-colors hover:border-black/25 hover:text-foreground"
+            >
+              <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              {SHORT[tool]}
+            </button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

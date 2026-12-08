@@ -1,8 +1,19 @@
 "use client"
 
-import { MapPinIcon, SearchIcon } from "lucide-react"
+import { SearchIcon } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useId, useRef, useState } from "react"
+import { SearchDockLocation } from "@/components/site/search-dock-location"
+import {
+  SuggestionPanel,
+  completionFor,
+  forgetSearch,
+  readRecentSearches,
+  rememberSearch,
+  useSearchSuggestions,
+  type Suggestion,
+} from "@/components/site/search-dock-suggestions"
+import { useSearchIndex } from "@/components/site/search-index-context"
 import { track } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
 
@@ -30,13 +41,14 @@ function isEditableOutside(target: EventTarget | null, dockEl: HTMLElement | nul
 
 // Se oculta mientras está a la vista un buscador principal ([data-cta-anchor]),
 // cuando hay un modal/sheet abierto (filtros o detalle de postulación),
-// al hacer scroll hacia abajo (delta >= 12px), cuando se abre el teclado virtual o
+// al hacer scroll hacia abajo fuera de la portada, cuando se abre el teclado virtual o
 // cuando el foco está en otro campo fuera de la barra.
 export function SearchDock() {
   const pathname = usePathname()
+  const isHome = pathname === "/"
   const router = useRouter()
   const queryId = useId()
-  const placeId = useId()
+  const { regions } = useSearchIndex()
   const dockRef = useRef<HTMLDivElement>(null)
   const [anchorVisible, setAnchorVisible] = useState(true)
   const [scrollHidden, setScrollHidden] = useState(false)
@@ -45,11 +57,21 @@ export function SearchDock() {
   const [modalOpen, setModalOpen] = useState(false)
   const [dockHeight, setDockHeight] = useState(0)
   const [query, setQuery] = useState("")
-  const [lugar, setLugar] = useState("")
+  const [location, setLocation] = useState({ region: "", comuna: "" })
+  const [inputFocused, setInputFocused] = useState(false)
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const [recent, setRecent] = useState<string[]>([])
+  const [keyboardInset, setKeyboardInset] = useState(0)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const listId = useId()
+  const { items: fetched } = useSearchSuggestions(query, panelOpen)
 
   const excluded =
     pathname === "/sueldos" || HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))
-  const hidden = anchorVisible || scrollHidden || keyboardOpen || externalInputFocused || modalOpen
+  // Con el teclado del teléfono abierto la barra se oculta, salvo cuando se está escribiendo en ella: ahí sube sobre el teclado.
+  const hidden =
+    !inputFocused && (anchorVisible || (!isHome && scrollHidden) || keyboardOpen || externalInputFocused || modalOpen)
 
   useEffect(() => {
     const anchors = document.querySelectorAll("[data-cta-anchor]")
@@ -137,7 +159,9 @@ export function SearchDock() {
     const vv = window.visualViewport
     const checkViewport = () => {
       if (!vv) return
-      setKeyboardOpen(vv.height / window.innerHeight < 0.78)
+      const open = vv.height / window.innerHeight < 0.78
+      setKeyboardOpen(open)
+      setKeyboardInset(open ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0)
     }
     const onFocusIn = (e: FocusEvent) => {
       setExternalInputFocused(isEditableOutside(e.target, dockRef.current))
@@ -149,7 +173,7 @@ export function SearchDock() {
     }
 
     const attach = () => {
-      window.addEventListener("scroll", onScroll, { passive: true })
+      if (!isHome) window.addEventListener("scroll", onScroll, { passive: true })
       checkViewport()
       vv?.addEventListener("resize", checkViewport)
       document.addEventListener("focusin", onFocusIn)
@@ -169,18 +193,97 @@ export function SearchDock() {
       document.removeEventListener("focusin", onFocusIn)
       document.removeEventListener("focusout", onFocusOut)
     }
-  }, [excluded])
+  }, [excluded, isHome])
 
   if (excluded) return null
 
+  const typed = query.trim()
+  const recentShown = recent.slice(0, 3)
+  const items: Suggestion[] = typed
+    ? fetched
+    : [
+        ...recentShown.map((label): Suggestion => ({ kind: "reciente", label })),
+        ...fetched
+          .filter((item) => !recentShown.some((r) => r.toLowerCase() === item.label.toLowerCase()))
+          .slice(0, recentShown.length > 0 ? 4 : 6),
+      ]
+  const showPanel = panelOpen && items.length > 0
+  const ghost = showPanel && activeIndex < 0 && typed ? completionFor(query, items[0]?.label ?? "") : ""
+  const heading = typed
+    ? "Completa tu búsqueda"
+    : recentShown.length > 0
+      ? "Tus búsquedas y lo más publicado hoy"
+      : "Lo más publicado hoy"
+
+  function search(term: string) {
+    const clean = term.trim()
+    const params = new URLSearchParams()
+    if (clean) params.set("q", clean)
+    if (location.region) params.set("region", location.region)
+    if (location.comuna) params.set("comuna", location.comuna)
+    const qs = params.toString()
+    rememberSearch(clean)
+    setPanelOpen(false)
+    setActiveIndex(-1)
+    inputRef.current?.blur()
+    track("search_submit", { source: "search_dock", has_query: Boolean(clean), has_place: Boolean(location.region) })
+    router.push(qs ? `/empleos?${qs}` : "/empleos")
+  }
+
+  function pick(item: Suggestion) {
+    setQuery(item.label)
+    track("search_suggestion_select", { kind: item.kind, typed_length: typed.length })
+    search(item.label)
+  }
+
+  function fill(text: string) {
+    setQuery(text)
+    setActiveIndex(-1)
+    setPanelOpen(true)
+    requestAnimationFrame(() => {
+      const el = inputRef.current
+      if (!el) return
+      el.focus()
+      el.setSelectionRange(text.length, text.length)
+    })
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const params = new URLSearchParams()
-    if (query.trim()) params.set("q", query.trim())
-    if (lugar.trim()) params.set("lugar", lugar.trim())
-    const qs = params.toString()
-    track("search_submit", { source: "search_dock", has_query: Boolean(query.trim()), has_place: Boolean(lugar.trim()) })
-    router.push(qs ? `/empleos?${qs}` : "/empleos")
+    if (showPanel && activeIndex >= 0 && items[activeIndex]) pick(items[activeIndex])
+    else search(query)
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault()
+      if (!showPanel) {
+        setPanelOpen(true)
+        return
+      }
+      const step = e.key === "ArrowDown" ? 1 : -1
+      setActiveIndex((i) => {
+        const next = i + step
+        if (next < -1) return items.length - 1
+        if (next >= items.length) return -1
+        return next
+      })
+    } else if ((e.key === "Tab" || e.key === "ArrowRight") && !e.shiftKey) {
+      const el = e.currentTarget
+      const atEnd = el.selectionStart === el.value.length && el.selectionEnd === el.value.length
+      const active = activeIndex >= 0 ? items[activeIndex] : null
+      if (active && e.key === "Tab") {
+        e.preventDefault()
+        fill(active.label)
+      } else if (ghost && atEnd) {
+        e.preventDefault()
+        fill(query + ghost)
+      }
+    } else if (e.key === "Escape" && showPanel) {
+      e.preventDefault()
+      setPanelOpen(false)
+      setActiveIndex(-1)
+    }
   }
 
   return (
@@ -193,47 +296,86 @@ export function SearchDock() {
       <div
         ref={dockRef}
         inert={hidden}
+        style={inputFocused && keyboardInset > 0 ? { transform: `translateY(-${keyboardInset}px)` } : undefined}
         className={cn(
-          "pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-[transform,opacity] duration-300 ease-out sm:pb-5",
+          "pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-[transform,opacity,translate] duration-300 ease-out sm:pb-5",
           hidden ? "translate-y-6 opacity-0" : "translate-y-0 opacity-100",
         )}
       >
-        <div className={cn("mx-auto max-w-3xl", !hidden && "pointer-events-auto")}>
+        <div className={cn("relative mx-auto max-w-3xl", !hidden && "pointer-events-auto")}>
+          {showPanel && (
+            <SuggestionPanel
+              id={listId}
+              items={items}
+              typed={query}
+              activeIndex={activeIndex}
+              heading={heading}
+              onPick={pick}
+              onFill={(item) => fill(item.label)}
+              onForget={(item) => {
+                forgetSearch(item.label)
+                setRecent(readRecentSearches())
+                setActiveIndex(-1)
+              }}
+              onHover={setActiveIndex}
+            />
+          )}
           <form
             role="search"
             aria-label="Buscar empleos rápido"
             onSubmit={handleSubmit}
-            className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)_auto] items-center gap-1.5 rounded-full border border-black/[0.16] bg-background/95 p-1.5 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.25)] backdrop-blur-md"
+            className="glass glass-dense grid grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)_auto] items-center gap-1.5 rounded-full p-1.5 focus-within:border-foreground/30"
           >
             <label htmlFor={queryId} className="sr-only">
               Cargo, empresa o habilidad
             </label>
             <div className="flex min-h-10 items-center gap-2 rounded-full pl-3 pr-2">
               <SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <input
-                id={queryId}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cargo o habilidad..."
-                className="h-9 w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none sm:text-sm"
-              />
+              <div className="relative min-w-0 flex-1">
+                {/* Texto fantasma: lo que falta para la primera sugerencia; Tab o → lo acepta */}
+                {ghost && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 flex items-center overflow-hidden text-xs whitespace-pre sm:text-sm"
+                  >
+                    <span className="invisible">{query}</span>
+                    <span className="text-muted-foreground/70">{ghost}</span>
+                  </span>
+                )}
+                <input
+                  ref={inputRef}
+                  id={queryId}
+                  type="search"
+                  role="combobox"
+                  autoComplete="off"
+                  aria-autocomplete="both"
+                  aria-expanded={showPanel}
+                  aria-controls={showPanel ? listId : undefined}
+                  aria-activedescendant={showPanel && activeIndex >= 0 ? `${listId}-op-${activeIndex}` : undefined}
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value)
+                    setActiveIndex(-1)
+                    setPanelOpen(true)
+                  }}
+                  onFocus={() => {
+                    setInputFocused(true)
+                    setRecent(readRecentSearches())
+                    setPanelOpen(true)
+                  }}
+                  onBlur={() => {
+                    setInputFocused(false)
+                    setPanelOpen(false)
+                    setActiveIndex(-1)
+                  }}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Cargo o habilidad..."
+                  className="relative h-9 w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+                />
+              </div>
             </div>
 
-            <label htmlFor={placeId} className="sr-only">
-              Comuna o región
-            </label>
-            <div className="flex min-h-10 items-center gap-1.5 border-l border-black/[0.1] pl-2.5 pr-1">
-              <MapPinIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <input
-                id={placeId}
-                type="text"
-                value={lugar}
-                onChange={(e) => setLugar(e.target.value)}
-                placeholder="Comuna o región"
-                className="h-9 w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none sm:text-sm"
-              />
-            </div>
+            <SearchDockLocation regions={regions} location={location} onChange={setLocation} />
 
             <button
               type="submit"

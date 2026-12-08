@@ -57,16 +57,19 @@ export function SalarySearch({
   const careers = careersProp ?? (variant === "dock" ? index.careers : noCareers)
   const regions = regionsProp ?? index.regions
   const dock = variant === "dock"
+  const hero = variant === "glass"
   const minLength = dock ? 2 : 1
   const router = useRouter()
   const id = useId()
   const listId = `${id}-lista`
+  const formRef = useRef<HTMLFormElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const activeRef = useRef<HTMLLIElement>(null)
   const [query, setQuery] = useState("")
   const [region, setRegion] = useState("")
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
+  const [heroPanel, setHeroPanel] = useState({ opensUp: true, maxHeight: 320 })
 
   const typedQuery = query.trim()
   const normalizedQuery = normalizeText(typedQuery)
@@ -100,6 +103,41 @@ export function SalarySearch({
   useEffect(() => {
     if (showList && active >= 0) activeRef.current?.scrollIntoView({ block: "nearest" })
   }, [active, showList])
+
+  useEffect(() => {
+    if (!hero || !showPanel) return
+    const form = formRef.current
+    if (!form) return
+    const viewport = window.visualViewport
+    const header = document.querySelector("header[data-site-chrome]")
+
+    const fitPanel = () => {
+      const { top, bottom } = form.getBoundingClientRect()
+      const viewportTop = viewport?.offsetTop ?? 0
+      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight)
+      const visibleTop = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? 0)
+      const spaceAbove = top - visibleTop - 8
+      const spaceBelow = viewportBottom - bottom - 8
+      const opensUp = spaceAbove >= 160 || spaceAbove >= spaceBelow
+      const maxHeight = Math.max(0, Math.min(352, Math.floor(opensUp ? spaceAbove : spaceBelow)))
+      setHeroPanel((current) => current.opensUp === opensUp && current.maxHeight === maxHeight
+        ? current
+        : { opensUp, maxHeight })
+    }
+
+    const frame = requestAnimationFrame(fitPanel)
+    window.addEventListener("scroll", fitPanel, { passive: true })
+    window.addEventListener("resize", fitPanel)
+    viewport?.addEventListener("resize", fitPanel)
+    viewport?.addEventListener("scroll", fitPanel)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", fitPanel)
+      window.removeEventListener("resize", fitPanel)
+      viewport?.removeEventListener("resize", fitPanel)
+      viewport?.removeEventListener("scroll", fitPanel)
+    }
+  }, [hero, showPanel])
 
   function go(result?: SearchResult) {
     let href: string
@@ -153,6 +191,7 @@ export function SalarySearch({
 
   return (
     <form
+      ref={formRef}
       role="search"
       aria-label={dock ? "Buscar cargos y carreras" : "Buscar sueldo por cargo"}
       action="/empleos"
@@ -253,11 +292,14 @@ export function SalarySearch({
 
       {showPanel && (
         <div
+          style={hero ? { maxHeight: heroPanel.maxHeight } : undefined}
           className={cn(
-            "absolute inset-x-0 z-30 overflow-hidden border bg-popover text-popover-foreground",
+            "absolute inset-x-0 z-30 border bg-popover text-popover-foreground",
+            hero ? "overflow-y-auto overscroll-contain" : "overflow-hidden",
             dock
               ? "bottom-full mb-2.5 rounded-[1.25rem] shadow-[0_18px_50px_-16px_rgb(0_0_0/0.26)]"
-              : "top-full mt-2 rounded-xl shadow-[0_16px_40px_-16px_rgb(0_0_0/0.25)]",
+              : "rounded-xl shadow-[0_16px_40px_-16px_rgb(0_0_0/0.25)]",
+            !dock && (hero && heroPanel.opensUp ? "bottom-full mb-2" : "top-full mt-2"),
           )}
         >
           {showList ? (
@@ -268,7 +310,11 @@ export function SalarySearch({
                 </p>
                 <p>{dock && region ? regions.find(({ slug }) => slug === region)?.name : "Mediana del grupo INE"}</p>
               </div>
-              <ul id={listId} role="listbox" aria-label={dock ? "Cargos y carreras" : "Cargos"} className={cn("overflow-y-auto overscroll-contain", dock ? "max-h-[min(25rem,55dvh)] p-1.5" : "max-h-80 py-1")}>
+              <ul id={listId} role="listbox" aria-label={dock ? "Cargos y carreras" : "Cargos"} className={cn(
+                !hero && "overflow-y-auto overscroll-contain",
+                dock ? "max-h-[min(25rem,55dvh)] p-1.5" : "py-1",
+                !hero && !dock && "max-h-80",
+              )}>
                 {options.map((result, i) => {
                   const cargo = result.kind === "cargo" ? result.item : null
                   const regional = cargo?.regions.includes(region)

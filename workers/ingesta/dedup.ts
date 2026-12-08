@@ -89,8 +89,10 @@ export function sourcePriorityScore(job: IngestedJob): number {
   if (job.nivel === "autorizado" || job.sourceTipo === "autorizada") return 5
   if (job.isConsultora) return 1
   if (job.sourceTipo === "ats-publico") return 4
-  if (job.sourceId === "getonboard" || job.sourceId.startsWith("gob-")) return 3
-  if (job.sourceTipo === "crawler" || job.sourceTipo === "api-publica") return 2
+  if (job.sourceTipo === "crawler") return 3
+  if (job.sourceId === "getonboard" || job.sourceId === "himalayas" || job.sourceId === "remoteok" || job.sourceId === "jobicy" || job.sourceTipo === "api-publica") {
+    return 2
+  }
   return 2
 }
 
@@ -135,7 +137,13 @@ function mergeIntoWinner(winner: IngestedJob, loser: IngestedJob): IngestedJob {
   }
 }
 
-export function deduplicateJobs(jobs: IngestedJob[]): IngestedJob[] {
+export interface DeduplicationStats {
+  jobs: IngestedJob[]
+  duplicatesDroppedBySource: Record<string, number>
+  totalDuplicatesMerged: number
+}
+
+export function deduplicateJobsWithStats(jobs: IngestedJob[]): DeduplicationStats {
   const sorted = [...jobs].sort((a, b) => {
     const prioDiff = sourcePriorityScore(b) - sourcePriorityScore(a)
     if (prioDiff !== 0) return prioDiff
@@ -146,6 +154,13 @@ export function deduplicateJobs(jobs: IngestedJob[]): IngestedJob[] {
   const byCanonicalUrl = new Map<string, number>()
   const byExternalKey = new Map<string, number>()
   const byCompany = new Map<string, number[]>()
+  const duplicatesDroppedBySource: Record<string, number> = {}
+  let totalDuplicatesMerged = 0
+
+  const recordDup = (loser: IngestedJob) => {
+    totalDuplicatesMerged++
+    duplicatesDroppedBySource[loser.sourceId] = (duplicatesDroppedBySource[loser.sourceId] ?? 0) + 1
+  }
 
   for (const job of sorted) {
     const canonUrl = canonicalizeApplyUrl(job.applyUrl)
@@ -154,12 +169,14 @@ export function deduplicateJobs(jobs: IngestedJob[]): IngestedJob[] {
     const urlMatchIdx = byCanonicalUrl.get(canonUrl)
     if (urlMatchIdx !== undefined) {
       accepted[urlMatchIdx] = mergeIntoWinner(accepted[urlMatchIdx], job)
+      recordDup(job)
       continue
     }
 
     const extMatchIdx = byExternalKey.get(extKey)
     if (extMatchIdx !== undefined) {
       accepted[extMatchIdx] = mergeIntoWinner(accepted[extMatchIdx], job)
+      recordDup(job)
       continue
     }
 
@@ -171,7 +188,7 @@ export function deduplicateJobs(jobs: IngestedJob[]): IngestedJob[] {
       const existing = accepted[idx]
       if (!sameLocationBucket(existing, job)) continue
       if (!withinDays(existing.datePosted, job.datePosted, 21)) continue
-      if (trigramJaccard(existing.title, job.title) >= 0.8) {
+      if (trigramJaccard(existing.title, job.title) >= 0.9) {
         fuzzyMatchIdx = idx
         break
       }
@@ -179,6 +196,7 @@ export function deduplicateJobs(jobs: IngestedJob[]): IngestedJob[] {
 
     if (fuzzyMatchIdx !== undefined) {
       accepted[fuzzyMatchIdx] = mergeIntoWinner(accepted[fuzzyMatchIdx], job)
+      recordDup(job)
       continue
     }
 
@@ -190,5 +208,9 @@ export function deduplicateJobs(jobs: IngestedJob[]): IngestedJob[] {
     byCompany.set(normCompany, companyIndices)
   }
 
-  return accepted
+  return { jobs: accepted, duplicatesDroppedBySource, totalDuplicatesMerged }
+}
+
+export function deduplicateJobs(jobs: IngestedJob[]): IngestedJob[] {
+  return deduplicateJobsWithStats(jobs).jobs
 }

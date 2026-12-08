@@ -261,6 +261,31 @@ export function JobCardV5({
             <span className="inline-flex items-center rounded-full border border-black/[0.08] bg-muted/40 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
               {sourceChip}
             </span>
+            {offer.isInternationalRemote && (offer.requiresEnglish || offer.language === "en") && (
+              <span className="inline-flex items-center rounded-full border border-black/[0.1] bg-background px-2.5 py-0.5 text-[11px] font-medium text-foreground">
+                Requiere inglés
+              </span>
+            )}
+            {offer.source.id === "himalayas" && (
+              <a
+                href={offer.sourceListingUrl || "https://himalayas.app"}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center rounded-full border border-black/[0.08] bg-background px-2.5 py-0.5 text-[11px] font-medium text-foreground underline underline-offset-2 hover:no-underline"
+              >
+                Fuente: Himalayas
+              </a>
+            )}
+            {offer.source.id === "remoteok" && (
+              <a
+                href={offer.sourceListingUrl || offer.url}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center rounded-full border border-black/[0.08] bg-background px-2.5 py-0.5 text-[11px] font-medium text-foreground underline underline-offset-2 hover:no-underline"
+              >
+                Fuente: Remote OK
+              </a>
+            )}
           </div>
 
           {/* Acciones */}

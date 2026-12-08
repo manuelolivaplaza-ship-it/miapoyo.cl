@@ -17,6 +17,7 @@ function isSlowOrSaveDataConnection(): boolean {
 }
 
 const DESKTOP_VIDEO = "/media/hero-home.mp4"
+const MOBILE_VIDEO = "/media/hero-home-mobile.mp4"
 const DESKTOP_POSTER = "/media/hero-home-poster.webp"
 const DESKTOP_END = "/media/hero-home-end.webp"
 const MOBILE_POSTER = "/media/hero-home-mobile-poster.webp"
@@ -24,52 +25,38 @@ const MOBILE_END = "/media/hero-home-mobile-end.webp"
 
 /**
  * Fondo para el hero de la portada.
- * En celular muestra siempre el poster estático prioritario (cero descarga/decodificación de video).
- * En escritorio carga el video en idle si no hay prefers-reduced-motion ni ahorro de datos.
+ * Carga el video correspondiente al viewport y lo reproduce una vez.
  */
 export function HeroBackgroundVideo() {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [loadDesktopVideo, setLoadDesktopVideo] = useState(false)
+  const [mode, setMode] = useState<"desktop" | "mobile" | null>(null)
   const [reducedMotion, setReducedMotion] = useState(false)
 
   useEffect(() => {
     const mqDesktop = window.matchMedia("(min-width: 768px)")
     const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
 
-    const onMotionChange = () => setReducedMotion(mqMotion.matches)
-    mqMotion.addEventListener("change", onMotionChange)
-
-    if (!mqDesktop.matches || mqMotion.matches || isSlowOrSaveDataConnection()) {
-      return () => mqMotion.removeEventListener("change", onMotionChange)
+    const syncVideo = () => {
+      const reduceMotion = mqMotion.matches
+      const skipVideo = reduceMotion || isSlowOrSaveDataConnection()
+      setReducedMotion(reduceMotion)
+      setMode(skipVideo ? null : mqDesktop.matches ? "desktop" : "mobile")
     }
-
-    const scheduleLoad = () => {
-      setReducedMotion(mqMotion.matches)
-      setLoadDesktopVideo(true)
-    }
-    const idleId =
-      typeof window.requestIdleCallback === "function"
-        ? window.requestIdleCallback(scheduleLoad, { timeout: 1500 })
-        : window.setTimeout(scheduleLoad, 900)
+    const frame = requestAnimationFrame(syncVideo)
+    mqDesktop.addEventListener("change", syncVideo)
+    mqMotion.addEventListener("change", syncVideo)
 
     return () => {
-      mqMotion.removeEventListener("change", onMotionChange)
-      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId)
-      else window.clearTimeout(idleId)
+      cancelAnimationFrame(frame)
+      mqDesktop.removeEventListener("change", syncVideo)
+      mqMotion.removeEventListener("change", syncVideo)
     }
   }, [])
 
   useEffect(() => {
     const video = videoRef.current
-    if (!video || !loadDesktopVideo) return
-
-    if (reducedMotion) {
-      video.pause()
-      return
-    }
-
-    video.play().catch(() => {})
-  }, [loadDesktopVideo, reducedMotion])
+    if (video) video.play().catch(() => {})
+  }, [mode])
 
   const desktopStill = reducedMotion ? DESKTOP_END : DESKTOP_POSTER
   const mobileStill = reducedMotion ? MOBILE_END : MOBILE_POSTER
@@ -90,21 +77,22 @@ export function HeroBackgroundVideo() {
         />
       </picture>
 
-      {/* Video diferido solo en escritorio tras idle; sin loop para congelar el último cuadro */}
-      {loadDesktopVideo && !reducedMotion && (
+      {mode && (
         <video
+          key={mode}
           ref={videoRef}
-          src={DESKTOP_VIDEO}
-          poster={desktopStill}
-          width={1920}
-          height={1080}
+          src={mode === "desktop" ? DESKTOP_VIDEO : MOBILE_VIDEO}
+          poster={mode === "desktop" ? desktopStill : mobileStill}
+          width={mode === "desktop" ? 1920 : 1080}
+          height={mode === "desktop" ? 1080 : 1920}
+          autoPlay
           muted
           playsInline
           preload="metadata"
           aria-hidden="true"
           className={cn(
-            "absolute inset-0 hidden size-full object-cover object-center transition-opacity duration-300 md:block",
-            reducedMotion ? "opacity-0" : "opacity-100",
+            "absolute inset-0 size-full object-cover",
+            mode === "desktop" ? "object-center" : "object-bottom",
           )}
         />
       )}
