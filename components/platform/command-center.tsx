@@ -34,6 +34,7 @@ import { ApplyCopilotSheet } from "./apply-copilot"
 import { NextStepsCard, type NextStep } from "./next-steps-card"
 import { CompanyMark, MatchRing, OfferFlags, matchReason, offerPay } from "./offer-meta"
 import { OnboardingWizard } from "./onboarding-wizard"
+import { MobileNextStep, MobileOfferList, MobileSkillGap, MobileSummaryHeader } from "./summary-mobile"
 import { WorkspaceHeader } from "./workspace-header"
 
 export function CommandCenter({
@@ -177,6 +178,13 @@ export function CommandCenter({
     { label: "Postulaciones", value: counts.postule, hint: "Enviadas", href: stageHref("postule") },
     { label: "Entrevistas", value: counts.entrevista + counts.oferta, hint: counts.oferta > 0 ? `${counts.oferta} con oferta` : "En proceso", href: stageHref("entrevista") },
   ]
+  const pipeline = [
+    { label: "Guardadas", value: counts.guardada, color: "var(--app-orange)" },
+    { label: "Postuladas", value: counts.postule, color: "var(--app-sky)" },
+    { label: "Entrevistas", value: counts.entrevista, color: "var(--app-violet)" },
+    { label: "Con oferta", value: counts.oferta, color: "var(--app-mint)" },
+  ]
+  const placeLabel = effectiveRadar.locationMode === "remoto" ? "Remoto" : regionLabel
   const pendingSteps: NextStep[] = checklist
     .map((c, i) => ({
       id: c.id as NextStep["id"],
@@ -191,7 +199,7 @@ export function CommandCenter({
 
   return (
     <div className="flex flex-1 flex-col">
-      <h1 className="sr-only lg:hidden">Resumen de tu búsqueda: {primaryRole}</h1>
+      <h1 className="sr-only max-sm:hidden lg:hidden">Resumen de tu búsqueda: {primaryRole}</h1>
 
       {/* En escritorio, el resumen abre con saludo y el embudo de la búsqueda, como un panel de trabajo */}
       <WorkspaceHeader
@@ -273,6 +281,27 @@ export function CommandCenter({
           </nav>
         </div>
 
+        {/* Celular: saludo, cifras de la búsqueda y el siguiente paso del plan */}
+        <div className="mb-7 space-y-5 sm:hidden">
+          <MobileSummaryHeader
+            firstName={firstName}
+            roleLabel={primaryRole}
+            placeLabel={placeLabel}
+            stats={[
+              { value: radarData?.unreviewed.length, label: "Nuevas para ti", href: "/app/empleos", tone: "var(--app-sky-soft)" },
+              { value: radarData?.highMatchCount, label: "Con calce alto", href: "/app/empleos", tone: "var(--app-mint-soft)" },
+              { value: totalTracked, label: "En tu tablero", href: "/app/empleos?vista=tablero", tone: "var(--app-violet-soft)" },
+            ]}
+            salary={
+              refMedian && refP25 && refP75 && matchedCargo
+                ? { median: refMedian, p25: refP25, p75: refP75, scope: effectiveRadar.region ? regionLabel : "Chile", href: `/sueldos/${matchedCargo.slug}` }
+                : null
+            }
+            pipeline={pipeline}
+          />
+          <MobileNextStep steps={checklist.map((c) => ({ ...c, title: c.nextTitle }))} />
+        </div>
+
         <div className="grid items-start gap-6 sm:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           {/* Pasos que faltan: tarjeta alta deslizable. Primero en móvil; arriba a la derecha en escritorio */}
           <NextStepsCard
@@ -283,7 +312,7 @@ export function CommandCenter({
             onOpenMatch={setSelectedMatch}
             roleLabel={primaryRole}
             regionLabel={effectiveRadar.locationMode === "remoto" ? "Remoto" : regionLabel}
-            className="sm:col-start-1 sm:row-start-1 xl:col-start-2 xl:row-start-1"
+            className="hidden sm:col-start-1 sm:row-start-1 sm:block xl:col-start-2 xl:row-start-1"
           />
 
           <div className="min-w-0 space-y-6 sm:col-span-2 sm:row-start-2 xl:col-span-1 xl:col-start-1 xl:row-span-2 xl:row-start-1">
@@ -315,10 +344,10 @@ export function CommandCenter({
           <section aria-labelledby="oportunidades-radar">
             <div className="mb-3 flex items-end justify-between gap-3">
               <div>
-                <h2 id="oportunidades-radar" className="text-base font-semibold tracking-tight text-foreground">
+                <h2 id="oportunidades-radar" className="text-lg font-semibold tracking-tight text-foreground sm:text-base">
                   Mejores ofertas para ti hoy
                 </h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">
+                <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">
                   Ordenadas por calce con tu cargo, tus herramientas y la fecha del aviso.
                 </p>
               </div>
@@ -346,7 +375,17 @@ export function CommandCenter({
                   />
                 </div>
               ) : radarData && radarData.dailySelection.length > 0 ? (
-                <ul className="space-y-3 lg:space-y-0 lg:divide-y lg:divide-black/[0.06] lg:overflow-hidden lg:rounded-[1.25rem] lg:border lg:border-black/[0.06] lg:bg-card lg:shadow-[inset_0_1px_0_#fff,0_1px_2px_rgb(0_0_0/0.04),0_14px_30px_-22px_rgb(0_0_0/0.28)]">
+                <>
+                <MobileOfferList
+                  matches={radarData.dailySelection}
+                  savedIds={new Set(Object.keys(platform.applications))}
+                  totalCount={radarData.unreviewed.length}
+                  onApply={setSelectedMatch}
+                  onSave={(match) =>
+                    saveApplication({ offerId: match.offer.id, status: "guardada", snapshot: snapshotFromOffer(match.offer) })
+                  }
+                />
+                <ul className="hidden space-y-3 sm:block lg:space-y-0 lg:divide-y lg:divide-black/[0.06] lg:overflow-hidden lg:rounded-[1.25rem] lg:border lg:border-black/[0.06] lg:bg-card lg:shadow-[inset_0_1px_0_#fff,0_1px_2px_rgb(0_0_0/0.04),0_14px_30px_-22px_rgb(0_0_0/0.28)]">
                   {radarData.dailySelection.map((match) => (
                     <OfferRow
                       key={match.offer.id}
@@ -356,6 +395,7 @@ export function CommandCenter({
                     />
                   ))}
                 </ul>
+                </>
               ) : (
                 <div className="card-pop p-6">
                   <EmptyState
@@ -376,8 +416,11 @@ export function CommandCenter({
 
           {/* Columna derecha: herramientas que piden los avisos y datos de sueldo */}
           <div className="min-w-0 space-y-5 sm:col-start-2 sm:row-start-1 xl:col-start-2 xl:row-start-2">
+            {radarData && (
+              <MobileSkillGap skills={radarData.topMissingSkills} adding={addingSkill} onAdd={handleQuickAddSkill} />
+            )}
             {radarData && radarData.topMissingSkills.length > 0 && (
-              <section aria-labelledby="brecha-skills" className="card-pop p-4 sm:p-5">
+              <section aria-labelledby="brecha-skills" className="card-pop hidden p-4 sm:block sm:p-5">
                 <h2 id="brecha-skills" className="text-sm font-semibold text-foreground">
                   Lo que más piden estos avisos
                 </h2>
@@ -418,7 +461,7 @@ export function CommandCenter({
             )}
 
             {refMedian && refP25 && refP75 && matchedCargo && (
-              <section aria-labelledby="sueldo-ref" className="card-pop p-4 sm:p-5">
+              <section aria-labelledby="sueldo-ref" className="card-pop hidden p-4 sm:block sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h2 id="sueldo-ref" className="text-sm font-semibold text-foreground">

@@ -269,10 +269,16 @@ export default function PrensaPage() {
             Logo
           </h2>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marca/miapoyo.svg" alt="Logo de MiApoyo, en negro sobre blanco" width={240} height={60} className="rounded-xl border" />
+          <img
+            src="/marca/logo-miapoyo.png"
+            alt="Logo de MiApoyo, en negro sobre blanco"
+            width={640}
+            height={152}
+            className="h-14 w-auto rounded-xl border bg-white px-5 py-3 object-contain"
+          />
           <p>
-            <a href="/marca/miapoyo.svg" download className={link}>
-              Descargar logo (SVG)
+            <a href="/marca/logo-miapoyo.png" download className={link}>
+              Descargar logo (PNG)
             </a>
           </p>
         </section>
