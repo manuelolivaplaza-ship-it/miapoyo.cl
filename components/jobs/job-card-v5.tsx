@@ -122,11 +122,11 @@ export function JobCardV5({
             : "border-black/[0.1] hover:border-black/[0.24]",
       )}
     >
-      <div className="flex items-start gap-3.5">
+      <div className="flex items-start gap-3.5 max-md:gap-3">
         {/* Monograma de empresa (sin imágenes externas ni stock) */}
         <div
           aria-hidden="true"
-          className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-black/[0.1] bg-muted/50 text-xs font-semibold tracking-tight text-foreground"
+          className="flex size-11 shrink-0 max-md:size-10 items-center justify-center rounded-xl border border-black/[0.1] bg-muted/50 text-xs font-semibold tracking-tight text-foreground"
         >
           {consultora ? <Building2Icon className="size-4 text-muted-foreground" /> : companyMonogram(offer.company)}
         </div>
@@ -137,7 +137,7 @@ export function JobCardV5({
               <button
                 type="button"
                 onClick={onSelect}
-                className="text-left focus-visible:outline-none focus-visible:underline"
+                className="text-left focus-visible:outline-none focus-visible:underline max-md:after:absolute max-md:after:inset-0 max-md:after:rounded-2xl max-md:after:content-['']"
               >
                 <h3 className="text-base font-semibold leading-snug text-foreground group-hover:underline">
                   {offer.title}
@@ -163,7 +163,7 @@ export function JobCardV5({
             </div>
 
             {/* Guardar y descartar */}
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1 max-md:hidden">
               <button
                 type="button"
                 onClick={(e) => {
@@ -210,7 +210,7 @@ export function JobCardV5({
               </span>
             )}
             {verifiedRel && (
-              <span className="inline-flex items-center gap-1 text-[11px]">
+              <span className="inline-flex items-center gap-1 text-[11px] max-md:hidden">
                 <CheckCircle2Icon className="size-3 shrink-0" aria-hidden="true" />
                 <span>Verificado {verifiedRel}</span>
               </span>
@@ -280,7 +280,7 @@ export function JobCardV5({
                 href={offer.sourceListingUrl || "https://himalayas.app"}
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-center rounded-full border border-black/[0.08] bg-background px-2.5 py-0.5 text-[11px] font-medium text-foreground underline underline-offset-2 hover:no-underline"
+                className="relative z-10 inline-flex items-center rounded-full border border-black/[0.08] bg-background px-2.5 py-0.5 text-[11px] font-medium text-foreground underline underline-offset-2 hover:no-underline"
               >
                 Fuente: Himalayas
               </a>
@@ -290,7 +290,7 @@ export function JobCardV5({
                 href={offer.sourceListingUrl || offer.url}
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-center rounded-full border border-black/[0.08] bg-background px-2.5 py-0.5 text-[11px] font-medium text-foreground underline underline-offset-2 hover:no-underline"
+                className="relative z-10 inline-flex items-center rounded-full border border-black/[0.08] bg-background px-2.5 py-0.5 text-[11px] font-medium text-foreground underline underline-offset-2 hover:no-underline"
               >
                 Fuente: Remote OK
               </a>
@@ -300,8 +300,8 @@ export function JobCardV5({
           {fit && <FitExplanation fit={fit} linkCourses={sourceKind !== "getonboard"} />}
 
           {/* Acciones */}
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.07] pt-3">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="relative z-10 mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.07] pt-3 max-md:-ml-[3.25rem] max-md:flex-nowrap">
+            <div className="flex flex-wrap items-center gap-2 max-md:min-w-0 max-md:flex-1 max-md:flex-nowrap">
               {isDirect && onDirectApply ? (
                 <button
                   type="button"
@@ -314,7 +314,7 @@ export function JobCardV5({
                     onApplyClick?.()
                     onDirectApply()
                   }}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 max-md:min-h-11 max-md:flex-1 max-md:justify-center max-md:text-sm"
                 >
                   <span>Postular con un clic</span>
                 </button>
@@ -331,9 +331,10 @@ export function JobCardV5({
                     })
                     onApplyClick?.()
                   }}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 max-md:min-h-11 max-md:flex-1 max-md:justify-center max-md:text-sm"
                 >
-                  <span>Postular en el sitio de la empresa</span>
+                  <span className="max-md:hidden">Postular en el sitio de la empresa</span>
+                  <span className="md:hidden">Postular</span>
                   <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
                 </a>
               )}
@@ -341,15 +342,45 @@ export function JobCardV5({
               <button
                 type="button"
                 onClick={onSelect}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.12] px-3.5 text-xs font-medium text-foreground hover:bg-muted/60"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.12] px-3.5 text-xs font-medium text-foreground hover:bg-muted/60 max-md:hidden"
               >
                 Ver detalle
               </button>
             </div>
 
+            {/* En teléfonos guardar y ocultar viven aquí, al alcance del pulgar. */}
+            <div className="flex shrink-0 items-center gap-2 md:hidden">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onToggleSave()
+                }}
+                aria-pressed={isSaved}
+                aria-label={isSaved ? "Quitar de guardados" : "Guardar aviso"}
+                className={cn(
+                  "flex size-11 items-center justify-center rounded-full border transition-colors",
+                  isSaved ? "border-foreground bg-foreground text-background" : "border-black/[0.12] bg-background text-foreground active:bg-muted",
+                )}
+              >
+                <BookmarkIcon className="size-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onDismiss()
+                }}
+                aria-label="Ocultar aviso"
+                className="flex size-11 items-center justify-center rounded-full border border-black/[0.12] text-muted-foreground active:bg-muted"
+              >
+                <EyeOffIcon className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+
             <Link
               href={`/empresas/retirar?aviso=${encodeURIComponent(offer.id)}`}
-              className="inline-flex min-h-8 items-center text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+              className="inline-flex min-h-8 items-center text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline max-md:hidden"
             >
               Retirar aviso
             </Link>
@@ -366,7 +397,7 @@ function FitExplanation({ fit, linkCourses }: { fit: FitEntry; linkCourses: bool
   const shown = cut >= 0 ? fit.m.slice(0, 2) : []
   const extra = Math.max(0, fit.t - fit.h - shown.length)
   return (
-    <p className="mt-2.5 text-xs text-muted-foreground">
+    <p className="relative z-10 mt-2.5 text-xs text-muted-foreground">
       {cut >= 0 ? fit.e.slice(0, cut) : fit.e}
       {shown.length > 0 && (
         <>

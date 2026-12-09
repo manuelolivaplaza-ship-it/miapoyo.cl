@@ -69,17 +69,26 @@ function isGuestAllowedPath(pathname: string) {
   )
 }
 
-/** Logotipo de la marca: «Mi» + «Apoyo» en tinta, igual que en la web pública. Plegado queda solo la tinta. */
+/** Logotipo de la marca, igual que en la web pública. Plegado queda el isotipo compacto. */
 function BrandMark({ compact = false, className }: { compact?: boolean; className?: string }) {
   if (compact) {
     return (
-      <span className="ink inline-flex h-6 items-center text-[0.8125rem] font-semibold tracking-tight">Mi</span>
+      <span className="inline-flex size-7 items-center justify-center rounded-lg bg-foreground text-[0.9375rem] font-semibold tracking-tight text-background">
+        m
+      </span>
     )
   }
   return (
-    <span className={cn("whitespace-nowrap text-[1.0625rem] font-semibold tracking-tight text-foreground", className)}>
-      Mi<span className="ink ml-px">Apoyo</span>
-    </span>
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/marca/logo-miapoyo.png"
+        alt="MiApoyo"
+        width={640}
+        height={152}
+        className={cn("h-5 w-auto select-none object-contain dark:invert", className)}
+      />
+    </>
   )
 }
 
@@ -228,24 +237,28 @@ export function AppShell({
       className={cn(
         "flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.08] bg-[#FAFAFA] px-4 py-2 text-xs text-muted-foreground sm:px-6",
         "lg:hidden",
+        // En el editor de CV el teléfono necesita la pantalla: su barra ya ofrece «Ingresar» y el candado de datos.
+        pathname.startsWith("/app/cv/editor") && "max-md:hidden",
       )}
     >
       <p className="min-w-0 basis-full pr-24 sm:basis-auto sm:flex-1 lg:pr-0">
-        Estás usando MiApoyo sin cuenta. Tus datos se guardan solo en este navegador.
+        <span className="md:hidden">Sin cuenta: tus datos quedan solo en este navegador.</span>
+        <span className="max-md:hidden">Estás usando MiApoyo sin cuenta. Tus datos se guardan solo en este navegador.</span>
       </p>
       <div className="flex shrink-0 items-center gap-2">
         <Link
           href={`/registro${guestAuthQuery}`}
           className={cn(
-            "inline-flex min-h-8 items-center rounded-md bg-foreground px-2.5 font-medium text-background transition-colors hover:bg-foreground/85",
+            "inline-flex min-h-8 items-center rounded-md bg-foreground px-2.5 font-medium text-background transition-colors hover:bg-foreground/85 max-md:min-h-10 max-md:rounded-full max-md:px-4",
             "lg:rounded-full lg:bg-[var(--app-ink)] lg:px-3.5",
           )}
         >
-          Crear cuenta gratis para sincronizar
+          <span className="md:hidden">Crear cuenta gratis</span>
+          <span className="max-md:hidden">Crear cuenta gratis para sincronizar</span>
         </Link>
         <Link
           href={`/ingresar${guestAuthQuery}`}
-          className="inline-flex min-h-8 items-center rounded-md px-2 font-medium text-foreground underline underline-offset-4 hover:no-underline"
+          className="inline-flex min-h-8 items-center rounded-md px-2 font-medium text-foreground underline underline-offset-4 hover:no-underline max-md:min-h-10 max-md:px-3"
         >
           Ingresar
         </Link>
@@ -429,8 +442,8 @@ export function AppShell({
         <div data-app-frame className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1">
             <nav aria-label="Secciones de la plataforma" className="relative z-20 hidden w-[5.25rem] shrink-0 flex-col items-center pt-4 pb-5 lg:flex">
-              <Link href="/" aria-label="MiApoyo, ir al inicio" className="mb-6 inline-flex min-h-10 items-center rounded-md">
-                <BrandMark className="text-[0.9375rem]" />
+              <Link href="/" aria-label="MiApoyo, ir al inicio" className="mb-6 inline-flex min-h-10 items-center justify-center rounded-md px-2">
+                <BrandMark className="h-auto w-16" />
               </Link>
               <ul className="flex flex-col items-center gap-2.5">
                 {NAV_ITEMS.map((item) => (
@@ -479,8 +492,9 @@ export function AppShell({
         >
           <ul
             className={cn(
-              "glass glass-dense pointer-events-auto relative grid w-full grid-cols-5 rounded-full transition-[max-width,padding] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
-              navCompact ? "max-w-[15.5rem] p-0.5" : "max-w-md p-1",
+              "glass glass-dense pointer-events-auto relative grid grid-cols-5 rounded-full transition-[width,padding] duration-[220ms] ease-[cubic-bezier(0.2,0.9,0.25,1)] motion-reduce:transition-none",
+              // Ancho real (no max-width): la animación se ve desde el primer cuadro en cualquier pantalla.
+              navCompact ? "w-[15.5rem] p-0.5" : "w-[min(28rem,100%)] p-1",
             )}
             style={{ boxShadow: "inset 0 1px 0 var(--glass-highlight), 0 18px 40px -14px rgb(0 0 0 / 0.35), 0 2px 6px -2px rgb(0 0 0 / 0.12)" }}
             data-compact={navCompact ? "" : undefined}
@@ -489,7 +503,7 @@ export function AppShell({
               <li
                 aria-hidden="true"
                 className={cn(
-                  "pointer-events-none absolute rounded-full bg-foreground shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)] transition-[transform,inset,width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+                  "pointer-events-none absolute rounded-full bg-foreground shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
                   navCompact ? "inset-y-0.5 left-0.5 w-[calc((100%-0.25rem)/5)]" : "inset-y-1 left-1 w-[calc((100%-0.5rem)/5)]",
                 )}
                 style={{ transform: `translateX(${activeMobileIndex * 100}%)` }}
@@ -504,7 +518,7 @@ export function AppShell({
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex flex-col items-center justify-center rounded-full px-1 text-[0.6875rem] transition-[color,min-height,gap] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+                      "flex flex-col items-center justify-center rounded-full px-1 text-[0.6875rem] transition-[color,min-height,gap] duration-[220ms] ease-[cubic-bezier(0.2,0.9,0.25,1)] motion-reduce:transition-none",
                       navCompact ? "min-h-10 gap-0" : "min-h-11 gap-0.5",
                       active ? "font-semibold text-background" : "text-foreground/70 hover:text-foreground",
                     )}
@@ -512,8 +526,8 @@ export function AppShell({
                     <Icon className="size-[1.125rem]" aria-hidden="true" />
                     <span
                       className={cn(
-                        "max-w-full truncate leading-none transition-[max-height,opacity] duration-300 motion-reduce:transition-none",
-                        navCompact ? "max-h-0 opacity-0" : "max-h-4 opacity-100",
+                        "max-w-full truncate leading-none transition-[max-height,opacity] ease-[cubic-bezier(0.2,0.9,0.25,1)] motion-reduce:transition-none",
+                        navCompact ? "max-h-0 opacity-0 duration-[120ms]" : "max-h-4 opacity-100 duration-[220ms]",
                       )}
                     >
                       {item.shortLabel}
@@ -542,26 +556,26 @@ function useCompactOnScroll(pathname: string) {
   }
 
   useEffect(() => {
-    const lastY = new WeakMap<EventTarget, number>([[window, window.scrollY]])
-    let frame = 0
+    // Por cada elemento que se desplaza: última posición y recorrido acumulado en la dirección actual.
+    // Se achica tras bajar 12 px seguidos y vuelve tras subir 12 px, a cualquier velocidad de scroll.
+    const state = new WeakMap<EventTarget, { y: number; run: number }>()
     function onScroll(event: Event) {
       const target = event.target === document ? window : event.target
       if (!target) return
-      const y = target === window ? window.scrollY : (target as HTMLElement).scrollTop
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const prev = lastY.get(target) ?? y
-        lastY.set(target, y)
-        if (y < 48) setCompact(false)
-        else if (y - prev > 6) setCompact(true)
-        else if (prev - y > 6) setCompact(false)
-      })
+      const el = target === window ? null : (target as HTMLElement)
+      // Los carruseles horizontales no cuentan.
+      if (el && el.scrollHeight <= el.clientHeight) return
+      const y = el ? el.scrollTop : window.scrollY
+      const prev = state.get(target) ?? { y, run: 0 }
+      const delta = y - prev.y
+      const run = delta === 0 ? prev.run : Math.sign(delta) === Math.sign(prev.run) ? prev.run + delta : delta
+      state.set(target, { y, run })
+      if (y < 48) setCompact(false)
+      else if (run > 12) setCompact(true)
+      else if (run < -12) setCompact(false)
     }
     window.addEventListener("scroll", onScroll, { capture: true, passive: true })
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener("scroll", onScroll, { capture: true })
-    }
+    return () => window.removeEventListener("scroll", onScroll, { capture: true })
   }, [])
 
   return compact

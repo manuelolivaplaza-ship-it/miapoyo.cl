@@ -23,6 +23,7 @@ import { hasContent, methods, type Method, type Resume } from "@/lib/resume/mode
 import { hasProfileCvContent, profileToResume, resumeToProfilePatch } from "@/lib/resume/profile-bridge"
 import { fromReactiveResume, reactiveTemplate, toReactiveResume } from "@/lib/resume/rr-bridge"
 import { clearGuestCv, hasGuestCv, loadGuestCv, type StoredCv } from "@/lib/resume/storage"
+import { mobileEditorFrame, mobilePlatformFrame } from "./mobile-frame"
 import { ResumeStart } from "./resume-start"
 
 const DRAFT_KEY = "miapoyo:cv-borrador"
@@ -338,7 +339,7 @@ function BuilderWorkspace({
     return (
       <>
         {guestImportBanner}
-        {editor}
+        <div className={"max-md:h-svh " + mobileEditorFrame}>{editor}</div>
       </>
     )
   }
@@ -347,7 +348,7 @@ function BuilderWorkspace({
     <div className="flex h-svh flex-col overflow-hidden">
       <PlatformEditorBar backHref={backHref ?? "/app/cv"} jobId={jobId} method={method} />
       {guestImportBanner}
-      <div className="min-h-0 flex-1 [&_[data-app-workspace]]:!h-full [&_[data-app-workspace]_[id=artboard]]:!h-[calc(100%-3.5rem)] [&_[data-app-workspace]_[id=left]]:!h-[calc(100%-3.5rem)] [&_[data-app-workspace]_[id=right]]:!h-[calc(100%-3.5rem)]">
+      <div className={"min-h-0 flex-1 " + mobileEditorFrame + " " + mobilePlatformFrame + " [&_[data-app-workspace]]:!h-full [&_[data-app-workspace]_[id=artboard]]:!h-[calc(100%-3.5rem)] [&_[data-app-workspace]_[id=left]]:!h-[calc(100%-3.5rem)] [&_[data-app-workspace]_[id=right]]:!h-[calc(100%-3.5rem)]"}>
         {editor}
       </div>
     </div>
@@ -423,7 +424,7 @@ function PlatformEditorBar({ backHref, jobId, method }: { backHref: string; jobI
   }
 
   return (
-    <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-background px-3 py-1.5 sm:px-4">
+    <header className="flex min-h-12 shrink-0 flex-wrap items-center max-md:flex-nowrap justify-between gap-2 border-b bg-background px-3 py-1.5 sm:px-4">
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href={backHref}
@@ -439,11 +440,11 @@ function PlatformEditorBar({ backHref, jobId, method }: { backHref: string; jobI
             href="/app/empleos?desde=cv"
             prefetch={false}
             onClick={() => shareOpenResume(projected)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-foreground hover:bg-muted"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-foreground hover:bg-muted max-sm:min-w-11 max-sm:justify-center max-sm:px-0"
           >
             <BriefcaseIcon className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">Usar en Empleos</span>
-            <span className="sm:hidden">Empleos</span>
+            <span className="sr-only sm:hidden">Empleos</span>
           </Link>
         )}
       </div>
@@ -473,7 +474,10 @@ function PlatformEditorBar({ backHref, jobId, method }: { backHref: string; jobI
           </Button>
         ) : (
           <Button asChild size="sm" variant="outline" className="h-11 rounded-full px-4">
-            <Link href="/ingresar?seguir=/app/cv/editor">Ingresar para guardar</Link>
+            <Link href="/ingresar?seguir=/app/cv/editor" aria-label="Ingresar para guardar">
+              <span className="max-md:hidden">Ingresar para guardar</span>
+              <span className="md:hidden">Ingresar</span>
+            </Link>
           </Button>
         )}
       </div>

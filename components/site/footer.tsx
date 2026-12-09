@@ -1,3 +1,4 @@
+import { ChevronDownIcon } from "lucide-react"
 import Link from "next/link"
 import { programbiUrl } from "@/lib/programbi"
 import { siteConfig } from "@/lib/site"
@@ -55,7 +56,7 @@ const groups = [
 export function SiteFooter() {
   return (
     <footer data-site-chrome className="mt-auto border-t">
-      <div className="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+      <div className="container-page grid gap-10 py-12 max-md:gap-6 max-md:py-8 md:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="max-w-xs">
           <Logo />
           <p className="mt-3 text-sm text-muted-foreground">
@@ -90,8 +91,36 @@ export function SiteFooter() {
             </p>
           )}
         </div>
+        {/* Celular: un acordeón por grupo, cerrado por defecto. Los enlaces siguen en el HTML. */}
+        <div className="border-t md:hidden">
+          {groups.map((group) => (
+            <details key={group.title} className="group border-b">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground [&::-webkit-details-marker]:hidden">
+                {group.title}
+                <ChevronDownIcon
+                  className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <nav aria-label={group.title} className="pb-3">
+                <ul className="space-y-0.5">
+                  {group.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </details>
+          ))}
+        </div>
         {groups.map((group) => (
-          <nav key={group.title} aria-label={group.title}>
+          <nav key={group.title} aria-label={group.title} className="max-md:hidden">
             <h2 className="text-sm font-medium">{group.title}</h2>
             <ul className="mt-3 space-y-1">
               {group.links.map((link) => (

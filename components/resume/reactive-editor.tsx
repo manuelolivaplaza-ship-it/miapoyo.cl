@@ -23,6 +23,8 @@ import { hasContent, type Resume } from "@/lib/resume/model"
 import { fromReactiveResume, miapoyoDefaults, toReactiveResume, wrapReactiveResume, type ReactiveResume } from "@/lib/resume/rr-bridge"
 import { clearGuestCv, saveGuestCv, type StoredCv } from "@/lib/resume/storage"
 import { AssistantChat, AssistantFab, AssistantToggle } from "./assistant-chat"
+import { MobileEditorActions } from "./mobile-editor-actions"
+import { MobileViewBar } from "./mobile-view-bar"
 import { ResumePrivacy } from "./resume-privacy"
 import { ResumeReview } from "./resume-review"
 
@@ -167,6 +169,7 @@ export function ReactiveEditor({ seed, seedNotice, template, jobId, noticeId }: 
             }
           />
         )}
+        <MobileEditorActions />
         <ResumePrivacy
           resume={projection.resume}
           stored={stored}
@@ -196,5 +199,10 @@ export function ReactiveEditor({ seed, seedNotice, template, jobId, noticeId }: 
     artboardOverlay: <AssistantFab />,
   }
 
-  return <ReactiveResumeBuilder key={generation} initialResume={initial} host={host} />
+  return (
+    <>
+      <ReactiveResumeBuilder key={generation} initialResume={initial} host={host} />
+      <MobileViewBar />
+    </>
+  )
 }

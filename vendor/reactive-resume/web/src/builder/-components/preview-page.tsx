@@ -26,7 +26,9 @@ function AutoFit({ target }: { target: RefObject<HTMLDivElement | null> }) {
 			timer = window.setTimeout(() => {
 				if (Math.abs(next - width) < 4) return;
 				width = next;
-				const scale = Math.min(0.9, Math.max(0.3, (next - 72) / DEFAULT_PDF_PAGE_SIZE.width));
+				// En teléfonos el papel usa casi todo el ancho (16 px por lado).
+				const gutter = window.innerWidth < 768 ? 32 : 72;
+				const scale = Math.min(0.9, Math.max(0.3, (next - gutter) / DEFAULT_PDF_PAGE_SIZE.width));
 				centerView(scale, 200);
 			}, 160);
 		});

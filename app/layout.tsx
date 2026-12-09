@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/site/header"
 import { SearchDock } from "@/components/site/search-dock"
 import { SearchIndexProvider } from "@/components/site/search-index-context"
 import { JsonLd } from "@/components/site/json-ld"
+import { MobileTabBar } from "@/components/site/mobile-tab-bar"
 import { SiteChrome } from "@/components/site/site-chrome"
 import { organizationSchema, websiteSchema } from "@/lib/schema"
 import { searchCareers, searchCargos, searchRegions } from "@/lib/search-cargos"
@@ -66,13 +67,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </SiteChrome>
         </Suspense>
         <SearchIndexProvider cargos={searchCargos()} careers={searchCareers()} regions={searchRegions()}>
-          <main id="contenido" className="flex flex-1 flex-col pt-[4.5rem] has-[[data-assistant-workspace]]:pt-0 has-[[data-auth-page]]:pt-0 has-[[data-app-workspace]]:pt-0 has-[[data-fullbleed-hero]]:pt-0">
+          <main id="contenido" className="flex flex-1 flex-col pt-14 md:pt-[4.5rem] has-[[data-assistant-workspace]]:pt-0 has-[[data-auth-page]]:pt-0 has-[[data-app-workspace]]:pt-0 has-[[data-fullbleed-hero]]:pt-0">
             {children}
           </main>
           <Suspense>
             <SiteChrome>
               <SiteFooter />
               <SearchDock />
+              <MobileTabBar />
             </SiteChrome>
           </Suspense>
         </SearchIndexProvider>

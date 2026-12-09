@@ -161,7 +161,7 @@ export function SalaryExplorer({
 
         {/* Barra rápida de categorías y búsquedas frecuentes */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Atajos de categoría">
+          <div className="no-scrollbar flex flex-wrap items-center gap-1.5 max-md:relative max-md:max-w-full max-md:flex-nowrap max-md:overflow-x-auto" role="group" aria-label="Atajos de categoría">
             <button
               type="button"
               aria-pressed={category === ""}
@@ -170,7 +170,7 @@ export function SalaryExplorer({
                 setVisibleCount(PAGE_SIZE)
               }}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                "rounded-full border px-3 py-1 text-xs font-medium transition-colors max-md:inline-flex max-md:min-h-11 max-md:shrink-0 max-md:items-center max-md:whitespace-nowrap",
                 category === ""
                   ? "border-foreground bg-foreground text-background"
                   : "border-black/[0.08] bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
@@ -190,7 +190,7 @@ export function SalaryExplorer({
                     setVisibleCount(PAGE_SIZE)
                   }}
                   className={cn(
-                    "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    "rounded-full border px-3 py-1 text-xs font-medium transition-colors max-md:inline-flex max-md:min-h-11 max-md:shrink-0 max-md:items-center max-md:whitespace-nowrap",
                     active
                       ? "border-foreground bg-foreground text-background"
                       : "border-black/[0.08] bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",

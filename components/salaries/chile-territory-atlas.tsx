@@ -52,7 +52,7 @@ export function ChileTerritoryAtlas({
     <div className="overflow-hidden rounded-2xl border border-black/[0.1] bg-background">
       {/* Barra interactiva de filtro por macrozona y ordenamiento */}
       <div className="flex flex-col gap-3 border-b border-black/[0.08] bg-[#FAFAFA] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por macrozona">
+        <div className="no-scrollbar flex flex-wrap items-center gap-1.5 max-md:relative max-md:flex-nowrap max-md:overflow-x-auto" role="group" aria-label="Filtrar por macrozona">
           {(
             [
               ["todas", "De Arica a Magallanes (16)"],
@@ -69,7 +69,7 @@ export function ChileTerritoryAtlas({
                 aria-pressed={active}
                 onClick={() => setZone(id)}
                 className={cn(
-                  "inline-flex min-h-8.5 items-center rounded-full border px-3.5 text-xs font-medium transition-colors",
+                  "inline-flex min-h-8.5 items-center rounded-full border px-3.5 text-xs font-medium transition-colors max-md:min-h-11 max-md:shrink-0 max-md:whitespace-nowrap",
                   active
                     ? "border-foreground bg-foreground text-background"
                     : "border-black/[0.09] bg-background text-muted-foreground hover:border-foreground/35 hover:text-foreground",

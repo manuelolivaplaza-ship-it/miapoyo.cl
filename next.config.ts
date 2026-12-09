@@ -58,13 +58,17 @@ const nextConfig: NextConfig = {
     ]
   },
   async headers() {
+    // El PDF del editor de CV (@react-pdf) necesita tres permisos acotados:
+    // - 'wasm-unsafe-eval': compila el motor de maquetado yoga (WebAssembly); no habilita eval() de JavaScript;
+    // - connect-src data:: yoga trae su .wasm incrustado como URL data: y lo lee con fetch();
+    // - connect-src fonts.gstatic.com: las tipografías de las plantillas se descargan con fetch().
     const cspBase = [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com`,
+      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://*.supabase.co https://www.google-analytics.com https://www.googletagmanager.com",
       "font-src 'self' data:",
-      "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com https://challenges.cloudflare.com",
+      "connect-src 'self' data: https://fonts.gstatic.com https://*.supabase.co https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com https://challenges.cloudflare.com",
       "frame-src 'self' https://challenges.cloudflare.com",
       "media-src 'self'",
       "object-src 'none'",

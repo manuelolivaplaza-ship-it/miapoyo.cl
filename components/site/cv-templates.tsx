@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 
 const sectionTitle = "display text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[0.98] tracking-[-0.025em]"
 
-interface TemplateInfo {
+export interface TemplateInfo {
   id: string
   name: string
   imageUrl: string
@@ -19,7 +19,7 @@ interface TemplateInfo {
   minimal: boolean
 }
 
-const TEMPLATES: readonly TemplateInfo[] = [
+export const TEMPLATES: readonly TemplateInfo[] = [
   {
     id: "azurill",
     name: "Moderna barra lateral",

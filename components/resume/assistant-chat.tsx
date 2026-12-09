@@ -75,10 +75,12 @@ function useAssistantSwitch() {
 /** Celular: botón flotante sobre la hoja para abrir el chat cuando la barra derecha está cerrada. */
 export function AssistantFab() {
   const { collapsed, toggle } = useAssistantSwitch()
-  if (!collapsed) return null
+  const { isCollapsed } = useBuilderSidebar((state) => ({ isCollapsed: state.isCollapsed }))
+  // Solo en la vista previa: con el contenido abierto la hoja queda tapada.
+  if (!collapsed || !isCollapsed("left")) return null
   return (
     <button type="button" onClick={toggle}
-      className="absolute right-4 bottom-20 z-20 inline-flex h-12 items-center gap-2 rounded-full bg-foreground pr-5 pl-4 text-sm font-medium text-background shadow-[0_18px_40px_-16px_rgb(0_0_0/0.6)] md:hidden">
+      className="absolute right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 inline-flex h-12 items-center gap-2 rounded-full bg-foreground pr-5 pl-4 text-sm font-medium text-background shadow-[0_18px_40px_-16px_rgb(0_0_0/0.6)] md:hidden">
       <ChatCircleTextIcon className="size-5" weight="fill" /> Asistente
     </button>
   )
@@ -92,7 +94,8 @@ export function AssistantToggle() {
       type="button"
       aria-pressed={active}
       onClick={toggle}
-      className={cn("inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors",
+      aria-label={active ? "Ver diseño" : "Asistente"}
+      className={cn("inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors max-md:size-11 max-md:justify-center max-md:rounded-full max-md:px-0",
         active ? "bg-secondary text-foreground" : "bg-primary text-primary-foreground hover:bg-primary/85")}
     >
       <ChatCircleTextIcon className="size-4" weight="fill" />

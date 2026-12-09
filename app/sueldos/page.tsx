@@ -1,5 +1,6 @@
 import { ArrowUpRightIcon, ScaleIcon, ShieldCheckIcon, TrendingUpIcon } from "lucide-react"
 import Link from "next/link"
+import { MobileCollapse } from "@/components/home/mobile-collapse"
 import { CvFrame, Reveal, sectionTitle } from "@/components/site/editorial-frame"
 import { ChileTerritoryAtlas, type Macrozone, type TerritoryRegionRow } from "@/components/salaries/chile-territory-atlas"
 import type { SalaryGroup, SalaryStats } from "@/components/salaries/explorer-filters"
@@ -153,7 +154,7 @@ export default function SueldosPage() {
 
       <CvFrame>
         {/* ACTO 2: EXPLORADOR VISUAL DE CARGOS Y CARRERAS */}
-        <section id="buscador" aria-labelledby="buscador-titulo" className="scroll-mt-24 p-4 py-12 md:p-8 md:py-16 xl:py-20">
+        <section id="buscador" aria-labelledby="buscador-titulo" className="scroll-mt-24 p-4 py-10 md:p-8 md:py-16 xl:py-20">
           <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="space-y-2">
               <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -187,23 +188,25 @@ export default function SueldosPage() {
             <p className="mb-2 text-xs font-medium text-muted-foreground">
               Acceso directo a todas las fichas de sueldo por cargo:
             </p>
-            <ul className="flex flex-wrap gap-1.5 text-xs">
-              {sortedCargos.map((c) => (
-                <li key={c.slug}>
-                  <Link
-                    href={`/sueldos/${c.slug}`}
-                    className="inline-flex min-h-7.5 items-center rounded-lg border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-1 text-muted-foreground transition-colors hover:border-foreground/35 hover:bg-background hover:text-foreground"
-                  >
-                    {c.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <MobileCollapse limit={12} label={`Ver los ${sortedCargos.length} cargos`}>
+              <ul className="flex flex-wrap gap-1.5 text-xs">
+                {sortedCargos.map((c) => (
+                  <li key={c.slug}>
+                    <Link
+                      href={`/sueldos/${c.slug}`}
+                      className="inline-flex min-h-7.5 items-center rounded-lg border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-1 text-muted-foreground transition-colors hover:border-foreground/35 hover:bg-background hover:text-foreground max-md:min-h-11"
+                    >
+                      {c.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </MobileCollapse>
           </nav>
         </section>
 
         {/* ACTO 3: OBSERVATORIO DE DISTRIBUCIÓN POR GRAN GRUPO CIUO */}
-        <section id="comparador" aria-labelledby="comparador-titulo" className="scroll-mt-24 p-4 py-12 md:p-8 md:py-16 xl:py-20">
+        <section id="comparador" aria-labelledby="comparador-titulo" className="scroll-mt-24 p-4 py-10 md:p-8 md:py-16 xl:py-20">
           <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="space-y-2">
               <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -219,19 +222,21 @@ export default function SueldosPage() {
           </Reveal>
 
           <Reveal delay={0.06}>
-            <SalaryComparison groups={groups} regions={regions} totals={totals} noData={<NoData />} />
+            <MobileCollapse limit={5} label={`Ver los ${groups.length} grupos`}>
+              <SalaryComparison groups={groups} regions={regions} totals={totals} noData={<NoData />} />
+            </MobileCollapse>
           </Reveal>
 
           <nav aria-label="Páginas canónicas por gran grupo ocupacional" className="mt-6 border-t border-black/[0.07] pt-5">
             <p className="mb-2.5 text-xs font-medium text-muted-foreground">
               Páginas canónicas con distribución P10 a P90 y 16 regiones por gran grupo CIUO:
             </p>
-            <ul className="flex flex-wrap gap-2 text-xs">
+            <ul className="no-scrollbar flex flex-wrap gap-2 text-xs max-md:relative max-md:-mx-4 max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4">
               {GROUP_CODES.map((code) => (
-                <li key={code}>
+                <li key={code} className="max-md:shrink-0">
                   <Link
                     href={`/sueldos/grupo/${code}`}
-                    className="inline-flex min-h-8 items-center rounded-lg border border-black/[0.09] bg-[#FAFAFA] px-3 py-1 font-medium text-foreground transition-colors hover:border-foreground"
+                    className="inline-flex min-h-8 items-center whitespace-nowrap rounded-lg max-md:min-h-11 border border-black/[0.09] bg-[#FAFAFA] px-3 py-1 font-medium text-foreground transition-colors hover:border-foreground"
                   >
                     {code}. {shortNames[code] ?? majorGroups[code]}
                   </Link>
@@ -244,7 +249,7 @@ export default function SueldosPage() {
         </section>
 
         {/* ACTO 4: ATLAS TERRITORIAL DE ARICA A MAGALLANES */}
-        <section id="regiones" aria-labelledby="regiones-titulo" className="scroll-mt-24 p-4 py-12 md:p-8 md:py-16 xl:py-20">
+        <section id="regiones" aria-labelledby="regiones-titulo" className="scroll-mt-24 p-4 py-10 md:p-8 md:py-16 xl:py-20">
           <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="space-y-2">
               <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -260,18 +265,20 @@ export default function SueldosPage() {
           </Reveal>
 
           <Reveal delay={0.06}>
-            <ChileTerritoryAtlas
-              regions={territoryRows}
-              nationalMedian={totals.nacional?.p50 ?? null}
-              noData={<NoData />}
-            />
+            <MobileCollapse limit={6} label={`Ver las ${territoryRows.length} regiones`}>
+              <ChileTerritoryAtlas
+                regions={territoryRows}
+                nationalMedian={totals.nacional?.p50 ?? null}
+                noData={<NoData />}
+              />
+            </MobileCollapse>
           </Reveal>
 
           <SourceNote note={note} className="mt-4" />
         </section>
 
         {/* ACTO 5: CLAVES PARA INTERPRETAR Y NEGOCIAR CON DATOS REALES */}
-        <section id="lectura" aria-labelledby="lectura-titulo" className="p-4 py-12 md:p-8 md:py-16 xl:py-20">
+        <section id="lectura" aria-labelledby="lectura-titulo" className="p-4 py-10 md:p-8 md:py-16 xl:py-20">
           <Reveal className="max-w-2xl space-y-2">
             <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Criterio metodológico
@@ -281,7 +288,7 @@ export default function SueldosPage() {
             </h2>
           </Reveal>
 
-          <div className="mt-8 grid gap-5 lg:grid-cols-3">
+          <div className="no-scrollbar mt-8 grid gap-5 lg:grid-cols-3 max-md:relative max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:gap-3 max-md:overflow-x-auto max-md:px-4 max-md:pb-1 [&>article]:max-md:w-[82%] [&>article]:max-md:shrink-0 [&>article]:max-md:snap-start">
             <article className="rounded-2xl border border-black/[0.09] bg-background p-5 sm:p-6">
               <span className="inline-flex size-9 items-center justify-center rounded-xl border border-black/[0.08] bg-[#FAFAFA]">
                 <ScaleIcon className="size-4 text-foreground" aria-hidden="true" />

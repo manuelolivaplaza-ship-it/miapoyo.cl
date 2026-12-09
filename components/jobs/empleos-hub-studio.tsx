@@ -983,9 +983,9 @@ export function EmpleosHubStudio({
   return (
     <div className="grid gap-6">
       {/* Encabezado de estado del catálogo y controles principales */}
-      <div className="flex flex-col gap-3 border-b border-black/[0.08] pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-black/[0.08] pb-4 max-md:gap-2.5 max-md:pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="grid gap-1">
-          <p className="text-sm font-medium text-foreground">
+          <p className="text-sm font-medium text-foreground max-md:text-xs max-md:text-muted-foreground">
             {displayedHeaderCount.toLocaleString("es-CL")} avisos en{" "}
             {tab === "chile" ? "Chile" : "modalidad remota internacional"} · actualizado{" "}
             {latestUpdateLabel} · de {displayedSourceCount} fuentes
@@ -1007,7 +1007,7 @@ export function EmpleosHubStudio({
                 setVisibleLimit(PAGE_STEP)
               }}
               className={cn(
-                "min-h-8 rounded-full px-3 text-xs font-medium transition-colors",
+                "min-h-8 rounded-full px-3 text-xs font-medium transition-colors max-md:min-h-10",
                 tab === "chile" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -1021,7 +1021,7 @@ export function EmpleosHubStudio({
                 setVisibleLimit(PAGE_STEP)
               }}
               className={cn(
-                "inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-xs font-medium transition-colors",
+                "inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-xs font-medium transition-colors max-md:min-h-10",
                 tab === "internacional"
                   ? "bg-foreground text-background"
                   : "text-muted-foreground hover:text-foreground",
@@ -1040,7 +1040,7 @@ export function EmpleosHubStudio({
                 onClick={() => setViewMode("lista")}
                 aria-pressed={viewMode === "lista"}
                 className={cn(
-                  "inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
+                  "inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors max-md:min-h-10",
                   viewMode === "lista" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -1052,7 +1052,7 @@ export function EmpleosHubStudio({
                 onClick={() => setViewMode("mapa")}
                 aria-pressed={viewMode === "mapa"}
                 className={cn(
-                  "inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
+                  "inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors max-md:min-h-10",
                   viewMode === "mapa" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -1067,7 +1067,7 @@ export function EmpleosHubStudio({
             type="button"
             onClick={() => setShortcutsHelpOpen(true)}
             aria-label="Ver atajos de teclado"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.12] px-3 text-xs text-muted-foreground hover:text-foreground"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.12] px-3 text-xs text-muted-foreground hover:text-foreground max-md:hidden"
           >
             <KeyboardIcon className="size-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Atajos (?)</span>
@@ -1103,8 +1103,8 @@ export function EmpleosHubStudio({
       />
 
       {/* Barra secundaria: orden, guardar búsqueda y Empleos Públicos */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs max-md:gap-1">
+        <div className="flex flex-wrap items-center gap-2 max-md:relative max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4 max-md:pb-1 max-md:[scrollbar-width:none] max-md:[&>*]:shrink-0">
           <div className="lg:hidden">
             <JobFilters
               tab={tab}
@@ -1119,7 +1119,7 @@ export function EmpleosHubStudio({
             />
           </div>
 
-          <label htmlFor="empleos-orden" className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-3 text-xs">
+          <label htmlFor="empleos-orden" className="inline-flex min-h-10 items-center gap-1.5 rounded-full max-md:min-h-11 border border-black/[0.12] bg-background px-3 text-xs">
             <span className="text-muted-foreground">Orden:</span>
             <select
               id="empleos-orden"
@@ -1142,10 +1142,10 @@ export function EmpleosHubStudio({
             type="button"
             disabled={savedSearches.length >= 10}
             onClick={saveCurrentSearch}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] px-3.5 text-xs font-medium text-foreground hover:bg-muted/60 disabled:opacity-50"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full max-md:min-h-11 border border-black/[0.12] px-3.5 text-xs font-medium text-foreground hover:bg-muted/60 disabled:opacity-50"
           >
             <BellPlusIcon className="size-3.5" aria-hidden="true" />
-            <span>Guardar búsqueda ({savedSearches.length}/10)</span>
+            <span>Guardar búsqueda<span className="max-md:hidden"> ({savedSearches.length}/10)</span></span>
           </button>
         </div>
 
@@ -1522,7 +1522,7 @@ export function EmpleosHubStudio({
 
       {/* Barra flotante de comparador */}
       {compareIds.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-black/[0.16] bg-foreground px-4 py-2 text-xs text-background shadow-xl">
+        <div className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] border border-black/[0.16] bg-foreground px-4 py-2 text-xs text-background shadow-xl">
           <ScaleIcon className="size-3.5" aria-hidden="true" />
           <span>
             {compareIds.length === 1

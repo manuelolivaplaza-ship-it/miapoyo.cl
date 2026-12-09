@@ -108,10 +108,10 @@ export function JobSearchBar({
           setLocationOpen(false)
           onSubmit?.()
         }}
-        className="grid gap-2 rounded-2xl border border-black/[0.12] bg-background p-2 shadow-[0_8px_28px_-14px_rgb(0_0_0/0.14)] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]"
+        className="grid gap-2 rounded-2xl border border-black/[0.12] bg-background p-2 shadow-[0_8px_28px_-14px_rgb(0_0_0/0.14)] max-sm:grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]"
       >
         {/* Campo Cargo, empresa o habilidad */}
-        <div ref={queryContainerRef} className="relative">
+        <div ref={queryContainerRef} className="relative max-sm:col-span-2">
           <label htmlFor={queryId} className="sr-only">
             Cargo, empresa o habilidad
           </label>
@@ -134,7 +134,7 @@ export function JobSearchBar({
               }}
               placeholder="Cargo, empresa o habilidad"
               autoComplete="off"
-              className="h-10 w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              className="h-10 w-full bg-transparent text-base text-foreground sm:text-sm placeholder:text-muted-foreground focus:outline-none"
             />
             {query && (
               <button

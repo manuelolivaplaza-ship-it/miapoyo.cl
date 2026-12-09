@@ -14,6 +14,7 @@ import {
   type Suggestion,
 } from "@/components/site/search-dock-suggestions"
 import { useSearchIndex } from "@/components/site/search-index-context"
+import { OPEN_SEARCH_EVENT, type OpenSearchDetail } from "@/components/site/mobile-tab-bar"
 import { track } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
 
@@ -69,9 +70,38 @@ export function SearchDock() {
 
   const excluded =
     pathname === "/sueldos" || HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  // En teléfonos la barra no flota sobre el contenido: la abre el botón Buscar de la barra inferior.
+  const [isPhone, setIsPhone] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
   // Con el teclado del teléfono abierto la barra se oculta, salvo cuando se está escribiendo en ella: ahí sube sobre el teclado.
-  const hidden =
-    !inputFocused && (anchorVisible || (!isHome && scrollHidden) || keyboardOpen || externalInputFocused || modalOpen)
+  const hidden = isPhone
+    ? !mobileOpen
+    : !inputFocused && (anchorVisible || (!isHome && scrollHidden) || keyboardOpen || externalInputFocused || modalOpen)
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)")
+    const sync = () => setIsPhone(mq.matches)
+    sync()
+    mq.addEventListener("change", sync)
+    return () => mq.removeEventListener("change", sync)
+  }, [])
+
+  useEffect(() => {
+    if (excluded) return
+    const onOpen = (e: Event) => {
+      ;(e as CustomEvent<OpenSearchDetail>).detail.handled = true
+      setMobileOpen(true)
+      setRecent(readRecentSearches())
+      requestAnimationFrame(() => inputRef.current?.focus())
+    }
+    window.addEventListener(OPEN_SEARCH_EVENT, onOpen)
+    return () => window.removeEventListener(OPEN_SEARCH_EVENT, onOpen)
+  }, [excluded])
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setMobileOpen(false))
+    return () => cancelAnimationFrame(frame)
+  }, [pathname])
 
   useEffect(() => {
     const anchors = document.querySelectorAll("[data-cta-anchor]")
@@ -223,6 +253,7 @@ export function SearchDock() {
     if (location.comuna) params.set("comuna", location.comuna)
     const qs = params.toString()
     rememberSearch(clean)
+    setMobileOpen(false)
     setPanelOpen(false)
     setActiveIndex(-1)
     inputRef.current?.blur()
@@ -279,6 +310,9 @@ export function SearchDock() {
         e.preventDefault()
         fill(query + ghost)
       }
+    } else if (e.key === "Escape" && !showPanel && mobileOpen) {
+      e.preventDefault()
+      setMobileOpen(false)
     } else if (e.key === "Escape" && showPanel) {
       e.preventDefault()
       setPanelOpen(false)
@@ -291,14 +325,24 @@ export function SearchDock() {
       {/* Reserva espacio al final de la página para que la barra no tape el pie. */}
       <div
         aria-hidden="true"
+        className="max-md:hidden"
         style={{ height: dockHeight > 0 ? `${dockHeight}px` : "calc(4.5rem + env(safe-area-inset-bottom))" }}
       />
+      {isPhone && mobileOpen && (
+        <button
+          type="button"
+          aria-label="Cerrar búsqueda"
+          onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 z-[59] bg-black/40 motion-safe:animate-in motion-safe:fade-in-0 md:hidden"
+        />
+      )}
       <div
         ref={dockRef}
         inert={hidden}
         style={inputFocused && keyboardInset > 0 ? { transform: `translateY(-${keyboardInset}px)` } : undefined}
         className={cn(
           "pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-[transform,opacity,translate] duration-300 ease-out sm:pb-5",
+          mobileOpen && "max-md:z-[60]",
           hidden ? "translate-y-6 opacity-0" : "translate-y-0 opacity-100",
         )}
       >
@@ -324,19 +368,19 @@ export function SearchDock() {
             role="search"
             aria-label="Buscar empleos rápido"
             onSubmit={handleSubmit}
-            className="glass glass-dense grid grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)_auto] items-center gap-1.5 rounded-full p-1.5 focus-within:border-foreground/30"
+            className="glass glass-dense grid grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)_auto] items-center gap-1.5 rounded-full p-1.5 focus-within:border-foreground/30 max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-2 max-md:rounded-[1.75rem] max-md:p-2 max-md:[--glass-bg:var(--background)]"
           >
             <label htmlFor={queryId} className="sr-only">
               Cargo, empresa o habilidad
             </label>
-            <div className="flex min-h-10 items-center gap-2 rounded-full pl-3 pr-2">
+            <div className="flex min-h-10 items-center gap-2 rounded-full pl-3 pr-2 max-md:col-span-2 max-md:min-h-12 max-md:bg-muted/60">
               <SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <div className="relative min-w-0 flex-1">
                 {/* Texto fantasma: lo que falta para la primera sugerencia; Tab o → lo acepta */}
                 {ghost && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 flex items-center overflow-hidden text-xs whitespace-pre sm:text-sm"
+                    className="pointer-events-none absolute inset-0 flex items-center overflow-hidden text-base whitespace-pre sm:text-sm"
                   >
                     <span className="invisible">{query}</span>
                     <span className="text-muted-foreground/70">{ghost}</span>
@@ -370,7 +414,7 @@ export function SearchDock() {
                   }}
                   onKeyDown={handleKeyDown}
                   placeholder="Cargo o habilidad..."
-                  className="relative h-9 w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+                  className="relative h-9 w-full bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none sm:text-sm [&::-webkit-search-cancel-button]:hidden"
                 />
               </div>
             </div>
@@ -379,7 +423,7 @@ export function SearchDock() {
 
             <button
               type="submit"
-              className="inline-flex min-h-10 items-center justify-center rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 sm:px-5 sm:text-sm"
+              className="inline-flex min-h-10 items-center justify-center rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 max-md:min-h-12 max-md:px-6 max-md:text-sm sm:px-5 sm:text-sm"
             >
               Buscar
             </button>

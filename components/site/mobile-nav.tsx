@@ -20,7 +20,7 @@ export function MobileNav() {
         ref={triggerRef}
         variant="ghost"
         size="icon"
-        className="glass pointer-events-auto size-10 rounded-full hover:bg-transparent lg:hidden"
+        className="glass pointer-events-auto size-11 rounded-full hover:bg-transparent md:size-10 lg:hidden"
         aria-label="Abrir menú"
         aria-haspopup="dialog"
         aria-expanded={open}

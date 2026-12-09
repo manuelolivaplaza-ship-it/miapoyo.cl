@@ -2,7 +2,9 @@ import { ArrowRightIcon, ArrowUpRightIcon, MessagesSquareIcon } from "lucide-rea
 import Link from "next/link"
 import { ChileStrip } from "@/components/home/chile-strip"
 import { GroupRanges } from "@/components/home/group-ranges"
+import { CvTemplatesMobile } from "@/components/home/cv-templates-mobile"
 import { HomeHero } from "@/components/home/home-landing"
+import { MobileCollapse } from "@/components/home/mobile-collapse"
 import { HomeDirectoryGroup, RadarHomeShowcase } from "@/components/home/radar-home-showcase"
 import { SalarySearch } from "@/components/home/salary-search"
 import type { ShowcaseCargo } from "@/components/home/tools-showcase"
@@ -128,7 +130,13 @@ export default function HomePage() {
         </section>
 
         {/* ACTO 2: CURRÍCULUM CONECTADO Y 14 PLANTILLAS */}
-        <CvTemplates
+        <div className="border-t max-md:hidden">
+          <CvTemplates
+            title="Tu currículum, listo en 14 plantillas"
+            text="Ármalo desde cero, importa tu PDF actual o rellénalo desde tu perfil. Descarga en PDF o Word sin marcas de agua."
+          />
+        </div>
+        <CvTemplatesMobile
           title="Tu currículum, listo en 14 plantillas"
           text="Ármalo desde cero, importa tu PDF actual o rellénalo desde tu perfil. Descarga en PDF o Word sin marcas de agua."
         />
@@ -193,7 +201,9 @@ export default function HomePage() {
           </Reveal>
 
           <div className="mt-7 sm:mt-10">
-            <GroupRanges />
+            <MobileCollapse limit={4} label="Ver los 9 grupos">
+              <GroupRanges />
+            </MobileCollapse>
           </div>
 
           <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -272,7 +282,7 @@ export default function HomePage() {
           </Reveal>
 
           {/* Habilidades técnicas compactas y aireadas */}
-          <Reveal delay={0.06} className="flex flex-col justify-between">
+          <Reveal delay={0.06} className="flex min-w-0 flex-col justify-between">
             <div>
               <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 Formación complementaria
@@ -285,11 +295,11 @@ export default function HomePage() {
               </p>
             </div>
 
-            <ul className="mt-5 divide-y border-y">
+            <ul className="no-scrollbar mt-5 divide-y border-y max-md:relative max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:gap-3 max-md:divide-y-0 max-md:overflow-x-auto max-md:border-y-0 max-md:px-4 max-md:pb-1">
               {courses.map((course) => (
                 <li
                   key={course.id}
-                  className="flex flex-col justify-between gap-2 py-3.5 sm:flex-row sm:items-center sm:gap-4"
+                  className="flex flex-col justify-between gap-2 py-3.5 sm:flex-row sm:items-center sm:gap-4 max-md:w-[72%] max-md:shrink-0 max-md:snap-start max-md:flex-col! max-md:items-stretch! max-md:gap-3 max-md:rounded-2xl max-md:border max-md:border-black/[0.09] max-md:p-4"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-foreground">{course.skill}</p>
@@ -312,7 +322,7 @@ export default function HomePage() {
                   <CourseLink
                     courseId={course.id}
                     section="aprender"
-                    className="inline-flex min-h-10 w-fit shrink-0 items-center gap-1 rounded-lg border border-black/[0.1] bg-[#FAFAFA] px-3 text-xs font-medium text-foreground no-underline hover:border-foreground/40 hover:bg-background"
+                    className="inline-flex min-h-10 w-fit shrink-0 items-center gap-1 rounded-lg border border-black/[0.1] bg-[#FAFAFA] px-3 text-xs max-md:min-h-11 font-medium text-foreground no-underline hover:border-foreground/40 hover:bg-background"
                   >
                     Curso<span className="sr-only"> de {course.skill}</span> en ProgramBI
                     <ArrowUpRightIcon className="size-3" aria-hidden="true" />

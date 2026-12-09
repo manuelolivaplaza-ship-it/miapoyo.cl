@@ -31,6 +31,7 @@ import { buildMetadata } from "@/lib/seo"
 import { empleosFacetas } from "@/lib/sitemaps/segments/empleos-facetas"
 import { empresasFromOffers } from "@/lib/sitemaps/segments/empresas"
 import { REMOTE_ONLY_AGGREGATOR_IDS } from "@/lib/structured-data/empleos"
+import { MobileCollapse } from "@/components/home/mobile-collapse"
 import { cn } from "@/lib/utils"
 
 const base = {
@@ -116,45 +117,45 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
       {/* Hero editorial luminoso */}
       <section
         aria-labelledby="empleos-titulo"
-        className="relative overflow-x-clip border-b bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,#F3F3F0_0%,#FFFFFF_75%)] pt-12 pb-12 sm:pt-18 sm:pb-16 lg:pt-22 lg:pb-20"
+        className="relative overflow-x-clip border-b bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,#F3F3F0_0%,#FFFFFF_75%)] pt-8 pb-8 sm:pt-18 sm:pb-16 lg:pt-22 lg:pb-20"
       >
         <div className="mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-12">
           <div className="max-w-3xl">
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-black/[0.09] bg-background/90 px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-black/[0.09] bg-background/90 px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs max-md:hidden">
               <span className="size-1.5 rounded-full bg-[#121210]" aria-hidden="true" />
               <span>Catálogo con fuentes autorizadas · Referencia oficial INE</span>
             </div>
 
             <h1
               id="empleos-titulo"
-              className="display mt-5 text-[clamp(2.75rem,7vw,5rem)] leading-[0.95] tracking-[-0.025em] text-foreground"
+              className="display mt-5 text-[clamp(2.375rem,7vw,5rem)] max-md:mt-0 leading-[0.95] tracking-[-0.025em] text-foreground"
             >
               Ofertas de empleo en Chile con <em className="italic">sueldos reales</em>
             </h1>
 
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground max-md:mt-3 max-md:text-[0.9375rem] sm:text-lg">
               Explora avisos de fuentes autorizadas y publicación directa, compara cada vacante con la mediana salarial
               líquida de su grupo ocupacional y evalúa tu calce antes de postular.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3 max-md:mt-5">
               <Link
                 href="/registro?seguir=%2Fapp%2Fempleos"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#121210] px-6 text-sm font-medium text-white transition-colors hover:bg-[#121210]/85"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#121210] px-6 text-sm font-medium text-white transition-colors hover:bg-[#121210]/85 max-md:w-full max-md:justify-center"
               >
                 <span>Activar radar automático gratis</span>
                 <ArrowRightIcon className="size-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/empresas/publicar"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground max-md:hidden"
               >
                 <BriefcaseBusinessIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                 <span>Publicar aviso gratis</span>
               </Link>
               <Link
                 href="/alertas"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground max-md:hidden"
               >
                 <BellRingIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                 <span>Configurar alertas</span>
@@ -165,15 +166,15 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
       </section>
 
       <CvFrame>
-        <section id="buscar" aria-labelledby="buscar-titulo" className="px-4 py-10 sm:px-6 md:p-8 md:py-14">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <section id="buscar" aria-labelledby="buscar-titulo" className="scroll-mt-16 px-4 py-6 sm:px-6 sm:py-10 md:p-8 md:py-14">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 max-md:mb-4">
             <div>
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Buscador en vivo</p>
               <h2 id="buscar-titulo" className={cn(sectionTitle, "mt-1")}>
                 Explorar <em className="italic">avisos vigentes</em>
               </h2>
             </div>
-            <p className="max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            <p className="max-w-md text-xs leading-relaxed text-muted-foreground max-md:hidden sm:text-sm">
               Cada tarjeta muestra el sueldo informado por la empresa y, cuando coincide con una ocupación medida, la
               referencia líquida del INE.
             </p>
@@ -185,14 +186,14 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
         </section>
 
         {/* Cómo buscar con método y transparencia de fuentes */}
-        <section aria-labelledby="metodo-fuentes" className="px-4 py-12 sm:px-6 md:p-8 md:py-16">
-          <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+        <section aria-labelledby="metodo-fuentes" className="px-4 py-8 sm:px-6 sm:py-12 md:p-8 md:py-16">
+          <div className="grid gap-10 max-sm:gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
             <div>
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Método MiApoyo</p>
               <h2 id="metodo-fuentes" className={cn(sectionTitle, "mt-1")}>
                 Cómo buscar con <em className="italic">método</em>
               </h2>
-              <ol className="mt-7 grid gap-4 sm:grid-cols-2">
+              <ol className="mt-7 grid gap-4 max-sm:relative max-sm:-mx-4 max-sm:mt-5 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:gap-3 max-sm:overflow-x-auto max-sm:scroll-px-4 max-sm:px-4 max-sm:pb-1 max-sm:[scrollbar-width:none] max-sm:[&>li]:w-[78%] max-sm:[&>li]:shrink-0 max-sm:[&>li]:snap-start sm:grid-cols-2">
                 {steps.map((s, i) => (
                   <li
                     key={s.title}
@@ -229,7 +230,7 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
         </section>
 
         {/* Enlaces estratégicos al ecosistema */}
-        <section aria-labelledby="explora-ecosistema" className="px-4 py-12 sm:px-6 md:p-8 md:py-16">
+        <section aria-labelledby="explora-ecosistema" className="px-4 py-8 sm:px-6 sm:py-12 md:p-8 md:py-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -241,23 +242,24 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
             </div>
           </div>
 
-          <ul className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-7 grid gap-4 max-sm:mt-5 max-sm:gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {ECOSYSTEM_LINKS.map((item) => {
               const Icon = item.icon
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="group flex h-full flex-col justify-between rounded-2xl border border-black/[0.09] bg-background p-5 transition-colors hover:border-foreground/35 hover:bg-[#FAFAFA]"
+                    className="group flex h-full flex-col justify-between rounded-2xl border border-black/[0.09] bg-background p-5 transition-colors hover:border-foreground/35 hover:bg-[#FAFAFA] max-sm:min-h-14 max-sm:justify-center max-sm:px-4 max-sm:py-3 active:bg-[#FAFAFA]"
                   >
-                    <div>
-                      <span className="inline-flex size-9 items-center justify-center rounded-xl border border-black/[0.08] bg-[#FAFAFA] text-foreground transition-colors group-hover:bg-[#121210] group-hover:text-white">
+                    <div className="max-sm:flex max-sm:items-center max-sm:gap-3">
+                      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-black/[0.08] bg-[#FAFAFA] text-foreground transition-colors group-hover:bg-[#121210] group-hover:text-white">
                         <Icon className="size-4" aria-hidden="true" />
                       </span>
-                      <h3 className="mt-4 text-base font-semibold text-foreground">{item.title}</h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+                      <h3 className="mt-4 text-base font-semibold text-foreground max-sm:mt-0 max-sm:flex-1 max-sm:text-[0.9375rem]">{item.title}</h3>
+                      <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground sm:hidden" aria-hidden="true" />
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground max-sm:hidden">{item.text}</p>
                     </div>
-                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-foreground underline decoration-black/20 underline-offset-4 group-hover:decoration-foreground">
+                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-foreground underline decoration-black/20 underline-offset-4 group-hover:decoration-foreground max-sm:hidden">
                       <span>Abrir sección</span>
                       <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                     </span>
@@ -536,44 +538,42 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
           <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Directorios activos en Chile
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <MobileCollapse limit={12} label="Ver todos los directorios">
+          <ul className="mt-3 flex flex-wrap gap-2">
             {aggregation.map((agg) => (
-              <Link
-                key={`${agg.cargoSlug}/${agg.regionSlug}`}
+              <li key={`${agg.cargoSlug}/${agg.regionSlug}`}><Link
                 href={`/empleos/${agg.cargoSlug}/${agg.regionSlug}`}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground max-md:min-h-10"
               >
                 {agg.cargoSlug} · {agg.regionSlug}
-              </Link>
+              </Link></li>
             ))}
             {Array.from(new Set(aggregation.map((agg) => agg.cargoSlug))).map((cSlug) => (
-              <Link
-                key={cSlug}
+              <li key={cSlug}><Link
                 href={`/empleos/${cSlug}`}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground max-md:min-h-10"
               >
                 {cSlug}
-              </Link>
+              </Link></li>
             ))}
             {indexableFacets.map((f) => (
-              <Link
-                key={f.path}
+              <li key={f.path}><Link
                 href={f.path}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground max-md:min-h-10"
               >
                 {f.path.replace(/^\/empleos\//, "").replace(/\//g, " · ")}
-              </Link>
+              </Link></li>
             ))}
             {indexableEmpresas.map((e) => (
-              <Link
-                key={e.path}
+              <li key={e.path}><Link
                 href={e.path}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground max-md:min-h-10"
               >
                 {e.path.replace(/^\/empresas\//, "")}
-              </Link>
+              </Link></li>
             ))}
-          </div>
+          </ul>
+          </MobileCollapse>
         </nav>
       )}
     </>

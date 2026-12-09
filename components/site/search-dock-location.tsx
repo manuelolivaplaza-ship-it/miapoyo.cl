@@ -62,7 +62,7 @@ export function SearchDockLocation({
         <button
           type="button"
           aria-label={`Ubicación: ${label}`}
-          className="flex min-h-10 min-w-0 items-center gap-1.5 rounded-r-full border-l border-black/10 pr-1 pl-2.5 text-left text-xs text-foreground hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          className="flex min-h-10 min-w-0 items-center gap-1.5 rounded-r-full border-l border-black/10 pr-1 pl-2.5 text-left text-xs text-foreground hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-12 max-md:rounded-full max-md:border-l-0 max-md:bg-muted/60 max-md:px-4 max-md:text-sm sm:text-sm"
         >
           <MapPinIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span className="min-w-0 flex-1 truncate">{label}</span>
