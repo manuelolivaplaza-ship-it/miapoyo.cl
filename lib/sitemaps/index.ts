@@ -6,6 +6,7 @@ import { carreras } from "./segments/carreras"
 import { empleos } from "./segments/empleos"
 import { empleosFacetas } from "./segments/empleos-facetas"
 import { empresas, empresasFromOffers } from "./segments/empresas"
+import { empresasGuias } from "./segments/empresas-guias"
 import { guias } from "./segments/guias"
 import { habilidades } from "./segments/habilidades"
 import { herramientas } from "./segments/herramientas"
@@ -31,6 +32,7 @@ export const segments: Record<string, SitemapSegment> = {
   empleos,
   "empleos-facetas": empleosFacetas,
   empresas,
+  "empresas-guias": empresasGuias,
   indice,
 }
 

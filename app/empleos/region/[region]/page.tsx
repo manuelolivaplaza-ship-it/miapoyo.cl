@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound, permanentRedirect } from "next/navigation"
 import { Suspense } from "react"
+import { OtherPortalsBlock } from "@/components/jobs/other-portals-block"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
 import { cargos, getRegion, regions } from "@/lib/data/official"
@@ -10,7 +11,8 @@ import { salaryLabel } from "@/lib/jobs/catalog-normalize"
 import { modalityLabels } from "@/lib/jobs/types"
 import { breadcrumbSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
-import { evaluateHysteresisIndexing, INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
+import { evaluateAndPersistFacetHysteresis } from "@/lib/seo/hysteresis-store"
+import { INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
 import { siteConfig } from "@/lib/site"
 
 type Props = { params: Promise<{ region: string }> }
@@ -50,7 +52,8 @@ export async function generateMetadata({ params }: Props) {
   const catalog = await getSearchCatalog()
   const matching = filterRegionOffers(catalog.offers, selected)
   const count = matching.length
-  const indexing = evaluateHysteresisIndexing({
+  const indexable = await evaluateAndPersistFacetHysteresis({
+    path: `/empleos/region/${selected}`,
     activeCount: count,
     threshold: INDEXING_THRESHOLDS.minOffersRegionFacet,
   })
@@ -68,7 +71,7 @@ export async function generateMetadata({ params }: Props) {
     title,
     description: `Explora ${count > 0 ? `${count} ofertas laborales vigentes` : "ofertas laborales"} en ${location.name}, sueldos de referencia y cargos más buscados.`,
     path: `/empleos/region/${selected}`,
-    noindex: !indexing.indexable,
+    noindex: !indexable,
     ogKicker: "Empleos por región",
   })
 }
@@ -273,6 +276,7 @@ async function RegionOffersContent({ params }: Props) {
           </Link>
           .
         </p>
+        <OtherPortalsBlock ciudad={location.name} regionSlug={selected} pagina={path} />
       </div>
     </>
   )

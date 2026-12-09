@@ -1,0 +1,118 @@
+{
+  "avisoMarcas": "Laborum, Computrabajo, Trabajando.com, Chiletrabajos y BNE son marcas de sus respectivos dueños. MiApoyo no está afiliado a ellas. Datos públicos verificados en la fecha indicada.",
+  "portales": [
+    {
+      "id": "laborum",
+      "nombre": "Laborum",
+      "urlEmpresas": "https://www.laborum.cl/empresas",
+      "hechos": [
+        {
+          "campo": "publicacionGratis",
+          "valor": "Sí, hasta 3 avisos gratis por mes",
+          "fuente": "https://www.laborum.cl/productos/gratis/",
+          "verificadoEl": "2026-12-08"
+        },
+        {
+          "campo": "limitePlanGratis",
+          "valor": "Acceso solo a las primeras 5 postulaciones; desde la 6.ª los datos personales se ven solo si conviertes el aviso a uno pago",
+          "fuente": "https://www.laborum.cl/productos/gratis/",
+          "verificadoEl": "2026-12-08"
+        },
+        {
+          "campo": "duracionGratis",
+          "valor": "30 días de publicación; revisión antes de publicar de hasta 48 horas",
+          "fuente": "https://www.laborum.cl/productos/gratis/",
+          "verificadoEl": "2026-12-08"
+        },
+        {
+          "campo": "planesPagos",
+          "valor": "Avisos Simple, Destacado, Conecta, Superdestacado y Hunter; precios no publicados en la página revisada",
+          "fuente": "https://www.laborum.cl/llms.txt",
+          "verificadoEl": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "computrabajo",
+      "nombre": "Computrabajo",
+      "urlEmpresas": "https://cl.computrabajo.com/",
+      "hechos": [
+        {
+          "campo": "publicacionGratis",
+          "valor": "Sí, con funciones limitadas",
+          "fuente": "https://blog-empresas.computrabajo.com/cuanto-cuesta-publicar-una-vacante-en-computrabajo/",
+          "verificadoEl": "2026-12-08"
+        },
+        {
+          "campo": "limitePlanGratis",
+          "valor": "Solo se visualizan 10 CV de los postulados",
+          "fuente": "https://blog-empresas.computrabajo.com/cuanto-cuesta-publicar-una-vacante-en-computrabajo/",
+          "verificadoEl": "2026-12-08"
+        },
+        {
+          "campo": "condicionesGratis",
+          "valor": "El número de ofertas sin costo y las empresas que pueden usarlas quedan a criterio del portal, que puede cambiarlas en cualquier momento",
+          "fuente": "https://cl.computrabajo.com/avisolegal/",
+          "verificadoEl": "2026-12-08"
+        },
+        {
+          "campo": "planesPagos",
+          "valor": "Packs de ofertas (Essential, Pro, Premium) y membresías; precio para Chile no publicado en lo revisado",
+          "fuente": "https://cl.computrabajo.com/avisolegal/",
+          "verificadoEl": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "trabajando",
+      "nombre": "Trabajando.com",
+      "urlEmpresas": "https://empresas.trabajando.cl/",
+      "hechos": [
+        {
+          "campo": "publicacionGratis",
+          "valor": "No: para publicar hay que comprar un servicio de publicación por Webpay",
+          "fuente": "https://ayuda.trabajando.com/portal/es/kb/articles/como-publicar-una-oferta-de-empleo",
+          "verificadoEl": "2026-12-08"
+        },
+        {
+          "campo": "planesPagos",
+          "valor": "Planes corporativos de 35, 50, 100, 150 y 250 UF + IVA según el tamaño de la empresa",
+          "fuente": "https://empresas.trabajando.cl/planes-corporativos/",
+          "verificadoEl": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "chiletrabajos",
+      "nombre": "Chiletrabajos",
+      "urlEmpresas": "https://www.chiletrabajos.cl/empleadores/",
+      "hechos": [
+        {
+          "campo": "publicacionGratis",
+          "valor": "Sí: la publicación de ofertas es su servicio principal",
+          "fuente": "https://www.chiletrabajos.cl/empleadores/",
+          "verificadoEl": "2026-12-08"
+        },
+        {
+          "campo": "planesPagos",
+          "valor": "Filtrado y selección, email marketing, banners y redes sociales se cotizan aparte; precios no publicados en la página revisada",
+          "fuente": "https://www.chiletrabajos.cl/empleadores/",
+          "verificadoEl": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "bne",
+      "nombre": "Bolsa Nacional de Empleo (BNE)",
+      "urlEmpresas": "https://www.bne.cl/empleadores",
+      "hechos": [
+        {
+          "campo": "publicacionGratis",
+          "valor": "Sí: portal público y gratuito del Estado de Chile",
+          "fuente": "https://www.subtrab.gob.cl/division-politicas-de-empleo/bne/",
+          "verificadoEl": "2026-12-08"
+        }
+      ]
+    }
+  ]
+}

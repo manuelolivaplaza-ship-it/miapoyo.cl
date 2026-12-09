@@ -2,12 +2,14 @@
 
 import {
   AlertTriangleIcon, ArrowRightIcon, ArrowUpRightIcon, CheckIcon, CircleDashedIcon, CopyIcon, FileTextIcon,
-  MessagesSquareIcon, MinusIcon, PenLineIcon, XIcon,
+  ChevronDownIcon, MessagesSquareIcon, MinusIcon, PenLineIcon, SparklesIcon, XIcon,
 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
 import { MatchRing } from "@/components/platform/offer-meta"
-import { salaryVerdict, type OfferAnalysis, type SalaryCheck, type SalaryRange, type ToolId } from "@/lib/assistant/cards"
+import {
+  salaryVerdict, type BestOfferItem, type BestOffers, type OfferAnalysis, type SalaryCheck, type SalaryRange, type ToolId,
+} from "@/lib/assistant/cards"
 import { formatCLP } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { TOOL_META } from "./chat-tool-panel"
@@ -401,5 +403,153 @@ export function ToolLauncherCard({ tool, onOpen, disabled }: { tool: ToolId; onO
       </span>
       <ArrowRightIcon className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
     </button>
+  )
+}
+
+/**
+ * «Mis mejores ofertas»: las ofertas del radar que mejor calzan con la persona, con acciones por oferta
+ * para preparar la postulación con el asistente. La primera va abierta; las demás se abren al tocarlas.
+ */
+export function BestOffersCard({
+  data,
+  busy,
+  onImprove,
+  onInterview,
+  onLetter,
+}: {
+  data: BestOffers
+  busy: boolean
+  onImprove: (item: BestOfferItem) => void
+  onInterview: (item: BestOfferItem) => void
+  onLetter: (item: BestOfferItem) => void
+}) {
+  const [openId, setOpenId] = useState<string | null>(data.items[0]?.id ?? null)
+  const action =
+    "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/12 bg-white px-3.5 text-[0.8125rem] font-medium text-foreground transition-colors hover:border-foreground disabled:opacity-50"
+
+  return (
+    <article
+      aria-label="Tus mejores ofertas"
+      className="overflow-hidden rounded-[1.5rem] border border-black/10 bg-white text-foreground shadow-[0_1px_2px_rgb(16_24_40/0.04),0_18px_40px_-28px_rgb(16_24_40/0.35)]"
+    >
+      <header className="flex items-center gap-3 border-b border-black/[0.07] px-4 py-3.5 sm:px-5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#ffe9ec] text-[#d12a43]">
+          <SparklesIcon className="size-[1.125rem]" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[0.9375rem] leading-tight font-semibold">Tus mejores ofertas</h3>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {data.items.length > 0
+              ? `Las ${data.items.length} que mejor calzan contigo de ${data.revisadas} ofertas abiertas`
+              : `Revisé ${data.revisadas} ofertas abiertas`}
+          </p>
+        </div>
+        <Link
+          href="/app/empleos"
+          className="hidden shrink-0 items-center gap-1 rounded-full px-3 py-2 text-xs font-medium text-foreground hover:bg-black/[0.04] sm:inline-flex"
+        >
+          Ver todas en Radar
+          <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+        </Link>
+      </header>
+
+      {data.items.length === 0 ? (
+        <div className="px-4 py-6 text-center sm:px-5">
+          <p className="text-sm text-foreground">No encontré ofertas abiertas que calcen con tu búsqueda ahora.</p>
+          <Link href="/app/empleos" className={cn(action, "mt-3")}>
+            Ajustar mi búsqueda
+            <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      ) : (
+        <ol className="divide-y divide-black/[0.06]">
+          {data.items.map((item, index) => {
+            const open = openId === item.id
+            const panelId = `oferta-${item.id}`
+            return (
+              <li key={item.id} className={cn("transition-colors", open && "bg-[#fafaf9]")}>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={panelId}
+                  onClick={() => setOpenId(open ? null : item.id)}
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left focus-visible:-outline-offset-2 sm:px-5"
+                >
+                  <span className="w-4 shrink-0 text-xs font-medium text-muted-foreground tabular-nums">{index + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5">
+                      <span className="truncate text-[0.9375rem] font-semibold">{item.titulo}</span>
+                      {item.fresca && (
+                        <span className="shrink-0 rounded-full bg-[#e6f4fe] px-1.5 py-0.5 text-[0.625rem] font-semibold text-[#0b7fd1]">
+                          Nueva
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                      {item.empresa} · {item.lugar}
+                    </span>
+                  </span>
+                  <MatchRing score={item.calce} size={44} />
+                  <ChevronDownIcon
+                    className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {open && (
+                  <div id={panelId} className="space-y-3 px-4 pb-4 sm:pr-5 sm:pl-12">
+                    <p className="text-[0.8125rem] font-medium text-foreground">{item.sueldo}</p>
+                    <p className="flex items-start gap-1.5 text-[0.8125rem] text-foreground/80">
+                      <CheckIcon className="mt-0.5 size-3.5 shrink-0 text-[#0c8f68]" aria-hidden="true" />
+                      {item.motivo}
+                    </p>
+                    {(item.tienes.length > 0 || item.faltan.length > 0) && (
+                      <div className="flex flex-wrap gap-1.5 text-xs">
+                        {item.tienes.slice(0, 5).map((skill) => (
+                          <span key={`t-${skill}`} className="rounded-full bg-[#e3f8f1] px-2 py-0.5 text-[#0a6b4e]">
+                            {skill}
+                          </span>
+                        ))}
+                        {item.faltan.slice(0, 4).map((skill) => (
+                          <span
+                            key={`f-${skill}`}
+                            className="rounded-full border border-dashed border-black/20 px-2 py-0.5 text-muted-foreground"
+                          >
+                            Te falta: {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => onImprove(item)}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#0e1d1b] px-4 text-[0.8125rem] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                      >
+                        <SparklesIcon className="size-3.5" aria-hidden="true" />
+                        Cómo mejorar mi postulación
+                      </button>
+                      <button type="button" disabled={busy} onClick={() => onInterview(item)} className={action}>
+                        <MessagesSquareIcon className="size-3.5" aria-hidden="true" />
+                        Practicar entrevista
+                      </button>
+                      <button type="button" disabled={busy} onClick={() => onLetter(item)} className={action}>
+                        <PenLineIcon className="size-3.5" aria-hidden="true" />
+                        Escribir carta
+                      </button>
+                      <Link href={`/app/empleos?oferta=${encodeURIComponent(item.id)}`} className={action}>
+                        Ver aviso
+                        <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </article>
   )
 }

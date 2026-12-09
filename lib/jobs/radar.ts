@@ -334,6 +334,7 @@ export function computeRadar(params: {
     })
     .sort(
       (a, b) =>
+        Number(b.daysOld <= 7) - Number(a.daysOld <= 7) ||
         Number(b.fitsRole) - Number(a.fitsRole) ||
         Number(b.high) - Number(a.high) ||
         b.presentSkills.length - a.presentSkills.length ||

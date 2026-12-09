@@ -3,11 +3,11 @@
 import {
   ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, BookmarkCheckIcon, BookmarkIcon, BriefcaseBusinessIcon,
   CircleAlertIcon, CircleHelpIcon, HistoryIcon, LayoutGridIcon, LightbulbIcon, MessagesSquareIcon, SquareIcon,
-  SquarePenIcon, XIcon,
+  SparklesIcon, SquarePenIcon, XIcon, ArrowRightIcon,
 } from "lucide-react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -20,20 +20,27 @@ import { accountRequest } from "@/lib/account/session"
 import type { LocalProfile } from "@/lib/alerts/types"
 import { useProfile } from "@/lib/alerts/use-local"
 import { track } from "@/lib/analytics"
-import { chatCardSchema, TOOL_IDS, type ChatCard, type OfferAnalysis, type SalaryCheck, type ToolId } from "@/lib/assistant/cards"
+import { chatCardSchema, TOOL_IDS, type BestOfferItem, type ChatCard, type OfferAnalysis, type SalaryCheck, type ToolId } from "@/lib/assistant/cards"
 import { SAVED_MESSAGE_LIMIT, type ChatMessage, type SavedChat } from "@/lib/assistant/history"
 import { formatCLP } from "@/lib/format"
 import { clearGuestChats, exportAllGuestChats, type GuestChat } from "@/lib/guest/chats"
 import { usePlatformStore } from "@/lib/platform/client-store"
 import { cn } from "@/lib/utils"
+import { AppAssistantSidebar } from "./app-assistant-sidebar"
 import { AssistantSidebar } from "./assistant-sidebar"
-import { OfferAnalysisCard, SalaryCheckCard, ToolLauncherCard } from "./chat-cards"
+import { BestOffersCard, OfferAnalysisCard, SalaryCheckCard, ToolLauncherCard } from "./chat-cards"
+import { bestOffersSummary, pickBestOffers } from "./best-offers"
+import { STARTER_META, type StarterId } from "./tool-style"
+import { usePlatformRadar } from "@/components/platform/radar-context"
 import { ChatHistory } from "./chat-history"
 import { AssistantMessage, UserMessage } from "./chat-message"
 import {
-  TOOL_META, ToolPanel, type InterviewFocus, type InterviewLength, type Option, type ToolHandlers, type ToolPrefill,
+  ToolPanel, type InterviewFocus, type InterviewLength, type Option, type ToolHandlers, type ToolPrefill,
 } from "./chat-tool-panel"
-import { ChatWelcome, WelcomeStarters } from "./chat-welcome"
+import { ChatWelcome, WelcomeStarters, WelcomeToolCards } from "./chat-welcome"
+
+/** Orden de las herramientas en el menú del campo de texto. */
+const MENU_TOOLS: ToolId[] = ["entrevista", "aviso", "sueldo", "carta"]
 
 const RegisterDialog = dynamic(() => import("@/components/auth/register-dialog"), { ssr: false })
 
@@ -95,7 +102,9 @@ function ChatWorkspace({
   const profileCargo = profile?.cargo
   const id = useId()
   const searchParams = useSearchParams()
+  const router = useRouter()
   const { applications } = usePlatformStore()
+  const platformRadar = usePlatformRadar()
   const signedIn = owner !== null
 
   const modoParam = searchParams.get("modo")
@@ -128,6 +137,7 @@ function ChatWorkspace({
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const authTriggerRef = useRef<HTMLElement | null>(null)
   const conversationRef = useRef<HTMLDivElement>(null)
+  const composerRef = useRef<HTMLDivElement>(null)
   const followBottom = useRef(true)
   const requestRef = useRef<AbortController | null>(null)
   const newChatId = useRef<string | null>(null)
@@ -677,6 +687,65 @@ function ChatWorkspace({
     onEntrevista: (slug, focus, length) => startInterview(slug, focus, length),
   }
 
+  /** «Mis mejores ofertas»: elige del radar ya calculado, sin llamar al modelo, y deja la tarjeta en el chat. */
+  function runBestOffers() {
+    if (!platformRadar || requestRef.current || busy) return
+    if (!platformRadar.ready) {
+      setError("Estamos cargando las ofertas del radar. Prueba de nuevo en unos segundos.")
+      return
+    }
+    const data = pickBestOffers(platformRadar.matches, platformRadar.reviewed)
+    const question: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: "Búscame las ofertas de empleo que mejor calzan con mi perfil.",
+      shown: "Busca mis mejores ofertas",
+    }
+    const answer: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: "assistant",
+      content: bestOffersSummary(data).slice(0, 12_000),
+      card: { kind: "ofertas", data },
+    }
+    followBottom.current = true
+    setToolState(null)
+    setError(null)
+    setMessages((current) => [...current, question, answer])
+    track("chat_tool_use", { tool: "ofertas", step: "submit" })
+    scrollToEnd()
+  }
+
+  function offerFromBest(item: BestOfferItem): OfferContext {
+    return { title: item.titulo, company: item.empresa, skills: item.habilidades.slice(0, 16) }
+  }
+
+  function improveApplication(item: BestOfferItem) {
+    const offer = offerFromBest(item)
+    setOfferOverride(offer)
+    const prompt = [
+      `Quiero postular a «${item.titulo}» en ${item.empresa} (${item.lugar}). Mi calce con el aviso es ${item.calce}%.`,
+      item.tienes.length ? `Ya tengo: ${item.tienes.join(", ")}.` : "",
+      item.faltan.length ? `Me falta: ${item.faltan.join(", ")}.` : "",
+      "Dame un plan concreto para mejorar mi postulación: qué destacar en mi currículum y en el mensaje a la empresa, cómo cubrir lo que me falta y qué preparar para la entrevista.",
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .slice(0, chatMessageMaxChars)
+    void send(prompt, { display: `¿Cómo mejoro mi postulación a ${item.empresa}?`.slice(0, 200), offer })
+  }
+
+  function practiceBestOffer(item: BestOfferItem) {
+    const offer = offerFromBest(item)
+    setOfferOverride(offer)
+    if (item.cargoSlug && cargos.some((c) => c.slug === item.cargoSlug)) startInterview(item.cargoSlug, "mixta", 5, offer)
+    else openTool("entrevista")
+  }
+
+  function startStarter(id: StarterId) {
+    if (id === "ofertas") runBestOffers()
+    else openTool(id)
+  }
+
   function renderCard(msg: ChatMessage, isLast: boolean) {
     const card = msg.card
     if (!card) return null
@@ -693,13 +762,51 @@ function ChatWorkspace({
     if (card.kind === "sueldo") {
       return <SalaryCheckCard data={card.data} busy={busy} onRehearse={() => rehearseNegotiation(card.data)} />
     }
+    if (card.kind === "ofertas") {
+      return (
+        <BestOffersCard
+          data={card.data}
+          busy={busy}
+          onImprove={improveApplication}
+          onInterview={practiceBestOffer}
+          onLetter={(item) => openTool("carta", { puesto: item.titulo, empresa: item.empresa })}
+        />
+      )
+    }
     return <ToolLauncherCard tool={card.tool} disabled={busy || (isLast && activeTool?.tool === card.tool)} onOpen={() => openTool(card.tool)} />
   }
 
   const empty = messages.length === 0
+  const floatingComposer = embeddedInApp && !(empty && !activeTool)
+
+  // La conversación deja libre abajo el alto de la caja flotante, que crece con el texto o los avisos.
+  useEffect(() => {
+    const composer = composerRef.current
+    const conversation = conversationRef.current
+    if (!floatingComposer || !composer || !conversation) return
+    const publish = () => conversation.style.setProperty("--composer-h", `${Math.ceil(composer.getBoundingClientRect().height)}px`)
+    publish()
+    const observer = new ResizeObserver(publish)
+    observer.observe(composer)
+    return () => {
+      observer.disconnect()
+      conversation.style.removeProperty("--composer-h")
+    }
+  }, [floatingComposer])
   const isSaved = saved !== null && saved.count === messages.length
   const iconButton =
     "inline-flex size-10 shrink-0 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-black/[0.05] hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+  const floatPill =
+    "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-foreground shadow-[inset_0_0_0_1px_rgb(0_0_0/0.09)] transition-colors hover:bg-[#f6f6f5]"
+  const floatIcon =
+    "inline-flex size-10 items-center justify-center rounded-full bg-white text-foreground/75 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.09)] transition-colors hover:bg-[#f6f6f5] hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+
+  // Vuelve a la página anterior de la plataforma; si se entró directo, al resumen (o a empleos sin cuenta).
+  function goBack() {
+    if (window.history.length > 1) router.back()
+    else router.push(profile ? "/app" : "/app/empleos")
+  }
+
   const chip =
     "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] font-medium transition-colors disabled:opacity-50"
 
@@ -730,7 +837,7 @@ function ChatWorkspace({
       className={cn(
         "grid w-full overflow-hidden bg-background",
         embeddedInApp
-          ? "h-[var(--assistant-height,100dvh)] min-h-dvh grid-cols-1 lg:h-full lg:min-h-0 lg:flex-1"
+          ? "h-[var(--assistant-height,100dvh)] min-h-dvh grid-cols-1 lg:h-full lg:min-h-0 lg:flex-1 lg:grid-cols-[auto_minmax(0,1fr)]"
           : "h-[var(--assistant-height,100dvh)] lg:grid-cols-[auto_minmax(0,1fr)]",
       )}
     >
@@ -743,15 +850,85 @@ function ChatWorkspace({
           onRegister={openAuth}
         />
       )}
+      {embeddedInApp && (
+        <AppAssistantSidebar
+          tools={platformRadar ? ["ofertas", ...MENU_TOOLS] : MENU_TOOLS}
+          signedIn={signedIn}
+          busy={busy}
+          onBack={goBack}
+          onNewConversation={reset}
+          onTool={startStarter}
+          onHistory={openHistory}
+          onHelp={() => helpRef.current?.showModal()}
+        />
+      )}
 
       <div
         className={cn(
-          "grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto]",
+          "relative grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto]",
           empty && !activeTool && "lg:grid-rows-[auto_minmax(0,1fr)_auto_minmax(0,1fr)]",
-          !embeddedInApp && "col-start-1 row-start-1 lg:col-start-2",
+          "col-start-1 row-start-1 lg:col-start-2",
         )}
       >
-        {/* Barra superior mínima: título y acciones en iconos */}
+        {embeddedInApp && (
+          // Controles flotantes sobre el chat: en el teléfono, volver y nueva conversación; en escritorio esos viven en la barra lateral.
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-2 bg-gradient-to-b from-background from-50% to-transparent px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-6 sm:px-5 lg:pt-4">
+            <h1 className="sr-only">Asistente</h1>
+            <button type="button" onClick={goBack} className={cn(floatPill, "pointer-events-auto max-sm:w-10 max-sm:px-0 lg:hidden")}>
+              <ArrowLeftIcon className="size-4" aria-hidden="true" />
+              <span className="max-sm:sr-only">Volver</span>
+            </button>
+            <div className="flex min-w-0 flex-1 justify-center">
+              {interviewCargo && (
+                <span className="pointer-events-auto inline-flex h-10 min-w-0 items-center gap-2 rounded-full bg-[#f2e9fc] px-4 text-xs font-medium text-[#5b1a9c]">
+                  <MessagesSquareIcon className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">
+                    <span className="max-sm:sr-only">Entrevista · </span>
+                    {interviewCargo.name}
+                  </span>
+                </span>
+              )}
+            </div>
+            <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
+              {signedIn && messages.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => void saveCurrent()}
+                  disabled={busy || isSaved}
+                  aria-label={isSaved ? "Conversación guardada" : saved ? "Guardar cambios" : "Guardar conversación"}
+                  title={isSaved ? "Guardada" : saved ? "Guardar cambios" : "Guardar conversación"}
+                  className={cn(floatIcon, isSaved && "disabled:opacity-100")}
+                >
+                  {isSaved ? (
+                    <BookmarkCheckIcon className="size-[1.125rem]" aria-hidden="true" />
+                  ) : (
+                    <BookmarkIcon className="size-[1.125rem]" aria-hidden="true" />
+                  )}
+                </button>
+              )}
+              {signedIn && (
+                <button type="button" onClick={openHistory} aria-label="Historial" title="Historial" className={cn(floatIcon, "lg:hidden")}>
+                  <HistoryIcon className="size-[1.125rem]" aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={reset}
+                title="Nueva conversación"
+                className={cn(
+                  floatPill,
+                  "bg-[var(--app-ink,#0e1d1b)] text-white shadow-none hover:bg-[var(--app-ink,#0e1d1b)] hover:opacity-90 max-sm:w-10 max-sm:px-0 lg:hidden",
+                )}
+              >
+                <SquarePenIcon className="size-4" aria-hidden="true" />
+                <span className="max-sm:sr-only">Nueva conversación</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Barra superior mínima del asistente público: título y acciones en iconos */}
+        {!embeddedInApp && (
         <div
           className={cn(
             "row-start-1 flex min-h-14 items-center gap-1 px-2 pt-[env(safe-area-inset-top)] sm:px-4",
@@ -851,6 +1028,7 @@ function ChatWorkspace({
             )}
           </div>
         </div>
+        )}
 
         <div
           ref={conversationRef}
@@ -860,7 +1038,12 @@ function ChatWorkspace({
             followBottom.current = distance < 75
             setShowJump(distance > 240)
           }}
-          className={cn("row-start-2 min-h-0 overflow-y-auto overscroll-y-contain", empty && "flex flex-col")}
+          className={cn(
+            "row-start-2 min-h-0 overflow-y-auto overscroll-y-contain",
+            empty && "flex flex-col",
+            embeddedInApp && "pt-16 lg:pt-[4.5rem]",
+            floatingComposer && "pb-[var(--composer-h,9rem)]",
+          )}
         >
           {signedIn && pendingImportChats.length > 0 && (
             <div className="mx-auto w-full max-w-3xl px-4 pt-3 sm:px-6">
@@ -934,7 +1117,8 @@ function ChatWorkspace({
               <div className="mx-auto mt-auto w-full max-w-3xl px-3 pt-4 pb-4 sm:px-6">{toolPanel}</div>
             ) : (
               <ChatWelcome
-                onTool={openTool}
+                onTool={startStarter}
+                withOffers={platformRadar !== null}
                 embeddedInApp={embeddedInApp}
                 signedIn={signedIn}
                 firstName={profile?.name?.trim().split(/\s+/)[0]}
@@ -958,7 +1142,7 @@ function ChatWorkspace({
                       canRegenerate={!busy}
                       onRegenerate={!msg.card || msg.card.kind === "herramienta" ? regenerate : undefined}
                       card={renderCard(msg, isLast)}
-                      cardReplacesText={msg.card?.kind === "aviso" || msg.card?.kind === "sueldo"}
+                      cardReplacesText={msg.card?.kind === "aviso" || msg.card?.kind === "sueldo" || msg.card?.kind === "ofertas"}
                       thinkingLabel={thinking?.id === msg.id ? thinking.label : undefined}
                     />
                   )
@@ -969,7 +1153,21 @@ function ChatWorkspace({
           )}
         </div>
 
-        <div className="relative row-start-3 mx-auto w-full max-w-3xl px-3 pt-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 lg:pb-[max(1rem,env(safe-area-inset-bottom))]">
+        {/* En la plataforma, con conversación, la caja de texto flota sobre el chat en vez de ocupar una franja */}
+        <div
+          ref={composerRef}
+          className={cn(
+            "row-start-3",
+            floatingComposer &&
+              "pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-background from-65% to-transparent pt-14",
+          )}
+        >
+        <div
+          className={cn(
+            "relative mx-auto w-full max-w-3xl px-3 pt-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 lg:pb-[max(1rem,env(safe-area-inset-bottom))]",
+            floatingComposer && "pointer-events-auto",
+          )}
+        >
           {showJump && !empty && (
             <button
               type="button"
@@ -1069,31 +1267,45 @@ function ChatWorkspace({
                 <DropdownMenuContent
                   align="start"
                   side="top"
-                  sideOffset={8}
-                  className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-foreground p-1.5 shadow-[0_18px_40px_-20px_rgb(0_0_0/0.4)] ring-0"
+                  sideOffset={10}
+                  className="w-[min(24rem,calc(100vw-1.5rem))] rounded-[1.5rem] border border-black/[0.08] bg-white p-2 shadow-[0_1px_2px_rgb(16_24_40/0.05),0_28px_60px_-28px_rgb(16_24_40/0.45)] ring-0"
                 >
-                  <DropdownMenuLabel className="px-2.5 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">
-                    Herramientas del asistente
+                  {platformRadar && (
+                    <DropdownMenuItem
+                      onSelect={runBestOffers}
+                      className="mb-2 items-center gap-3 rounded-[1.125rem] bg-[#0e1d1b] p-3 text-white focus:bg-[#0e1d1b]/90 focus:text-white data-[highlighted]:bg-[#0e1d1b]/90 data-[highlighted]:text-white"
+                    >
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/12 text-[#ff8a9b]">
+                        <SparklesIcon className="size-[1.125rem]" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold">{STARTER_META.ofertas.title}</span>
+                        <span className="block text-xs leading-snug text-white/65">Las que mejor calzan contigo, con ayuda para postular</span>
+                      </span>
+                      <ArrowRightIcon className="size-4 shrink-0 text-white/60" aria-hidden="true" />
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuLabel className="px-2 pt-1 pb-1.5 text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase">
+                    Herramientas
                   </DropdownMenuLabel>
-                  {TOOL_IDS.map((tool) => {
-                    const meta = TOOL_META[tool]
-                    const Icon = meta.icon
-                    return (
-                      <DropdownMenuItem
-                        key={tool}
-                        onSelect={() => openTool(tool)}
-                        className="items-start gap-3 rounded-xl px-2.5 py-2.5"
-                      >
-                        <span className="tile size-9">
-                          <Icon className="size-4" aria-hidden="true" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-semibold text-foreground">{meta.label}</span>
-                          <span className="block text-xs leading-snug text-muted-foreground">{meta.detail}</span>
-                        </span>
-                      </DropdownMenuItem>
-                    )
-                  })}
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {MENU_TOOLS.map((tool) => {
+                      const { title, detail, icon: Icon, tint, ink } = STARTER_META[tool]
+                      return (
+                        <DropdownMenuItem
+                          key={tool}
+                          onSelect={() => openTool(tool)}
+                          className="flex-col items-start gap-0 rounded-[1.125rem] border border-black/[0.06] p-3 focus:bg-[#f6f6f5] data-[highlighted]:bg-[#f6f6f5]"
+                        >
+                          <span className="grid size-9 place-items-center rounded-full" style={{ background: tint, color: ink }}>
+                            <Icon className="size-4" aria-hidden="true" />
+                          </span>
+                          <span className="mt-2.5 block text-[0.8125rem] leading-tight font-semibold text-foreground">{title}</span>
+                          <span className="mt-1 line-clamp-2 block text-[0.6875rem] leading-snug text-muted-foreground">{detail}</span>
+                        </DropdownMenuItem>
+                      )
+                    })}
+                  </div>
                 </DropdownMenuContent>
               </DropdownMenu>
               <button
@@ -1152,12 +1364,34 @@ function ChatWorkspace({
               </>
             ) : null}
             Puede equivocarse: revisa cada cifra en la fuente que la acompaña.
+            {embeddedInApp && (
+              <>
+                {" "}
+                <button
+                  type="button"
+                  onClick={() => helpRef.current?.showModal()}
+                  className="underline underline-offset-2 hover:text-foreground"
+                >
+                  Cómo funciona
+                </button>
+              </>
+            )}
           </p>
+        </div>
         </div>
 
         {empty && !activeTool && (
-          <div className="row-start-4 hidden px-6 pt-2 lg:block">
-            <WelcomeStarters onTool={openTool} className="mx-auto max-w-3xl" />
+          <div className="row-start-4 hidden px-6 pt-4 lg:block">
+            {embeddedInApp ? (
+              <WelcomeToolCards
+                onTool={startStarter}
+                withOffers={platformRadar !== null}
+                onHelp={() => helpRef.current?.showModal()}
+                className="mx-auto max-w-3xl"
+              />
+            ) : (
+              <WelcomeStarters onTool={openTool} className="mx-auto max-w-3xl" />
+            )}
           </div>
         )}
       </div>

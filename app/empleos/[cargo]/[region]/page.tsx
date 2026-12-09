@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound, permanentRedirect } from "next/navigation"
 import { Suspense } from "react"
+import { OtherPortalsBlock } from "@/components/jobs/other-portals-block"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
 import { getCargo, getRegion } from "@/lib/data/official"
@@ -12,7 +13,8 @@ import { salaryLabel } from "@/lib/jobs/catalog-normalize"
 import { modalityLabels } from "@/lib/jobs/types"
 import { breadcrumbSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
-import { evaluateHysteresisIndexing, INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
+import { evaluateAndPersistFacetHysteresis } from "@/lib/seo/hysteresis-store"
+import { INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
 import { siteConfig } from "@/lib/site"
 
 type Props = { params: Promise<{ cargo: string; region: string }> }
@@ -54,7 +56,8 @@ export async function generateMetadata({ params }: Props) {
   const catalog = await getSearchCatalog()
   const matching = filterCargoRegionOffers(catalog.offers, cargo, selected)
   const count = matching.length
-  const indexing = evaluateHysteresisIndexing({
+  const indexable = await evaluateAndPersistFacetHysteresis({
+    path: `/empleos/${cargo}/${selected}`,
     activeCount: count,
     threshold: INDEXING_THRESHOLDS.minOffersCargoRegionFacet,
   })
@@ -75,7 +78,7 @@ export async function generateMetadata({ params }: Props) {
     title,
     description: `Consulta ${count > 0 ? `${count} avisos vigentes` : "ofertas laborales"}, sueldos declarados y habilidades para ${occupation.name} en ${location.name}.`,
     path: `/empleos/${cargo}/${selected}`,
-    noindex: !indexing.indexable,
+    noindex: !indexable,
     ogKicker: "Empleos",
   })
 }
@@ -285,6 +288,13 @@ async function RegionalOffers({ params }: Props) {
             </Link>
           </div>
         </section>
+        <OtherPortalsBlock
+          cargo={occupation.name}
+          cargoSlug={cargo}
+          ciudad={location.name}
+          regionSlug={selected}
+          pagina={path}
+        />
       </div>
     </>
   )

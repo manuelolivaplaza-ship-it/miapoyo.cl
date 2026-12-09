@@ -1,0 +1,226 @@
+{
+ "version": "v8c",
+ "fecha_medicion": "2026-12-08",
+ "nota": "Mediciones con UA MiApoyoBot, 1 req/s por host, robots respetado. M=medido, E=estimado.",
+ "fuentes_nuevas": [
+  {
+   "slug": "zoho-manpowergroup-chile",
+   "nombre": "ManpowerGroup Chile",
+   "tipo": "zoho_recruit",
+   "endpoint": "https://manpowerchile.zohorecruit.com/recruit/Portal.na",
+   "detalle": "https://manpowerchile.zohorecruit.com/recruit/ViewJob.na",
+   "robots": "Allow /recruit/Portal.na, /recruit/ViewJob.na",
+   "medido": {
+    "avisos": 121,
+    "registros_pais_chile": 157,
+    "fuente": "ronda2/zoho.html"
+   },
+   "isConsultora": true,
+   "clientCompanyDeclared": false,
+   "estado": "listo_para_conector",
+   "riesgo": "consultora: aplicar reglas de consultoras existentes; títulos traen sufijo de ciudad/región y código S0xxxxx que hay que limpiar"
+  },
+  {
+   "slug": "adp-serviciocivil",
+   "nombre": "Alta Dirección Pública (Servicio Civil)",
+   "tipo": "csv_datos_abiertos",
+   "endpoint": "https://reporte.serviciocivil.cl/wp-content/uploads/datasets/adp_convocatorias.csv",
+   "medido": {
+    "convocatorias_30_dias": 58,
+    "convocatorias_60_dias": 116,
+    "fecha": "2026-12-07"
+   },
+   "sin_url_postulacion": true,
+   "enlace_salida": "https://www.empleospublicos.cl/",
+   "estado": "listo_para_conector",
+   "riesgo": "confirmar licencia del dataset ADP (catálogo indica CC BY-SA 4.0 para EEPP)"
+  },
+  {
+   "slug": "jsonld-edu21",
+   "nombre": "EDU21",
+   "tipo": "jsonld",
+   "endpoint": "https://www.edu21.cl/trabaja-con-nosotros",
+   "medido": {
+    "jobposting_jsonld": 1
+   },
+   "estado": "agregar_al_lector_jsonld"
+  },
+  {
+   "slug": "gupy-eurofarma",
+   "nombre": "Eurofarma",
+   "tipo": "gupy",
+   "endpoint": "https://eurofarma.gupy.io/sitemap.xml",
+   "medido": {
+    "avisos_total": 31,
+    "chile": "no medido; muestra = Brasil"
+   },
+   "estado": "agregar_con_filtro_chile_estricto"
+  }
+ ],
+ "directorio_enlace_salida": [
+  {
+   "empresa": "AES Chile",
+   "url": "https://www.aeschile.com/es/buscar-empleos",
+   "ats": "workday (429)"
+  },
+  {
+   "empresa": "Nissan Chile",
+   "url": "https://www.nissan.cl/trabaja-con-nosotros.html",
+   "ats": "workday"
+  },
+  {
+   "empresa": "Roche Chile",
+   "url": "https://careers.roche.com/global/en/search-results?qcountry=Chile",
+   "ats": "phenom/workday"
+  },
+  {
+   "empresa": "Siemens Healthineers",
+   "url": "https://www.siemens-healthineers.com/careers",
+   "ats": "workday"
+  },
+  {
+   "empresa": "JAS Worldwide",
+   "url": "https://www.jas.com/careers/",
+   "ats": "workday"
+  },
+  {
+   "empresa": "Cisco Chile",
+   "url": "https://careers.cisco.com/global/en/home",
+   "ats": "phenom"
+  },
+  {
+   "empresa": "Nielsen",
+   "url": "https://www.nielsen.com/careers/",
+   "ats": "smartrecruiters (robots)"
+  },
+  {
+   "empresa": "DIRECTV Chile",
+   "url": "https://www.directv.cl",
+   "ats": "oracle_hcm"
+  },
+  {
+   "empresa": "Ripley",
+   "url": "https://ripley.csod.com/ux/ats/careersite/4/home/",
+   "ats": "cornerstone"
+  },
+  {
+   "empresa": "TVN",
+   "url": "https://empleos.tvn.cl/",
+   "ats": "hiringroom"
+  },
+  {
+   "empresa": "Generadora Metropolitana",
+   "url": "https://www.generadora.cl/postulacion_2026/",
+   "ats": "rankmi"
+  },
+  {
+   "empresa": "Schwager",
+   "url": "https://ofertas.talana.com/schwager_service_s_a",
+   "ats": "talana"
+  },
+  {
+   "empresa": "Seguros SURA",
+   "url": "https://jobs.genoma.work/seguros-sura-chile",
+   "ats": "genoma"
+  },
+  {
+   "empresa": "Tanner",
+   "url": "https://tanner.cl/unete-a-tanner/",
+   "ats": "genoma"
+  },
+  {
+   "empresa": "Salfa",
+   "url": "https://salfa.buk.cl",
+   "ats": "buk"
+  },
+  {
+   "empresa": "Maestranza Diesel",
+   "url": "https://maestranzadiesel.buk.cl",
+   "ats": "buk"
+  },
+  {
+   "empresa": "OTIC Proforma",
+   "url": "https://oticproforma.buk.cl",
+   "ats": "buk"
+  },
+  {
+   "empresa": "Tecfluid",
+   "url": "https://grupotecfluid.buk.cl",
+   "ats": "buk"
+  },
+  {
+   "empresa": "Reale Seguros",
+   "url": "https://reale.cl/trabaja-con-nosotros/",
+   "ats": "trabajando (enlazar dominio propio)"
+  },
+  {
+   "empresa": "Antofagasta Minerals/FCAB",
+   "url": "https://www.antofagasta.co.uk/careers/",
+   "ats": "trabajando (enlazar dominio propio)"
+  },
+  {
+   "empresa": "Codelco",
+   "url": "https://www.codelco.com/trabaja-en-codelco",
+   "ats": "successfactors career8 (robots)"
+  },
+  {
+   "empresa": "Fiscalía de Chile",
+   "url": "https://www.fiscaliadechile.cl/trabaja-con-nosotros",
+   "ats": "trabajando (enlazar dominio propio)"
+  },
+  {
+   "empresa": "Universidad de Santiago",
+   "url": "https://ddp.usach.cl/postulacion-empleos",
+   "ats": "propio"
+  },
+  {
+   "empresa": "Universidad de Valparaíso",
+   "url": "https://empleos.uv.cl/",
+   "ats": "propio"
+  },
+  {
+   "empresa": "Universidad de Chile",
+   "url": "https://uchile.cl/postulantes",
+   "ats": "trabajando (enlazar dominio propio)"
+  },
+  {
+   "empresa": "Municipalidad de Temuco",
+   "url": "https://www.temuco.cl/postulaciones-a-cargos-publicos/",
+   "ats": "propio"
+  }
+ ],
+ "descartadas": [
+  {
+   "fuente": "Talana (talana.com)",
+   "motivo": "robots: Disallow / salvo rutas de documentos"
+  },
+  {
+   "fuente": "Bizneo (bizneohr.com)",
+   "motivo": "robots: Disallow /"
+  },
+  {
+   "fuente": "HiringRoom",
+   "motivo": "sin feed público documentado; /portal responde 500 a bot"
+  },
+  {
+   "fuente": "Rankmi ATS",
+   "motivo": "SPA con API interna no documentada; no se usa sin acuerdo"
+  },
+  {
+   "fuente": "Pandapé (Redarbor)",
+   "motivo": "robots responde 403"
+  },
+  {
+   "fuente": "Trabajando.com y sus marcas blancas (*.trabajando.cl)",
+   "motivo": "ToS prohíbe agregar, copiar y crear vínculos a su contenido"
+  },
+  {
+   "fuente": "Duoclaboral (Reqlut)",
+   "motivo": "bolsa exclusiva de exalumnos; solo vía convenio"
+  },
+  {
+   "fuente": "GoB: ATS propios de 141 empresas",
+   "motivo": "29 tableros encontrados, 15 avisos Chile, todos ya ingeridos (GeoVictoria 14, Cumplo 1)"
+  }
+ ]
+}

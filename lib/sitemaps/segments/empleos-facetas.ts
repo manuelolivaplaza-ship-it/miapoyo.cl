@@ -1,9 +1,8 @@
 import type { CatalogOffer } from "@/lib/jobs/catalog-model"
 import { slugifyCompany } from "@/lib/jobs/catalog-normalize"
-import { evaluateHysteresisIndexing, isFacetIndexableSync } from "@/lib/seo/indexing"
+import { isFacetIndexableSync } from "@/lib/seo/indexing"
+import { loadHysteresisMap, type HysteresisRecord } from "@/lib/seo/hysteresis-store"
 import type { SitemapUrl } from "../types"
-
-const HIGH_INTENT_THRESHOLD = 20
 
 type FacetCounter = { count: number; lastmod: string }
 
@@ -13,17 +12,25 @@ function bump(map: Map<string, FacetCounter>, key: string, datePosted: string) {
   map.set(key, { count: (prev?.count ?? 0) + 1, lastmod })
 }
 
-function meetsThreshold(count: number): boolean {
-  return evaluateHysteresisIndexing({ activeCount: count, threshold: HIGH_INTENT_THRESHOLD }).indexable
+function meetsThreshold(count: number, path: string, hysteresisMap?: Map<string, HysteresisRecord>): boolean {
+  if (count === 0) return false
+  const prev = hysteresisMap?.get(path)
+  return isFacetIndexableSync("cargo", count, {
+    previouslyIndexed: prev?.currently_indexed,
+    lastMetThresholdAt: prev?.last_above_threshold_at,
+  })
 }
 
 /**
  * «sitemap-empleos-facetas.xml»: incluye facetas de alta intención
  * (/empleos/sin-experiencia, /empleos/part-time, /empleos/practica-profesional,
  * /empleos/remoto, /empleos/comuna/[comuna], /empleos/region/[region],
- * /empleos/[cargo] y /empleos/[cargo]/[region]) cuando superan su umbral.
+ * /empleos/[cargo] y /empleos/[cargo]/[region]) cuando superan su umbral con histéresis (v8 §6.2).
  */
-export function empleosFacetas(offers: CatalogOffer[] = []): SitemapUrl[] {
+export function empleosFacetas(
+  offers: CatalogOffer[] = [],
+  hysteresisMap?: Map<string, HysteresisRecord>,
+): SitemapUrl[] {
   if (offers.length === 0) return []
 
   const staticFacets = new Map<string, FacetCounter>()
@@ -79,35 +86,81 @@ export function empleosFacetas(offers: CatalogOffer[] = []): SitemapUrl[] {
   }
 
   for (const [region, info] of byRegion) {
-    if (isFacetIndexableSync("region", info.count)) {
-      pushUnique(`/empleos/region/${region}`, info.lastmod)
+    if (info.count === 0) continue
+    const path = `/empleos/region/${region}`
+    const prev = hysteresisMap?.get(path)
+    if (
+      isFacetIndexableSync("region", info.count, {
+        previouslyIndexed: prev?.currently_indexed,
+        lastMetThresholdAt: prev?.last_above_threshold_at,
+      })
+    ) {
+      pushUnique(path, info.lastmod)
     }
   }
   for (const [cargo, info] of byCargo) {
-    if (isFacetIndexableSync("cargo", info.count)) {
-      pushUnique(`/empleos/${cargo}`, info.lastmod)
+    if (info.count === 0) continue
+    const path = `/empleos/${cargo}`
+    const prev = hysteresisMap?.get(path)
+    if (
+      isFacetIndexableSync("cargo", info.count, {
+        previouslyIndexed: prev?.currently_indexed,
+        lastMetThresholdAt: prev?.last_above_threshold_at,
+      })
+    ) {
+      pushUnique(path, info.lastmod)
     }
   }
   for (const [key, info] of byCargoRegion) {
-    if (isFacetIndexableSync("cargo_region", info.count)) {
-      pushUnique(`/empleos/${key}`, info.lastmod)
+    if (info.count === 0) continue
+    const path = `/empleos/${key}`
+    const prev = hysteresisMap?.get(path)
+    if (
+      isFacetIndexableSync("cargo_region", info.count, {
+        previouslyIndexed: prev?.currently_indexed,
+        lastMetThresholdAt: prev?.last_above_threshold_at,
+      })
+    ) {
+      pushUnique(path, info.lastmod)
     }
   }
   for (const [key, info] of byCargoRegionComuna) {
-    if (isFacetIndexableSync("comuna", info.count)) {
-      pushUnique(`/empleos/${key}`, info.lastmod)
+    if (info.count === 0) continue
+    const path = `/empleos/${key}`
+    const prev = hysteresisMap?.get(path)
+    if (
+      isFacetIndexableSync("comuna", info.count, {
+        previouslyIndexed: prev?.currently_indexed,
+        lastMetThresholdAt: prev?.last_above_threshold_at,
+      })
+    ) {
+      pushUnique(path, info.lastmod)
     }
   }
   for (const [path, info] of staticFacets) {
-    if (meetsThreshold(info.count)) {
+    if (info.count === 0) continue
+    const prev = hysteresisMap?.get(path)
+    if (
+      isFacetIndexableSync("region", info.count, {
+        previouslyIndexed: prev?.currently_indexed,
+        lastMetThresholdAt: prev?.last_above_threshold_at,
+      })
+    ) {
       pushUnique(path, info.lastmod)
     }
   }
   for (const [comunaSlug, info] of byComuna) {
-    if (meetsThreshold(info.count)) {
-      pushUnique(`/empleos/comuna/${encodeURIComponent(comunaSlug)}`, info.lastmod)
+    const path = `/empleos/comuna/${encodeURIComponent(comunaSlug)}`
+    if (meetsThreshold(info.count, path, hysteresisMap)) {
+      pushUnique(path, info.lastmod)
     }
   }
 
   return urls
+}
+
+export async function empleosFacetasWithHysteresis(offers: CatalogOffer[] = []): Promise<SitemapUrl[]> {
+  if (offers.length === 0) return []
+  const hysteresisMap = await loadHysteresisMap()
+  return empleosFacetas(offers, hysteresisMap)
 }

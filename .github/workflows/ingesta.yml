@@ -50,6 +50,7 @@ jobs:
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://miapoyo.cl' }}
           HIMALAYAS_API_KEY: ${{ secrets.HIMALAYAS_API_KEY }}
+          HIMALAYAS_PAGINATE: ${{ vars.HIMALAYAS_PAGINATE || 'off' }}
           SOURCE_EMPLEOS_PUBLICOS: ${{ vars.SOURCE_EMPLEOS_PUBLICOS || 'off' }}
           SOURCE_BNE: ${{ vars.SOURCE_BNE || 'off' }}
           SOURCE_OMIL: ${{ vars.SOURCE_OMIL || 'off' }}

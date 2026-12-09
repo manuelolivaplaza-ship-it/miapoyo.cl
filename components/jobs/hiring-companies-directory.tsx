@@ -94,23 +94,27 @@ export function HiringCompaniesDirectory({ companies, compact = false }: HiringC
 
             <div className="flex items-center justify-between border-t border-black/[0.06] pt-3">
               <span className="text-[11px] text-muted-foreground">{company.plataforma}</span>
-              <a
-                href={company.url_vacantes}
-                target="_blank"
-                rel="nofollow noopener"
-                onClick={() =>
-                  track("job_click_source", {
-                    company: company.slug,
-                    sector: company.sector,
-                    platform: company.plataforma,
-                    directory: "empresas_contratando",
-                  })
-                }
-                className="inline-flex min-h-9 items-center gap-1 rounded-full border border-black/[0.12] bg-background px-3.5 text-xs font-medium text-foreground hover:border-foreground"
-              >
-                <span>Ver sus vacantes</span>
-                <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
-              </a>
+              {company.url_vacantes && !/trabajando\.c/i.test(company.url_vacantes) ? (
+                <a
+                  href={company.url_vacantes}
+                  target="_blank"
+                  rel="nofollow noopener noreferrer"
+                  onClick={() =>
+                    track("job_click_source", {
+                      company: company.slug,
+                      sector: company.sector,
+                      platform: company.plataforma,
+                      directory: "empresas_contratando",
+                    })
+                  }
+                  className="inline-flex min-h-9 items-center gap-1 rounded-full border border-black/[0.12] bg-background px-3.5 text-xs font-medium text-foreground hover:border-foreground"
+                >
+                  <span>Ver sus vacantes</span>
+                  <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <span className="text-[11px] text-muted-foreground">Sin enlace externo</span>
+              )}
             </div>
           </li>
         ))}

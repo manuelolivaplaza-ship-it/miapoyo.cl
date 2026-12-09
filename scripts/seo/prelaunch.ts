@@ -168,7 +168,7 @@ async function main() {
 
   const privacidadRes = await fetchText("/privacidad")
   check(privacidadRes.status === 200, "/privacidad HTTP 200", `recibido ${privacidadRes.status}`)
-  check(privacidadRes.body.includes("3 de diciembre de 2026"), '/privacidad contiene "3 de diciembre de 2026"')
+  check(/\d{1,2}\s+de\s+[a-z]+\s+de\s+20\d{2}/i.test(privacidadRes.body), "/privacidad incluye fecha real de actualización")
 
   // 7. /sueldos/grupo/2 sin "grupo CIUO" en <title>
   const grupo2Res = await fetchText("/sueldos/grupo/2")
@@ -242,6 +242,54 @@ async function main() {
     "Ningún archivo en app/api/** consulta directamente endpoints externos de ATS",
     atsViolations.join("; "),
   )
+
+  // 11. Verificaciones v9: robots.txt, llms.txt, /empleos/publicar noindex, /empresas/*, 0 JobPosting en ingestados
+  const robotsRes = await fetchText("/robots.txt")
+  check(robotsRes.status === 200, "/robots.txt HTTP 200", `recibido ${robotsRes.status}`)
+  if (process.env.MIAPOYO_INDEXING === "on") {
+    check(/Sitemap:\s*https:\/\/miapoyo\.cl\/sitemap\.xml/i.test(robotsRes.body), "/robots.txt declara Sitemap canónico")
+  }
+
+  const llmsRes = await fetchText("/llms.txt")
+  check(llmsRes.status === 200, "/llms.txt HTTP 200", `recibido ${llmsRes.status}`)
+  check(llmsRes.body.includes("https://miapoyo.cl") && llmsRes.body.includes("## Para empresas"), "/llms.txt incluye host canónico y Para empresas")
+
+  const formPubRes = await fetchText("/empleos/publicar")
+  check(formPubRes.status === 200 && /noindex/i.test(extractRobots(formPubRes.body)), "/empleos/publicar responde 200 con noindex")
+
+  const empGuiasSmRes = await fetchText("/sitemap-empresas-guias.xml")
+  check(empGuiasSmRes.status === 200, "/sitemap-empresas-guias.xml HTTP 200", `recibido ${empGuiasSmRes.status}`)
+
+  for (const empPath of [
+    "/empresas/precios",
+    "/empresas/portales-de-empleo-chile",
+    "/empresas/alternativa-a-laborum",
+    "/empresas/alternativa-a-computrabajo",
+    "/empresas/alternativa-a-trabajando",
+    "/empresas/alternativa-a-chiletrabajos",
+    "/empresas/guias/como-publicar-una-oferta-de-trabajo",
+    "/empresas/guias/como-redactar-un-aviso-de-trabajo",
+    "/empresas/guias/como-reclutar-personal",
+  ]) {
+    const { status, body } = await fetchText(empPath)
+    check(status === 200, `${empPath} HTTP 200`, `recibido ${status}`)
+    const title = extractTitle(body)
+    check(title.length > 0 && title.length <= 60, `${empPath} <title> <= 60`, `len=${title.length}`)
+    const h1Count = (body.match(/<h1\b/gi) ?? []).length
+    check(h1Count === 1, `${empPath} tiene exactamente 1 H1`, `h1Count=${h1Count}`)
+  }
+
+  const snapPath = path.resolve(process.cwd(), "data/generated/jobs-snapshot.json")
+  if (fs.existsSync(snapPath)) {
+    const snap = JSON.parse(fs.readFileSync(snapPath, "utf8")) as { offers?: Array<{ id: string }> }
+    const sample = (snap.offers ?? []).slice(0, 10)
+    let jobPostingFound = 0
+    for (const o of sample) {
+      const { body } = await fetchText(`/empleos/aviso/${encodeURIComponent(o.id)}`)
+      if (extractJsonLdTypes(body).includes("JobPosting")) jobPostingFound++
+    }
+    check(jobPostingFound === 0, "0 JobPosting en muestra de avisos ingestados", `encontrados=${jobPostingFound}`)
+  }
 
   console.log(`\nResumen: ${passed} verificaciones OK, ${failures.length} fallos.`)
   if (failures.length > 0) {

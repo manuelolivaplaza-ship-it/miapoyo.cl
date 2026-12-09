@@ -10,7 +10,8 @@ import { getSearchCatalog } from "@/lib/jobs/catalog"
 import type { CatalogOffer } from "@/lib/jobs/catalog-model"
 import { slugifyCompany } from "@/lib/jobs/catalog-normalize"
 import { buildMetadata } from "@/lib/seo"
-import { evaluateHysteresisIndexing } from "@/lib/seo/indexing"
+import { evaluateAndPersistFacetHysteresis } from "@/lib/seo/hysteresis-store"
+import { INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
 
 type Props = { params: Promise<{ comuna: string }> }
 
@@ -30,7 +31,11 @@ export async function generateMetadata({ params }: Props) {
   const matching = filterComunaOffers(catalog.offers, comunaSlug)
   const count = matching.length
   const comunaLabel = matching[0]?.comuna ?? formatComunaLabel(comunaSlug)
-  const indexing = evaluateHysteresisIndexing({ activeCount: count, threshold: 20 })
+  const indexable = await evaluateAndPersistFacetHysteresis({
+    path: `/empleos/comuna/${encodeURIComponent(comunaSlug)}`,
+    activeCount: count,
+    threshold: INDEXING_THRESHOLDS.minOffersComunaFacet,
+  })
 
   const title =
     count > 0
@@ -45,7 +50,7 @@ export async function generateMetadata({ params }: Props) {
     title,
     description: `Consulta ${count > 0 ? `${count} avisos de empleo vigentes` : "avisos de empleo vigentes"} en la comuna de ${comunaLabel}, empresas contratando y sueldos de referencia.`,
     path: `/empleos/comuna/${encodeURIComponent(comunaSlug)}`,
-    noindex: !indexing.indexable,
+    noindex: !indexable,
     ogKicker: "Empleos por comuna",
   })
 }
@@ -57,8 +62,12 @@ async function ComunaFacetContent({ params }: Props) {
   const catalog = await getSearchCatalog()
   const matching = filterComunaOffers(catalog.offers, comunaSlug)
   const comunaLabel = matching[0]?.comuna ?? formatComunaLabel(comunaSlug)
-  const indexing = evaluateHysteresisIndexing({ activeCount: matching.length, threshold: 20 })
   const path = `/empleos/comuna/${encodeURIComponent(comunaSlug)}`
+  const indexable = await evaluateAndPersistFacetHysteresis({
+    path,
+    activeCount: matching.length,
+    threshold: INDEXING_THRESHOLDS.minOffersComunaFacet,
+  })
 
   return (
     <FacetPageView
@@ -72,7 +81,7 @@ async function ComunaFacetContent({ params }: Props) {
       path={path}
       crumbLabel={comunaLabel}
       offers={matching}
-      indexable={indexing.indexable}
+      indexable={indexable}
       searchHref={`/empleos?comuna=${encodeURIComponent(comunaLabel)}`}
       defaultGroupCode="4"
       childFacets={[
@@ -87,7 +96,7 @@ async function ComunaFacetContent({ params }: Props) {
         },
         {
           question: `¿Cuándo se indexa la página de empleos en ${comunaLabel}?`,
-          answer: `La página se abre a indexación en buscadores cuando reúne al menos 20 avisos vigentes en la comuna y mantiene una ventana de histéresis de 14 días.`,
+          answer: `La página se abre a indexación en buscadores cuando reúne al menos ${INDEXING_THRESHOLDS.minOffersComunaFacet} avisos vigentes en la comuna y mantiene una ventana de histéresis de ${INDEXING_THRESHOLDS.hysteresisDays} días.`,
         },
         {
           question: "¿Puedo comparar el sueldo de estos avisos con datos oficiales?",

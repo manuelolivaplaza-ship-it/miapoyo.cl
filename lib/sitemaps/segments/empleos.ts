@@ -1,9 +1,8 @@
+import { getSnapshotGeneratedDate } from "../dates"
 import type { SitemapUrl } from "../types"
 
 // Segmento «sitemap-empleos.xml»: el hub /empleos.
-// Las ofertas activas con permiso de descripción completa y los agregados regionales
-// se agregan dinámicamente en app/sitemap-empleos.xml/route.ts.
-// Los listados filtrados (?q=...) son noindex y no entran.
+// Las ofertas directas verificadas y los agregados regionales se agregan en app/sitemap-empleos.xml/route.ts.
 export function empleos(): SitemapUrl[] {
-  return [{ path: "/empleos", lastmod: "2026-11-29" }]
+  return [{ path: "/empleos", lastmod: getSnapshotGeneratedDate() }]
 }

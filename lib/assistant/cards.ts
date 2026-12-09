@@ -62,10 +62,35 @@ export const salaryCheckSchema = z.object({
 })
 export type SalaryCheck = z.infer<typeof salaryCheckSchema>
 
+/** Una oferta del catálogo elegida para la persona; se guarda como foto para que el chat guardado se lea igual después. */
+export const bestOfferItemSchema = z.object({
+  id: z.string().min(1).max(200),
+  titulo: z.string().max(180),
+  empresa: z.string().max(160),
+  lugar: z.string().max(160),
+  sueldo: z.string().max(160),
+  /** Qué tan buena es la oferta para esta persona, de 0 a 100. */
+  calce: z.number().int().min(0).max(100),
+  motivo: z.string().max(240),
+  tienes: z.array(z.string().max(70)).max(8),
+  faltan: z.array(z.string().max(70)).max(8),
+  habilidades: z.array(z.string().max(70)).max(16),
+  cargoSlug: z.string().max(90).nullable(),
+  fresca: z.boolean(),
+})
+export type BestOfferItem = z.infer<typeof bestOfferItemSchema>
+
+export const bestOffersSchema = z.object({
+  revisadas: z.number().int().min(0).max(100_000),
+  items: z.array(bestOfferItemSchema).max(6),
+})
+export type BestOffers = z.infer<typeof bestOffersSchema>
+
 export const chatCardSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("herramienta"), tool: toolIdSchema }),
   z.object({ kind: z.literal("aviso"), data: offerAnalysisSchema }),
   z.object({ kind: z.literal("sueldo"), data: salaryCheckSchema }),
+  z.object({ kind: z.literal("ofertas"), data: bestOffersSchema }),
 ])
 export type ChatCard = z.infer<typeof chatCardSchema>
 

@@ -104,5 +104,9 @@ export async function getVisibleHiringCompanies(): Promise<HiringCompanyEntry[]>
       if (matchesExcludedHost(entry.origen_enlace, excluded)) return false
       return true
     })
+    .map((entry) => ({
+      ...entry,
+      url_vacantes: /trabajando\.c/i.test(entry.url_vacantes || "") ? "" : entry.url_vacantes,
+    }))
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es-CL"))
 }

@@ -1,0 +1,1284 @@
+{
+  "version": 1,
+  "nota": "Diccionario del puntaje de encaje. «alias» se buscan como frase completa en el texto del aviso (normalizado: minúsculas y sin tildes). «perfil» son alias extra que solo valen al leer el perfil (demasiado ambiguos para un aviso). «implica» suma habilidades que quien tiene esta también domina.",
+  "habilidades": {
+    "Excel": {
+      "alias": [
+        "excel",
+        "microsoft excel",
+        "ms excel",
+        "planilla de calculo",
+        "planillas de calculo",
+        "hojas de calculo"
+      ]
+    },
+    "Excel avanzado": {
+      "alias": [
+        "excel avanzado",
+        "excel intermedio avanzado",
+        "excel nivel avanzado",
+        "tablas dinamicas",
+        "buscarv",
+        "buscarx",
+        "vlookup",
+        "macros"
+      ],
+      "implica": [
+        "Excel"
+      ]
+    },
+    "Microsoft Office": {
+      "alias": [
+        "microsoft office",
+        "ms office",
+        "office 365",
+        "paquete office",
+        "herramientas office",
+        "powerpoint",
+        "power point",
+        "microsoft word"
+      ],
+      "implica": [
+        "Excel"
+      ]
+    },
+    "Google Sheets": {
+      "alias": [
+        "google sheets",
+        "google workspace",
+        "hojas de calculo de google"
+      ]
+    },
+    "Power BI": {
+      "alias": [
+        "power bi",
+        "powerbi",
+        "power-bi",
+        "dax",
+        "power query"
+      ]
+    },
+    "Tableau": {
+      "alias": [
+        "tableau"
+      ]
+    },
+    "Looker": {
+      "alias": [
+        "looker",
+        "looker studio",
+        "data studio"
+      ]
+    },
+    "SQL": {
+      "alias": [
+        "sql",
+        "t-sql",
+        "tsql",
+        "pl/sql",
+        "plsql",
+        "consultas sql",
+        "lenguaje sql"
+      ]
+    },
+    "SQL Server": {
+      "alias": [
+        "sql server",
+        "mssql"
+      ],
+      "implica": [
+        "SQL"
+      ]
+    },
+    "PostgreSQL": {
+      "alias": [
+        "postgresql",
+        "postgres"
+      ],
+      "implica": [
+        "SQL"
+      ]
+    },
+    "MySQL": {
+      "alias": [
+        "mysql",
+        "mariadb"
+      ],
+      "implica": [
+        "SQL"
+      ]
+    },
+    "Oracle": {
+      "alias": [
+        "oracle",
+        "oracle database"
+      ],
+      "implica": [
+        "SQL"
+      ]
+    },
+    "MongoDB": {
+      "alias": [
+        "mongodb",
+        "mongo db"
+      ]
+    },
+    "Python": {
+      "alias": [
+        "python",
+        "pandas",
+        "numpy",
+        "django",
+        "flask",
+        "fastapi"
+      ]
+    },
+    "R": {
+      "alias": [
+        "lenguaje r",
+        "rstudio",
+        "r studio"
+      ],
+      "perfil": [
+        "r"
+      ]
+    },
+    "Java": {
+      "alias": [
+        "java",
+        "spring boot",
+        "spring framework"
+      ]
+    },
+    "JavaScript": {
+      "alias": [
+        "javascript",
+        "js",
+        "ecmascript",
+        "es6"
+      ]
+    },
+    "TypeScript": {
+      "alias": [
+        "typescript"
+      ],
+      "implica": [
+        "JavaScript"
+      ]
+    },
+    "React": {
+      "alias": [
+        "react",
+        "reactjs",
+        "react.js",
+        "next.js",
+        "nextjs"
+      ],
+      "implica": [
+        "JavaScript"
+      ]
+    },
+    "Angular": {
+      "alias": [
+        "angular",
+        "angularjs"
+      ],
+      "implica": [
+        "JavaScript",
+        "TypeScript"
+      ]
+    },
+    "Vue": {
+      "alias": [
+        "vue",
+        "vue.js",
+        "vuejs",
+        "nuxt"
+      ],
+      "implica": [
+        "JavaScript"
+      ]
+    },
+    "Node.js": {
+      "alias": [
+        "node.js",
+        "nodejs",
+        "node js",
+        "express.js",
+        "nestjs"
+      ],
+      "implica": [
+        "JavaScript"
+      ]
+    },
+    "HTML": {
+      "alias": [
+        "html",
+        "html5"
+      ]
+    },
+    "CSS": {
+      "alias": [
+        "css",
+        "css3",
+        "sass",
+        "scss",
+        "tailwind",
+        "tailwindcss"
+      ]
+    },
+    "PHP": {
+      "alias": [
+        "php",
+        "laravel",
+        "symfony",
+        "wordpress"
+      ]
+    },
+    "C#": {
+      "alias": [
+        "c#",
+        "csharp",
+        ".net",
+        "dotnet",
+        "asp.net",
+        ".net core"
+      ]
+    },
+    "Go": {
+      "alias": [
+        "golang",
+        "go lang",
+        "lenguaje go"
+      ],
+      "perfil": [
+        "go"
+      ]
+    },
+    "Ruby": {
+      "alias": [
+        "ruby",
+        "ruby on rails",
+        "rails"
+      ]
+    },
+    "Kotlin": {
+      "alias": [
+        "kotlin"
+      ]
+    },
+    "Swift": {
+      "alias": [
+        "swift",
+        "swiftui"
+      ]
+    },
+    "Flutter": {
+      "alias": [
+        "flutter",
+        "dart"
+      ]
+    },
+    "Android": {
+      "alias": [
+        "android"
+      ]
+    },
+    "iOS": {
+      "alias": [
+        "ios"
+      ]
+    },
+    "Salesforce": {
+      "alias": [
+        "salesforce",
+        "apex",
+        "sales cloud",
+        "service cloud"
+      ]
+    },
+    "SAP": {
+      "alias": [
+        "sap",
+        "sap erp",
+        "sap fico",
+        "sap fi",
+        "sap mm",
+        "sap sd",
+        "sap hana",
+        "s/4hana",
+        "abap"
+      ]
+    },
+    "ERP": {
+      "alias": [
+        "erp",
+        "softland",
+        "defontana",
+        "manager plus",
+        "random erp",
+        "odoo",
+        "netsuite",
+        "dynamics 365",
+        "jd edwards",
+        "jde"
+      ]
+    },
+    "Git": {
+      "alias": [
+        "git",
+        "github",
+        "gitlab",
+        "bitbucket",
+        "control de versiones"
+      ]
+    },
+    "Docker": {
+      "alias": [
+        "docker",
+        "contenedores",
+        "containers"
+      ]
+    },
+    "Kubernetes": {
+      "alias": [
+        "kubernetes",
+        "k8s",
+        "openshift",
+        "eks",
+        "gke",
+        "aks"
+      ],
+      "implica": [
+        "Docker"
+      ]
+    },
+    "AWS": {
+      "alias": [
+        "aws",
+        "amazon web services",
+        "ec2",
+        "s3",
+        "lambda",
+        "redshift",
+        "glue"
+      ]
+    },
+    "Azure": {
+      "alias": [
+        "azure",
+        "microsoft azure",
+        "azure devops",
+        "data factory"
+      ]
+    },
+    "Google Cloud": {
+      "alias": [
+        "gcp",
+        "google cloud",
+        "bigquery",
+        "big query"
+      ]
+    },
+    "Terraform": {
+      "alias": [
+        "terraform",
+        "infraestructura como codigo",
+        "iac"
+      ]
+    },
+    "CI/CD": {
+      "alias": [
+        "ci/cd",
+        "cicd",
+        "jenkins",
+        "github actions",
+        "gitlab ci",
+        "integracion continua"
+      ]
+    },
+    "Linux": {
+      "alias": [
+        "linux",
+        "unix",
+        "ubuntu",
+        "red hat",
+        "centos",
+        "bash",
+        "shell scripting"
+      ]
+    },
+    "Windows Server": {
+      "alias": [
+        "windows server",
+        "active directory",
+        "directorio activo"
+      ],
+      "implica": [
+        "Windows"
+      ]
+    },
+    "Windows": {
+      "alias": [
+        "windows",
+        "windows 10",
+        "windows 11"
+      ]
+    },
+    "Redes": {
+      "alias": [
+        "redes",
+        "networking",
+        "tcp/ip",
+        "lan",
+        "wan",
+        "vpn",
+        "cisco",
+        "ccna",
+        "fortinet",
+        "switching",
+        "routing"
+      ]
+    },
+    "Soporte técnico": {
+      "alias": [
+        "soporte tecnico",
+        "soporte ti",
+        "soporte a usuarios",
+        "soporte de usuarios",
+        "mesa de ayuda",
+        "help desk",
+        "helpdesk",
+        "service desk",
+        "soporte n1",
+        "soporte n2",
+        "soporte n3"
+      ]
+    },
+    "ITIL": {
+      "alias": [
+        "itil"
+      ]
+    },
+    "Virtualización": {
+      "alias": [
+        "virtualizacion",
+        "vmware",
+        "hyper-v",
+        "vsphere",
+        "proxmox"
+      ]
+    },
+    "Ciberseguridad": {
+      "alias": [
+        "ciberseguridad",
+        "seguridad de la informacion",
+        "seguridad informatica",
+        "cybersecurity",
+        "information security",
+        "infosec"
+      ]
+    },
+    "SIEM": {
+      "alias": [
+        "siem",
+        "splunk",
+        "qradar",
+        "sentinel",
+        "wazuh",
+        "soc"
+      ]
+    },
+    "ISO 27001": {
+      "alias": [
+        "iso 27001",
+        "iso27001",
+        "nist",
+        "cis controls"
+      ]
+    },
+    "Gestión de vulnerabilidades": {
+      "alias": [
+        "gestion de vulnerabilidades",
+        "vulnerabilidades",
+        "pentesting",
+        "ethical hacking",
+        "hacking etico",
+        "owasp",
+        "nessus",
+        "burp suite"
+      ]
+    },
+    "Spark": {
+      "alias": [
+        "spark",
+        "pyspark",
+        "databricks",
+        "apache spark"
+      ]
+    },
+    "Airflow": {
+      "alias": [
+        "airflow",
+        "apache airflow"
+      ]
+    },
+    "ETL": {
+      "alias": [
+        "etl",
+        "elt",
+        "pipelines de datos",
+        "data pipelines",
+        "ssis",
+        "dbt"
+      ]
+    },
+    "Data warehouse": {
+      "alias": [
+        "data warehouse",
+        "datawarehouse",
+        "snowflake",
+        "modelamiento de datos",
+        "modelado de datos"
+      ]
+    },
+    "Machine learning": {
+      "alias": [
+        "machine learning",
+        "aprendizaje automatico",
+        "scikit-learn",
+        "sklearn",
+        "tensorflow",
+        "pytorch",
+        "modelos predictivos"
+      ]
+    },
+    "IA generativa": {
+      "alias": [
+        "ia generativa",
+        "genai",
+        "llm",
+        "llms",
+        "openai",
+        "langchain",
+        "prompt engineering",
+        "agentes de ia"
+      ]
+    },
+    "Análisis de datos": {
+      "alias": [
+        "analisis de datos",
+        "data analysis",
+        "analitica de datos",
+        "analitica",
+        "analytics",
+        "visualizacion de datos"
+      ]
+    },
+    "Estadística": {
+      "alias": [
+        "estadistica",
+        "statistics",
+        "econometria",
+        "spss",
+        "stata"
+      ]
+    },
+    "QA": {
+      "alias": [
+        "qa",
+        "quality assurance",
+        "pruebas de software",
+        "testing",
+        "selenium",
+        "cypress",
+        "pruebas automatizadas",
+        "testing automatizado"
+      ]
+    },
+    "APIs REST": {
+      "alias": [
+        "api rest",
+        "apis rest",
+        "rest api",
+        "restful",
+        "microservicios",
+        "microservices",
+        "graphql"
+      ]
+    },
+    "Scrum": {
+      "alias": [
+        "scrum",
+        "scrum master",
+        "sprint",
+        "sprints"
+      ],
+      "implica": [
+        "Agile"
+      ]
+    },
+    "Agile": {
+      "alias": [
+        "agile",
+        "agil",
+        "metodologias agiles",
+        "metodologia agil",
+        "kanban"
+      ]
+    },
+    "Jira": {
+      "alias": [
+        "jira",
+        "confluence"
+      ]
+    },
+    "Gestión de proyectos": {
+      "alias": [
+        "gestion de proyectos",
+        "project management",
+        "pmp",
+        "pmbok",
+        "ms project",
+        "microsoft project",
+        "carta gantt"
+      ]
+    },
+    "Product management": {
+      "alias": [
+        "product management",
+        "product owner",
+        "roadmap de producto",
+        "discovery de producto",
+        "gestion de producto"
+      ]
+    },
+    "UX/UI": {
+      "alias": [
+        "ux",
+        "ui",
+        "ux/ui",
+        "ui/ux",
+        "experiencia de usuario",
+        "user experience",
+        "diseno de interfaces",
+        "prototipado",
+        "wireframes"
+      ]
+    },
+    "Figma": {
+      "alias": [
+        "figma",
+        "sketch",
+        "adobe xd"
+      ]
+    },
+    "Adobe Photoshop": {
+      "alias": [
+        "photoshop",
+        "adobe photoshop"
+      ]
+    },
+    "Adobe Illustrator": {
+      "alias": [
+        "illustrator",
+        "adobe illustrator"
+      ]
+    },
+    "Adobe Creative Suite": {
+      "alias": [
+        "adobe creative",
+        "creative cloud",
+        "suite adobe",
+        "indesign",
+        "after effects",
+        "premiere"
+      ]
+    },
+    "Diseño gráfico": {
+      "alias": [
+        "diseno grafico",
+        "graphic design",
+        "identidad visual",
+        "branding"
+      ]
+    },
+    "Edición de video": {
+      "alias": [
+        "edicion de video",
+        "video editing",
+        "premiere pro",
+        "final cut",
+        "capcut"
+      ]
+    },
+    "Redes sociales": {
+      "alias": [
+        "redes sociales",
+        "social media",
+        "community manager",
+        "instagram",
+        "tiktok",
+        "meta ads",
+        "facebook ads"
+      ]
+    },
+    "Marketing digital": {
+      "alias": [
+        "marketing digital",
+        "digital marketing",
+        "google ads",
+        "sem",
+        "performance marketing",
+        "campanas digitales",
+        "email marketing"
+      ]
+    },
+    "SEO": {
+      "alias": [
+        "seo",
+        "posicionamiento web",
+        "search engine optimization"
+      ]
+    },
+    "Google Analytics": {
+      "alias": [
+        "google analytics",
+        "ga4",
+        "google tag manager",
+        "gtm"
+      ]
+    },
+    "HubSpot": {
+      "alias": [
+        "hubspot"
+      ]
+    },
+    "CRM": {
+      "alias": [
+        "crm",
+        "zoho",
+        "pipedrive",
+        "gestion de clientes"
+      ]
+    },
+    "Ventas": {
+      "alias": [
+        "ventas",
+        "venta consultiva",
+        "venta en terreno",
+        "ventas b2b",
+        "ventas b2c",
+        "sales",
+        "cierre de negocios",
+        "cumplimiento de metas comerciales",
+        "metas de venta",
+        "hunter",
+        "venta de servicios",
+        "venta consultiva b2b"
+      ]
+    },
+    "Prospección": {
+      "alias": [
+        "prospeccion",
+        "prospectar",
+        "generacion de leads",
+        "lead generation",
+        "outbound",
+        "cold calling",
+        "captacion de clientes"
+      ]
+    },
+    "Negociación": {
+      "alias": [
+        "negociacion",
+        "negotiation",
+        "negociar"
+      ]
+    },
+    "Atención al cliente": {
+      "alias": [
+        "atencion al cliente",
+        "atencion de clientes",
+        "servicio al cliente",
+        "customer service",
+        "customer success",
+        "experiencia de cliente",
+        "atencion de publico",
+        "atencion a publico",
+        "atencion telefonica"
+      ]
+    },
+    "Call center": {
+      "alias": [
+        "call center",
+        "contact center",
+        "telemarketing",
+        "televentas"
+      ]
+    },
+    "Cobranza": {
+      "alias": [
+        "cobranza",
+        "cobranzas",
+        "recuperacion de cartera",
+        "gestion de cobranza"
+      ]
+    },
+    "Caja": {
+      "alias": [
+        "manejo de caja",
+        "cuadratura de caja",
+        "arqueo de caja"
+      ]
+    },
+    "Contabilidad": {
+      "alias": [
+        "contabilidad",
+        "accounting",
+        "contable",
+        "estados financieros",
+        "balance general",
+        "cierres contables",
+        "cierre contable"
+      ]
+    },
+    "IFRS": {
+      "alias": [
+        "ifrs",
+        "niif",
+        "normas internacionales de informacion financiera"
+      ],
+      "implica": [
+        "Contabilidad"
+      ]
+    },
+    "Impuestos": {
+      "alias": [
+        "impuestos",
+        "tributario",
+        "tributaria",
+        "declaraciones de impuestos",
+        "f29",
+        "formulario 29",
+        "iva",
+        "operacion renta",
+        "sii"
+      ]
+    },
+    "Conciliaciones": {
+      "alias": [
+        "conciliaciones",
+        "conciliacion bancaria",
+        "conciliaciones bancarias",
+        "analisis de cuentas"
+      ]
+    },
+    "Auditoría": {
+      "alias": [
+        "auditoria",
+        "audit",
+        "control interno",
+        "sox"
+      ]
+    },
+    "Tesorería": {
+      "alias": [
+        "tesoreria",
+        "flujo de caja",
+        "pago a proveedores",
+        "cuentas por pagar",
+        "cuentas por cobrar"
+      ]
+    },
+    "Finanzas": {
+      "alias": [
+        "finanzas",
+        "analisis financiero",
+        "financial analysis",
+        "presupuesto",
+        "presupuestos",
+        "control de gestion",
+        "fp&a",
+        "modelos financieros",
+        "valorizacion"
+      ]
+    },
+    "Riesgo": {
+      "alias": [
+        "riesgo de credito",
+        "riesgo operacional",
+        "riesgo financiero",
+        "gestion de riesgos",
+        "evaluacion de riesgo",
+        "credit risk"
+      ]
+    },
+    "Remuneraciones": {
+      "alias": [
+        "remuneraciones",
+        "liquidaciones de sueldo",
+        "nomina",
+        "payroll",
+        "calculo de sueldos",
+        "previred",
+        "finiquitos"
+      ]
+    },
+    "Reclutamiento": {
+      "alias": [
+        "reclutamiento",
+        "seleccion de personal",
+        "reclutamiento y seleccion",
+        "recruiting",
+        "talent acquisition",
+        "entrevistas por competencias",
+        "headhunting"
+      ]
+    },
+    "Legislación laboral": {
+      "alias": [
+        "legislacion laboral",
+        "codigo del trabajo",
+        "derecho laboral",
+        "relaciones laborales",
+        "normativa laboral"
+      ]
+    },
+    "Gestión de personas": {
+      "alias": [
+        "gestion de personas",
+        "recursos humanos",
+        "rrhh",
+        "human resources",
+        "clima laboral",
+        "desarrollo organizacional",
+        "capacitacion"
+      ]
+    },
+    "Buk": {
+      "alias": [
+        "buk",
+        "talana",
+        "rex+",
+        "softland rrhh"
+      ]
+    },
+    "Logística": {
+      "alias": [
+        "logistica",
+        "logistics",
+        "cadena de suministro",
+        "supply chain",
+        "ultima milla",
+        "despacho",
+        "despachos"
+      ]
+    },
+    "Control de inventario": {
+      "alias": [
+        "control de inventario",
+        "inventario",
+        "inventarios",
+        "toma de inventario",
+        "control de stock",
+        "stock"
+      ]
+    },
+    "Bodega": {
+      "alias": [
+        "bodega",
+        "almacenamiento",
+        "recepcion de mercaderia",
+        "picking",
+        "packing",
+        "wms"
+      ]
+    },
+    "Grúa horquilla": {
+      "alias": [
+        "grua horquilla",
+        "gruero",
+        "montacargas",
+        "transpaleta electrica",
+        "licencia clase d"
+      ]
+    },
+    "Compras": {
+      "alias": [
+        "compras",
+        "abastecimiento",
+        "procurement",
+        "adquisiciones",
+        "gestion de proveedores",
+        "licitaciones",
+        "mercado publico"
+      ]
+    },
+    "Comercio exterior": {
+      "alias": [
+        "comercio exterior",
+        "importaciones",
+        "exportaciones",
+        "aduana",
+        "incoterms"
+      ]
+    },
+    "Licencia de conducir": {
+      "alias": [
+        "licencia de conducir",
+        "licencia clase b",
+        "licencia b",
+        "licencia clase a",
+        "licencia a2",
+        "licencia a3",
+        "licencia a4",
+        "licencia a5",
+        "licencia profesional"
+      ]
+    },
+    "Prevención de riesgos": {
+      "alias": [
+        "prevencion de riesgos",
+        "seguridad y salud en el trabajo",
+        "sst",
+        "hse",
+        "ds 594",
+        "ley 16.744",
+        "iper",
+        "matriz de riesgos"
+      ]
+    },
+    "Mantención": {
+      "alias": [
+        "mantencion",
+        "mantenimiento",
+        "mantenimiento preventivo",
+        "mantenimiento correctivo",
+        "mantencion preventiva",
+        "mantencion correctiva",
+        "maintenance"
+      ]
+    },
+    "Electricidad industrial": {
+      "alias": [
+        "electricidad industrial",
+        "electricidad",
+        "instalaciones electricas",
+        "tableros electricos",
+        "media tension",
+        "baja tension",
+        "alta tension",
+        "sec",
+        "electrico",
+        "electrica"
+      ]
+    },
+    "Automatización": {
+      "alias": [
+        "automatizacion",
+        "plc",
+        "scada",
+        "control automatico",
+        "instrumentacion",
+        "automation"
+      ]
+    },
+    "Mecánica": {
+      "alias": [
+        "mecanica",
+        "mecanica automotriz",
+        "mecanica industrial",
+        "equipos pesados",
+        "hidraulica",
+        "neumatica"
+      ]
+    },
+    "Soldadura": {
+      "alias": [
+        "soldadura",
+        "mig",
+        "tig",
+        "arco electrico"
+      ]
+    },
+    "AutoCAD": {
+      "alias": [
+        "autocad",
+        "auto cad",
+        "civil 3d",
+        "revit",
+        "bim"
+      ]
+    },
+    "Construcción": {
+      "alias": [
+        "construccion",
+        "obras civiles",
+        "obra gruesa",
+        "terminaciones",
+        "edificacion",
+        "inspeccion tecnica de obras",
+        "ito"
+      ]
+    },
+    "Minería": {
+      "alias": [
+        "mineria",
+        "minera",
+        "faena minera",
+        "mining",
+        "planta concentradora",
+        "chancado"
+      ]
+    },
+    "Docencia": {
+      "alias": [
+        "docencia",
+        "clases",
+        "ensenanza",
+        "pedagogia",
+        "planificacion de clases",
+        "evaluacion de aprendizajes",
+        "relator",
+        "relatoria",
+        "teaching"
+      ]
+    },
+    "Educación parvularia": {
+      "alias": [
+        "educacion parvularia",
+        "parvulos",
+        "jardin infantil",
+        "sala cuna"
+      ]
+    },
+    "Enfermería": {
+      "alias": [
+        "enfermeria",
+        "cuidados de enfermeria",
+        "tens",
+        "tecnico en enfermeria",
+        "paramedico"
+      ]
+    },
+    "Farmacia": {
+      "alias": [
+        "farmacia",
+        "farmacologia",
+        "dispensacion",
+        "medicamentos",
+        "farmacia clinica"
+      ]
+    },
+    "Salud pública": {
+      "alias": [
+        "salud publica",
+        "epidemiologia",
+        "atencion primaria",
+        "aps",
+        "cesfam"
+      ]
+    },
+    "Atención clínica": {
+      "alias": [
+        "atencion clinica",
+        "pacientes",
+        "box de atencion",
+        "toma de muestras",
+        "procedimientos clinicos"
+      ]
+    },
+    "Psicología": {
+      "alias": [
+        "psicologia",
+        "evaluacion psicologica",
+        "psicolaboral"
+      ]
+    },
+    "Trabajo social": {
+      "alias": [
+        "trabajo social",
+        "intervencion social"
+      ]
+    },
+    "Derecho": {
+      "alias": [
+        "derecho",
+        "litigacion",
+        "asesoria legal",
+        "compliance",
+        "cumplimiento normativo",
+        "proteccion de datos"
+      ]
+    },
+    "Gestión documental": {
+      "alias": [
+        "gestion documental",
+        "control documental",
+        "digitacion",
+        "ingreso de datos",
+        "data entry"
+      ]
+    },
+    "Administración": {
+      "alias": [
+        "tareas administrativas",
+        "gestion administrativa",
+        "apoyo administrativo",
+        "backoffice",
+        "back office"
+      ]
+    },
+    "Cocina": {
+      "alias": [
+        "cocina",
+        "gastronomia",
+        "manipulacion de alimentos",
+        "preparacion de alimentos",
+        "pasteleria",
+        "panaderia"
+      ]
+    },
+    "Seguridad privada": {
+      "alias": [
+        "os-10",
+        "os10",
+        "curso os 10",
+        "guardia de seguridad",
+        "vigilancia"
+      ]
+    },
+    "Liderazgo de equipos": {
+      "alias": [
+        "liderazgo de equipos",
+        "liderar equipos",
+        "gestion de equipos",
+        "manejo de equipos",
+        "team lead",
+        "people management",
+        "liderazgo"
+      ]
+    },
+    "Comunicación": {
+      "alias": [
+        "comunicacion efectiva",
+        "comunicaciones",
+        "relaciones publicas",
+        "redaccion",
+        "copywriting",
+        "periodismo"
+      ]
+    },
+    "IBM i (AS400)": {
+      "alias": [
+        "as400",
+        "as 400",
+        "rpg",
+        "ibm i",
+        "iseries",
+        "cobol"
+      ]
+    }
+  }
+}

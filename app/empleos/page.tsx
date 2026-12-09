@@ -146,7 +146,7 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
                 <ArrowRightIcon className="size-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/empleos/publicar"
+                href="/empresas/publicar"
                 className="inline-flex min-h-12 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
               >
                 <BriefcaseBusinessIcon className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -417,12 +417,20 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
   const onlyRemote = catalog.offers.length > 0 && catalog.offers.every((offer) => offer.modality === "remoto")
   const hasSourceError = catalog.sources.some(({ state }) => state === "error")
 
-  // Serializa solo los 24 avisos iniciales de la pestana activa para reducir el payload RSC.
-  const tabPool = catalog.offers.filter((offer) => {
-    if (offer.availability === "closed") return false
-    const isRemoteItem = Boolean(offer.isInternationalRemote || REMOTE_ONLY_AGGREGATOR_IDS.has(offer.source.id))
-    return tab === "internacional" ? isRemoteItem : !isRemoteItem
-  })
+  // Serializa solo los 24 avisos iniciales de la pestana activa para reducir el payload RSC,
+  // pero calcula los totales reales del catálogo completo para el encabezado y pestañas (v8 §6.1).
+  const activeOffers = catalog.offers.filter((offer) => offer.availability !== "closed")
+  const chilePool = activeOffers.filter(
+    (offer) => !offer.isInternationalRemote && !REMOTE_ONLY_AGGREGATOR_IDS.has(offer.source.id),
+  )
+  const intlPool = activeOffers.filter(
+    (offer) => Boolean(offer.isInternationalRemote || REMOTE_ONLY_AGGREGATOR_IDS.has(offer.source.id)),
+  )
+  const totalChileCount = chilePool.length
+  const totalInternacionalCount = intlPool.length
+  const activeCompanyPortalsCount = new Set(activeOffers.map((o) => o.source.id)).size
+
+  const tabPool = tab === "internacional" ? intlPool : chilePool
 
   const serializableOffers: JobCardOffer[] = tabPool
     .slice(0, INITIAL_OFFERS_LIMIT)
@@ -515,6 +523,9 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
         hasSourceError={hasSourceError}
         onlyRemote={onlyRemote}
         hiringCompanies={hiringCompanies}
+        totalChileCount={totalChileCount}
+        totalInternacionalCount={totalInternacionalCount}
+        activeCompanyPortalsCount={activeCompanyPortalsCount}
       />
 
       {(indexableFacets.length > 0 || indexableEmpresas.length > 0) && (

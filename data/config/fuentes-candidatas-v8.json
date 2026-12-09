@@ -1,0 +1,318 @@
+{
+ "fecha": "2026-12-08",
+ "autor": "Radar",
+ "ua": "MiApoyoBot/0.1",
+ "fuentes": [
+  {
+   "empresa": "Sacyr Chile",
+   "ats": "teamtailor",
+   "slug": "sacyr",
+   "endpoint": "https://sacyr.teamtailor.com/jobs.rss",
+   "avisos_total": 100,
+   "avisos_chile": 33,
+   "estado": "activable",
+   "nota": "RSS devuelve 100 (posible tope de página); filtrar Chile §1.3 de v7",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Lundin Mining (Candelaria/Ojos del Salado)",
+   "ats": "sap-csb",
+   "slug": "lundinmining",
+   "endpoint": "https://jobs.lundinmining.com/sitemap.xml",
+   "avisos_total": 20,
+   "avisos_chile": 13,
+   "estado": "activable",
+   "robots": "permite /job/",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Teck (Quebrada Blanca)",
+   "ats": "sap-csb",
+   "slug": "teck",
+   "endpoint": "https://jobs.teck.com/sitemap.xml",
+   "avisos_total": 99,
+   "avisos_chile": 10,
+   "estado": "activable",
+   "robots": "permite /job/",
+   "nota": "Chile = URLs con sufijo -TA / Pica",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Grupo Saesa",
+   "ats": "genoma",
+   "slug": "saesa",
+   "endpoint": "https://jobs.genoma.work",
+   "estado": "activable-tras-revisar-terminos",
+   "motivo": "términos Genoma pendientes (igual que v7)",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Atento",
+   "ats": "gupy",
+   "slug": "atento",
+   "endpoint": "https://atento.gupy.io/sitemap.xml",
+   "avisos_total": 75,
+   "avisos_chile": 0,
+   "estado": "descartar",
+   "motivo": "0 avisos en Chile hoy; re-sondear mensual",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Transelec",
+   "ats": "rankmi",
+   "url_vacantes": "https://ats.rankmi.com/tenants/28c284438a54f9bc/organizations/transelec",
+   "estado": "link-out",
+   "motivo": "SPA sin datos estructurados ni API documentada",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "LarrainVial",
+   "ats": "rankmi",
+   "url_vacantes": "https://ats.rankmi.com/tenants/8d799f18c0ccbb83/organizations/larrainvial",
+   "estado": "link-out",
+   "motivo": "SPA sin datos estructurados ni API documentada",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Buda",
+   "ats": "buk",
+   "url_vacantes": "https://buda.buk.cl/trabaja-con-nosotros",
+   "estado": "link-out",
+   "motivo": "robots Buk: User-agent * Disallow /",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Frogmi",
+   "ats": "buk",
+   "url_vacantes": "https://frogmi.buk.cl/trabaja-con-nosotros",
+   "estado": "link-out",
+   "motivo": "robots Buk: User-agent * Disallow /",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Nueva Masvida",
+   "ats": "buk",
+   "url_vacantes": "https://nuevamasvida.buk.cl/trabaja-con-nosotros",
+   "estado": "link-out",
+   "motivo": "robots Buk: User-agent * Disallow /",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Domino's Pizza",
+   "ats": "buk",
+   "url_vacantes": "https://gs-dominospizza.buk.cl/trabaja-con-nosotros",
+   "estado": "link-out",
+   "motivo": "robots Buk: User-agent * Disallow /",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Ingevec",
+   "ats": "trabajando-marca-blanca",
+   "url_vacantes": "https://ingevec.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal privado: solo enlace",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Coca-Cola Embonor",
+   "ats": "trabajando-marca-blanca",
+   "url_vacantes": "https://embonor.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal privado: solo enlace",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Hortifrut",
+   "ats": "trabajando-marca-blanca",
+   "url_vacantes": "https://hortifrut.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal privado: solo enlace",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Abcdin",
+   "ats": "trabajando-marca-blanca",
+   "url_vacantes": "https://abc.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal privado: solo enlace",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Deloitte Chile",
+   "ats": "trabajando-marca-blanca",
+   "url_vacantes": "https://deloitte.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal privado: solo enlace",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Universidad de Talca",
+   "ats": "trabajando-marca-blanca",
+   "url_vacantes": "https://utalca.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal privado: solo enlace",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Universidad Católica del Norte",
+   "ats": "trabajando-marca-blanca",
+   "url_vacantes": "https://bolsalaboralucn.trabajando.cl",
+   "estado": "link-out",
+   "motivo": "portal privado: solo enlace",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "McDonald's Chile",
+   "ats": "pandape",
+   "url_vacantes": "https://mcdonaldschile.pandape.computrabajo.com",
+   "estado": "link-out",
+   "motivo": "Pandapé (Computrabajo) responde 403 a robots.txt para MiApoyoBot",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Fundación Hogar de Cristo",
+   "ats": "pandape",
+   "url_vacantes": "https://fundacion-beneficencia-hogar-cristo.pandape.computrabajo.com",
+   "estado": "link-out",
+   "motivo": "Pandapé (Computrabajo) responde 403 a robots.txt para MiApoyoBot",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Albemarle",
+   "ats": "workday",
+   "tenant": "albemarle.wd5",
+   "estado": "bloqueada",
+   "motivo": "Workday devuelve 429 (desafío) a robots.txt/sitemap; Rappi respondió 200 una vez y 0 avisos en Chile",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Sandvik",
+   "ats": "workday",
+   "tenant": "sandvik.wd3",
+   "estado": "bloqueada",
+   "motivo": "Workday devuelve 429 (desafío) a robots.txt/sitemap; Rappi respondió 200 una vez y 0 avisos en Chile",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Accenture",
+   "ats": "workday",
+   "tenant": "accenture.wd103",
+   "estado": "bloqueada",
+   "motivo": "Workday devuelve 429 (desafío) a robots.txt/sitemap; Rappi respondió 200 una vez y 0 avisos en Chile",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Kyndryl",
+   "ats": "workday",
+   "tenant": "kyndryl.wd5",
+   "estado": "bloqueada",
+   "motivo": "Workday devuelve 429 (desafío) a robots.txt/sitemap; Rappi respondió 200 una vez y 0 avisos en Chile",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Samsung",
+   "ats": "workday",
+   "tenant": "sec.wd3",
+   "estado": "bloqueada",
+   "motivo": "Workday devuelve 429 (desafío) a robots.txt/sitemap; Rappi respondió 200 una vez y 0 avisos en Chile",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "NTT",
+   "ats": "workday",
+   "tenant": "nttlimited.wd3",
+   "estado": "bloqueada",
+   "motivo": "Workday devuelve 429 (desafío) a robots.txt/sitemap; Rappi respondió 200 una vez y 0 avisos en Chile",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Rappi",
+   "ats": "workday",
+   "tenant": "rappi.wd12",
+   "estado": "bloqueada",
+   "motivo": "Workday devuelve 429 (desafío) a robots.txt/sitemap; Rappi respondió 200 una vez y 0 avisos en Chile",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Fluor",
+   "ats": "eightfold",
+   "estado": "bloqueada",
+   "motivo": "Eightfold: robots/términos (v7)",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "PepsiCo",
+   "ats": "icims",
+   "estado": "bloqueada",
+   "motivo": "robots iCIMS Disallow /",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Freeport-McMoRan",
+   "ats": "successfactors-legacy",
+   "estado": "bloqueada",
+   "motivo": "career4.successfactors.com robots Disallow /",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Metso",
+   "ats": "successfactors-legacy",
+   "estado": "bloqueada",
+   "motivo": "career2.successfactors.eu",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Uber",
+   "ats": "oracle-hcm",
+   "estado": "revisar",
+   "motivo": "Oracle HCM: sin robots (404); no hay API pública documentada; no ingerir",
+   "medido": "2026-12-08"
+  },
+  {
+   "empresa": "Roche / P&G / Mondelez",
+   "ats": "phenom",
+   "estado": "revisar",
+   "motivo": "Phenom: revisar sitemap/JSON-LD por dominio antes de activar",
+   "medido": "2026-12-08"
+  }
+ ],
+ "apis": [
+  {
+   "fuente": "Get on Board",
+   "endpoint": "https://www.getonbrd.com/api/v0/search/jobs?country_code=CL&per_page=100&page={1..N}",
+   "medido": "2026-12-08",
+   "total_cl": 674,
+   "paginas": 7,
+   "hoy_ingestados": 100,
+   "publicados_30d": 238,
+   "publicados_31_90d": 219,
+   "remotos": 148,
+   "estado": "activa",
+   "cambio": "paginar todas las páginas (hoy solo lee la 1)"
+  },
+  {
+   "fuente": "Himalayas",
+   "endpoint": "https://himalayas.app/jobs/api/search?country=CL",
+   "medido": "2026-12-08",
+   "totalCount_country_CL": 3100,
+   "hoy_validos": 28,
+   "estado": "requiere-confirmacion",
+   "motivo": "la documentación pide ?page=N para paginar la búsqueda, pero robots.txt tiene 'Disallow: /jobs*&page=' y '/jobs/*?page='. Con API key gratuita y confirmación escrita de Himalayas se activa la paginación. El feed /jobs/api (cursor) tiene 122.774 avisos globales: no es viable filtrarlo a Chile."
+  }
+ ],
+ "descubrimiento_negativo": {
+  "common_crawl_breezy": {
+   "hosts": 67,
+   "respondieron": 58,
+   "avisos": 625,
+   "chile": 0,
+   "conclusion": "descubrimiento global sin semilla chilena no aporta; sembrar con empresas chilenas"
+  },
+  "jsonld_en_sitios_de_empresas": {
+   "dominios": 171,
+   "alcanzables": 133,
+   "paginas_con_JobPosting": 0,
+   "conclusion": "lector JSON-LD genérico rinde poco en grandes empleadores; priorizar sap-csb y ATS"
+  }
+ }
+}

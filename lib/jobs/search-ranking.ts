@@ -3,6 +3,7 @@ import type { Course, CourseId } from "@/types"
 import { JOB_MATCH_VERSION, type CatalogOffer, type PersonalJobs, type SearchProfile } from "./catalog-model"
 import { classifyOfferSource, isProgramBiGetOnBoardCoursesEnabled } from "./search-engine"
 import { codeForTitle, containsWords, directRoleMatch } from "./catalog-normalize"
+import { isRecentWithinDays } from "./freshness"
 import {
   allowedOfferLocation,
   CALCE_CONFIG,
@@ -90,12 +91,13 @@ export function scoreJob(profile: SearchProfile, offer: CatalogOffer) {
 
 export type RankedJob = ReturnType<typeof scoreJob>
 
-export function rankJobs(profile: SearchProfile, offers: CatalogOffer[]) {
+export function rankJobs(profile: SearchProfile, offers: CatalogOffer[], now: Date = new Date()) {
   return offers
     .filter((offer) => offer.availability !== "closed" && allowedLocation(profile, offer))
     .map((offer) => scoreJob(profile, offer))
     .sort(
       (a, b) =>
+        Number(isRecentWithinDays(b.offer.datePosted, now, 7)) - Number(isRecentWithinDays(a.offer.datePosted, now, 7)) ||
         Number(b.fitsRole) - Number(a.fitsRole) ||
         Number(b.high) - Number(a.high) ||
         b.score - a.score ||

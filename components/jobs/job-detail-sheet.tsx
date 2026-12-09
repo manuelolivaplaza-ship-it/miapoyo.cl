@@ -18,6 +18,7 @@ import { useEffect, useRef } from "react"
 import type { JobCardOffer, JobSalaryReference } from "@/components/jobs/empleos-hub-studio"
 import { formatRelativeTimeEs } from "@/components/jobs/job-card-v5"
 import { track } from "@/lib/analytics"
+import { formatPostedDaysAgoEs } from "@/lib/jobs/freshness"
 import { formatCLP } from "@/lib/format"
 import { catalogScheduleLabels, contractLabels, type JobStatus } from "@/lib/jobs/catalog-model"
 import { salaryLabel } from "@/lib/jobs/catalog-normalize"
@@ -64,7 +65,7 @@ function DetailBody({
   const sourceChip = formatSourceChipLabel(offer)
   const isSaved = status === "guardada" || status === "postule" || status === "entrevista"
   const publishedSalary = offer.salary ? salaryLabel(offer.salary) : null
-  const postedRel = formatRelativeTimeEs(offer.datePosted, nowMs)
+  const postedRel = formatPostedDaysAgoEs(offer.datePosted, nowMs)
   const verifiedRel = offer.lastVerifiedAt ? formatRelativeTimeEs(offer.lastVerifiedAt, nowMs) : ""
   const locationText =
     offer.modality === "remoto"
@@ -139,7 +140,7 @@ function DetailBody({
           {postedRel && (
             <span className="inline-flex items-center gap-1">
               <ClockIcon className="size-3.5" aria-hidden="true" />
-              <span>Publicado {postedRel}</span>
+              <span>{postedRel}</span>
             </span>
           )}
           {verifiedRel && (

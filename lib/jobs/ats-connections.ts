@@ -2,6 +2,7 @@ import "server-only"
 
 import crypto from "node:crypto"
 import { z } from "zod"
+import { encryptSecret, decryptSecret } from "@/lib/security/crypto"
 import { plainText, publishDay, slugifyCompany } from "./catalog-normalize"
 
 export const ATS_PROVIDERS = [
@@ -126,13 +127,54 @@ export function buildAtsEndpoint(provider: AtsProviderId, slugOrToken: string): 
       }
     case "buk":
       return {
-        endpoint: `https://${lower}.buk.cl/api/v1/chile/jobs`,
+        endpoint: `https://${lower}.buk.cl/api/v1/chile/selection_processes`,
         applyHosts: [`${lower}.buk.cl`, "app.buk.cl"],
       }
   }
 }
 
-function parsePreviewItems(provider: AtsProviderId, payload: unknown): AtsPreviewOffer[] {
+export function parseBukSelectionProcesses(payload: unknown, subdomain: string): AtsPreviewOffer[] {
+  const obj = (payload && typeof payload === "object" ? payload : {}) as Record<string, unknown>
+  const list = Array.isArray(obj.data)
+    ? obj.data
+    : Array.isArray(obj.selection_processes)
+      ? obj.selection_processes
+      : Array.isArray(payload)
+        ? payload
+        : []
+  const out: AtsPreviewOffer[] = []
+  for (const raw of list as Record<string, unknown>[]) {
+    const status = String(raw.status ?? raw.state ?? "open").toLowerCase().trim()
+    const isClosed = ["closed", "cerrado", "finished", "finalizado", "draft", "borrador", "cancelled", "cancelado"].includes(status)
+    if (isClosed) continue
+    if (raw.published === false || raw.is_published === false || raw.active === false) continue
+
+    const id = String(raw.id ?? raw.code ?? "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 100)
+    const title = plainText(String(raw.name ?? raw.title ?? raw.position_name ?? "")).slice(0, 180)
+    const rawUrl = String(raw.public_url ?? raw.portal_url ?? raw.url ?? "").trim()
+    const cleanUrl = rawUrl.startsWith("https://")
+      ? rawUrl
+      : id
+        ? `https://${subdomain}.buk.cl/trabaja-con-nosotros/ofertas/${encodeURIComponent(id)}`
+        : `https://${subdomain}.buk.cl/trabaja-con-nosotros`
+    if (!id || !title) continue
+
+    const loc = raw.location ?? raw.commune ?? raw.city
+    const location = typeof loc === "string" ? plainText(loc).slice(0, 120) : undefined
+    out.push({
+      id,
+      title,
+      location,
+      datePosted:
+        publishDay(String(raw.published_at ?? raw.start_date ?? raw.created_at ?? "")) ??
+        new Date().toISOString().slice(0, 10),
+      url: cleanUrl,
+    })
+  }
+  return out
+}
+
+function parsePreviewItems(provider: AtsProviderId, payload: unknown, subdomain = "empresa"): AtsPreviewOffer[] {
   const obj = (payload && typeof payload === "object" ? payload : {}) as Record<string, unknown>
   const out: AtsPreviewOffer[] = []
   const push = (id: unknown, title: unknown, url: unknown, date: unknown, location?: string) => {
@@ -199,16 +241,17 @@ function parsePreviewItems(provider: AtsProviderId, payload: unknown): AtsPrevie
       )
     }
   } else if (provider === "buk") {
-    const list = Array.isArray(obj.data) ? obj.data : Array.isArray(obj.offers) ? obj.offers : []
-    for (const j of list as Record<string, unknown>[]) {
-      push(j.id, j.title, j.url, j.published_at ?? j.datePosted, typeof j.location === "string" ? j.location : undefined)
-    }
+    return parseBukSelectionProcesses(payload, subdomain)
   }
 
   return out
 }
 
-export async function previewAtsOffers(provider: AtsProviderId, tokenOrSlug: string): Promise<AtsPreviewResult> {
+export async function previewAtsOffers(
+  provider: AtsProviderId,
+  tokenOrSlug: string,
+  opts?: { apiKey?: string },
+): Promise<AtsPreviewResult> {
   const built = buildAtsEndpoint(provider, tokenOrSlug)
   if (!built) {
     return {
@@ -220,21 +263,51 @@ export async function previewAtsOffers(provider: AtsProviderId, tokenOrSlug: str
     }
   }
 
-  try {
-    const res = await fetch(built.endpoint, {
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(8000),
-      headers: { Accept: "application/json" },
-    })
-
-    if (!res.ok) {
+  const subdomain = sanitizePortalSlug(tokenOrSlug)?.toLowerCase() ?? "empresa"
+  const headers: Record<string, string> = { Accept: "application/json" }
+  if (provider === "buk") {
+    const cleanKey = opts?.apiKey?.trim()
+    if (!cleanKey) {
       return {
         ok: false,
         endpoint: built.endpoint,
         totalFound: 0,
         offers: [],
-        error: `No pudimos leer el portal ATS (código ${res.status}). Verifica el identificador y que el tablero sea público.`,
+        error: "Para conectar Buk debes ingresar una API key de solo lectura del módulo Selección.",
+      }
+    }
+    headers.auth_token = cleanKey
+  }
+
+  try {
+    let activeEndpoint = built.endpoint
+    let res = await fetch(activeEndpoint, {
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+      headers,
+    })
+
+    if (provider === "buk" && res.status === 404) {
+      activeEndpoint = `https://${subdomain}.buk.cl/api/v1/chile/recruitment/selection_processes`
+      res = await fetch(activeEndpoint, {
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(8000),
+        headers,
+      })
+    }
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        endpoint: activeEndpoint,
+        totalFound: 0,
+        offers: [],
+        error:
+          provider === "buk"
+            ? `No pudimos validar la API key en Buk (código ${res.status}). Verifica el subdominio y los permisos de lectura en Selección.`
+            : `No pudimos leer el portal ATS (código ${res.status}). Verifica el identificador y que el tablero sea público.`,
       }
     }
 
@@ -242,7 +315,7 @@ export async function previewAtsOffers(provider: AtsProviderId, tokenOrSlug: str
     if (rawText.length > 5_000_000) {
       return {
         ok: false,
-        endpoint: built.endpoint,
+        endpoint: activeEndpoint,
         totalFound: 0,
         offers: [],
         error: "La respuesta del portal ATS supera el tamaño permitido.",
@@ -250,10 +323,10 @@ export async function previewAtsOffers(provider: AtsProviderId, tokenOrSlug: str
     }
 
     const payload = JSON.parse(rawText) as unknown
-    const items = parsePreviewItems(provider, payload)
+    const items = parsePreviewItems(provider, payload, subdomain)
     return {
       ok: true,
-      endpoint: built.endpoint,
+      endpoint: activeEndpoint,
       totalFound: items.length,
       offers: items.slice(0, 10),
     }
@@ -276,7 +349,17 @@ export interface CreateAtsConnectionInput {
   contactEmail: string
   provider: AtsProviderId
   portalSlugOrToken: string
+  apiKey?: string
   ipPrefix: string
+}
+
+export function decryptAtsApiKey(encrypted: string | null | undefined): string | null {
+  if (!encrypted) return null
+  try {
+    return decryptSecret(encrypted)
+  } catch {
+    return null
+  }
 }
 
 export async function createAtsConnection(input: CreateAtsConnectionInput): Promise<{
@@ -294,6 +377,8 @@ export async function createAtsConnection(input: CreateAtsConnectionInput): Prom
   const tokenHash = hashToken(rawToken)
   const expiresAt = new Date(Date.now() + 24 * 3600_000).toISOString()
   const companySlug = slugifyCompany(input.companyName)
+  const encryptedApiKey =
+    input.provider === "buk" && input.apiKey?.trim() ? encryptSecret(input.apiKey.trim()) : null
 
   const row = {
     company_name: plainText(input.companyName).slice(0, 160),
@@ -304,6 +389,7 @@ export async function createAtsConnection(input: CreateAtsConnectionInput): Prom
     contact_email: input.contactEmail.trim().toLowerCase(),
     provider: input.provider,
     portal_slug_or_token: input.portalSlugOrToken.trim().toLowerCase(),
+    ...(encryptedApiKey ? { encrypted_api_key: encryptedApiKey } : {}),
     authorization_version: ATS_AUTHORIZATION_VERSION,
     authorization_text: ATS_AUTHORIZATION_TEXT,
     ip_prefix: input.ipPrefix,
@@ -459,6 +545,7 @@ export async function revokeAtsConnection(id: string, email: string): Promise<{ 
       body: JSON.stringify({
         status: "revoked",
         revoked_at: new Date().toISOString(),
+        encrypted_api_key: null,
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
@@ -476,15 +563,22 @@ export const EMPLOYER_SESSION_COOKIE = "miapoyo-employer-session"
 export interface EmployerSessionPayload {
   email: string
   companySlug: string | null
+  employerId?: string | null
   exp: number
 }
 
 function employerSessionSecret(): string {
-  return (
+  const secret =
     process.env.EMPLOYER_SESSION_SECRET?.trim() ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    "miapoyo-dev-employer-secret"
-  )
+    process.env.GUEST_IDENTITY_SECRET?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("Falta EMPLOYER_SESSION_SECRET en producción.")
+    }
+    return "miapoyo-dev-employer-secret"
+  }
+  return secret
 }
 
 export function signEmployerSessionToken(payload: Omit<EmployerSessionPayload, "exp">, ttlSeconds = 7 * 86_400): string {

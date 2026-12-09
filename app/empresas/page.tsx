@@ -7,7 +7,6 @@ import { LoadingRows } from "@/components/site/states"
 import indexacion from "@/data/config/indexacion.json"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
 import { isEligibleCompanyProfileOffer, resolveCompanyProfileSlug } from "@/lib/jobs/company-eligibility"
-import { computeCompanyMetrics } from "@/lib/jobs/company-metrics"
 import { getVisibleHiringCompanies } from "@/lib/jobs/hiring-directory"
 import { buildMetadata } from "@/lib/seo"
 import { empleosFacetas } from "@/lib/sitemaps/segments/empleos-facetas"
@@ -62,11 +61,10 @@ async function buildCompanyDirectory(): Promise<{
   const list: DirectoryCompany[] = []
 
   for (const [slug, group] of groups.entries()) {
-    let isIndexable = group.verified
-    if (!isIndexable && group.offers.length >= minActive) {
-      const metrics = await computeCompanyMetrics(slug, group.name, group.offers)
-      isIndexable = metrics.hasAnyMetricAboveThreshold
-    }
+    const hasVerifiedDirect =
+      group.verified &&
+      group.offers.some((o) => o.source.id === "publicacion-directa" || o.source.id === "miapoyo")
+    const isIndexable = hasVerifiedDirect || group.offers.length >= minActive
     list.push({
       slug,
       name: group.name,
@@ -203,6 +201,36 @@ async function CompaniesDirectoryContent() {
       </section>
 
       <HiringCompaniesDirectory companies={hiringCompanies} />
+
+      <section className="mt-8 rounded-2xl border border-black/[0.08] bg-background p-5 text-xs">
+        <p className="font-semibold tracking-wider text-muted-foreground uppercase">Recursos para empleadores</p>
+        <div className="mt-3 flex flex-wrap gap-3 font-medium">
+          <Link href="/empresas/publicar" className="underline underline-offset-2 hover:no-underline">
+            Publicar ofertas de empleo gratis
+          </Link>
+          <Link href="/empresas/precios" className="underline underline-offset-2 hover:no-underline">
+            Comparativa de precios en Chile
+          </Link>
+          <Link href="/empresas/portales-de-empleo-chile" className="underline underline-offset-2 hover:no-underline">
+            Portales de empleo para empresas
+          </Link>
+          <Link href="/empresas/alternativa-a-laborum" className="underline underline-offset-2 hover:no-underline">
+            Alternativa a Laborum
+          </Link>
+          <Link href="/empresas/alternativa-a-computrabajo" className="underline underline-offset-2 hover:no-underline">
+            Alternativa a Computrabajo
+          </Link>
+          <Link href="/empresas/guias/como-publicar-una-oferta-de-trabajo" className="underline underline-offset-2 hover:no-underline">
+            Cómo publicar una oferta
+          </Link>
+          <Link href="/empresas/guias/como-redactar-un-aviso-de-trabajo" className="underline underline-offset-2 hover:no-underline">
+            Cómo redactar un aviso
+          </Link>
+          <Link href="/empresas/guias/como-reclutar-personal" className="underline underline-offset-2 hover:no-underline">
+            Cómo reclutar personal
+          </Link>
+        </div>
+      </section>
 
       {indexableFacets.length > 0 && (
         <nav

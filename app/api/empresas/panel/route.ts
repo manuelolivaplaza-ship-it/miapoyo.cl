@@ -10,6 +10,9 @@ import {
 import { contracts, modalities, schedules } from "@/lib/jobs/catalog-model"
 import { plainText, slugifyCompany } from "@/lib/jobs/catalog-normalize"
 import { extractEmailDomain } from "@/lib/jobs/scam-filter"
+import { listEmployerAuditLogs } from "@/lib/empresas/audit"
+import { rolePermissions } from "@/lib/empresas/roles"
+import { resolveEmployerContext } from "@/lib/empresas/store"
 
 function supabaseAdminConfig() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
@@ -80,15 +83,19 @@ export async function GET() {
   }
 
   try {
+    const ctx = await resolveEmployerContext(session)
+    const activeEmployer = ctx.activeEmployer
+    const myRole = ctx.activeMember?.role ?? null
     const offers = await fetchEmployerOffers(db, session)
     const offerIds = offers.map((o) => o.id)
-    const resolvedSlug = session.companySlug || (offers[0] ? slugifyCompany(offers[0].company) : null)
-    const resolvedName = offers[0]?.company ?? resolvedSlug ?? "Tu empresa"
+    const resolvedSlug =
+      activeEmployer?.slug || session.companySlug || (offers[0] ? slugifyCompany(offers[0].company) : null)
+    const resolvedName = activeEmployer?.name ?? offers[0]?.company ?? resolvedSlug ?? "Tu empresa"
 
-    const [metricsRes, appsRes, atsRes, noteRes] = await Promise.allSettled([
+    const [metricsRes, appsRes, atsRes, noteRes, feedsRes, batchesRes, auditLogs] = await Promise.allSettled([
       offerIds.length > 0
         ? fetch(
-            `${db.url}/rest/v1/miapoyo_offer_metrics?offer_id=in.(${offerIds.map((id) => `"${id}"`).join(",")})&select=offer_id,views,apply_clicks`,
+            `${db.url}/rest/v1/miapoyo_offer_metrics?offer_id=in.(${offerIds.map((id) => `"${id}"`).join(",")})&select=offer_id,views,apply_clicks,impressions,saves`,
             { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
           )
         : Promise.resolve(null),
@@ -108,6 +115,21 @@ export async function GET() {
             { headers, cache: "no-store", signal: AbortSignal.timeout(3000) },
           )
         : Promise.resolve(null),
+      activeEmployer
+        ? fetch(
+            `${db.url}/rest/v1/miapoyo_employer_feeds?employer_id=eq.${encodeURIComponent(activeEmployer.id)}&select=id,feed_url,format,status,last_synced_at,last_result,last_error,offers_active_count&order=created_at.desc&limit=20`,
+            { headers, cache: "no-store", signal: AbortSignal.timeout(3000) },
+          )
+        : Promise.resolve(null),
+      activeEmployer
+        ? fetch(
+            `${db.url}/rest/v1/miapoyo_import_batches?employer_id=eq.${encodeURIComponent(activeEmployer.id)}&select=id,file_name,file_format,total_rows,created_count,updated_count,skipped_count,error_count,warning_count,status,undone_at,created_at&order=created_at.desc&limit=20`,
+            { headers, cache: "no-store", signal: AbortSignal.timeout(3000) },
+          )
+        : Promise.resolve(null),
+      activeEmployer && myRole === "propietario"
+        ? listEmployerAuditLogs(activeEmployer.id, 60)
+        : Promise.resolve([]),
     ])
 
     const metricsMap = new Map<string, { views: number; apply_clicks: number }>()
@@ -152,13 +174,34 @@ export async function GET() {
       }
     })
 
+    let feeds: Record<string, unknown>[] = []
+    if (feedsRes.status === "fulfilled" && feedsRes.value && feedsRes.value.ok) {
+      const fRows = (await feedsRes.value.json()) as Record<string, unknown>[]
+      if (Array.isArray(fRows)) feeds = fRows
+    }
+
+    let batches: Record<string, unknown>[] = []
+    if (batchesRes.status === "fulfilled" && batchesRes.value && batchesRes.value.ok) {
+      const bRows = (await batchesRes.value.json()) as Record<string, unknown>[]
+      if (Array.isArray(bRows)) batches = bRows
+    }
+
+    const resolvedAuditLogs = auditLogs.status === "fulfilled" ? auditLogs.value : []
+
     return privateJson({
       ok: true,
       session: { email: session.email, companySlug: resolvedSlug, companyName: resolvedName },
+      activeEmployer,
+      companies: ctx.companies,
+      myRole,
+      permissions: myRole ? rolePermissions(myRole) : [],
       offers: enrichedOffers,
       applications,
       atsConnections,
       companyNote,
+      feeds,
+      batches,
+      auditLogs: resolvedAuditLogs,
     })
   } catch {
     return privateJson({ message: "Error al cargar los datos del panel." }, 502)

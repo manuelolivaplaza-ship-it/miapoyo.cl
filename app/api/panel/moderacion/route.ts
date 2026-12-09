@@ -2,6 +2,9 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { requireAdmin } from "@/lib/account/admin"
 import { acceptsMutation, privateJson } from "@/lib/account/server"
+import { recordAuditLog } from "@/lib/empresas/audit"
+import { getEmployerConfigLimits } from "@/lib/empresas/store"
+import { clearCatalogCache } from "@/lib/jobs/catalog"
 import { detectScamSignals } from "@/lib/jobs/moderation"
 import { notifyGoogleIndexing } from "@/lib/seo/google-indexing"
 import { siteConfig } from "@/lib/site"
@@ -35,7 +38,7 @@ interface RawOfferRow {
 
 const actionSchema = z.object({
   id: z.string().trim().min(3).max(160),
-  action: z.enum(["approve", "reject", "request_changes"]),
+  action: z.enum(["approve", "reject", "request_changes", "verify_employer", "suspend_employer"]),
   reason: z.string().trim().max(600).optional().default(""),
 })
 
@@ -111,14 +114,30 @@ export async function GET() {
     ].join(",")
 
     const endpoint = `${sb.base}/rest/v1/miapoyo_curated_offers?moderation_status=in.(pending_review,approved,rejected,changes_requested)&select=${selectCols}&order=created_at.desc&limit=60`
-    const res = await fetch(endpoint, {
-      headers: {
-        apikey: sb.key,
-        Authorization: `Bearer ${sb.key}`,
-      },
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    })
+    const [offersRes, employersRes] = await Promise.all([
+      fetch(endpoint, {
+        headers: {
+          apikey: sb.key,
+          Authorization: `Bearer ${sb.key}`,
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      }),
+      fetch(
+        `${sb.base}/rest/v1/miapoyo_employers?select=id,slug,name,rut,primary_domain,website,status,trust_tier,approved_offers_count,created_at&order=created_at.desc&limit=60`,
+        {
+          headers: {
+            apikey: sb.key,
+            Authorization: `Bearer ${sb.key}`,
+          },
+          cache: "no-store",
+          signal: AbortSignal.timeout(4000),
+        },
+      ).catch(() => null),
+    ])
+
+    const res = offersRes
+    const employers = employersRes && employersRes.ok ? await employersRes.json() : []
 
     if (!res.ok) {
       return privateJson({ message: "No pudimos cargar la cola de moderación." }, 502)
@@ -160,6 +179,7 @@ export async function GET() {
     return privateJson({
       ok: true,
       offers: enriched,
+      employers: Array.isArray(employers) ? employers : [],
     })
   } catch {
     return privateJson({ message: "Error de conexión al consultar ofertas." }, 502)
@@ -180,7 +200,7 @@ export async function POST(request: Request) {
   }
 
   const { id, action, reason } = parsed.data
-  if ((action === "reject" || action === "request_changes") && reason.length < 5) {
+  if ((action === "reject" || action === "request_changes" || action === "suspend_employer") && reason.length < 5) {
     return privateJson({ message: "Ingresa un motivo claro (al menos 5 caracteres)." }, 400)
   }
 
@@ -190,10 +210,79 @@ export async function POST(request: Request) {
   }
 
   const nowIso = new Date().toISOString()
+
+  if (action === "verify_employer" || action === "suspend_employer") {
+    const isSuspend = action === "suspend_employer"
+    const empPatch = isSuspend
+      ? { status: "suspended", suspended_at: nowIso }
+      : { status: "verified", suspended_at: null }
+
+    const empRes = await fetch(`${sb.base}/rest/v1/miapoyo_employers?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: {
+        apikey: sb.key,
+        Authorization: `Bearer ${sb.key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(empPatch),
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    })
+
+    if (!empRes.ok) {
+      return privateJson({ message: "No pudimos actualizar el estado de la empresa." }, 502)
+    }
+
+    if (isSuspend) {
+      // Notificar a Google SOLO avisos directos del panel que tenían JobPosting (aprobados, verificados y activos)
+      const activeRes = await fetch(
+        `${sb.base}/rest/v1/miapoyo_curated_offers?employer_id=eq.${encodeURIComponent(id)}&availability=eq.active&moderation_status=eq.approved&verified_employer=eq.true&source_id=in.(publicacion-directa,miapoyo)&select=id`,
+        {
+          headers: { apikey: sb.key, Authorization: `Bearer ${sb.key}` },
+          cache: "no-store",
+          signal: AbortSignal.timeout(4000),
+        },
+      ).catch(() => null)
+      const activeOffers = activeRes && activeRes.ok ? ((await activeRes.json()) as Array<{ id: string }>) : []
+
+      await fetch(`${sb.base}/rest/v1/miapoyo_curated_offers?employer_id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: {
+          apikey: sb.key,
+          Authorization: `Bearer ${sb.key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ availability: "closed", workflow_status: "closed", moderation_reason: reason }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      }).catch(() => undefined)
+
+      for (const offer of activeOffers.slice(0, 50)) {
+        await notifyGoogleIndexing(`${siteConfig.url}/empleos/aviso/${encodeURIComponent(offer.id)}`, "URL_DELETED").catch(
+          () => undefined,
+        )
+      }
+      clearCatalogCache()
+      revalidatePath("/empleos")
+    }
+
+    await recordAuditLog({
+      employerId: id,
+      actorEmail: admin.email,
+      action: isSuspend ? "admin_employer_suspended" : "admin_employer_verified",
+      targetType: "employer",
+      targetId: id,
+      metadata: { reason: reason || null },
+    })
+
+    return privateJson({ ok: true, id, moderation_status: empPatch.status })
+  }
+
   const patch =
     action === "approve"
       ? {
           availability: "active",
+          workflow_status: "published",
           verified_employer: true,
           last_verified_at: nowIso,
           moderation_status: "approved",
@@ -204,6 +293,7 @@ export async function POST(request: Request) {
       : action === "reject"
         ? {
             availability: "inactive",
+            workflow_status: "closed",
             moderation_status: "rejected",
             moderation_reason: reason,
             moderated_at: nowIso,
@@ -239,12 +329,66 @@ export async function POST(request: Request) {
     const offerUrl = `${siteConfig.url}/empleos/aviso/${encodeURIComponent(id)}`
     let indexingResult: { ok: boolean; skipped: boolean } = { ok: false, skipped: true }
 
+    const offerMetaRes = await fetch(
+      `${sb.base}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(id)}&select=employer_id,source_id&limit=1`,
+      {
+        headers: { apikey: sb.key, Authorization: `Bearer ${sb.key}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(3000),
+      },
+    ).catch(() => null)
+    const offerMeta = offerMetaRes && offerMetaRes.ok
+      ? ((await offerMetaRes.json()) as Array<{ employer_id: string | null; source_id: string | null }>)[0]
+      : null
+    const isDirectPanelOffer =
+      offerMeta?.source_id === "publicacion-directa" || offerMeta?.source_id === "miapoyo"
+
     if (action === "approve") {
-      indexingResult = await notifyGoogleIndexing(offerUrl, "URL_UPDATED")
+      // Auto-promoción de trust_tier si supera el umbral de avisos aprobados
+      if (offerMeta?.employer_id) {
+        const empRes = await fetch(
+          `${sb.base}/rest/v1/miapoyo_employers?id=eq.${encodeURIComponent(offerMeta.employer_id)}&select=id,approved_offers_count,trust_tier,status&limit=1`,
+          {
+            headers: { apikey: sb.key, Authorization: `Bearer ${sb.key}` },
+            cache: "no-store",
+            signal: AbortSignal.timeout(3000),
+          },
+        ).catch(() => null)
+        const emp = empRes && empRes.ok
+          ? ((await empRes.json()) as Array<{ id: string; approved_offers_count: number; trust_tier: string; status: string }>)[0]
+          : null
+        if (emp) {
+          const nextCount = (emp.approved_offers_count ?? 0) + 1
+          const { trustMinApproved } = getEmployerConfigLimits()
+          const nextTier =
+            (emp.status === "verified" || emp.status === "trusted") && nextCount >= trustMinApproved
+              ? "trusted"
+              : emp.trust_tier
+          await fetch(`${sb.base}/rest/v1/miapoyo_employers?id=eq.${encodeURIComponent(emp.id)}`, {
+            method: "PATCH",
+            headers: {
+              apikey: sb.key,
+              Authorization: `Bearer ${sb.key}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ approved_offers_count: nextCount, trust_tier: nextTier }),
+            cache: "no-store",
+            signal: AbortSignal.timeout(3000),
+          }).catch(() => undefined)
+        }
+      }
+
+      clearCatalogCache()
+      if (isDirectPanelOffer) {
+        indexingResult = await notifyGoogleIndexing(offerUrl, "URL_UPDATED")
+      }
       revalidatePath("/empleos")
       revalidatePath(`/empleos/aviso/${id}`)
     } else if (action === "reject") {
-      indexingResult = await notifyGoogleIndexing(offerUrl, "URL_DELETED")
+      clearCatalogCache()
+      if (isDirectPanelOffer) {
+        indexingResult = await notifyGoogleIndexing(offerUrl, "URL_DELETED")
+      }
       revalidatePath("/empleos")
     }
 

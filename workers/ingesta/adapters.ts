@@ -6,6 +6,7 @@ import { stripHtml } from "./pii"
 import { checkRobotsPolicy, getBotUserAgent, withHostPoliteness } from "./robots"
 import { loadSitemapCache, type SitemapCachedEntry } from "./sitemap-cache"
 import type { AdapterFetchResult, RawAdapterJob, SeedSource } from "./types"
+import { parseBukSelectionProcesses } from "../../lib/jobs/ats-connections"
 import type { CatalogContract, CatalogSchedule, OfferSalary } from "../../lib/jobs/catalog-model"
 
 const MAX_RESPONSE_BYTES = 8 * 1024 * 1024
@@ -23,19 +24,23 @@ interface PoliteResponse {
   etag?: string | null
   lastModified?: string | null
   reason?: string
+  exceededMaxBytes?: boolean
+  networkError?: boolean
   requestsCount: number
 }
 
 async function politeFetchText(
   url: string,
-  opts: { accept?: string; etag?: string | null; lastModified?: string | null } = {},
+  opts: { accept?: string; etag?: string | null; lastModified?: string | null; maxBytes?: number } = {},
 ): Promise<PoliteResponse> {
+  const maxBytes = opts.maxBytes ?? MAX_RESPONSE_BYTES
   const robots = await checkRobotsPolicy(url)
   if (!robots.allowed) {
     return {
       kind: robots.skipHostForRun ? "error" : "blocked",
       status: 0,
       reason: robots.reason ?? "Bloqueado por robots.txt",
+      networkError: Boolean(robots.networkError),
       requestsCount: 0,
     }
   }
@@ -108,12 +113,25 @@ async function politeFetchText(
       }
     }
 
-    const body = await res.text()
-    if (body.length > MAX_RESPONSE_BYTES) {
+    const contentLen = Number(res.headers.get("content-length") ?? "0")
+    if (Number.isFinite(contentLen) && contentLen > maxBytes) {
+      await res.body?.cancel().catch(() => {})
       return {
         kind: "error",
         status: res.status,
-        reason: `Respuesta excede ${MAX_RESPONSE_BYTES} bytes`,
+        reason: `Respuesta excede ${maxBytes} bytes`,
+        exceededMaxBytes: true,
+        requestsCount,
+      }
+    }
+
+    const body = await res.text()
+    if (body.length > maxBytes) {
+      return {
+        kind: "error",
+        status: res.status,
+        reason: `Respuesta excede ${maxBytes} bytes`,
+        exceededMaxBytes: true,
         requestsCount,
       }
     }
@@ -238,11 +256,19 @@ function extractXmlBlocks(xml: string, tagName: string): string[] {
 async function fetchGreenhouse(source: SeedSource): Promise<AdapterFetchResult> {
   const url = new URL(source.endpoint)
   if (!url.searchParams.has("content")) url.searchParams.set("content", "true")
-  const res = await politeFetchText(url.toString(), {
+  let res = await politeFetchText(url.toString(), {
     accept: "application/json",
     etag: source.etag,
     lastModified: source.lastModified,
   })
+  if (res.kind !== "ok" && res.exceededMaxBytes) {
+    const compactUrl = new URL(source.endpoint)
+    compactUrl.searchParams.set("content", "false")
+    res = await politeFetchText(compactUrl.toString(), {
+      accept: "application/json",
+      maxBytes: 24 * 1024 * 1024,
+    })
+  }
   if (res.kind !== "ok") {
     return {
       status: res.kind === "not_modified" ? "not_modified" : res.kind === "blocked" ? "blocked" : "error",
@@ -404,24 +430,8 @@ async function fetchAshby(source: SeedSource): Promise<AdapterFetchResult> {
   }
 }
 
-async function fetchTeamtailor(source: SeedSource): Promise<AdapterFetchResult> {
-  const res = await politeFetchText(source.endpoint, {
-    accept: "application/rss+xml,application/xml,text/xml",
-    etag: source.etag,
-    lastModified: source.lastModified,
-  })
-  if (res.kind !== "ok") {
-    return {
-      status: res.kind === "not_modified" ? "not_modified" : res.kind === "blocked" ? "blocked" : "error",
-      jobs: [],
-      requestsCount: res.requestsCount,
-      etag: res.etag,
-      lastModified: res.lastModified,
-      errorMessage: res.reason,
-      blockedReason: res.kind === "blocked" ? res.reason : undefined,
-    }
-  }
-  const items = extractXmlBlocks(res.body!, "item")
+function parseTeamtailorXml(xml: string, source: SeedSource): RawAdapterJob[] {
+  const items = extractXmlBlocks(xml, "item")
   const jobs: RawAdapterJob[] = []
   for (const block of items) {
     const title = extractXmlTag(block, "title")
@@ -456,12 +466,63 @@ async function fetchTeamtailor(source: SeedSource): Promise<AdapterFetchResult> 
       datePosted: isoDateOnly(pubDate),
     })
   }
+  return jobs
+}
+
+async function fetchTeamtailor(source: SeedSource): Promise<AdapterFetchResult> {
+  const res = await politeFetchText(source.endpoint, {
+    accept: "application/rss+xml,application/xml,text/xml",
+    etag: source.etag,
+    lastModified: source.lastModified,
+  })
+  if (res.kind !== "ok") {
+    return {
+      status: res.kind === "not_modified" ? "not_modified" : res.kind === "blocked" ? "blocked" : "error",
+      jobs: [],
+      requestsCount: res.requestsCount,
+      etag: res.etag,
+      lastModified: res.lastModified,
+      errorMessage: res.reason,
+      blockedReason: res.kind === "blocked" ? res.reason : undefined,
+    }
+  }
+  let requestsCount = res.requestsCount
+  const jobs = parseTeamtailorXml(res.body!, source)
+  const seenIds = new Set(jobs.map((j) => j.externalId))
+  let warning: string | undefined
+
+  // v8 §4.4: si el RSS trae exactamente 100 ítems, intentar paginación ?page=N; si no existe, informar posible tope
+  if (jobs.length === 100) {
+    let paginatedAdded = 0
+    for (let page = 2; page <= 5; page++) {
+      const pageUrl = new URL(source.endpoint)
+      pageUrl.searchParams.set("page", String(page))
+      const pageRes = await politeFetchText(pageUrl.toString(), {
+        accept: "application/rss+xml,application/xml,text/xml",
+      })
+      requestsCount += pageRes.requestsCount
+      if (pageRes.kind !== "ok" || !pageRes.body) break
+      const more = parseTeamtailorXml(pageRes.body, source).filter((j) => !seenIds.has(j.externalId))
+      if (more.length === 0) break
+      for (const j of more) {
+        seenIds.add(j.externalId)
+        jobs.push(j)
+        paginatedAdded++
+      }
+      if (more.length < 100) break
+    }
+    if (paginatedAdded === 0) {
+      warning = "posible tope (100 ítems en RSS)"
+    }
+  }
+
   return {
     status: "ok",
     jobs,
-    requestsCount: res.requestsCount,
+    requestsCount,
     etag: res.etag,
     lastModified: res.lastModified,
+    warning,
   }
 }
 
@@ -805,41 +866,72 @@ export function parseGetOnBoardPayload(payload: { data?: Array<Record<string, un
   return jobs
 }
 
-async function fetchGetOnBoard(source: SeedSource): Promise<AdapterFetchResult> {
-  const baseEndpoint =
-    source.endpoint || "https://www.getonbrd.com/api/v0/search/jobs?country_code=CL&per_page=100"
-  const url = new URL(baseEndpoint)
-  if (!url.searchParams.has("expand")) {
-    url.searchParams.set(
-      "expand",
-      JSON.stringify(["company", "modality", "seniority", "location_cities", "location_regions"]),
-    )
-  }
-  const res = await politeFetchText(url.toString(), {
-    accept: "application/json",
-    etag: source.etag,
-    lastModified: source.lastModified,
-  })
-  if (res.kind !== "ok") {
-    return {
-      status: res.kind === "not_modified" ? "not_modified" : res.kind === "blocked" ? "blocked" : "error",
-      jobs: [],
-      requestsCount: res.requestsCount,
-      etag: res.etag,
-      lastModified: res.lastModified,
-      errorMessage: res.reason,
-      blockedReason: res.kind === "blocked" ? res.reason : undefined,
+export async function fetchGetOnBoardPaginated(
+  baseEndpoint: string,
+  fetcher: (url: string) => Promise<PoliteResponse> = (u) => politeFetchText(u, { accept: "application/json" }),
+  maxPagesLimit = 15,
+): Promise<AdapterFetchResult> {
+  const seenIds = new Set<string>()
+  const jobs: RawAdapterJob[] = []
+  let requestsCount = 0
+  let totalPages = 1
+
+  for (let page = 1; page <= Math.min(totalPages, maxPagesLimit); page++) {
+    const url = new URL(baseEndpoint)
+    if (!url.searchParams.has("per_page")) url.searchParams.set("per_page", "100")
+    if (!url.searchParams.has("expand")) {
+      url.searchParams.set(
+        "expand",
+        JSON.stringify(["company", "modality", "seniority", "location_cities", "location_regions"]),
+      )
+    }
+    url.searchParams.set("page", String(page))
+
+    const res = await fetcher(url.toString())
+    requestsCount += res.requestsCount
+    if (res.kind !== "ok") {
+      if (page === 1) {
+        return {
+          status: res.kind === "not_modified" ? "not_modified" : res.kind === "blocked" ? "blocked" : "error",
+          jobs: [],
+          requestsCount,
+          etag: res.etag,
+          lastModified: res.lastModified,
+          errorMessage: res.reason,
+          blockedReason: res.kind === "blocked" ? res.reason : undefined,
+        }
+      }
+      break
+    }
+
+    const payload = JSON.parse(res.body!) as {
+      data?: Array<Record<string, unknown>>
+      meta?: { total_pages?: number; current_page?: number }
+    }
+    if (typeof payload.meta?.total_pages === "number" && payload.meta.total_pages > 0) {
+      totalPages = payload.meta.total_pages
+    }
+
+    const pageJobs = parseGetOnBoardPayload(payload)
+    if (pageJobs.length === 0) break
+    for (const j of pageJobs) {
+      if (seenIds.has(j.externalId)) continue
+      seenIds.add(j.externalId)
+      jobs.push(j)
     }
   }
-  const data = JSON.parse(res.body!) as { data?: Array<Record<string, unknown>> }
-  const jobs = parseGetOnBoardPayload(data)
+
   return {
     status: "ok",
     jobs,
-    requestsCount: res.requestsCount,
-    etag: res.etag,
-    lastModified: res.lastModified,
+    requestsCount,
   }
+}
+
+async function fetchGetOnBoard(source: SeedSource): Promise<AdapterFetchResult> {
+  const baseEndpoint =
+    source.endpoint || "https://www.getonbrd.com/api/v0/search/jobs?country_code=CL&per_page=100"
+  return fetchGetOnBoardPaginated(baseEndpoint)
 }
 
 async function fetchJobicy(source: SeedSource): Promise<AdapterFetchResult> {
@@ -1373,9 +1465,24 @@ async function fetchSitemapDrivenJobs(
   }
 }
 
+const CHILE_SAP_REGION_SUFFIX_RE =
+  /(?:[-/](?:cl|ta|at|an|rm|bi|vs|co|li|ml|ar|lr|ll|ai|ma|ap|nb))(?:[/?#]|[-/]\d|$)/i
+
+export function isChileSapCsbUrl(url: string, extraPatterns?: string[]): boolean {
+  const lower = url.toLowerCase()
+  if (CHILE_URL_HINT_RE.test(lower) || CHILE_SAP_REGION_SUFFIX_RE.test(lower)) return true
+  if (extraPatterns && extraPatterns.length > 0) {
+    for (const pat of extraPatterns) {
+      if (pat && lower.includes(pat.toLowerCase())) return true
+    }
+  }
+  return false
+}
+
 async function fetchSapCsb(source: SeedSource): Promise<AdapterFetchResult> {
+  let host = ""
   try {
-    const host = new URL(source.endpoint).hostname.toLowerCase()
+    host = new URL(source.endpoint).hostname.toLowerCase()
     if (host.endsWith("successfactors.com")) {
       return {
         status: "blocked",
@@ -1388,8 +1495,13 @@ async function fetchSapCsb(source: SeedSource): Promise<AdapterFetchResult> {
     return { status: "error", jobs: [], requestsCount: 0, errorMessage: "Endpoint inválido" }
   }
 
+  // v8 §4.2: filtrar URLs del sitemap por señales de Chile ANTES de aplicar el tope de 300 páginas
+  const isClHost = host.endsWith(".cl")
   return fetchSitemapDrivenJobs(source, {
-    urlFilter: (u) => u.includes("/job/"),
+    urlFilter: (u) => {
+      if (!u.includes("/job/")) return false
+      return isChileSapCsbUrl(u, source.chileUrlPatterns) || isClHost
+    },
     maxPages: 300,
     prioritizeChileUrls: true,
     parsePage: (html, url) => parseMicrodataJobPostings(html, url, source.nombre),
@@ -1477,10 +1589,19 @@ async function fetchCrawler(source: SeedSource): Promise<AdapterFetchResult> {
   }
 }
 
-async function fetchHimalayas(): Promise<AdapterFetchResult> {
+export interface HimalayasFetchDeps {
+  paginate?: boolean
+  apiKey?: string
+  maxPages?: number
+  bypassCache?: boolean
+  fetchJson?: (url: string, headers: Record<string, string>) => Promise<{ ok: boolean; status: number; data?: unknown }>
+  checkRobots?: (url: string) => Promise<{ allowed: boolean }>
+}
+
+export async function fetchHimalayas(deps: HimalayasFetchDeps = {}): Promise<AdapterFetchResult> {
   const cache = loadSitemapCache()
-  const minIntervalMin = Math.max(15, Number(process.env.HIMALAYAS_MIN_INTERVAL_MINUTES ?? (process.env.CI ? 360 : 60)))
-  if (cache.himalayasCache?.fetchedAt) {
+  const minIntervalMin = Math.max(15, Number(process.env.HIMALAYAS_MIN_INTERVAL_MINUTES ?? 360))
+  if (!deps.bypassCache && cache.himalayasCache?.fetchedAt) {
     const ageMs = Date.now() - Date.parse(cache.himalayasCache.fetchedAt)
     if (Number.isFinite(ageMs) && ageMs < minIntervalMin * 60_000 && cache.himalayasCache.jobs.length > 0) {
       return {
@@ -1491,65 +1612,84 @@ async function fetchHimalayas(): Promise<AdapterFetchResult> {
     }
   }
 
+  const paginateEnabled = deps.paginate ?? process.env.HIMALAYAS_PAGINATE === "on"
+  const apiKey = (deps.apiKey ?? process.env.HIMALAYAS_API_KEY)?.trim()
+  const maxPages = Math.max(1, Math.min(300, deps.maxPages ?? Number(process.env.HIMALAYAS_MAX_PAGES ?? 160)))
+
   const headers: Record<string, string> = {
     "User-Agent": getBotUserAgent(),
     Accept: "application/json",
   }
-  const apiKey = process.env.HIMALAYAS_API_KEY?.trim()
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`
+
+  const runFetch =
+    deps.fetchJson ??
+    (async (targetUrl: string, hdrs: Record<string, string>) => {
+      const res = await withHostPoliteness(targetUrl, () =>
+        fetch(targetUrl, { headers: hdrs, redirect: "follow", signal: AbortSignal.timeout(15_000) }),
+      )
+      if (!res.ok) return { ok: false, status: res.status }
+      return { ok: true, status: res.status, data: await res.json() }
+    })
+
+  const runRobots = deps.checkRobots ?? checkRobotsPolicy
 
   const seenGuids = new Set<string>()
   const collected: RawAdapterJob[] = []
   let requestsCount = 0
 
-  // 1. Endpoints /jobs/api/search?country=CL permitidos por robots.txt (sin parametro page=)
-  const searchUrls = [
-    "https://himalayas.app/jobs/api/search?country=CL&exclude_worldwide=true&ai_training=hide",
-    "https://himalayas.app/jobs/api/search?country=CL&ai_training=hide",
-  ]
-  for (const rawUrl of searchUrls) {
-    const robots = await checkRobotsPolicy(rawUrl)
-    if (!robots.allowed) continue
-    const res = await withHostPoliteness(rawUrl, () =>
-      fetch(rawUrl, { headers, redirect: "follow", signal: AbortSignal.timeout(15_000) }),
-    )
-    requestsCount++
-    if (!res.ok) continue
-    const data = (await res.json()) as { jobs?: Array<Record<string, unknown>> }
-    for (const job of parseHimalayasPayload(data)) {
-      const key = job.sourceListingUrl || job.externalId
-      if (seenGuids.has(key)) continue
-      seenGuids.add(key)
-      collected.push(job)
+  if (paginateEnabled && apiKey) {
+    // v8 §3.1: con HIMALAYAS_PAGINATE=on y HIMALAYAS_API_KEY presente, paginar /jobs/api/search?country=CL&ai_training=hide&page=N
+    let totalCount = Number.POSITIVE_INFINITY
+    let pageSize = 20
+    for (let page = 1; page <= maxPages; page++) {
+      if ((page - 1) * pageSize >= totalCount) break
+      const url = `https://himalayas.app/jobs/api/search?country=CL&ai_training=hide&page=${page}`
+      const res = await runFetch(url, headers)
+      requestsCount++
+      if (!res.ok || !res.data) break
+      const payload = res.data as {
+        jobs?: Array<Record<string, unknown>>
+        totalCount?: number
+        limit?: number
+      }
+      if (typeof payload.totalCount === "number" && payload.totalCount >= 0) {
+        totalCount = payload.totalCount
+      }
+      if (typeof payload.limit === "number" && payload.limit > 0) {
+        pageSize = payload.limit
+      }
+      const rawJobs = payload.jobs ?? []
+      if (rawJobs.length === 0) break
+      for (const job of parseHimalayasPayload(payload)) {
+        const key = job.sourceListingUrl || job.externalId
+        if (seenGuids.has(key)) continue
+        seenGuids.add(key)
+        collected.push(job)
+      }
+    }
+  } else {
+    // v8 §3.2: con off se elimina el recorrido obsoleto por offset (/jobs/api?offset=...); solo search permitido por robots
+    const searchUrls = [
+      "https://himalayas.app/jobs/api/search?country=CL&exclude_worldwide=true&ai_training=hide",
+      "https://himalayas.app/jobs/api/search?country=CL&ai_training=hide",
+    ]
+    for (const rawUrl of searchUrls) {
+      const robots = await runRobots(rawUrl)
+      if (!robots.allowed) continue
+      const res = await runFetch(rawUrl, headers)
+      requestsCount++
+      if (!res.ok || !res.data) continue
+      for (const job of parseHimalayasPayload(res.data)) {
+        const key = job.sourceListingUrl || job.externalId
+        if (seenGuids.has(key)) continue
+        seenGuids.add(key)
+        collected.push(job)
+      }
     }
   }
 
-  // 2. Paginacion por offset en /jobs/api (permitido por robots.txt), filtrando Chile/LATAM/Worldwide
-  for (let page = 0; page < 30; page++) {
-    if (collected.length >= 1100) break
-    const url = new URL("https://himalayas.app/jobs/api")
-    url.searchParams.set("limit", "20")
-    url.searchParams.set("offset", String(page * 20))
-    const robots = await checkRobotsPolicy(url.href)
-    if (!robots.allowed) break
-
-    const res = await withHostPoliteness(url.href, () =>
-      fetch(url.href, { headers, redirect: "follow", signal: AbortSignal.timeout(15_000) }),
-    )
-    requestsCount++
-    if (!res.ok) break
-    const data = (await res.json()) as { jobs?: Array<Record<string, unknown>> }
-    if (!data.jobs || data.jobs.length === 0) break
-
-    for (const job of parseHimalayasPayload(data)) {
-      const key = job.sourceListingUrl || job.externalId
-      if (seenGuids.has(key)) continue
-      seenGuids.add(key)
-      collected.push(job)
-    }
-  }
-
-  if (collected.length > 0) {
+  if (!deps.bypassCache && collected.length > 0) {
     cache.himalayasCache = { fetchedAt: new Date().toISOString(), jobs: collected }
   }
 
@@ -1567,6 +1707,15 @@ async function fetchRemoteOk(source: SeedSource): Promise<AdapterFetchResult> {
     lastModified: source.lastModified,
   })
   if (res.kind !== "ok") {
+    if (res.networkError) {
+      return {
+        status: "not_modified",
+        jobs: [],
+        requestsCount: res.requestsCount,
+        transientSkip: true,
+        warning: res.reason ?? "Error de red en robots.txt; se reintentará en la siguiente corrida",
+      }
+    }
     return {
       status: res.kind === "not_modified" ? "not_modified" : res.kind === "blocked" ? "blocked" : "error",
       jobs: [],
@@ -1620,6 +1769,271 @@ async function fetchGatedSource(source: SeedSource): Promise<AdapterFetchResult>
   }
 }
 
+export function cleanZohoManpowerTitle(rawTitle: string): {
+  title: string
+  locationText: string
+} {
+  const clean = stripHtml(rawTitle).replace(/\s+/g, " ").trim()
+  // Formato típico Manpower/Zoho: "Operador de Grúa - Santiago - Región Metropolitana - S012345" o "- S012345"
+  const codeStripped = clean.replace(/\s*[-–]\s*S0\d{3,8}\b.*$/i, "").trim()
+  const parts = codeStripped.split(/\s*[-–]\s*/).filter(Boolean)
+  if (parts.length >= 3) {
+    const possibleRegion = parts[parts.length - 1]
+    const possibleCity = parts[parts.length - 2]
+    if (/(?:regi[oó]n|chile|santiago|antofagasta|valpara[ií]so|concepci[oó]n|temuco|rancagua|copiap[oó]|iquique|calama|la serena|puerto montt|talca|chill[aá]n|valdivia|osorno|punta arenas|metropolitana)/i.test(`${possibleCity} ${possibleRegion}`)) {
+      return {
+        title: parts.slice(0, -2).join(" - ").trim() || codeStripped,
+        locationText: `${possibleCity}, ${possibleRegion}, Chile`,
+      }
+    }
+  } else if (parts.length === 2) {
+    const possibleLoc = parts[1]
+    if (/(?:regi[oó]n|chile|santiago|antofagasta|valpara[ií]so|concepci[oó]n|temuco|rancagua|copiap[oó]|iquique|calama|la serena|puerto montt|talca|chill[aá]n|valdivia|osorno|punta arenas|metropolitana)/i.test(possibleLoc)) {
+      return {
+        title: parts[0].trim() || codeStripped,
+        locationText: `${possibleLoc}, Chile`,
+      }
+    }
+  }
+  return { title: codeStripped || clean, locationText: "Chile" }
+}
+
+export function parseZohoRecruitPortalHtml(
+  html: string,
+  portalUrl: string,
+  sourceNombre: string,
+): RawAdapterJob[] {
+  const origin = new URL(portalUrl).origin
+  const seen = new Set<string>()
+  const jobs: RawAdapterJob[] = []
+
+  // 1) Intentar JSON-LD si existe
+  const jsonLdJobs = mapJsonLdPostings(extractJsonLdPostings(html), portalUrl, sourceNombre)
+  for (const j of jsonLdJobs) {
+    const norm = cleanZohoManpowerTitle(j.title)
+    jobs.push({
+      ...j,
+      title: norm.title,
+      locationText: j.locationText || norm.locationText,
+      clientCompanyDeclared: false,
+    })
+    seen.add(j.applyUrl)
+  }
+  if (jobs.length > 0) return jobs
+
+  // 2) Enlaces estándar de Zoho Recruit a ViewJob.na
+  const linkRe = /<a\b[^>]*href=["']([^"']*ViewJob\.na[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi
+  let m: RegExpExecArray | null
+  while ((m = linkRe.exec(html)) !== null) {
+    const rawHref = decodeHtmlEntitiesBasic(m[1]).trim()
+    const rawTitle = decodeHtmlEntitiesBasic(m[2].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    if (!rawHref || !rawTitle || rawTitle.length < 3) continue
+    let absUrl = rawHref
+    try {
+      absUrl = new URL(rawHref, origin).toString()
+    } catch {
+      continue
+    }
+    if (seen.has(absUrl)) continue
+    seen.add(absUrl)
+
+    const idMatch = /[?&](?:digest|id)=([^&]+)/i.exec(absUrl)
+    const externalId = (idMatch?.[1] ?? absUrl.split("/").pop() ?? String(jobs.length + 1)).slice(0, 100)
+    const { title, locationText } = cleanZohoManpowerTitle(rawTitle)
+
+    jobs.push({
+      externalId,
+      title,
+      company: sourceNombre,
+      clientCompanyDeclared: false,
+      locationText,
+      countryCode: "CL",
+      isRemote: /remot/i.test(rawTitle),
+      rawDescription: `${title} · ${sourceNombre} (${locationText})`,
+      applyUrl: absUrl,
+    })
+  }
+
+  return jobs
+}
+
+async function fetchZohoRecruit(source: SeedSource): Promise<AdapterFetchResult> {
+  const res = await politeFetchText(source.endpoint, {
+    accept: "text/html,application/xhtml+xml",
+    etag: source.etag,
+    lastModified: source.lastModified,
+  })
+  if (res.kind !== "ok") {
+    return {
+      status: res.kind === "not_modified" ? "not_modified" : res.kind === "blocked" ? "blocked" : "error",
+      jobs: [],
+      requestsCount: res.requestsCount,
+      etag: res.etag,
+      lastModified: res.lastModified,
+      errorMessage: res.reason,
+      blockedReason: res.kind === "blocked" ? res.reason : undefined,
+    }
+  }
+  return {
+    status: "ok",
+    jobs: parseZohoRecruitPortalHtml(res.body!, source.endpoint, source.nombre),
+    requestsCount: res.requestsCount,
+    etag: res.etag,
+    lastModified: res.lastModified,
+  }
+}
+
+function addDaysIsoStr(dateIso: string, days: number): string {
+  const ms = Date.parse(`${dateIso}T12:00:00Z`)
+  if (!Number.isFinite(ms)) return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
+  return new Date(ms + days * 86_400_000).toISOString().slice(0, 10)
+}
+
+export function parseAdpCsv(csvRaw: string, opts: { now?: Date } = {}): RawAdapterJob[] {
+  const now = opts.now ?? new Date()
+  const cutoffMs = now.getTime() - 60 * 86_400_000
+  const todayIso = SANTIAGO_DAY_FMT.format(now)
+  const cleanCsv = csvRaw.replace(/^\uFEFF/, "")
+  const firstLine = cleanCsv.split(/\r?\n/, 1)[0] ?? ""
+  const delimiter = (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ";" : ","
+
+  const rows = parseCsv(cleanCsv, {
+    columns: true,
+    skip_empty_lines: true,
+    trim: true,
+    delimiter,
+    relax_column_count: true,
+  }) as Array<Record<string, string>>
+
+  const licenseNote = process.env.ADP_DATASET_LICENSE?.trim() || "CC BY-SA 4.0 (Servicio Civil, datos abiertos)"
+  const jobs: RawAdapterJob[] = []
+  const seenIds = new Set<string>()
+
+  for (const r of rows) {
+    const concurso = String(r["Concurso"] ?? r["concurso"] ?? "").trim()
+    const cargo = String(r["Nombre Cargo"] ?? r["nombre_cargo"] ?? r["Cargo"] ?? "").trim()
+    const servicio = String(r["Servicio"] ?? r["servicio"] ?? "").trim()
+    const ministerio = String(r["Ministerio"] ?? r["ministerio"] ?? "").trim()
+    const region = String(r["Región del Cargo"] ?? r["Region del Cargo"] ?? r["region"] ?? "").trim()
+    const fechaRaw = String(r["Fecha Convocatoria"] ?? r["fecha_convocatoria"] ?? "").trim()
+    const fechaCierreRaw = String(r["Fecha Cierre"] ?? r["fecha_cierre"] ?? "").trim()
+
+    if (!concurso || !cargo || !servicio) continue
+    const datePosted = isoDateOnly(fechaRaw)
+    if (!datePosted) continue
+    const postedMs = Date.parse(`${datePosted}T12:00:00Z`)
+    if (!Number.isFinite(postedMs) || postedMs < cutoffMs) continue
+
+    const validThrough = isoDateOnly(fechaCierreRaw) || addDaysIsoStr(datePosted, 30)
+    if (validThrough < todayIso) continue
+
+    const extId = `adp-${concurso}`.slice(0, 100)
+    if (seenIds.has(extId)) continue
+    seenIds.add(extId)
+
+    const locationText = region ? `${region.replace(/\s+/g, " ")}, Chile` : "Chile"
+    const desc = [
+      `Cargo de Alta Dirección Pública: ${cargo}.`,
+      `Servicio: ${servicio}${ministerio ? ` · Ministerio: ${ministerio}` : ""}.`,
+      `Concurso N° ${concurso}. Fuente: Servicio Civil, datos abiertos (${licenseNote}).`,
+    ].join(" ")
+
+    jobs.push({
+      externalId: extId,
+      title: cargo,
+      company: servicio,
+      locationText,
+      countryCode: "CL",
+      isRemote: false,
+      modalityHint: "presencial",
+      rawDescription: desc,
+      applyUrl: `https://www.empleospublicos.cl/?concurso=${encodeURIComponent(concurso)}`,
+      datePosted,
+      validThrough,
+    })
+  }
+  return jobs
+}
+
+async function fetchAdpCsv(source: SeedSource): Promise<AdapterFetchResult> {
+  const res = await politeFetchText(source.endpoint, {
+    accept: "text/csv,text/plain,*/*",
+    etag: source.etag,
+    lastModified: source.lastModified,
+  })
+  if (res.kind !== "ok") {
+    return {
+      status: res.kind === "not_modified" ? "not_modified" : res.kind === "blocked" ? "blocked" : "error",
+      jobs: [],
+      requestsCount: res.requestsCount,
+      etag: res.etag,
+      lastModified: res.lastModified,
+      errorMessage: res.reason,
+      blockedReason: res.kind === "blocked" ? res.reason : undefined,
+    }
+  }
+  return {
+    status: "ok",
+    jobs: parseAdpCsv(res.body!),
+    requestsCount: res.requestsCount,
+    etag: res.etag,
+    lastModified: res.lastModified,
+  }
+}
+
+async function fetchBukAuthorized(source: SeedSource): Promise<AdapterFetchResult> {
+  if (!source.authHeaderValue) {
+    return {
+      status: "blocked",
+      jobs: [],
+      requestsCount: 0,
+      blockedReason: "Buk requiere API key autorizada en /empresas/conectar",
+    }
+  }
+  const subdomain = (() => {
+    try {
+      return new URL(source.endpoint).hostname.split(".")[0] || "empresa"
+    } catch {
+      return "empresa"
+    }
+  })()
+  const res = await withHostPoliteness(source.endpoint, () =>
+    fetch(source.endpoint, {
+      method: "GET",
+      headers: {
+        "User-Agent": getBotUserAgent(),
+        Accept: "application/json",
+        [source.authHeaderName || "auth_token"]: source.authHeaderValue!,
+      },
+      redirect: "error",
+      signal: AbortSignal.timeout(15_000),
+    }),
+  )
+  if (!res.ok) {
+    return {
+      status: res.status === 401 || res.status === 403 ? "blocked" : "error",
+      jobs: [],
+      requestsCount: 1,
+      errorMessage: `Buk respondió HTTP ${res.status}`,
+      blockedReason: res.status === 401 || res.status === 403 ? `Buk HTTP ${res.status}` : undefined,
+    }
+  }
+  const payload = (await res.json()) as unknown
+  const items = parseBukSelectionProcesses(payload, subdomain)
+  const jobs: RawAdapterJob[] = items.map((item) => ({
+    externalId: item.id,
+    title: item.title,
+    company: source.nombre,
+    locationText: item.location || "Chile",
+    countryCode: "CL",
+    isRemote: /remot/i.test(item.location ?? ""),
+    rawDescription: `${item.title} · ${source.nombre}`,
+    applyUrl: item.url,
+    datePosted: item.datePosted,
+  }))
+  return { status: "ok", jobs, requestsCount: 1 }
+}
+
 export async function fetchFromSourceAdapter(source: SeedSource): Promise<AdapterFetchResult> {
   const ats = source.ats.toLowerCase()
   try {
@@ -1648,6 +2062,12 @@ export async function fetchFromSourceAdapter(source: SeedSource): Promise<Adapte
         return await fetchGenoma(source)
       case "gupy":
         return await fetchGupy(source)
+      case "zoho_recruit":
+        return await fetchZohoRecruit(source)
+      case "adp_csv":
+        return await fetchAdpCsv(source)
+      case "buk":
+        return await fetchBukAuthorized(source)
       case "getonboard":
         return await fetchGetOnBoard(source)
       case "jobicy":

@@ -1,6 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
-import { parse as parseCsv } from "csv-parse/sync"
 import { getDefaultSeedSources } from "../../lib/jobs/seed-sources"
 import { fetchFromSourceAdapter } from "./adapters"
 import { normalizeChileLocation } from "./location"
@@ -296,11 +295,13 @@ export interface DiscoveryProposal {
   dominioEmpresa: string
   avisosTotal: number
   avisosChile: number
+  avisosRemoto: number
   muestra: Array<{ title: string; location: string }>
   robots: string
   descubiertoEn: string
   estado: "propuesta" | "activa"
   origenDescubrimiento: string
+  semillaOrigen: string
 }
 
 interface NegativeCacheFile {
@@ -340,11 +341,12 @@ function buildSlugVariants(nombre: string): string[] {
   const words = clean.split(/\s+/).filter(Boolean)
   if (words.length === 0) return []
   const compact = words.join("")
-  const hyphen = words.join("-")
-  return [...new Set([compact, hyphen, `${compact}chile`, `${hyphen}-chile`])].filter((s) => s.length >= 2)
+  const withChile = compact.endsWith("chile") ? compact : `${compact}chile`
+  return [...new Set([compact, withChile])].filter((s) => s.length >= 2)
 }
 
 function slugCandidateEndpoints(slug: string): Array<{ ats: string; endpoint: string }> {
+  // v8 §5.2: Personio NO se prueba por variantes ciegas (solo si aparece enlazado en el sitio de la empresa)
   return [
     { ats: "greenhouse", endpoint: `https://boards-api.greenhouse.io/v1/boards/${slug}/jobs` },
     { ats: "lever", endpoint: `https://api.lever.co/v0/postings/${slug}?mode=json` },
@@ -353,10 +355,78 @@ function slugCandidateEndpoints(slug: string): Array<{ ats: string; endpoint: st
     { ats: "teamtailor", endpoint: `https://${slug}.na.teamtailor.com/jobs.rss` },
     { ats: "workable", endpoint: `https://apply.workable.com/api/v1/widget/accounts/${slug}` },
     { ats: "recruitee", endpoint: `https://${slug}.recruitee.com/api/offers/` },
-    { ats: "personio", endpoint: `https://${slug}.jobs.personio.de/xml` },
     { ats: "bamboohr", endpoint: `https://${slug}.bamboohr.com/careers/list` },
     { ats: "breezy", endpoint: `https://${slug}.breezy.hr/json` },
   ]
+}
+
+interface SeededCompany extends EmpresaChileEntry {
+  semillaOrigen: "getonboard-cl" | "empresas-chile" | "fuentes-v8"
+}
+
+function loadChileanSeeds(): SeededCompany[] {
+  const seenNames = new Set<string>()
+  const seeds: SeededCompany[] = []
+
+  const pushSeed = (entry: EmpresaChileEntry, semillaOrigen: SeededCompany["semillaOrigen"]) => {
+    const key = entry.nombre.trim().toLowerCase()
+    if (!key || seenNames.has(key)) return
+    seenNames.add(key)
+    seeds.push({ ...entry, semillaOrigen })
+  }
+
+  // (1) Empresas que hoy publican en Get on Board en Chile (desde snapshot)
+  const snapPath = resolve(process.cwd(), "data/generated/jobs-snapshot.json")
+  if (existsSync(snapPath)) {
+    try {
+      const snap = JSON.parse(readFileSync(snapPath, "utf8")) as {
+        offers?: Array<{ sourceId?: string; company?: string; companySlug?: string; isInternationalRemote?: boolean }>
+      }
+      for (const offer of snap.offers ?? []) {
+        if (offer.sourceId === "getonboard" && !offer.isInternationalRemote && offer.company?.trim()) {
+          const nombre = offer.company.trim()
+          const slug = offer.companySlug || nombre.toLowerCase().replace(/[^a-z0-9-]+/g, "-")
+          pushSeed({ nombre, slug, dominio: "", urlSitio: "", sector: "tecnologia" }, "getonboard-cl")
+        }
+      }
+    } catch {}
+  }
+
+  // (2) data/config/empresas-chile.json
+  const empresasPath = resolve(process.cwd(), "data/config/empresas-chile.json")
+  if (existsSync(empresasPath)) {
+    try {
+      const list = JSON.parse(readFileSync(empresasPath, "utf8")) as EmpresaChileEntry[]
+      for (const emp of list) pushSeed(emp, "empresas-chile")
+    } catch {}
+  }
+
+  // (3) Dominios de §4 (fuentes-candidatas-v8.json y v8c)
+  for (const rel of ["data/config/fuentes-candidatas-v8.json", "data/config/fuentes-candidatas-v8c.json"]) {
+    const p = resolve(process.cwd(), rel)
+    if (!existsSync(p)) continue
+    try {
+      const raw = JSON.parse(readFileSync(p, "utf8")) as {
+        fuentes?: Array<{ empresa?: string; endpoint?: string; url_vacantes?: string }>
+        directorio_enlace_salida?: Array<{ empresa?: string; url?: string }>
+      }
+      for (const f of [...(raw.fuentes ?? []), ...(raw.directorio_enlace_salida ?? [])]) {
+        const nombre = f.empresa?.trim()
+        if (!nombre) continue
+        const rawUrl = ("endpoint" in f ? f.endpoint : undefined) || ("url_vacantes" in f ? f.url_vacantes : undefined) || ("url" in f ? f.url : undefined) || ""
+        let dominio = ""
+        try {
+          if (rawUrl.startsWith("http")) dominio = new URL(rawUrl).hostname.replace(/^www\./, "")
+        } catch {}
+        pushSeed(
+          { nombre, slug: nombre.toLowerCase().replace(/[^a-z0-9-]+/g, "-"), dominio, urlSitio: rawUrl, sector: "empresa" },
+          "fuentes-v8",
+        )
+      }
+    } catch {}
+  }
+
+  return seeds
 }
 
 export async function runBatchDiscovery(opts: { maxMinutes?: number; maxRequests?: number } = {}) {
@@ -368,10 +438,7 @@ export async function runBatchDiscovery(opts: { maxMinutes?: number; maxRequests
   const todayIso = nowIso.slice(0, 10)
   const thirtyDaysAgoMs = Date.now() - 30 * 86_400_000
 
-  const empresasPath = resolve(process.cwd(), "data/config/empresas-chile.json")
-  const empresas = existsSync(empresasPath)
-    ? (JSON.parse(readFileSync(empresasPath, "utf8")) as EmpresaChileEntry[])
-    : []
+  const empresas = loadChileanSeeds()
 
   const existingSources = getDefaultSeedSources({ includePublicApis: true })
   const knownEndpoints = new Set(existingSources.map((s) => s.endpoint.toLowerCase().replace(/\/+$/, "")))
@@ -412,6 +479,7 @@ export async function runBatchDiscovery(opts: { maxMinutes?: number; maxRequests
   const descartadosConMotivo: Array<{ target: string; motivo: string }> = []
 
   const hasBudget = () => Date.now() < deadlineMs && requests < maxRequests
+  const rateLimitedAts = new Map<string, number>()
 
   // 1. Sondeo de variantes de slug por empresa contra endpoints ATS publicos
   for (const emp of empresas) {
@@ -426,6 +494,7 @@ export async function runBatchDiscovery(opts: { maxMinutes?: number; maxRequests
       if (!hasBudget()) break
       for (const cand of slugCandidateEndpoints(slug)) {
         if (!hasBudget()) break
+        if ((rateLimitedAts.get(cand.ats) ?? 0) >= 3) continue
         const normEndpoint = cand.endpoint.toLowerCase().replace(/\/+$/, "")
         const candId = `${cand.ats}-${slug}`
         if (knownEndpoints.has(normEndpoint) || knownIds.has(candId) || rejectedIds.has(candId)) {
@@ -453,20 +522,33 @@ export async function runBatchDiscovery(opts: { maxMinutes?: number; maxRequests
         })
 
         if (res.status !== "ok" || res.jobs.length === 0) {
+          if (res.errorMessage && /429|rate.?limit|too many/i.test(res.errorMessage)) {
+            rateLimitedAts.set(cand.ats, (rateLimitedAts.get(cand.ats) ?? 0) + 1)
+          }
           negCache.entries[negKey] = nowIso
           continue
         }
+        rateLimitedAts.set(cand.ats, 0)
 
         hits++
-        const chileJobs = res.jobs.filter((j) =>
-          normalizeChileLocation({
+        const chileJobs = res.jobs.filter((j) => {
+          const loc = normalizeChileLocation({
             locationText: j.locationText,
             countryCode: j.countryCode,
             isRemote: j.isRemote,
-          }).isChile,
-        )
+          })
+          return loc.isChile && !loc.isInternationalRemote
+        })
+        const remoteJobs = res.jobs.filter((j) => {
+          const loc = normalizeChileLocation({
+            locationText: j.locationText,
+            countryCode: j.countryCode,
+            isRemote: j.isRemote,
+          })
+          return loc.isChile && loc.isInternationalRemote
+        })
 
-        if (chileJobs.length === 0) {
+        if (chileJobs.length === 0 && remoteJobs.length === 0) {
           negCache.entries[negKey] = nowIso
           descartadosConMotivo.push({ target: cand.endpoint, motivo: "sin_avisos_chile" })
           continue
@@ -486,7 +568,8 @@ export async function runBatchDiscovery(opts: { maxMinutes?: number; maxRequests
           dominioEmpresa: emp.dominio,
           avisosTotal: res.jobs.length,
           avisosChile: chileJobs.length,
-          muestra: chileJobs.slice(0, 3).map((j) => ({
+          avisosRemoto: remoteJobs.length,
+          muestra: (chileJobs.length > 0 ? chileJobs : remoteJobs).slice(0, 3).map((j) => ({
             title: j.title,
             location: j.locationText || "Chile",
           })),
@@ -494,6 +577,7 @@ export async function runBatchDiscovery(opts: { maxMinutes?: number; maxRequests
           descubiertoEn: todayIso,
           estado: shouldAutoActivate ? "activa" : "propuesta",
           origenDescubrimiento: "slug-empresa",
+          semillaOrigen: emp.semillaOrigen,
         })
         break
       }
@@ -529,110 +613,26 @@ export async function runBatchDiscovery(opts: { maxMinutes?: number; maxRequests
       dominioEmpresa: emp.dominio,
       avisosTotal: domRes.evidence.jsonLdCount,
       avisosChile: domRes.evidence.jsonLdCount,
+      avisosRemoto: 0,
       muestra: [],
       robots: "permite",
       descubiertoEn: todayIso,
       estado: "propuesta",
       origenDescubrimiento: "pagina-empleos-dominio",
+      semillaOrigen: emp.semillaOrigen,
     })
   }
 
-  // 3. Sondeo de directorios publicos CC0 (kalebconfer-sys/job-board-directory) si queda presupuesto
-  const CC0_URLS = [
-    "https://kalebconfer-sys.github.io/job-board-directory/boards.csv",
-    "https://raw.githubusercontent.com/kalebconfer-sys/job-board-directory/main/boards.csv",
-  ]
-  const CC0_SUPPORTED = new Set(["greenhouse", "lever", "ashby", "workable", "recruitee", "personio"])
-  if (hasBudget()) {
-    for (const dirUrl of CC0_URLS) {
-      if (!hasBudget()) break
-      try {
-        const res = await fetch(dirUrl, {
-          headers: { "User-Agent": getBotUserAgent(), Accept: "text/csv,text/plain" },
-          signal: AbortSignal.timeout(10_000),
-        })
-        if (!res.ok) continue
-        const csvText = await res.text()
-        const rows = parseCsv(csvText, { columns: true, skip_empty_lines: true, trim: true }) as Array<
-          Record<string, string>
-        >
-        for (const row of rows) {
-          if (!hasBudget()) break
-          const ats = String(row.ats ?? row.provider ?? row.platform ?? "").toLowerCase().trim()
-          const slug = String(row.slug ?? row.board ?? row.token ?? "").trim()
-          const companyName = String(row.company ?? row.name ?? slug).trim()
-          if (!CC0_SUPPORTED.has(ats) || !slug) continue
-
-          const candId = `${ats}-${slug.toLowerCase()}`
-          const negKey = `${ats}:${slug.toLowerCase()}`
-          if (knownIds.has(candId) || rejectedIds.has(candId) || isNegCached(negKey)) continue
-
-          const epObj = slugCandidateEndpoints(slug.toLowerCase()).find((c) => c.ats === ats)
-          if (!epObj) continue
-          const normEndpoint = epObj.endpoint.toLowerCase().replace(/\/+$/, "")
-          if (knownEndpoints.has(normEndpoint)) continue
-
-          const robots = await checkRobotsPolicy(epObj.endpoint)
-          if (!robots.allowed) {
-            negCache.entries[negKey] = nowIso
-            continue
-          }
-
-          requests++
-          const boardRes = await fetchFromSourceAdapter({
-            id: candId,
-            nombre: companyName,
-            ats,
-            endpoint: epObj.endpoint,
-            dominioEmpresa: "",
-            consultora: false,
-            estado: "activa",
-          })
-          if (boardRes.status !== "ok" || boardRes.jobs.length === 0) {
-            negCache.entries[negKey] = nowIso
-            continue
-          }
-          const chileJobs = boardRes.jobs.filter((j) =>
-            normalizeChileLocation({
-              locationText: j.locationText,
-              countryCode: j.countryCode,
-              isRemote: j.isRemote,
-            }).isChile,
-          )
-          if (chileJobs.length === 0) {
-            negCache.entries[negKey] = nowIso
-            continue
-          }
-          hits++
-          knownEndpoints.add(normEndpoint)
-          knownIds.add(candId)
-          propuestas.push({
-            id: candId,
-            empresa: companyName,
-            ats,
-            slug,
-            endpoint: epObj.endpoint,
-            dominioEmpresa: "",
-            avisosTotal: boardRes.jobs.length,
-            avisosChile: chileJobs.length,
-            muestra: chileJobs.slice(0, 3).map((j) => ({
-              title: j.title,
-              location: j.locationText || "Chile",
-            })),
-            robots: "permite",
-            descubiertoEn: todayIso,
-            estado: "propuesta",
-            origenDescubrimiento: "directorio-cc0",
-          })
-        }
-        break
-      } catch {
-        // Intentar siguiente espejo del directorio CC0
-      }
-    }
-  }
-
   saveNegativeCache(negCache)
+
+  const porSemilla: Record<string, { propuestas: number; avisosChile: number; avisosRemoto: number }> = {}
+  for (const p of propuestas) {
+    const cur = porSemilla[p.semillaOrigen] ?? { propuestas: 0, avisosChile: 0, avisosRemoto: 0 }
+    cur.propuestas += 1
+    cur.avisosChile += p.avisosChile
+    cur.avisosRemoto += p.avisosRemoto
+    porSemilla[p.semillaOrigen] = cur
+  }
 
   const report = {
     fecha: todayIso,
@@ -643,6 +643,7 @@ export async function runBatchDiscovery(opts: { maxMinutes?: number; maxRequests
     requests,
     hits,
     nuevos: propuestas.length,
+    porSemilla,
     descartadosCount: descartadosConMotivo.length,
     descartadosConMotivo: descartadosConMotivo.slice(0, 200),
     propuestas,

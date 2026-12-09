@@ -20,6 +20,9 @@ export interface IndexingThresholds {
   minOffersCargoRegionFacet: number
   minOffersComunaFacet: number
   minCompanyActiveOffers: number
+  deindexBelowOffers: number
+  deindexBelowRegion: number
+  deindexBelowCompany: number
   hysteresisDays: number
 }
 
@@ -29,6 +32,9 @@ export const INDEXING_THRESHOLDS: IndexingThresholds = {
   minOffersCargoRegionFacet: indexacionConfig.minOffersCargoRegionFacet ?? 10,
   minOffersComunaFacet: indexacionConfig.minOffersComunaFacet ?? 10,
   minCompanyActiveOffers: indexacionConfig.minCompanyActiveOffers ?? 3,
+  deindexBelowOffers: (indexacionConfig as { deindexBelowOffers?: number }).deindexBelowOffers ?? 6,
+  deindexBelowRegion: (indexacionConfig as { deindexBelowRegion?: number }).deindexBelowRegion ?? 12,
+  deindexBelowCompany: (indexacionConfig as { deindexBelowCompany?: number }).deindexBelowCompany ?? 2,
   hysteresisDays: indexacionConfig.hysteresisDays ?? 14,
 }
 
@@ -49,14 +55,31 @@ export function thresholdForFacet(kind: FacetKind): number {
   }
 }
 
+export function deindexThresholdForFacet(kind: FacetKind): number {
+  switch (kind) {
+    case "region":
+      return INDEXING_THRESHOLDS.deindexBelowRegion
+    case "company":
+      return INDEXING_THRESHOLDS.deindexBelowCompany
+    case "cargo":
+    case "cargo_region":
+    case "comuna":
+      return INDEXING_THRESHOLDS.deindexBelowOffers
+  }
+}
+
 export interface HysteresisInput {
   activeCount: number
   threshold: number
-  /** Fecha ISO o Date de la última vez que la página cumplió el umbral. */
+  /** Umbral por debajo del cual comienza la ventana de gracia para desindexar (por defecto 3). */
+  deindexThreshold?: number
+  /** Si la faceta ya estaba indexada previamente en `miapoyo_indexing_hysteresis`. */
+  previouslyIndexed?: boolean
+  /** Fecha ISO o Date de la última vez que la página estuvo en o sobre el umbral de permanencia. */
   lastMetThresholdAt?: string | Date | null
   /** Fecha de referencia actual (por defecto `new Date()`). */
   now?: Date
-  /** Ventana de histéresis en días (por defecto `INDEXING_THRESHOLDS.hysteresisDays` = 14). */
+  /** Ventana de histéresis en días (por defecto `INDEXING_THRESHOLDS.hysteresisDays` = 7). */
   hysteresisDays?: number
   /** Permite forzar indexación (por ejemplo, empresa verificada). */
   forceIndex?: boolean
@@ -71,8 +94,12 @@ export interface HysteresisResult {
 }
 
 /**
- * Evalúa si una faceta o perfil de empresa es indexable aplicando histéresis de 14 días:
- * si alcanzó el umbral recientemente y cayó levemente, mantiene indexación durante la ventana de gracia.
+ * Evalúa si una faceta o perfil de empresa es indexable aplicando histéresis (v8 §6.2):
+ * - Se indexa al alcanzar `threshold` (5 avisos publicados).
+ * - Si ya estaba indexada y tiene >= `deindexThreshold` (3 avisos), se mantiene indexada.
+ * - Si cae por debajo de `deindexThreshold` (< 3), se mantiene solo durante `hysteresisDays` (7 días)
+ *   desde `lastMetThresholdAt`; luego se desindexa.
+ * - Nunca indexa si nunca alcanzó el umbral y está por debajo.
  */
 export function evaluateHysteresisIndexing(input: HysteresisInput): HysteresisResult {
   if (input.forceIndex) {
@@ -95,8 +122,21 @@ export function evaluateHysteresisIndexing(input: HysteresisInput): HysteresisRe
     }
   }
 
+  const deindexThreshold = input.deindexThreshold ?? INDEXING_THRESHOLDS.deindexBelowOffers
+  const wasIndexed = Boolean(input.previouslyIndexed || input.lastMetThresholdAt)
+
+  if (wasIndexed && input.activeCount >= deindexThreshold) {
+    return {
+      indexable: true,
+      inHysteresis: false,
+      meetsThreshold: false,
+      daysSinceThreshold: 0,
+      reason: "meets_threshold",
+    }
+  }
+
   const hysteresisDays = input.hysteresisDays ?? INDEXING_THRESHOLDS.hysteresisDays
-  if (input.lastMetThresholdAt) {
+  if (wasIndexed && input.lastMetThresholdAt) {
     const lastDate =
       input.lastMetThresholdAt instanceof Date
         ? input.lastMetThresholdAt
@@ -104,7 +144,7 @@ export function evaluateHysteresisIndexing(input: HysteresisInput): HysteresisRe
     if (!Number.isNaN(lastDate.getTime())) {
       const nowMs = (input.now ?? new Date()).getTime()
       const daysSince = Math.max(0, (nowMs - lastDate.getTime()) / 86_400_000)
-      if (daysSince <= hysteresisDays) {
+      if (daysSince < hysteresisDays) {
         return {
           indexable: true,
           inHysteresis: true,
@@ -136,13 +176,23 @@ export function evaluateHysteresisIndexing(input: HysteresisInput): HysteresisRe
 export function isFacetIndexableSync(
   kind: FacetKind,
   activeCount: number,
-  opts?: { forceIndex?: boolean; lastMetThresholdAt?: string | null; now?: Date },
+  opts?: {
+    forceIndex?: boolean
+    previouslyIndexed?: boolean
+    lastMetThresholdAt?: string | null
+    deindexThreshold?: number
+    hysteresisDays?: number
+    now?: Date
+  },
 ): boolean {
   return evaluateHysteresisIndexing({
     activeCount,
     threshold: thresholdForFacet(kind),
-    forceIndex: opts?.forceIndex,
+    deindexThreshold: opts?.deindexThreshold ?? deindexThresholdForFacet(kind),
+    previouslyIndexed: opts?.previouslyIndexed,
     lastMetThresholdAt: opts?.lastMetThresholdAt,
+    hysteresisDays: opts?.hysteresisDays,
+    forceIndex: opts?.forceIndex,
     now: opts?.now,
   }).indexable
 }

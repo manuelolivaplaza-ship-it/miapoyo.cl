@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
 import { Badge } from "@/components/ui/badge"
 import { getDefaultSeedSources, SEED_VERIFIED_AT } from "@/lib/jobs/seed-sources"
+import fuentesCandidatasV8cJson from "@/data/config/fuentes-candidatas-v8c.json"
 import { publishedJobAggregates } from "@/lib/jobs/aggregate-server"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
 import { getSource, longDate, rollingQuarterLabel, sources } from "@/lib/data/official"
@@ -521,6 +522,29 @@ export default function FuentesPage() {
         <Suspense fallback={<div className="mt-14 h-48 animate-pulse rounded-xl border bg-[#FAFAFA]" />}>
           <JobSourcesRegistrySection />
         </Suspense>
+
+        {Array.isArray((fuentesCandidatasV8cJson as { descartadas?: unknown[] }).descartadas) &&
+          (fuentesCandidatasV8cJson as { descartadas: Array<{ fuente: string; motivo: string }> }).descartadas.length > 0 && (
+            <section aria-labelledby="descartadas-t" className="mt-12 space-y-4">
+              <h2 id="descartadas-t" className="text-xl font-semibold">
+                Fuentes evaluadas y no usadas
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Estas plataformas fueron revisadas y quedaron fuera del catálogo por restricciones técnicas, de{" "}
+                <code>robots.txt</code> o de términos de uso. No enlazamos ni extraemos avisos de ellas.
+              </p>
+              <ul className="divide-y rounded-2xl border bg-background">
+                {(fuentesCandidatasV8cJson as { descartadas: Array<{ fuente: string; motivo: string }> }).descartadas.map(
+                  (item) => (
+                    <li key={item.fuente} className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-3 text-sm">
+                      <span className="font-medium text-foreground">{item.fuente}</span>
+                      <span className="text-xs text-muted-foreground">{item.motivo}</span>
+                    </li>
+                  ),
+                )}
+              </ul>
+            </section>
+          )}
       </div>
       <ContextualLinksBar excludePath="/fuentes" />
     </>

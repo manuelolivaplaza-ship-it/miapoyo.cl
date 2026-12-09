@@ -65,6 +65,7 @@ export default function TerminosPage() {
             "Están prohibidos los avisos engañosos o ilegales: estafas, solicitud de claves bancarias o ClaveÚnica, esquemas piramidales o trabajos sin remuneración, discriminación arbitraria conforme al Código del Trabajo chileno, y sueldos falsos o inferiores al mínimo legal en jornada completa.",
             "MiApoyo.cl aplica filtros automáticos anti-estafa y moderación previa antes de publicar. Nos reservamos el derecho de rechazar, solicitar cambios o retirar cualquier aviso sin aviso previo si detectamos incumplimientos o reportes fundados.",
             "Los avisos aprobados vencen automáticamente a los 30 días desde su publicación, salvo que se cierren antes. MiApoyo.cl es una plataforma informativa gratuita: no intermedia contratos laborales ni garantiza cantidad de postulantes ni contratación.",
+            "Para carga masiva por Excel (.xlsx) o CSV, feeds JSON/XML y roles internos (Propietario, Administrador, Reclutador, Lector), el empleador es responsable de la veracidad y vigencia de cada registro, de contar con derechos sobre el feed declarado y de usar los datos de postulantes y solicitudes de talento únicamente para procesos reales de selección.",
           ],
         },
         {

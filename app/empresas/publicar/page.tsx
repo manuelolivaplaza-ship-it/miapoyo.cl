@@ -3,73 +3,104 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import { JsonLd } from "@/components/site/json-ld"
+import { buildMiApoyoComparisonRow } from "@/lib/empresas/competitors"
+import { ATS_PROVIDERS } from "@/lib/jobs/ats-connections"
 import { breadcrumbSchema, faqSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 
+const miapoyoRow = buildMiApoyoComparisonRow()
+const atsListLabel = ATS_PROVIDERS.map((a) => a.name).join(", ")
+
 const FAQS = [
   {
-    question: "¿Tiene costo publicar un aviso o conectar un ATS en MiApoyo.cl?",
+    question: "¿Cuánto cuesta publicar ofertas de empleo o conectar un ATS en MiApoyo.cl?",
     answer:
-      "No. La publicación directa de vacantes y la conexión de sistemas de reclutamiento (ATS) autorizados son gratuitas para empresas en Chile.",
+      "Nada. La publicación directa de vacantes, la carga masiva por Excel o CSV, la conexión de sistemas ATS autorizados y la visualización de postulaciones son 100 % gratuitas para empleadores en Chile.",
+  },
+  {
+    question: "¿Hay límite de postulaciones visibles o planes ocultos?",
+    answer:
+      "No. No cobramos ni ocultamos datos de postulantes a partir de un cierto número. Mientras tu empresa está en verificación inicial puedes mantener hasta 5 avisos activos simultáneos; una vez verificada no hay límite de avisos ni comisiones.",
   },
   {
     question: "¿Qué requisitos debe cumplir mi empresa para publicar?",
     answer:
-      "Debes contar con un RUT de empresa chileno válido o un correo corporativo propio, además de confirmar tu correo mediante un enlace de verificación antes de la revisión de moderación.",
+      "Debes contar con un RUT de empresa chileno válido (módulo 11) o un correo corporativo propio, además de confirmar tu correo mediante un enlace de verificación antes de la revisión anti-estafa.",
   },
   {
-    question: "¿Qué sistemas de reclutamiento (ATS) puedo conectar automáticamente?",
-    answer:
-      "Puedes conectar tableros públicos de Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Teamtailor, BambooHR y Buk, previa autorización expresa y verificación por correo corporativo.",
+    question: "¿Qué sistemas de reclutamiento (ATS) soporta MiApoyo hoy?",
+    answer: `Soportamos ${ATS_PROVIDERS.length} ATS (${atsListLabel}), además de sincronización por feeds JSON o XML propios desde tu panel.`,
   },
   {
-    question: "¿Cómo gestiono postulaciones y cierres de avisos?",
+    question: "¿Cuánto dura un aviso publicado y cómo se renueva o retira?",
     answer:
-      "Desde el panel de empresas (/empresas/panel) puedes ingresar con enlace mágico a tu correo verificado para revisar postulaciones directas, descargar CV en JSON, actualizar estados, renovar o cerrar avisos.",
+      "Cada aviso directo tiene una vigencia estándar de 30 días, con recordatorios antes del vencimiento. Desde /empresas/panel puedes renovarlo (hasta 3 veces), pausarlo o marcarlo como cubierto en cualquier momento.",
+  },
+  {
+    question: "¿En qué plazo se modera un aviso antes de quedar visible?",
+    answer:
+      "Las cuentas nuevas pasan por verificación automática de correo/RUT y revisión anti-estafa antes de quedar visibles en el catálogo; las cuentas verificadas con historial limpio publican de forma directa.",
+  },
+  {
+    question: "¿Qué ven las personas que revisan mi aviso?",
+    answer:
+      "Ven los datos reales de tu vacante junto con la mediana salarial líquida oficial del INE para ese grupo ocupacional y región, ayudando a recibir postulaciones mejor informadas.",
+  },
+  {
+    question: "¿Cómo postulan los candidatos y quién ve sus datos?",
+    answer:
+      "Puedes recibir postulaciones dentro de MiApoyo (con consentimiento explícito y envío directo a tu panel/correo) o redirigir a tu sitio HTTPS corporativo. Solo tu equipo autorizado accede a los postulantes.",
+  },
+  {
+    question: "¿Puedo subir muchas vacantes desde Excel o CSV?",
+    answer:
+      "Sí. Descarga la plantilla oficial .xlsx o .csv en esta página o en /empresas/panel, valida todas las filas antes de publicar y deshaz cualquier lote completo durante 24 horas si necesitas corregirlo.",
   },
 ]
 
+const PAGE_TITLE = "Publicar ofertas de empleo gratis en Chile · MiApoyo"
+const PAGE_DESC =
+  "Publica ofertas de empleo gratis en Chile, sube vacantes por Excel o conecta tu ATS. Sin tope de postulaciones visibles y con referencia INE."
+
 const baseMeta = buildMetadata({
-  title: "Publicar empleo gratis en Chile",
-  description:
-    "Publica vacantes gratis en Chile o conecta tu ATS autorizado en MiApoyo.cl. Moderación transparente, postulación directa y métricas reales.",
+  title: "Publicar ofertas de empleo gratis en Chile",
+  description: PAGE_DESC,
   path: "/empresas/publicar",
   ogKicker: "Empresas",
 })
 
 export const metadata: Metadata = {
   ...baseMeta,
-  title: { absolute: "Publicar empleo gratis en Chile · MiApoyo" },
+  title: { absolute: PAGE_TITLE },
   openGraph: {
     ...baseMeta.openGraph,
-    title: "Publicar empleo gratis en Chile · MiApoyo",
+    title: PAGE_TITLE,
   },
   twitter: {
     ...baseMeta.twitter,
-    title: "Publicar empleo gratis en Chile · MiApoyo",
+    title: PAGE_TITLE,
   },
 }
 
 const CAPABILITIES = [
   {
-    title: "Publicación directa con verificación",
+    title: "100 % gratis, sin tope de postulaciones",
     description:
-      "Formulario estructurado con cargo, comuna, modalidad, jornada (incluyendo Ley 21.561) y sueldo opcional. Cada aviso pasa por verificación de correo y moderación anti-estafa.",
+      "Publicar avisos, subir planillas Excel/CSV y revisar todos los currículums recibidos no tiene costo ni pagos por desbloqueo.",
   },
   {
-    title: "Conexión automática con 8 ATS",
-    description:
-      "Sincroniza tus vacantes públicas desde Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Teamtailor, BambooHR o Buk con autorización versionada y revocable en 1 clic.",
+    title: `Conexión directa con ${ATS_PROVIDERS.length} ATS y feeds`,
+    description: `Sincroniza tus vacantes desde ${atsListLabel}, o conecta un feed JSON/XML propio con actualización automática.`,
   },
   {
-    title: "Postulación directa y exportación JSON",
+    title: "Referencia salarial INE en cada aviso",
     description:
-      "Las personas pueden postular en 1 clic con consentimiento explícito desde el aviso, y tú recibes notificación por correo junto con acceso al panel para descargar los datos.",
+      "Mostramos la mediana líquida oficial del INE junto a tu cargo para dar transparencia salarial sin inventar cifras.",
   },
   {
-    title: "Perfil público con métricas medidas",
+    title: "Verificación, moderación y control de equipo",
     description:
-      "Cada empresa cuenta con perfil propio donde se muestran sus vacantes vigentes, comentario oficial de la empresa y métricas reales solo cuando superan el umbral mínimo de datos.",
+      "Validación de RUT chileno o dominio corporativo, filtros anti-estafa, roles de equipo, expiración a 30 días y retiro inmediato.",
   },
 ]
 
@@ -78,7 +109,7 @@ export default function EmpresasPublicarPage() {
   const breadcrumbLd = breadcrumbSchema([
     { name: "Inicio", path: "/" },
     { name: "Empresas", path: "/empresas" },
-    { name: "Publicar empleo", path: "/empresas/publicar" },
+    { name: "Publicar ofertas de empleo gratis", path: "/empresas/publicar" },
   ])
 
   return (
@@ -93,17 +124,19 @@ export default function EmpresasPublicarPage() {
         </span>
 
         <h1 className="display text-[clamp(2.1rem,5vw,3.3rem)] leading-[1.02] tracking-[-0.02em] text-foreground">
-          Publica empleos gratis en Chile con datos claros
+          Publicar ofertas de empleo gratis en Chile con datos claros
         </h1>
 
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Publica vacantes directamente en minutos o conecta el tablero público de tu ATS para mantener tus ofertas
-          actualizadas en MiApoyo.cl sin costos ni intermediarios.
+          Publica vacantes directamente en minutos, sube decenas de avisos por Excel o conecta el tablero público de tu
+          ATS en MiApoyo.cl sin costos ni límites ocultos por postulante.
         </p>
 
         <div className="flex flex-wrap gap-3 pt-2">
           <Link
             href="/empleos/publicar"
+            data-track="employer_publish_click"
+            data-section="empresas-publicar-hero"
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#121210] px-6 text-sm font-medium text-white hover:bg-[#121210]/85"
           >
             <span>Publicar un aviso ahora</span>
@@ -111,6 +144,8 @@ export default function EmpresasPublicarPage() {
           </Link>
           <Link
             href="/empresas/conectar"
+            data-track="employer_ats_connect_click"
+            data-section="empresas-publicar-hero"
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-black/[0.15] bg-background px-6 text-sm font-medium text-foreground hover:border-foreground"
           >
             <Link2Icon className="size-4" aria-hidden="true" />
@@ -129,10 +164,7 @@ export default function EmpresasPublicarPage() {
         <h2 className="text-lg font-semibold text-foreground">Qué incluye la plataforma para empresas</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {CAPABILITIES.map((cap) => (
-            <article
-              key={cap.title}
-              className="space-y-2 rounded-2xl border border-black/[0.09] bg-background p-5"
-            >
+            <article key={cap.title} className="space-y-2 rounded-2xl border border-black/[0.09] bg-background p-5">
               <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
                 <CheckCircle2Icon className="size-4 shrink-0 text-foreground" aria-hidden="true" />
                 <span>{cap.title}</span>
@@ -140,6 +172,80 @@ export default function EmpresasPublicarPage() {
               <p className="text-sm leading-relaxed text-muted-foreground">{cap.description}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="mt-10 space-y-4 rounded-2xl border border-black/[0.09] bg-background p-6">
+        <h2 className="text-lg font-semibold text-foreground">Cómo funciona paso a paso</h2>
+        <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+          <li>
+            <strong className="text-foreground">Qué es gratis y qué no:</strong> {miapoyoRow.publicacionGratis}.{" "}
+            {miapoyoRow.planesPagos}.
+          </li>
+          <li>
+            <strong className="text-foreground">Requisitos:</strong> {miapoyoRow.verificacionEmpresa}.
+          </li>
+          <li>
+            <strong className="text-foreground">Duración, renovación y retiro:</strong> {miapoyoRow.duracionAviso}. Puedes
+            pausar o cerrar un aviso en 1 clic desde tu panel.
+          </li>
+          <li>
+            <strong className="text-foreground">Qué ve quien postula:</strong> {miapoyoRow.referenciaSalarial}.
+          </li>
+        </ol>
+        <div className="flex flex-wrap gap-3 pt-2 text-xs font-medium">
+          <Link href="/empresas/precios" className="underline underline-offset-4 hover:no-underline">
+            Ver comparativa de precios en Chile
+          </Link>
+          <Link href="/empresas/portales-de-empleo-chile" className="underline underline-offset-4 hover:no-underline">
+            Portales de empleo para empresas
+          </Link>
+          <Link href="/empresas/alternativa-a-laborum" className="underline underline-offset-4 hover:no-underline">
+            Alternativa a Laborum
+          </Link>
+          <Link href="/empresas/alternativa-a-computrabajo" className="underline underline-offset-4 hover:no-underline">
+            Alternativa a Computrabajo
+          </Link>
+          <Link href="/empresas/guias/como-publicar-una-oferta-de-trabajo" className="underline underline-offset-4 hover:no-underline">
+            Cómo publicar una oferta de trabajo
+          </Link>
+          <Link href="/empresas/guias/como-redactar-un-aviso-de-trabajo" className="underline underline-offset-4 hover:no-underline">
+            Cómo redactar un aviso de trabajo
+          </Link>
+          <Link href="/empresas/guias/como-reclutar-personal" className="underline underline-offset-4 hover:no-underline">
+            Cómo reclutar personal
+          </Link>
+          <Link href="/herramientas/calculadora-costo-empleador" className="underline underline-offset-4 hover:no-underline">
+            Calculadora de costo empleador
+          </Link>
+          <Link href="/sueldos" className="underline underline-offset-4 hover:no-underline">
+            Sueldos de referencia INE
+          </Link>
+          <Link href="/empresas" className="underline underline-offset-4 hover:no-underline">
+            Directorio de empresas
+          </Link>
+        </div>
+      </section>
+
+      <section className="mt-10 space-y-4 rounded-2xl border border-black/[0.09] bg-[#FAFAFA] p-6">
+        <h2 className="text-lg font-semibold text-foreground">Cómo publicar vacantes por Excel o CSV</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Descarga la plantilla oficial, respeta los nombres de columna y listas desplegables (modalidad, jornada,
+          contrato), evita fórmulas o macros y sube el archivo desde la pestaña «Carga Excel / CSV» de tu panel.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href="/api/empresas/panel/plantilla?formato=xlsx"
+            className="inline-flex min-h-10 items-center rounded-full bg-[#121210] px-5 text-xs font-medium text-white hover:bg-[#121210]/85"
+          >
+            Descargar plantilla Excel (.xlsx)
+          </a>
+          <a
+            href="/api/empresas/panel/plantilla?formato=csv"
+            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+          >
+            Descargar plantilla CSV
+          </a>
         </div>
       </section>
 
@@ -154,6 +260,7 @@ export default function EmpresasPublicarPage() {
           ))}
         </div>
       </section>
+
       <ContextualLinksBar excludePath="/empresas/publicar" />
     </main>
   )

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
+import { OtherPortalsBlock } from "@/components/jobs/other-portals-block"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
 import { getCargo, regionName, regions } from "@/lib/data/official"
@@ -10,7 +11,8 @@ import { salaryLabel } from "@/lib/jobs/catalog-normalize"
 import { modalityLabels } from "@/lib/jobs/types"
 import { breadcrumbSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
-import { evaluateHysteresisIndexing, INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
+import { evaluateAndPersistFacetHysteresis } from "@/lib/seo/hysteresis-store"
+import { INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
 import { siteConfig } from "@/lib/site"
 
 type Props = { params: Promise<{ cargo: string }> }
@@ -45,7 +47,8 @@ export async function generateMetadata({ params }: Props) {
   const catalog = await getSearchCatalog()
   const matching = filterCargoOffers(catalog.offers, cargo)
   const count = matching.length
-  const indexing = evaluateHysteresisIndexing({
+  const indexable = await evaluateAndPersistFacetHysteresis({
+    path: `/empleos/${cargo}`,
     activeCount: count,
     threshold: INDEXING_THRESHOLDS.minOffersCargoFacet,
   })
@@ -63,7 +66,7 @@ export async function generateMetadata({ params }: Props) {
     title,
     description: `Consulta ${count > 0 ? `${count} avisos vigentes` : "ofertas laborales"} de ${occupation.name} en Chile, sueldo de referencia y habilidades solicitadas.`,
     path: `/empleos/${cargo}`,
-    noindex: !indexing.indexable,
+    noindex: !indexable,
     ogKicker: "Empleos por cargo",
   })
 }
@@ -256,6 +259,7 @@ async function CargoOffersContent({ params }: Props) {
             </Link>
           </div>
         </section>
+        <OtherPortalsBlock cargo={occupation.name} cargoSlug={cargo} pagina={path} />
       </div>
     </>
   )

@@ -124,6 +124,14 @@ export default function PrivacidadPage() {
           ],
         },
         {
+          // Texto legal sujeto a revisión por abogado antes del lanzamiento comercial.
+          heading: "Panel de empresas y búsqueda de talento",
+          body: [
+            "Las empresas verificadas gestionan vacantes, equipos con roles y estadísticas mediante enlaces mágicos a correos corporativos, con registro de auditoría inmutable para el Propietario.",
+            "La búsqueda de talento está apagada por defecto para cada persona. Solo quienes marcan explícitamente su consentimiento en /app/perfil aparecen con perfil anónimo (sin nombre, RUT ni contacto). Cada persona puede ver qué empresas consultaron su perfil, aceptar o rechazar solicitudes de contacto con plazo limitado, bloquear empresas o revocar su consentimiento en 1 clic.",
+          ],
+        },
+        {
           heading: "Marco legal",
           body: [
             "Tratamos tus datos conforme a la Ley 19.628 sobre protección de la vida privada vigente en Chile, incorporando en el diseño de MiApoyo los estándares de consentimiento informado, minimización, seguridad, privacidad desde el diseño y derechos ARCO+ introducidos por la Ley 21.719 sobre protección de datos personales.",

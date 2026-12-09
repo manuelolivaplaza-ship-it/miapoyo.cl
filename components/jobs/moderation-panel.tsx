@@ -34,7 +34,20 @@ export interface ModerationOffer {
   }
 }
 
-type FilterTab = "pending_review" | "recent" | "all"
+export interface ModerationEmployer {
+  id: string
+  slug: string
+  name: string
+  rut: string | null
+  primary_domain: string | null
+  website: string | null
+  status: string
+  trust_tier: string
+  approved_offers_count: number
+  created_at: string
+}
+
+type FilterTab = "pending_review" | "recent" | "all" | "employers"
 
 const STATUS_LABELS: Record<string, string> = {
   pending_review: "Pendiente de revisión",
@@ -50,12 +63,16 @@ function formatClp(value?: number): string {
 
 export function ModerationPanel() {
   const [offers, setOffers] = useState<ModerationOffer[]>([])
+  const [employers, setEmployers] = useState<ModerationEmployer[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [tab, setTab] = useState<FilterTab>("pending_review")
   const [busyId, setBusyId] = useState<string | null>(null)
   const [reasonDraft, setReasonDraft] = useState<Record<string, string>>({})
-  const [pendingAction, setPendingAction] = useState<{ id: string; action: "reject" | "request_changes" } | null>(null)
+  const [pendingAction, setPendingAction] = useState<{
+    id: string
+    action: "reject" | "request_changes" | "suspend_employer"
+  } | null>(null)
   const [feedback, setFeedback] = useState("")
 
   const loadOffers = useCallback(async () => {
@@ -63,12 +80,17 @@ export function ModerationPanel() {
     setError("")
     try {
       const res = await fetch("/api/panel/moderacion", { cache: "no-store" })
-      const data = (await res.json().catch(() => ({}))) as { offers?: ModerationOffer[]; message?: string }
+      const data = (await res.json().catch(() => ({}))) as {
+        offers?: ModerationOffer[]
+        employers?: ModerationEmployer[]
+        message?: string
+      }
       if (!res.ok) {
         setError(data.message ?? "No pudimos cargar las ofertas para moderar.")
         return
       }
       setOffers(data.offers ?? [])
+      setEmployers(data.employers ?? [])
     } catch {
       setError("Error de conexión al cargar la cola de moderación.")
     } finally {
@@ -80,13 +102,18 @@ export function ModerationPanel() {
     let cancelled = false
     fetch("/api/panel/moderacion", { cache: "no-store" })
       .then(async (res) => {
-        const data = (await res.json().catch(() => ({}))) as { offers?: ModerationOffer[]; message?: string }
+        const data = (await res.json().catch(() => ({}))) as {
+          offers?: ModerationOffer[]
+          employers?: ModerationEmployer[]
+          message?: string
+        }
         if (cancelled) return
         if (!res.ok) {
           setError(data.message ?? "No pudimos cargar las ofertas para moderar.")
           return
         }
         setOffers(data.offers ?? [])
+        setEmployers(data.employers ?? [])
       })
       .catch(() => {
         if (!cancelled) setError("Error de conexión al cargar la cola de moderación.")
@@ -99,7 +126,11 @@ export function ModerationPanel() {
     }
   }, [])
 
-  async function handleAction(id: string, action: "approve" | "reject" | "request_changes", reason?: string) {
+  async function handleAction(
+    id: string,
+    action: "approve" | "reject" | "request_changes" | "verify_employer" | "suspend_employer",
+    reason?: string,
+  ) {
     setBusyId(id)
     setError("")
     setFeedback("")
@@ -184,6 +215,19 @@ export function ModerationPanel() {
           >
             Todas ({offers.length})
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "employers"}
+            onClick={() => setTab("employers")}
+            className={`min-h-10 rounded-full px-4 text-xs font-medium transition-colors sm:text-sm ${
+              tab === "employers"
+                ? "bg-[#121210] text-white"
+                : "border border-black/[0.12] bg-background text-foreground hover:border-foreground"
+            }`}
+          >
+            Empresas ({employers.length})
+          </button>
         </div>
 
         <button
@@ -213,6 +257,80 @@ export function ModerationPanel() {
         <div className="rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-6 text-sm text-muted-foreground">
           Cargando avisos para revisión...
         </div>
+      ) : tab === "employers" ? (
+        employers.length === 0 ? (
+          <div className="rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-6 text-sm text-muted-foreground">
+            No hay empresas registradas en esta vista.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {employers.map((emp) => {
+              const isBusy = busyId === emp.id
+              const showSuspendReason = pendingAction?.id === emp.id && pendingAction.action === "suspend_employer"
+              return (
+                <article
+                  key={emp.id}
+                  className="space-y-3 rounded-2xl border border-black/[0.09] bg-background p-5 sm:p-6"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-base font-medium text-foreground">{emp.name}</h3>
+                      <p className="text-xs text-muted-foreground">
+                        Slug: {emp.slug} · RUT: {emp.rut || "Sin RUT"} · Dominio: {emp.primary_domain || "Sin dominio"} · Avisos aprobados: {emp.approved_offers_count}
+                      </p>
+                      <p className="mt-1 text-xs font-medium text-foreground">
+                        Estado: {emp.status} · Nivel: {emp.trust_tier}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {emp.status !== "verified" && emp.status !== "trusted" && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleAction(emp.id, "verify_employer")}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#121210] px-4 text-xs font-medium text-white hover:bg-[#121210]/90 disabled:opacity-50"
+                        >
+                          <CheckCircle2Icon className="size-3.5" aria-hidden="true" />
+                          <span>Verificar empresa</span>
+                        </button>
+                      )}
+                      {emp.status !== "suspended" && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setPendingAction({ id: emp.id, action: "suspend_employer" })}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-red-300 bg-red-50 px-4 text-xs font-medium text-red-800 hover:bg-red-100 disabled:opacity-50"
+                        >
+                          <XCircleIcon className="size-3.5" aria-hidden="true" />
+                          <span>Suspender empresa</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {showSuspendReason && (
+                    <div className="flex flex-wrap items-center gap-2 border-t border-black/[0.06] pt-3">
+                      <input
+                        type="text"
+                        placeholder="Motivo de suspensión (mín. 5 caracteres)..."
+                        value={reasonDraft[emp.id] ?? ""}
+                        onChange={(e) => setReasonDraft((prev) => ({ ...prev, [emp.id]: e.target.value }))}
+                        className="min-w-64 flex-1 rounded-xl border border-black/[0.12] px-3 py-2 text-xs"
+                      />
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void handleAction(emp.id, "suspend_employer", reasonDraft[emp.id] ?? "")}
+                        className="min-h-9 rounded-full bg-red-700 px-4 text-xs font-medium text-white"
+                      >
+                        Confirmar suspensión
+                      </button>
+                    </div>
+                  )}
+                </article>
+              )
+            })}
+          </div>
+        )
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-6 text-sm text-muted-foreground">
           No hay avisos en esta vista.

@@ -73,6 +73,29 @@ const REGION_ALIASES: Record<string, string> = {
   "xiv region": "los-rios",
   "xv region": "arica-y-parinacota",
   "xvi region": "nuble",
+  "i region": "tarapaca",
+  "ii region": "antofagasta",
+  "ii r": "antofagasta",
+  "iii region": "atacama",
+  "xi region": "aysen",
+  "xii region": "magallanes",
+  "1ra": "tarapaca",
+  "2da": "antofagasta",
+  "3ra": "atacama",
+  "4ta": "coquimbo",
+  "5ta": "valparaiso",
+  "6ta": "ohiggins",
+  "7ma": "maule",
+  "8va": "biobio",
+  "9na": "araucania",
+  "10ma": "los-lagos",
+  "11va": "aysen",
+  "12va": "magallanes",
+  "14va": "los-rios",
+  "15va": "arica-y-parinacota",
+  "16va": "nuble",
+  "cooperativa bernardo o": "ohiggins",
+  "cooperativa bernardo o higgins": "ohiggins",
   "o higgins": "ohiggins",
   ohiggins: "ohiggins",
   "los lagos": "los-lagos",
@@ -82,6 +105,58 @@ const REGION_ALIASES: Record<string, string> = {
   atacama: "atacama",
   magallanes: "magallanes",
   aysen: "aysen",
+  "rm -": "metropolitana",
+  "bi de chile": "metropolitana",
+}
+
+const EXTRA_CHILE_COMUNA_TO_REGION: Record<string, { nombre: string; regionSlug: string }> = {
+  "san joaquin": { nombre: "San Joaquín", regionSlug: "metropolitana" },
+  melipilla: { nombre: "Melipilla", regionSlug: "metropolitana" },
+  talagante: { nombre: "Talagante", regionSlug: "metropolitana" },
+  buin: { nombre: "Buin", regionSlug: "metropolitana" },
+  paine: { nombre: "Paine", regionSlug: "metropolitana" },
+  penaflor: { nombre: "Peñaflor", regionSlug: "metropolitana" },
+  "el monte": { nombre: "El Monte", regionSlug: "metropolitana" },
+  "isla de maipo": { nombre: "Isla de Maipo", regionSlug: "metropolitana" },
+  molina: { nombre: "Molina", regionSlug: "maule" },
+  lontue: { nombre: "Molina", regionSlug: "maule" },
+  constitucion: { nombre: "Constitución", regionSlug: "maule" },
+  cauquenes: { nombre: "Cauquenes", regionSlug: "maule" },
+  parral: { nombre: "Parral", regionSlug: "maule" },
+  "tierra amarilla": { nombre: "Tierra Amarilla", regionSlug: "atacama" },
+  vallenar: { nombre: "Vallenar", regionSlug: "atacama" },
+  caldera: { nombre: "Caldera", regionSlug: "atacama" },
+  nacimiento: { nombre: "Nacimiento", regionSlug: "biobio" },
+  arauco: { nombre: "Arauco", regionSlug: "biobio" },
+  coronel: { nombre: "Coronel", regionSlug: "biobio" },
+  lota: { nombre: "Lota", regionSlug: "biobio" },
+  tome: { nombre: "Tomé", regionSlug: "biobio" },
+  "san vicente": { nombre: "San Vicente", regionSlug: "ohiggins" },
+  machali: { nombre: "Machalí", regionSlug: "ohiggins" },
+  rengo: { nombre: "Rengo", regionSlug: "ohiggins" },
+  "santa cruz": { nombre: "Santa Cruz", regionSlug: "ohiggins" },
+  marchigue: { nombre: "Marchigüe", regionSlug: "ohiggins" },
+  chiloe: { nombre: "Chiloé", regionSlug: "los-lagos" },
+  "posada lilen": { nombre: "Calama", regionSlug: "antofagasta" },
+  "ministro hales": { nombre: "Calama", regionSlug: "antofagasta" },
+  "radomiro tomic": { nombre: "Calama", regionSlug: "antofagasta" },
+  chuquicamata: { nombre: "Calama", regionSlug: "antofagasta" },
+  "el teniente": { nombre: "Rancagua", regionSlug: "ohiggins" },
+  andina: { nombre: "Los Andes", regionSlug: "valparaiso" },
+  salvador: { nombre: "Diego de Almagro", regionSlug: "atacama" },
+  ventanas: { nombre: "Puchuncaví", regionSlug: "valparaiso" },
+  mejillones: { nombre: "Mejillones", regionSlug: "antofagasta" },
+  tocopilla: { nombre: "Tocopilla", regionSlug: "antofagasta" },
+  sanfelipe: { nombre: "San Felipe", regionSlug: "valparaiso" },
+  "san felipe": { nombre: "San Felipe", regionSlug: "valparaiso" },
+  "los andes": { nombre: "Los Andes", regionSlug: "valparaiso" },
+  limache: { nombre: "Limache", regionSlug: "valparaiso" },
+  villarrica: { nombre: "Villarrica", regionSlug: "araucania" },
+  pucon: { nombre: "Pucón", regionSlug: "araucania" },
+  angol: { nombre: "Angol", regionSlug: "araucania" },
+  sanfernando: { nombre: "San Fernando", regionSlug: "ohiggins" },
+  "san fernando": { nombre: "San Fernando", regionSlug: "ohiggins" },
+  "san carlos": { nombre: "San Carlos", regionSlug: "nuble" },
 }
 
 const COMUNA_ALIASES: Record<string, string> = {
@@ -265,14 +340,15 @@ export function detectSecondaryChileGeo(text: string): {
 }
 
 function detectComunaAndRegion(normText: string): {
-  comuna?: ComunaEntry
+  comuna?: { slug: string; nombre: string; regionSlug: string }
   regionSlug?: string
 } {
-  let matchedComuna: ComunaEntry | undefined
+  const spaced = normText.replace(/[/-]+/g, " ").replace(/\s+/g, " ").trim()
+  let matchedComuna: { slug: string; nombre: string; regionSlug: string } | undefined
   let bestLen = 0
 
   for (const [alias, targetNorm] of Object.entries(COMUNA_ALIASES)) {
-    if (hasWordToken(normText, alias) && alias.length > bestLen) {
+    if (hasWordToken(spaced, alias) && alias.length > bestLen) {
       const entry = comunaByNorm.get(targetNorm)
       if (entry) {
         matchedComuna = entry
@@ -283,9 +359,20 @@ function detectComunaAndRegion(normText: string): {
 
   for (const [normName, entry] of comunaByNorm) {
     if (normName.length < 4) continue
-    if (hasWordToken(normText, normName) && normName.length > bestLen) {
+    if (hasWordToken(spaced, normName) && normName.length > bestLen) {
       matchedComuna = entry
       bestLen = normName.length
+    }
+  }
+
+  for (const [extraKey, extraVal] of Object.entries(EXTRA_CHILE_COMUNA_TO_REGION)) {
+    if (hasWordToken(spaced, extraKey) && extraKey.length > bestLen) {
+      matchedComuna = {
+        slug: extraKey.replace(/\s+/g, "-"),
+        nombre: extraVal.nombre,
+        regionSlug: extraVal.regionSlug,
+      }
+      bestLen = extraKey.length
     }
   }
 
@@ -294,13 +381,13 @@ function detectComunaAndRegion(normText: string): {
   }
 
   for (const [alias, slug] of Object.entries(REGION_ALIASES)) {
-    if (hasWordToken(normText, alias)) {
+    if (hasWordToken(spaced, alias) || hasWordToken(normText, alias)) {
       return { regionSlug: slug }
     }
   }
 
   for (const [normName, entry] of regionByNorm) {
-    if (normName.length >= 4 && hasWordToken(normText, normName)) {
+    if (normName.length >= 4 && hasWordToken(spaced, normName)) {
       return { regionSlug: entry.slug }
     }
   }

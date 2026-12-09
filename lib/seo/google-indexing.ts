@@ -52,6 +52,10 @@ export async function notifyGoogleIndexing(
   url: string,
   type: GoogleIndexingType,
 ): Promise<GoogleIndexingResult> {
+  if (process.env.MIAPOYO_INDEXING !== "on") {
+    return { ok: false, skipped: true }
+  }
+
   const rawJson = process.env.GOOGLE_INDEXING_SA_JSON?.trim()
   if (!rawJson) {
     return { ok: false, skipped: true }

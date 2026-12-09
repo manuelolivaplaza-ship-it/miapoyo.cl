@@ -60,9 +60,9 @@ function supabaseAdminConfig() {
   return url && key ? { url: url.replace(/\/+$/, ""), key } : null
 }
 
-async function readJsonSafe<T>(relPath: string): Promise<T | null> {
+async function readJsonSafe<T>(fileName: string): Promise<T | null> {
   try {
-    const raw = await fs.readFile(path.join(process.cwd(), relPath), "utf8")
+    const raw = await fs.readFile(path.join(process.cwd(), "data", "generated", fileName), "utf8")
     return JSON.parse(raw) as T
   } catch {
     return null
@@ -76,16 +76,38 @@ async function fetchSourcesAndRuns(): Promise<{
   metricsBySource: Map<string, SourceRunSummary>
   discoveryProposals: DiscoveryProposal[]
   discoveryDate: string | null
+  hiddenByAgeTotal: number
+  totalDropAlert: boolean
+  totalDropPct: number
+  porSemilla: Record<string, { propuestas: number; avisosChile: number; avisosRemoto: number }>
+  v8cMetrics: {
+    portalClicksMonth: Array<{ portal: string; clicks: number }>
+    drafts: { draft: number; confirmed: number; rejected: number }
+    claimedProfiles: number
+  }
 }> {
   const [latestReport, latestDiscovery] = await Promise.all([
-    readJsonSafe<IngestionRunResult>("data/generated/ingesta-report-latest.json"),
-    readJsonSafe<{ fecha?: string; propuestas?: DiscoveryProposal[] }>("data/generated/descubrimiento-latest.json"),
+    readJsonSafe<IngestionRunResult>("ingesta-report-latest.json"),
+    readJsonSafe<{
+      fecha?: string
+      propuestas?: DiscoveryProposal[]
+      porSemilla?: Record<string, { propuestas: number; avisosChile: number; avisosRemoto: number }>
+    }>("descubrimiento-latest.json"),
   ])
   const metricsBySource = new Map<string, SourceRunSummary>(
     (latestReport?.sourceResults ?? []).map((r) => [r.sourceId, r]),
   )
   const discoveryProposals = (latestDiscovery?.propuestas ?? []).filter((p) => p.estado === "propuesta")
   const discoveryDate = latestDiscovery?.fecha ?? null
+  const hiddenByAgeTotal = latestReport?.hiddenByAgeTotal ?? 0
+  const totalDropAlert = Boolean(latestReport?.totalDropAlert)
+  const totalDropPct = latestReport?.totalDropPct ?? 0
+  const porSemilla = latestDiscovery?.porSemilla ?? {}
+  const v8cMetrics = {
+    portalClicksMonth: [] as Array<{ portal: string; clicks: number }>,
+    drafts: { draft: 0, confirmed: 0, rejected: 0 },
+    claimedProfiles: 0,
+  }
 
   const config = supabaseAdminConfig()
   if (config) {
@@ -95,7 +117,20 @@ async function fetchSourcesAndRuns(): Promise<{
         Authorization: `Bearer ${config.key}`,
         Accept: "application/json",
       }
-      const [sourcesRes, runsRes] = await Promise.all([
+      const monthKey = new Date().toISOString().slice(0, 7)
+      const [clicksRes, draftsRes, claimedRes, sourcesRes, runsRes] = await Promise.all([
+        fetch(
+          `${config.url}/rest/v1/miapoyo_portal_outbound_clicks?month_key=eq.${encodeURIComponent(monthKey)}&select=portal,clicks`,
+          { headers, cache: "no-store", signal: AbortSignal.timeout(3000) },
+        ),
+        fetch(
+          `${config.url}/rest/v1/miapoyo_inbound_drafts?select=status&limit=500`,
+          { headers, cache: "no-store", signal: AbortSignal.timeout(3000) },
+        ),
+        fetch(
+          `${config.url}/rest/v1/miapoyo_employers?claimed_at=not.is.null&select=id&limit=500`,
+          { headers, cache: "no-store", signal: AbortSignal.timeout(3000) },
+        ),
         fetch(`${config.url}/rest/v1/miapoyo_job_sources?order=avisos_vigentes_chile.desc,nombre.asc&limit=300`, {
           headers,
           cache: "no-store",
@@ -108,6 +143,25 @@ async function fetchSourcesAndRuns(): Promise<{
         }),
       ])
 
+      if (clicksRes.ok) {
+        const rows = (await clicksRes.json()) as Array<{ portal: string; clicks: number }>
+        if (Array.isArray(rows)) v8cMetrics.portalClicksMonth = rows
+      }
+      if (draftsRes.ok) {
+        const rows = (await draftsRes.json()) as Array<{ status: string }>
+        if (Array.isArray(rows)) {
+          for (const d of rows) {
+            if (d.status === "draft") v8cMetrics.drafts.draft++
+            else if (d.status === "confirmed") v8cMetrics.drafts.confirmed++
+            else if (d.status === "rejected") v8cMetrics.drafts.rejected++
+          }
+        }
+      }
+      if (claimedRes.ok) {
+        const rows = (await claimedRes.json()) as Array<{ id: string }>
+        if (Array.isArray(rows)) v8cMetrics.claimedProfiles = rows.length
+      }
+
       const sources = sourcesRes.ok ? ((await sourcesRes.json()) as JobSourceRow[]) : []
       const runs = runsRes.ok ? ((await runsRes.json()) as JobRunRow[]) : []
       if (Array.isArray(sources) && sources.length > 0) {
@@ -118,6 +172,11 @@ async function fetchSourcesAndRuns(): Promise<{
           metricsBySource,
           discoveryProposals,
           discoveryDate,
+          hiddenByAgeTotal,
+          totalDropAlert,
+          totalDropPct,
+          porSemilla,
+          v8cMetrics,
         }
       }
     } catch {
@@ -147,7 +206,19 @@ async function fetchSourcesAndRuns(): Promise<{
     }
   })
 
-  return { sources: fallbackSources, runs: [], fromDatabase: false, metricsBySource, discoveryProposals, discoveryDate }
+  return {
+    sources: fallbackSources,
+    runs: [],
+    fromDatabase: false,
+    metricsBySource,
+    discoveryProposals,
+    discoveryDate,
+    hiddenByAgeTotal,
+    totalDropAlert,
+    totalDropPct,
+    porSemilla,
+    v8cMetrics,
+  }
 }
 
 function formatDateTime(value: string | null): string {
@@ -202,8 +273,10 @@ async function SourcesAdminGate() {
     )
   }
 
-  const [{ sources, runs, fromDatabase, metricsBySource, discoveryProposals, discoveryDate }, seedSources] =
-    await Promise.all([fetchSourcesAndRuns(), Promise.resolve(getDefaultSeedSources({ includePublicApis: true }))])
+  const [
+    { sources, runs, fromDatabase, metricsBySource, discoveryProposals, discoveryDate, hiddenByAgeTotal, totalDropAlert, totalDropPct, porSemilla, v8cMetrics },
+    seedSources,
+  ] = await Promise.all([fetchSourcesAndRuns(), Promise.resolve(getDefaultSeedSources({ includePublicApis: true }))])
   const activeCount = sources.filter((s) => s.estado === "activa").length
   const blockedOrPendingCount = sources.filter(
     (s) =>
@@ -235,6 +308,48 @@ async function SourcesAdminGate() {
         <div className="rounded-xl border p-4">
           <p className="text-xs font-medium text-muted-foreground uppercase">Avisos vigentes Chile</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">{totalChileOffers}</p>
+        </div>
+        <div className="rounded-xl border p-4">
+          <p className="text-xs font-medium text-muted-foreground uppercase">Ocultos por edad (&gt;90 d)</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{hiddenByAgeTotal}</p>
+        </div>
+      </div>
+
+      {totalDropAlert && (
+        <div role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
+          Alerta de inventario: el total de avisos publicados cayó <strong>{totalDropPct} %</strong> respecto a la corrida anterior (&gt; 20 %).
+        </div>
+      )}
+
+      {Object.keys(porSemilla).length > 0 && (
+        <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+          <span>Descubrimiento por semilla:</span>
+          {Object.entries(porSemilla).map(([semilla, stats]) => (
+            <span key={semilla} className="rounded-full border px-2.5 py-0.5 text-foreground">
+              {semilla}: {stats.propuestas} prop. ({stats.avisosChile} Chile / {stats.avisosRemoto} rem.)
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-xl border p-4">
+          <p className="text-xs font-medium text-muted-foreground uppercase">Fichas reclamadas</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums">{v8cMetrics.claimedProfiles}</p>
+        </div>
+        <div className="rounded-xl border p-4">
+          <p className="text-xs font-medium text-muted-foreground uppercase">Borradores WhatsApp/Correo</p>
+          <p className="mt-1 text-sm tabular-nums text-foreground">
+            {v8cMetrics.drafts.draft} borradores · {v8cMetrics.drafts.confirmed} confirmados · {v8cMetrics.drafts.rejected} rechazados
+          </p>
+        </div>
+        <div className="rounded-xl border p-4">
+          <p className="text-xs font-medium text-muted-foreground uppercase">Clics salientes a portales (mes)</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {v8cMetrics.portalClicksMonth.length > 0
+              ? v8cMetrics.portalClicksMonth.map((c) => `${c.portal}: ${c.clicks}`).join(" · ")
+              : "Sin clics registrados este mes"}
+          </p>
         </div>
       </div>
 
@@ -412,6 +527,9 @@ async function SourcesAdminGate() {
                         <div className="mt-0.5 text-xs font-medium text-red-700">
                           Alerta: caída {m.dropPct} % respecto a corrida previa
                         </div>
+                      )}
+                      {m?.warning && (
+                        <div className="mt-0.5 text-xs font-medium text-amber-800">{m.warning}</div>
                       )}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">

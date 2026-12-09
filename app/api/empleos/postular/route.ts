@@ -100,7 +100,7 @@ export async function POST(request: Request) {
   }
 
   const isDirectOffer = offer.source.id === "publicacion-directa" || offer.source.id === "miapoyo"
-  if (!isDirectOffer) {
+  if (!isDirectOffer || offer.applyMode === "external") {
     return privateJson({ message: "Este aviso recibe postulaciones directamente en su sitio de origen." }, 400)
   }
 

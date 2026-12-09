@@ -16,6 +16,8 @@ const groups = [
       { href: "/herramientas/calculadora-sueldo-liquido", label: "Calculadora de sueldo líquido" },
       { href: "/herramientas/calculadora-finiquito", label: "Calculadora de finiquito" },
       { href: "/empresas/publicar", label: "Publicar empleo (empresas)" },
+      { href: "/empresas/precios", label: "Precios para empresas" },
+      { href: "/empresas/portales-de-empleo-chile", label: "Portales de empleo Chile" },
     ],
   },
   {

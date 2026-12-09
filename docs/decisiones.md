@@ -136,3 +136,21 @@ La cuenta de prueba se reemplazó por Supabase Auth. El perfil, los chats guarda
 | Directorio link-out en /empresas | `data/config/empresas-contratando.json` lista empresas con plataformas no ingestables (Trabajando marca blanca, SmartRecruiters, Buk, HiringRoom, Cornerstone, sitios propios) sin copiar avisos ni conteos. Enlaces salientes `rel="nofollow noopener"`, verificación mensual (`npm run empresas:verificar-enlaces`, se oculta tras 2 fallos) y retiro inmediato en `/empresas/retirar`. |
 | Descubrimiento semanal e interruptores | `workers/ingesta/discover.ts` (`DISCOVERY_MAX_MINUTES=30`, `DISCOVERY_AUTO_ACTIVATE=off`, caché negativa 30 días, máximo 2.000 peticiones) propone empleadores en `/panel/fuentes`. Conectores de sector público (`SOURCE_EMPLEOS_PUBLICOS`, `SOURCE_BNE`, `SOURCE_OMIL`, `SOURCE_WORKDAY`, `SOURCE_EIGHTFOLD`) permanecen en `off` hasta tener permiso por escrito. |
 | Deduplicación y métricas v7 | Similitud de título `>= 0,9` (misma empresa normalizada y comuna/remoto) con prioridad directa/autorizada > ATS empresa > sap-csb/crawler > Get on Board/APIs remotas. Vencimiento al desaparecer del origen o a los 30 días desde primera vista; pausa automática tras 3 corridas fallidas y alerta por caída > 50 %. |
+
+## Prompt v8, v8c y Panel de Empresas (8 de diciembre de 2026)
+| Decisión | Razón |
+|---|---|
+| Visibilidad por presencia de 90 días / 72 h (`isOfferVisibleByPresence`) | Evita perder ofertas vigentes de empresas reales cuando sus ATS no renuevan la fecha de publicación mientras siguen abiertas; se muestra `publicado hace N días` y se priorizan avisos `<= 7 días`. |
+| Histéresis dual en facetas (`/empleos/[cargo]`, región y comuna) | Se indexan al alcanzar `>= 5` ofertas y solo salen del índice si bajan de `< 3` durante 7 días continuos (`miapoyo_indexing_hysteresis`). |
+| Ronda 2 (v8c): cero enlaces a `trabajando.c`, Zoho Recruit + ADP CSV + Buk API con cifrado AES-256-GCM + borradores WhatsApp/correo | Respeta la exclusión estricta de agregadores competidores, suma fuentes oficiales y protege credenciales de clientes con `ATS_CREDENTIALS_KEY`. |
+| Panel de empresas con carga Excel/CSV, feeds SSRF-safe, roles RBAC y búsqueda de talento con consentimiento (`TALENT_SEARCH_ENABLED !== "off"`) | Permite a pymes y grandes empresas operar gratis con plantillas seguras (`.xlsx` sin macros ni fórmulas, CSV neutralizado contra inyección de fórmulas) y mantiene `JobPosting` JSON-LD exclusivo para ofertas directas de empleadores verificados (0 en ingestadas). |
+
+## Prompt v9: SEO maestro (9 de diciembre de 2026)
+| Decisión | Razón |
+|---|---|
+| Una sola URL canónica `/empresas/publicar` para «publicar ofertas de empleo gratis»; `/empleos/publicar` en `noindex, follow` | Evita canibalización entre la landing comercial/informativa y el formulario directo; todos los enlaces internos de intención «publicar» apuntan a `/empresas/publicar`. |
+| Fuente única de competidores en `data/config/competidores-empleador.json` y regla de indexación `>= 3` hechos verificados `<= 90` días | Impide afirmaciones no verificadas o desactualizadas en `/empresas/precios`, `/empresas/portales-de-empleo-chile` y `/empresas/alternativa-a-*`; si los datos vencen pasan automáticamente a `noindex`. |
+| `JobPosting` JSON-LD e indexación de avisos exclusivos para ofertas directas del panel de empresas verificadas | Cierra la vía por la que ATS «autorizados» (`ats-*`) obtenían descripción completa e indexación; las ofertas ingestadas permanecen en `noindex` y fuera de `sitemap-empleos.xml`. |
+| Fechas `lastmod` dinámicas en todos los sitemaps y segmento nuevo `sitemap-empresas-guias.xml` | Elimina fechas fijas antiguas (`2026-11-29` / `2026-12-03`) leyendo la fecha real de parámetros laborales, guías, competidores y snapshot. |
+| Umbrales v9 con histéresis de 14 días (`10/6` cargo y comuna; `20/12` región; `3/2` empresa sin compuerta extra de métricas) | Eleva la calidad de facetas indexables y desbloquea la indexación de empresas reales elegibles con 3 o más avisos vigentes y bloque propio. |
+| Fichas de sueldo `/sueldos/[cargo]` estrictamente con CIUO 4 dígitos publicable (CASEN sin microdatos locales) | Sin microdatos CASEN con licencia confirmada en `data/raw/casen/`, 0 fichas de cargo cambian de estado y se mantiene `noindex` estricto sin interpolar. |

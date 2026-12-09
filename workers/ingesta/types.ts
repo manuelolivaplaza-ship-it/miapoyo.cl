@@ -31,6 +31,8 @@ export type AtsProvider =
   | "sap-csb"
   | "genoma"
   | "gupy"
+  | "zoho_recruit"
+  | "adp_csv"
   | "himalayas"
   | "remoteok"
   | "getonboard"
@@ -74,6 +76,10 @@ export interface SeedSource {
   medidoEn?: string
   sector?: string
   prefixFilter?: string
+  chileUrlPatterns?: string[]
+  semillaOrigen?: string
+  authHeaderName?: string
+  authHeaderValue?: string
 }
 
 export interface AlsoPublishedRef {
@@ -177,6 +183,8 @@ export interface AdapterFetchResult {
   lastModified?: string | null
   errorMessage?: string
   blockedReason?: string
+  warning?: string
+  transientSkip?: boolean
 }
 
 export interface SourceRunSummary {
@@ -201,6 +209,8 @@ export interface SourceRunSummary {
   dropAlert?: boolean
   dropPct?: number
   staleOver72h?: boolean
+  warning?: string
+  hiddenByAgeCount?: number
   errorMessage?: string
 }
 
@@ -226,6 +236,9 @@ export interface IngestionRunResult {
   totalChileValid: number
   totalAfterScamFilter: number
   totalAfterDedup: number
+  hiddenByAgeTotal?: number
+  totalDropPct?: number
+  totalDropAlert?: boolean
   snapshotSizeBytes?: number
   snapshotGzipBytes?: number
   snapshotWritten?: boolean
@@ -269,6 +282,8 @@ export interface SnapshotOfferCard {
   language?: string
   requiresEnglish?: boolean
   sourceListingUrl?: string
+  firstSeenAt?: string
+  lastVerifiedAt?: string
 }
 
 export interface SnapshotPayload {

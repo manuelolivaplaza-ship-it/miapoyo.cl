@@ -13,18 +13,20 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { DirectApplyModal } from "@/components/jobs/direct-apply-modal"
+import { OtherPortalsBlock } from "@/components/jobs/other-portals-block"
 import { JsonLd } from "@/components/site/json-ld"
 import { LoadingRows } from "@/components/site/states"
 import { cargos, groupName, regionName } from "@/lib/data/official"
 import { salaryCells } from "@/lib/data/views"
 import { formatCLP } from "@/lib/format"
-import { getOfferById, getSearchCatalog } from "@/lib/jobs/catalog"
+import { getOfferByIdIncludingClosed, getSearchCatalog } from "@/lib/jobs/catalog"
 import { catalogScheduleLabels, contractLabels, type CatalogOffer } from "@/lib/jobs/catalog-model"
 import { salaryLabel } from "@/lib/jobs/catalog-normalize"
+import { formatPostedDaysAgoEs } from "@/lib/jobs/freshness"
 import { formatOfferSeoTitle } from "@/lib/jobs/offer-title"
 import { modalityLabels } from "@/lib/jobs/types"
 import { buildMetadata } from "@/lib/seo"
-import { isPublicoOrGetonboard, jobPostingLd, REMOTE_ONLY_AGGREGATOR_IDS } from "@/lib/structured-data/empleos"
+import { isPublicoOrGetonboard, jobPostingLd } from "@/lib/structured-data/empleos"
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -69,7 +71,7 @@ async function findSimilarOffers(offer: CatalogOffer): Promise<CatalogOffer[]> {
   }
 }
 
-function closureState(offer: NonNullable<Awaited<ReturnType<typeof getOfferById>>>) {
+function closureState(offer: NonNullable<Awaited<ReturnType<typeof getOfferByIdIncludingClosed>>>) {
   const today = new Date().toISOString().slice(0, 10)
   const isClosed = offer.availability !== "active" || Boolean(offer.validThrough && offer.validThrough < today)
   if (!isClosed) {
@@ -95,7 +97,7 @@ function extractDomain(url: string): string {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const decodedId = decodeURIComponent(id)
-  const offer = await getOfferById(decodedId)
+  const offer = await getOfferByIdIncludingClosed(decodedId)
   if (!offer) {
     return buildMetadata({
       title: "Aviso no disponible",
@@ -105,13 +107,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     })
   }
   const { isClosed } = closureState(offer)
-  const restricted = isPublicoOrGetonboard(offer)
+  const isDirectPanel = offer.source.id === "publicacion-directa" || offer.source.id === "miapoyo"
+  const regionLabel = offer.regionSlug ? regionName(offer.regionSlug) : undefined
   const indexable = Boolean(
     !isClosed &&
-      !restricted &&
-      offer.fullDescriptionAllowed &&
-      !REMOTE_ONLY_AGGREGATOR_IDS.has(offer.source.id) &&
-      !offer.isInternationalRemote,
+      isDirectPanel &&
+      offer.verifiedEmployer === true &&
+      jobPostingLd(offer, regionLabel) !== null,
   )
   const { pageTitle, fullTitle } = formatOfferSeoTitle(offer.title, offer.company)
   const meta = buildMetadata({
@@ -137,7 +139,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function OfferDetailContent({ params }: Props) {
   const { id } = await params
   const decodedId = decodeURIComponent(id)
-  const offer = await getOfferById(decodedId)
+  const offer = await getOfferByIdIncludingClosed(decodedId)
   if (!offer) notFound()
 
   const { isClosed, expiredBeyondGrace } = closureState(offer)
@@ -164,6 +166,7 @@ async function OfferDetailContent({ params }: Props) {
   const restrictedOffer = isPublicoOrGetonboard(offer)
   const offerDomain = extractDomain(offer.url)
   const ld = isClosed || restrictedOffer ? null : jobPostingLd(offer, regionLabel)
+  const postedDaysAgoLabel = formatPostedDaysAgoEs(offer.datePosted)
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
@@ -240,6 +243,7 @@ async function OfferDetailContent({ params }: Props) {
             <span className="inline-flex items-center gap-1">
               <CalendarIcon className="size-3.5" aria-hidden="true" />
               Publicado el {offer.datePosted}
+              {postedDaysAgoLabel ? ` · ${postedDaysAgoLabel}` : ""}
             </span>
           </div>
 
@@ -465,6 +469,16 @@ async function OfferDetailContent({ params }: Props) {
             ))}
           </ul>
         </section>
+      )}
+      {isClosed && (
+        <OtherPortalsBlock
+          cargo={offer.title}
+          cargoSlug={offer.cargoSlug}
+          ciudad={offer.comuna || regionLabel || "Chile"}
+          regionSlug={offer.regionSlug}
+          pagina={`/empleos/aviso/${offer.id}`}
+          isPublicSector={offer.source.id === "adp-serviciocivil" || offer.source.id === "empleos-publicos"}
+        />
       )}
     </main>
   )

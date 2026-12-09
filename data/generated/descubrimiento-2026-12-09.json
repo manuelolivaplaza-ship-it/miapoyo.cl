@@ -1,0 +1,19 @@
+{
+  "fecha": "2026-12-09",
+  "generatedAt": "2026-12-09T04:27:27.538Z",
+  "maxMinutes": 10,
+  "maxRequests": 2000,
+  "autoActivate": false,
+  "requests": 511,
+  "hits": 1,
+  "nuevos": 0,
+  "porSemilla": {},
+  "descartadosCount": 1,
+  "descartadosConMotivo": [
+    {
+      "target": "https://mediastream.bamboohr.com/careers/list",
+      "motivo": "sin_avisos_chile"
+    }
+  ],
+  "propuestas": []
+}

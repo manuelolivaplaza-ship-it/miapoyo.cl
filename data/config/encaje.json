@@ -1,0 +1,95 @@
+{
+  "version": "2026-12-encaje-v1",
+  "nota": "Pesos del puntaje de encaje (lib/encaje/score.ts). Suman 100. scripts/encaje/ajustar-pesos.ts propone cambios a partir de las señales guardadas.",
+  "weights": {
+    "skills": 40,
+    "occupation": 25,
+    "seniority": 15,
+    "location": 10,
+    "salary": 5,
+    "education": 5
+  },
+  "skills": {
+    "requiredFactor": 2,
+    "preferredFactor": 1,
+    "rarityFloor": 0.6,
+    "rarityCeil": 2.2,
+    "unknownBase": 0.2,
+    "unknownFromOccupation": 0.5
+  },
+  "occupation": {
+    "titleMatch": 1,
+    "sameUnitGroup": 1,
+    "sameMinorGroup": 0.7,
+    "sameSubMajorGroup": 0.45,
+    "sameMajorGroup": 0.2,
+    "offTopicFactor": 0.55,
+    "unknown": 0.15,
+    "adjacent": 0.6
+  },
+  "seniority": {
+    "perMissingYear": 0.22,
+    "unknown": 0.65,
+    "aboveCurve": [
+      1,
+      0.75,
+      0.35,
+      0.1,
+      0
+    ],
+    "belowCurve": [
+      1,
+      0.8,
+      0.45,
+      0.2,
+      0.1
+    ]
+  },
+  "location": {
+    "sameComuna": 1,
+    "sameRegion": 0.9,
+    "remote": 1,
+    "unknown": 0.7,
+    "modalityMismatch": 0.6,
+    "remoteForLocal": 0.6,
+    "unknownForRemote": 0.4
+  },
+  "salary": {
+    "toleranceBelow": 0.15,
+    "nearValue": 0.6,
+    "unknown": 0.5,
+    "usdClp": 950
+  },
+  "education": {
+    "oneLevelBelow": 0.5,
+    "unknown": 0.65
+  },
+  "display": {
+    "hidePercentBelow": 40,
+    "maxMissingInText": 2
+  },
+  "retrieval": {
+    "candidates": 200,
+    "cacheMinutes": 30
+  },
+  "llm": {
+    "model": "claude-haiku-5-5",
+    "maxPerRun": 400,
+    "maxShareOfNew": 0.25,
+    "maxInputChars": 3000,
+    "maxOutputTokens": 400,
+    "inputPerMtokUsd": 0.1,
+    "outputPerMtokUsd": 0.5
+  },
+  "embeddings": {
+    "dimensions": 512,
+    "voyageModel": "voyage-3.5-lite",
+    "openaiModel": "text-embedding-3-small",
+    "pricePerMtokUsd": 0.02
+  },
+  "feedback": {
+    "minSignals": 200,
+    "blend": 0.3,
+    "minWeight": 3
+  }
+}

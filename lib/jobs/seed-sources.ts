@@ -1,5 +1,7 @@
 import seedEmpresasJson from "@/data/config/fuentes-empresas.seed.json"
 import fuentesCandidatasV7Json from "@/data/config/fuentes-candidatas-v7.json"
+import fuentesCandidatasV8Json from "@/data/config/fuentes-candidatas-v8.json"
+import fuentesCandidatasV8cJson from "@/data/config/fuentes-candidatas-v8c.json"
 import fuentesDecisionesJson from "@/data/config/fuentes-decisiones.json"
 import fuentesOfertasJson from "@/data/config/fuentes-ofertas.json"
 import type { SeedSource, SourceEstado, SourceTipo } from "../../workers/ingesta/types"
@@ -40,6 +42,8 @@ export const ACTIVE_PUBLIC_ATS = new Set([
   "bamboohr",
   "sap-csb",
   "gupy",
+  "zoho_recruit",
+  "adp_csv",
 ])
 export const SEED_VERIFIED_AT = "2026-12-04T21:05:00-03:00"
 
@@ -466,22 +470,175 @@ function dedupKey(source: NormalizedSeedSource): string {
   return `${source.ats.toLowerCase()}::${cleanEndpoint || source.id.toLowerCase()}`
 }
 
+const KNOWN_CHILE_URL_PATTERNS: Record<string, string[]> = {
+  "sap-csb-lundinmining": ["-at", "copiapo", "tierra-amarilla", "candelaria", "ojos-del-salado", "santiago", "-cl"],
+  "sap-csb-teck": ["-ta", "pica", "iquique", "andacollo", "santiago", "quebrada-blanca", "-cl"],
+  "sap-csb-engie": ["-cl", "chile", "santiago", "antofagasta", "mejillones", "tocopilla", "calama"],
+}
+
+export function normalizeCandidatesV8(raw: unknown = fuentesCandidatasV8Json): NormalizedSeedSource[] {
+  const list =
+    raw && typeof raw === "object" && Array.isArray((raw as { fuentes?: unknown[] }).fuentes)
+      ? ((raw as { fuentes: CandidateV7Entry[] }).fuentes)
+      : []
+
+  const results: NormalizedSeedSource[] = []
+  for (const item of list) {
+    const rawEstado = (item.estado ?? "").toLowerCase().trim()
+    if (
+      !item.empresa ||
+      rawEstado === "link-out" ||
+      rawEstado === "descartada" ||
+      rawEstado === "descartar" ||
+      rawEstado === "no medido"
+    ) {
+      continue
+    }
+
+    const ats = mapCandidateAts(item.ats, item.empresa)
+    if (ats === "himalayas" || ats === "remoteok" || ats === "jobicy") continue
+
+    const rawSlug = item.slug?.trim() || safeSlug(item.empresa)
+    const id = `${ats}-${rawSlug}`
+    let endpoint = (item.endpoint ?? item.enlace_detectado ?? "").trim()
+    if (endpoint && !endpoint.startsWith("http")) endpoint = `https://${endpoint}`
+
+    const envSwitch = gatedEnvSwitchForAts(ats)
+    const switchOn = envSwitch ? process.env[envSwitch] === "on" : false
+    let estado: SourceEstado = "pendiente"
+    let motivoEstado = item.motivo
+
+    if (rawEstado === "activable") {
+      estado = "activa"
+    } else if (rawEstado === "activable-tras-revisar-terminos") {
+      estado = "pendiente"
+      motivoEstado = motivoEstado || "términos por revisar"
+    } else if (rawEstado === "revisar") {
+      estado = "revisar"
+    } else if (rawEstado === "requiere-permiso" || rawEstado === "bloqueada") {
+      estado = envSwitch && switchOn ? "activa" : "bloqueada"
+    }
+
+    let dominioEmpresa = KNOWN_COMPANY_DOMAINS[`${ats}:${rawSlug}`] ?? ""
+    if (!dominioEmpresa && endpoint) {
+      try {
+        dominioEmpresa = new URL(endpoint).hostname.replace(/^www\./, "")
+      } catch {
+        dominioEmpresa = ""
+      }
+    }
+
+    results.push({
+      id,
+      nombre: item.empresa.trim(),
+      tipo: ats === "sap-csb" ? "crawler" : "ats-publico",
+      ats,
+      endpoint,
+      dominioEmpresa,
+      consultora: false,
+      estado,
+      motivoEstado,
+      totalReportado: typeof item.avisos_total === "number" ? item.avisos_total : 0,
+      chileReportado: typeof item.avisos_chile === "number" ? item.avisos_chile : 0,
+      nota: item.nota,
+      fullDescriptionAllowed: false,
+      envSwitch,
+      esperandoPermiso: rawEstado === "requiere-permiso" || Boolean(envSwitch),
+      medidoEn: item.medido,
+      chileUrlPatterns: KNOWN_CHILE_URL_PATTERNS[id],
+    })
+  }
+  return results
+}
+
+interface CandidateV8cEntry {
+  slug?: string
+  nombre?: string
+  tipo?: string
+  endpoint?: string
+  enlace_salida?: string
+  isConsultora?: boolean
+  estado?: string
+  riesgo?: string
+  medido?: { avisos?: number; convocatorias_60_dias?: number }
+}
+
+export function normalizeCandidatesV8c(raw: unknown = fuentesCandidatasV8cJson): NormalizedSeedSource[] {
+  const list =
+    raw && typeof raw === "object" && Array.isArray((raw as { fuentes_nuevas?: unknown[] }).fuentes_nuevas)
+      ? ((raw as { fuentes_nuevas: CandidateV8cEntry[] }).fuentes_nuevas)
+      : []
+
+  const results: NormalizedSeedSource[] = []
+  for (const item of list) {
+    if (!item.slug || !item.nombre || !item.endpoint) continue
+    const rawTipo = (item.tipo ?? "").toLowerCase().trim()
+    const ats =
+      rawTipo === "zoho_recruit"
+        ? "zoho_recruit"
+        : rawTipo === "csv_datos_abiertos"
+          ? "adp_csv"
+          : rawTipo === "jsonld"
+            ? "crawler"
+            : rawTipo || "crawler"
+    let dominioEmpresa = ""
+    try {
+      dominioEmpresa = new URL(item.endpoint).hostname.replace(/^www\./, "")
+    } catch {
+      dominioEmpresa = ""
+    }
+    const chileReportado =
+      typeof item.medido?.avisos === "number"
+        ? item.medido.avisos
+        : typeof item.medido?.convocatorias_60_dias === "number"
+          ? item.medido.convocatorias_60_dias
+          : 0
+
+    results.push({
+      id: item.slug,
+      nombre: item.nombre,
+      tipo: ats === "crawler" || ats === "adp_csv" ? "crawler" : "ats-publico",
+      ats,
+      endpoint: item.endpoint,
+      dominioEmpresa,
+      consultora: Boolean(item.isConsultora),
+      estado: "activa",
+      motivoEstado: item.riesgo,
+      totalReportado: chileReportado,
+      chileReportado,
+      nota: item.riesgo,
+      fullDescriptionAllowed: false,
+      terminosUrl: item.enlace_salida,
+      medidoEn: "2026-12-08",
+    })
+  }
+  return results
+}
+
 export function getDefaultSeedSources(options?: { includePublicApis?: boolean }): NormalizedSeedSource[] {
   const base = normalizeSeedCatalog(seedEmpresasJson)
   const candidatesV7 = normalizeCandidatesV7(fuentesCandidatasV7Json)
+  const candidatesV8 = normalizeCandidatesV8(fuentesCandidatasV8Json)
+  const candidatesV8c = normalizeCandidatesV8c(fuentesCandidatasV8cJson)
   const merged: NormalizedSeedSource[] = []
   const seenKeys = new Set<string>()
   const seenIds = new Set<string>()
 
   const pushUnique = (s: NormalizedSeedSource) => {
-    const key = dedupKey(s)
-    if (seenKeys.has(key) || seenIds.has(s.id)) return
+    const withPatterns =
+      !s.chileUrlPatterns && KNOWN_CHILE_URL_PATTERNS[s.id]
+        ? { ...s, chileUrlPatterns: KNOWN_CHILE_URL_PATTERNS[s.id] }
+        : s
+    const key = dedupKey(withPatterns)
+    if (seenKeys.has(key) || seenIds.has(withPatterns.id)) return
     seenKeys.add(key)
-    seenIds.add(s.id)
-    merged.push(s)
+    seenIds.add(withPatterns.id)
+    merged.push(withPatterns)
   }
 
   for (const s of base) pushUnique(s)
+  for (const s of candidatesV8c) pushUnique(s)
+  for (const s of candidatesV8) pushUnique(s)
   for (const s of candidatesV7) pushUnique(s)
 
   if (options?.includePublicApis) {

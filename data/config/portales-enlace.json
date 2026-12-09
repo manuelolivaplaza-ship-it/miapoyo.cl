@@ -1,0 +1,82 @@
+{
+  "enabled": true,
+  "regionSlugMap": {
+    "metropolitana": "rm",
+    "valparaiso": "valparaiso",
+    "biobio": "biobio",
+    "antofagasta": "antofagasta",
+    "coquimbo": "coquimbo",
+    "araucania": "la-araucania",
+    "los-lagos": "los-lagos",
+    "maule": "maule",
+    "ohiggins": "o-higgins",
+    "tarapaca": "tarapaca",
+    "atacama": "atacama",
+    "los-rios": "los-rios",
+    "nuble": "nuble",
+    "magallanes": "magallanes-y-antartica-chilena",
+    "arica": "arica-y-parinacota",
+    "aysen": "aisen"
+  },
+  "publicSectorCargos": [
+    "abogado",
+    "administrativo",
+    "analista-financiero",
+    "asistente-social",
+    "auditor",
+    "contador-general",
+    "enfermero",
+    "ingeniero-civil",
+    "kinesiologo",
+    "medico-general",
+    "nutricionista",
+    "profesor",
+    "psicologo",
+    "tecnico-enfermeria"
+  ],
+  "portales": [
+    {
+      "id": "computrabajo",
+      "nombre": "Computrabajo",
+      "enabled": true,
+      "patternWithRegion": "https://cl.computrabajo.com/trabajo-de-{cargo-slug}-en-{region-slug}",
+      "patternNoRegion": "https://cl.computrabajo.com/trabajo-de-{cargo-slug}",
+      "fallbackUrl": "https://cl.computrabajo.com/empleos"
+    },
+    {
+      "id": "laborum",
+      "nombre": "Laborum",
+      "enabled": true,
+      "pattern": "https://www.laborum.cl/empleos-busqueda-{cargo-slug}.html",
+      "fallbackUrl": "https://www.laborum.cl/empleos.html"
+    },
+    {
+      "id": "chiletrabajos",
+      "nombre": "Chiletrabajos",
+      "enabled": true,
+      "pattern": "https://www.chiletrabajos.cl/encuentra-un-empleo?2={query-encoded}",
+      "fallbackUrl": "https://www.chiletrabajos.cl/encuentra-un-empleo"
+    },
+    {
+      "id": "indeed",
+      "nombre": "Indeed",
+      "enabled": true,
+      "pattern": "https://cl.indeed.com/jobs?q={cargo-encoded}&l={ciudad-encoded}",
+      "fallbackUrl": "https://cl.indeed.com/",
+      "maxPerPage": 1
+    },
+    {
+      "id": "bne",
+      "nombre": "Bolsa Nacional de Empleo (BNE)",
+      "enabled": true,
+      "genericUrl": "https://www.bne.gob.cl/buscar-empleo"
+    },
+    {
+      "id": "empleos-publicos",
+      "nombre": "Empleos Públicos",
+      "enabled": true,
+      "genericUrl": "https://www.empleospublicos.cl/",
+      "onlyPublicSectorOrPublicExpired": true
+    }
+  ]
+}

@@ -5,13 +5,19 @@ import { EmployerPublishForm } from "@/components/jobs/employer-publish-form"
 import { regionOptions } from "@/lib/alerts/options"
 import { buildMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = buildMetadata({
-  title: "Publicar empleo gratis en Chile",
+const baseMeta = buildMetadata({
+  title: "Formulario para publicar un aviso",
   description:
-    "Publica vacantes reales directamente en MiApoyo.cl con validación de RUT o dominio corporativo, transparencia salarial y moderación previa.",
+    "Formulario para ingresar y verificar un aviso de empleo directo en MiApoyo.cl.",
   path: "/empleos/publicar",
   ogKicker: "Empleadores",
 })
+
+export const metadata: Metadata = {
+  ...baseMeta,
+  title: { absolute: "Formulario para publicar un aviso · MiApoyo" },
+  robots: { index: false, follow: true },
+}
 
 export default function PublicarEmpleoPage() {
   const regions = regionOptions()

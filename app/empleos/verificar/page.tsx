@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     path: "/empleos/verificar",
     ogKicker: "Empleadores",
   }),
-  robots: { index: false, follow: false },
+  robots: { index: false, follow: true },
 }
 
 async function VerifyContent({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
@@ -31,7 +31,7 @@ async function VerifyContent({ searchParams }: { searchParams: Promise<{ token?:
             </p>
             <div className="pt-2">
               <Link
-                href="/empleos/publicar"
+                href="/empresas/publicar"
                 className="inline-flex min-h-11 items-center rounded-full bg-[#121210] px-5 text-sm font-medium text-white hover:bg-[#121210]/85"
               >
                 Publicar un aviso
@@ -55,7 +55,7 @@ async function VerifyContent({ searchParams }: { searchParams: Promise<{ token?:
             <p className="text-sm leading-relaxed text-red-900">{result.message}</p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
-                href="/empleos/publicar"
+                href="/empresas/publicar"
                 className="inline-flex min-h-11 items-center rounded-full bg-[#121210] px-5 text-sm font-medium text-white hover:bg-[#121210]/85"
               >
                 Enviar nuevo aviso
@@ -92,7 +92,7 @@ async function VerifyContent({ searchParams }: { searchParams: Promise<{ token?:
               Ver catálogo de empleos
             </Link>
             <Link
-              href="/empleos/publicar"
+              href="/empresas/publicar"
               className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-5 text-sm font-medium text-foreground hover:border-foreground"
             >
               Publicar otra vacante

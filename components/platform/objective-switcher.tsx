@@ -93,13 +93,13 @@ export function ObjectiveSwitcher({
     <button
       type="button"
       aria-label={`Lo que buscas: ${role ?? "sin cargo definido"}, ${place}. Cambiar`}
-      className="inline-flex h-11 max-w-[24rem] items-center gap-2.5 rounded-full bg-white py-1 pr-3.5 pl-1 text-left text-sm text-foreground shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] transition-colors hover:bg-white/80 data-[state=open]:bg-[var(--app-ink)] data-[state=open]:text-white"
+      className="inline-flex h-11 max-w-[24rem] lg:max-w-[17rem] 2xl:max-w-[24rem] items-center gap-2.5 rounded-full bg-white py-1 pr-3.5 pl-1 text-left text-sm text-foreground shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] transition-colors hover:bg-white/80 data-[state=open]:bg-[var(--app-ink)] data-[state=open]:text-white"
     >
       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--app-ink)] text-white">
         <TargetIcon className="size-4" aria-hidden="true" />
       </span>
       <span className="min-w-0 truncate font-medium">{role ?? "Define tu búsqueda"}</span>
-      <span className="hidden min-w-0 truncate text-xs opacity-60 xl:inline">· {place}</span>
+      <span className="hidden min-w-0 truncate text-xs opacity-60 2xl:inline">· {place}</span>
       <ChevronsUpDownIcon className="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
     </button>
   ) : (

@@ -22,6 +22,19 @@ import {
   type CatalogSchedule,
 } from "@/lib/jobs/catalog-model"
 import { modalityLabels, type Modality } from "@/lib/jobs/types"
+import { BulkUploadTab } from "./employer-panel/BulkUploadTab"
+import { FeedsAtsTab } from "./employer-panel/FeedsAtsTab"
+import { RegisterClaimForm } from "./employer-panel/RegisterClaimForm"
+import { StatsAuditTab } from "./employer-panel/StatsAuditTab"
+import { TalentSearchTab } from "./employer-panel/TalentSearchTab"
+import { TeamRolesTab } from "./employer-panel/TeamRolesTab"
+import type {
+  AuditLogItem,
+  EmployerCompanySummary,
+  EmployerFeedItem,
+  EmployerRole,
+  ImportBatchItem,
+} from "./employer-panel/types"
 
 interface PanelOffer {
   id: string
@@ -91,6 +104,13 @@ export function EmployerPanel({ initialSession, magicLinkError, magicToken }: Pr
 
   const [loading, setLoading] = useState(Boolean(initialSession))
   const [companyName, setCompanyName] = useState("")
+  const [activeEmployer, setActiveEmployer] = useState<EmployerCompanySummary | null>(null)
+  const [companies, setCompanies] = useState<Array<{ employer: EmployerCompanySummary; role: EmployerRole }>>([])
+  const [myRole, setMyRole] = useState<EmployerRole | null>(null)
+  const [feeds, setFeeds] = useState<EmployerFeedItem[]>([])
+  const [batches, setBatches] = useState<ImportBatchItem[]>([])
+  const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([])
+  const [activeTab, setActiveTab] = useState<"avisos" | "carga-masiva" | "talento" | "equipo" | "feeds" | "estadisticas">("avisos")
   const [offers, setOffers] = useState<PanelOffer[]>([])
   const [applications, setApplications] = useState<DirectApplication[]>([])
   const [atsConnections, setAtsConnections] = useState<AtsConnectionItem[]>([])
@@ -120,6 +140,12 @@ export function EmployerPanel({ initialSession, magicLinkError, magicToken }: Pr
       const json = (await res.json()) as {
         ok?: boolean
         session?: { email: string; companySlug: string | null; companyName: string }
+        activeEmployer?: EmployerCompanySummary | null
+        companies?: Array<{ employer: EmployerCompanySummary; role: EmployerRole }>
+        myRole?: EmployerRole | null
+        feeds?: EmployerFeedItem[]
+        batches?: ImportBatchItem[]
+        auditLogs?: AuditLogItem[]
         offers?: PanelOffer[]
         applications?: DirectApplication[]
         atsConnections?: AtsConnectionItem[]
@@ -134,6 +160,12 @@ export function EmployerPanel({ initialSession, magicLinkError, magicToken }: Pr
         setSession({ email: json.session.email, companySlug: json.session.companySlug })
         setCompanyName(json.session.companyName)
       }
+      setActiveEmployer(json.activeEmployer ?? null)
+      setCompanies(json.companies ?? [])
+      setMyRole(json.myRole ?? null)
+      setFeeds(json.feeds ?? [])
+      setBatches(json.batches ?? [])
+      setAuditLogs(json.auditLogs ?? [])
       setOffers(json.offers ?? [])
       setApplications(json.applications ?? [])
       setAtsConnections(json.atsConnections ?? [])
@@ -277,6 +309,21 @@ export function EmployerPanel({ initialSession, magicLinkError, magicToken }: Pr
     URL.revokeObjectURL(url)
   }
 
+  async function switchCompany(employerId: string) {
+    setFeedback("")
+    setErrorMsg("")
+    const res = await fetch("/api/empresas/panel/switch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ employerId }),
+    })
+    if (res.ok) {
+      await loadPanel()
+    } else {
+      setErrorMsg("No pudimos cambiar de empresa.")
+    }
+  }
+
   if (!session) {
     return (
       <section className="mx-auto max-w-lg space-y-5 rounded-2xl border border-black/[0.09] bg-background p-6 sm:p-8">
@@ -353,9 +400,23 @@ export function EmployerPanel({ initialSession, magicLinkError, magicToken }: Pr
             </Link>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {companies.length > 1 && activeEmployer && (
+            <select
+              aria-label="Cambiar empresa activa"
+              value={activeEmployer.id}
+              onChange={(e) => void switchCompany(e.target.value)}
+              className="min-h-10 rounded-full border border-black/[0.15] bg-background px-3 text-xs font-medium text-foreground"
+            >
+              {companies.map((c) => (
+                <option key={c.employer.id} value={c.employer.id}>
+                  {c.employer.name} ({c.role})
+                </option>
+              ))}
+            </select>
+          )}
           <Link
-            href="/empleos/publicar"
+            href="/empresas/publicar"
             className="inline-flex min-h-10 items-center rounded-full bg-[#121210] px-4 text-xs font-medium text-white hover:bg-[#121210]/85"
           >
             Publicar nuevo aviso
@@ -371,6 +432,34 @@ export function EmployerPanel({ initialSession, magicLinkError, magicToken }: Pr
         </div>
       </div>
 
+      {!loading && !activeEmployer && <RegisterClaimForm onSuccess={() => void loadPanel()} />}
+
+      <nav className="flex flex-wrap gap-2" aria-label="Secciones del panel de empresas">
+        {(
+          [
+            ["avisos", "Avisos y postulaciones"],
+            ["carga-masiva", "Carga Excel / CSV"],
+            ["talento", "Búsqueda de talento"],
+            ["equipo", "Equipo y roles"],
+            ["feeds", "Feeds JSON / XML"],
+            ["estadisticas", "Estadísticas y auditoría"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setActiveTab(key)}
+            className={`min-h-9 rounded-full px-4 text-xs font-medium transition-colors ${
+              activeTab === key
+                ? "bg-[#121210] text-white"
+                : "border border-black/[0.12] bg-background text-foreground hover:border-foreground"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
       {feedback && (
         <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-medium text-emerald-950">
           {feedback}
@@ -384,6 +473,16 @@ export function EmployerPanel({ initialSession, magicLinkError, magicToken }: Pr
 
       {loading ? (
         <p className="text-sm text-muted-foreground">Cargando avisos, postulaciones y conexiones...</p>
+      ) : activeTab === "carga-masiva" ? (
+        <BulkUploadTab batches={batches} onReload={() => void loadPanel()} />
+      ) : activeTab === "talento" ? (
+        <TalentSearchTab offers={offers} />
+      ) : activeTab === "equipo" ? (
+        <TeamRolesTab myRole={myRole} />
+      ) : activeTab === "feeds" ? (
+        <FeedsAtsTab feeds={feeds} onReload={() => void loadPanel()} />
+      ) : activeTab === "estadisticas" ? (
+        <StatsAuditTab offers={offers} auditLogs={auditLogs} isOwner={myRole === "propietario"} />
       ) : (
         <>
           <section className="space-y-4">

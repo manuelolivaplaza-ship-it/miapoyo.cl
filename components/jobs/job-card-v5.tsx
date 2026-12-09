@@ -14,11 +14,14 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { track } from "@/lib/analytics"
+import type { FitEntry } from "@/lib/encaje/types"
 import { formatCLP } from "@/lib/format"
 import type { JobCardOffer, JobSalaryReference } from "@/components/jobs/empleos-hub-studio"
 import { catalogScheduleLabels, contractLabels, type JobStatus } from "@/lib/jobs/catalog-model"
 import { salaryLabel } from "@/lib/jobs/catalog-normalize"
+import { formatPostedDaysAgoEs } from "@/lib/jobs/freshness"
 import { classifyOfferSource, formatSourceChipLabel, isConsultoraOffer } from "@/lib/jobs/search-engine"
+import { programbiUrl } from "@/lib/programbi"
 import { cn } from "@/lib/utils"
 
 const rtf = new Intl.RelativeTimeFormat("es-CL", { numeric: "auto" })
@@ -50,6 +53,8 @@ export interface JobCardV5Props {
   salaryRef: JobSalaryReference | null
   matchScore?: number | null
   lacksRequirements?: boolean
+  /** Puntaje de encaje calculado en el servidor, con su explicación. */
+  fit?: FitEntry | null
   status?: JobStatus
   nowMs: number
   isSelected?: boolean
@@ -58,6 +63,8 @@ export interface JobCardV5Props {
   onToggleSave: () => void
   onDismiss: () => void
   onDirectApply?: () => void
+  /** Clic en postular (señal de feedback del encaje). */
+  onApplyClick?: () => void
 }
 
 export function JobCardV5({
@@ -66,6 +73,7 @@ export function JobCardV5({
   salaryRef,
   matchScore,
   lacksRequirements,
+  fit,
   status,
   nowMs,
   isSelected = false,
@@ -74,6 +82,7 @@ export function JobCardV5({
   onToggleSave,
   onDismiss,
   onDirectApply,
+  onApplyClick,
 }: JobCardV5Props) {
   const sourceKind = classifyOfferSource(offer)
   const consultora = isConsultoraOffer(offer)
@@ -98,7 +107,7 @@ export function JobCardV5({
 
   const publishedSalary = offer.salary ? salaryLabel(offer.salary) : null
   const estimatedSalary = !publishedSalary && salaryRef ? `Estimado · grupo INE (${formatCLP(salaryRef.p50)})` : null
-  const postedRel = formatRelativeTimeEs(offer.datePosted, nowMs)
+  const postedRel = formatPostedDaysAgoEs(offer.datePosted, nowMs)
   const verifiedRel = offer.lastVerifiedAt ? formatRelativeTimeEs(offer.lastVerifiedAt, nowMs) : ""
 
   return (
@@ -197,7 +206,7 @@ export function JobCardV5({
             {postedRel && (
               <span className="inline-flex items-center gap-1">
                 <ClockIcon className="size-3.5 shrink-0" aria-hidden="true" />
-                <span>Publicado {postedRel}</span>
+                <span>{postedRel}</span>
               </span>
             )}
             {verifiedRel && (
@@ -231,7 +240,7 @@ export function JobCardV5({
               </span>
             ) : null}
 
-            {typeof matchScore === "number" && !lacksRequirements && (
+            {!fit && typeof matchScore === "number" && !lacksRequirements && (
               <span className="inline-flex items-center gap-1 rounded-full border border-black/[0.14] bg-foreground px-2.5 py-0.5 text-xs font-medium text-background">
                 <SparklesIcon className="size-3" aria-hidden="true" />
                 <span>Calce {Math.round(matchScore)} %</span>
@@ -288,6 +297,8 @@ export function JobCardV5({
             )}
           </div>
 
+          {fit && <FitExplanation fit={fit} linkCourses={sourceKind !== "getonboard"} />}
+
           {/* Acciones */}
           <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.07] pt-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -300,6 +311,7 @@ export function JobCardV5({
                       source: offer.source.id,
                       mode: "one_click",
                     })
+                    onApplyClick?.()
                     onDirectApply()
                   }}
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90"
@@ -317,6 +329,7 @@ export function JobCardV5({
                       source: offer.source.id,
                       mode: "external",
                     })
+                    onApplyClick?.()
                   }}
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90"
                 >
@@ -344,5 +357,40 @@ export function JobCardV5({
         </div>
       </div>
     </article>
+  )
+}
+
+/** «Encajas 82%: tienes 5 de 7 habilidades; te faltan Power BI y SQL», con enlace al curso de ProgramBI. */
+function FitExplanation({ fit, linkCourses }: { fit: FitEntry; linkCourses: boolean }) {
+  const cut = fit.e.indexOf("; te falt")
+  const shown = cut >= 0 ? fit.m.slice(0, 2) : []
+  const extra = Math.max(0, fit.t - fit.h - shown.length)
+  return (
+    <p className="mt-2.5 text-xs text-muted-foreground">
+      {cut >= 0 ? fit.e.slice(0, cut) : fit.e}
+      {shown.length > 0 && (
+        <>
+          {`; te ${fit.t - fit.h === 1 ? "falta" : "faltan"} `}
+          {shown.map((m, i) => (
+            <span key={m.l}>
+              {i > 0 && (i === shown.length - 1 && extra === 0 ? " y " : ", ")}
+              {linkCourses && m.c ? (
+                <a
+                  href={programbiUrl("empleos-encaje", m.c.path, m.c.id)}
+                  target="_blank"
+                  rel="noopener"
+                  className="font-medium text-foreground underline underline-offset-2 hover:no-underline"
+                >
+                  {m.l}
+                </a>
+              ) : (
+                m.l
+              )}
+            </span>
+          ))}
+          {extra > 0 && ` y ${extra} más`}
+        </>
+      )}
+    </p>
   )
 }

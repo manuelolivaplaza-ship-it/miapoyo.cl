@@ -33,6 +33,7 @@ export type AnalyticsEvent =
   | "alert_match_view"
   | "job_view"
   | "job_profile_complete"
+  | "portal_outbound_click"
   | "job_match_view"
   | "job_save"
   | "job_apply_click"
@@ -42,6 +43,11 @@ export type AnalyticsEvent =
   | "push_optin_coming_soon_click"
   // Cuenta
   | "sign_up"
+  // Empresas
+  | "employer_publish_click"
+  | "employer_publish_submit"
+  | "employer_ats_connect_click"
+  | "competitor_source_click"
   | "login"
   | "profile_level"
   // Embudo ProgramBI

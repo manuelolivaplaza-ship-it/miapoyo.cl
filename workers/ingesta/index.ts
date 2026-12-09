@@ -5,10 +5,13 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 import cargosJson from "../../data/official/cargos.json"
 import { httpsUrl, type CatalogOffer } from "../../lib/jobs/catalog-model"
 import { cargoForTitle, codeForTitle, detectSkills, slugifyCompany } from "../../lib/jobs/catalog-normalize"
+import { getCatalogMaxAgeDays } from "../../lib/jobs/freshness"
 import { applyScamFilterToOffer } from "../../lib/jobs/scam-filter"
+import { buildAtsEndpoint, decryptAtsApiKey } from "../../lib/jobs/ats-connections"
 import { BLOCKED_ATS, getDefaultSeedSources } from "../../lib/jobs/seed-sources"
 import { fetchFromSourceAdapter } from "./adapters"
 import { deduplicateJobsWithStats } from "./dedup"
+import { encajeInputsFromJobs, runEncajeEnrichment } from "./encaje"
 import { detectJobLanguage, detectSecondaryChileGeo, isProhibitedAggregator, normalizeChileLocation } from "./location"
 import { buildExcerpt, computeContentHash, scrubPii, stripHtml } from "./pii"
 import { getOrSetFirstSeenDate, pruneFirstSeenDates, saveSitemapCache } from "./sitemap-cache"
@@ -25,7 +28,7 @@ import type {
   SourceTipo,
 } from "./types"
 
-const MAX_SNAPSHOT_GZIP_BYTES = 450 * 1024
+const MAX_SNAPSHOT_GZIP_BYTES = 750 * 1024
 
 interface CargoTaxonomyEntry {
   slug: string
@@ -170,10 +173,45 @@ async function mergeDbSources(seedSources: SeedSource[], supabase: SupabaseClien
       pausedUntil: (row.paused_until as string | null | undefined) ?? null,
     })
   }
-  return [...byId.values()]
-}
+  const rowsOut = [...byId.values()]
 
-const MAX_AGE_DAYS = 30
+  // Incluir conexiones ATS autorizadas desde /empresas/conectar (incluido Buk con API key cifrada)
+  const { data: atsConns } = await supabase
+    .from("miapoyo_ats_connections")
+    .select("id, company_name, company_slug, provider, portal_slug_or_token, encrypted_api_key, status")
+    .eq("status", "active")
+    .limit(100)
+
+  for (const conn of (atsConns ?? []) as Array<{
+    id: string
+    company_name: string
+    company_slug: string
+    provider: string
+    portal_slug_or_token: string
+    encrypted_api_key?: string | null
+  }>) {
+    const built = buildAtsEndpoint(conn.provider as never, conn.portal_slug_or_token)
+    if (!built) continue
+    const decryptedKey = decryptAtsApiKey(conn.encrypted_api_key)
+    if (conn.provider === "buk" && !decryptedKey) continue
+    const connSourceId = `ats-${conn.provider}-${conn.company_slug}`.slice(0, 40)
+    if (byId.has(connSourceId)) continue
+    rowsOut.push({
+      id: connSourceId,
+      nombre: conn.company_name,
+      tipo: "autorizada",
+      ats: conn.provider,
+      endpoint: built.endpoint,
+      dominioEmpresa: `${conn.company_slug}.cl`,
+      consultora: false,
+      estado: "activa",
+      fullDescriptionAllowed: true,
+      ...(decryptedKey ? { authHeaderName: "auth_token", authHeaderValue: decryptedKey } : {}),
+    })
+  }
+
+  return rowsOut
+}
 
 function santiagoDateIso(now: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -188,6 +226,7 @@ function normalizeAndFilterJob(
   raw: RawAdapterJob,
   source: SeedSource,
   now: Date,
+  maxAgeDays = getCatalogMaxAgeDays(),
 ): { job?: IngestedJob; reason?: string } {
   if (!httpsUrl(raw.applyUrl)) {
     return { reason: "invalid_url" }
@@ -199,6 +238,7 @@ function normalizeAndFilterJob(
   if (!company && !isGetOnBoard) return { reason: "missing_company" }
 
   if (
+    source.id !== "adp-serviciocivil" &&
     isProhibitedAggregator({
       company,
       applyUrl: raw.applyUrl,
@@ -241,20 +281,14 @@ function normalizeAndFilterJob(
   const datePosted = rawDatePosted > todayIso ? todayIso : rawDatePosted
 
   const postedMs = Date.parse(`${datePosted}T12:00:00Z`)
-  const firstSeenMs = Date.parse(`${firstSeenAt}T12:00:00Z`)
-  if (
-    !raw.validThrough &&
-    Number.isFinite(postedMs) &&
-    Number.isFinite(firstSeenMs) &&
-    now.getTime() - Math.max(postedMs, firstSeenMs) > MAX_AGE_DAYS * 86_400_000
-  ) {
-    return { reason: "older_than_30_days" }
+  if (Number.isFinite(postedMs) && now.getTime() - postedMs > maxAgeDays * 86_400_000) {
+    return { reason: "older_than_max_age" }
   }
 
   const validThrough =
     raw.validThrough && /^\d{4}-\d{2}-\d{2}$/.test(raw.validThrough)
       ? raw.validThrough
-      : addDaysIso(firstSeenAt, MAX_AGE_DAYS)
+      : addDaysIso(datePosted, maxAgeDays)
   if (validThrough < todayIso) {
     return { reason: "expired_valid_through" }
   }
@@ -408,6 +442,8 @@ function toSnapshotCard(job: IngestedJob): SnapshotOfferCard {
     language: job.language,
     requiresEnglish: job.requiresEnglish || undefined,
     sourceListingUrl: job.sourceListingUrl,
+    firstSeenAt: job.firstSeenAt,
+    lastVerifiedAt: job.lastVerifiedAt,
   }
 }
 
@@ -840,16 +876,19 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
           fetchedCount: 0,
           chileValidCount: 0,
           afterScamFilterCount: 0,
-          errorMessage: res.blockedReason ?? res.errorMessage,
+          warning: res.warning,
+          errorMessage: res.blockedReason ?? res.errorMessage ?? res.warning,
         })
         continue
       }
 
       let chileValidCount = 0
       let afterScamFilterCount = 0
+      let hiddenByAgeCount = 0
+      const maxAgeDays = getCatalogMaxAgeDays()
 
       for (const rawJob of res.jobs) {
-        const result = normalizeAndFilterJob(rawJob, source, now)
+        const result = normalizeAndFilterJob(rawJob, source, now, maxAgeDays)
         if (result.job) {
           chileValidCount++
           afterScamFilterCount++
@@ -857,6 +896,8 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
           collectedJobs.push(result.job)
         } else if (result.reason === "scam_filter_high_risk") {
           chileValidCount++
+        } else if (result.reason === "older_than_max_age") {
+          hiddenByAgeCount++
         }
       }
 
@@ -870,6 +911,8 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
         fetchedCount: res.jobs.length,
         chileValidCount,
         afterScamFilterCount,
+        hiddenByAgeCount,
+        warning: res.warning,
       })
     }
   }
@@ -888,6 +931,7 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
   const prevReportSources: Record<string, SourceRunSummary> = {}
   const prevOfferIds = new Set<string>()
   const prevOfferSourceById = new Map<string, string>()
+  let prevTotalPublished = 0
 
   if (prevRaw) {
     try {
@@ -906,6 +950,7 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
       for (const s of prevRep.sourceResults ?? []) {
         prevReportSources[s.sourceId] = s
       }
+      prevTotalPublished = prevRep.totalAfterDedup ?? 0
     } catch {
       // Ignorar reporte previo invalido
     }
@@ -970,11 +1015,19 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
     snapshotSizeBytes = Buffer.byteLength(json, "utf8")
     snapshotGzipBytes = gzipBytes
 
-    pruneFirstSeenDates(new Set(deduped.map((j) => j.id)), addDaysIso(santiagoDateIso(now), -MAX_AGE_DAYS))
+    pruneFirstSeenDates(new Set(deduped.map((j) => j.id)), addDaysIso(santiagoDateIso(now), -getCatalogMaxAgeDays()))
     saveSitemapCache()
 
     if (supabase) {
       await persistToSupabase(supabase, allSources, summaries, deduped, now)
+    }
+
+    // Puntaje de encaje: campos estructurados de las ofertas nuevas o cambiadas (no altera la ingesta).
+    try {
+      const encaje = encajeInputsFromJobs(deduped)
+      await runEncajeEnrichment(encaje.inputs, supabase, { now, textById: encaje.textById })
+    } catch (error) {
+      console.error(`[encaje] No se pudo enriquecer el catálogo: ${(error as Error).message}`)
     }
 
     revalidated = snapshotChanged ? await triggerRevalidation() : false
@@ -982,6 +1035,15 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
 
   const chileTotal = deduped.filter((j) => !j.isInternationalRemote).length
   const remoteTotal = deduped.filter((j) => j.isInternationalRemote).length
+  const hiddenByAgeTotal = summaries.reduce((acc, s) => acc + (s.hiddenByAgeCount ?? 0), 0)
+  const totalDropPct =
+    prevTotalPublished >= 10 && deduped.length < prevTotalPublished
+      ? Math.round(((prevTotalPublished - deduped.length) / prevTotalPublished) * 100)
+      : 0
+  const totalDropAlert = totalDropPct > 20
+  if (totalDropAlert) {
+    console.warn(`[ingesta][alerta] Total de avisos publicados cayó ${totalDropPct}% (${prevTotalPublished} -> ${deduped.length})`)
+  }
 
   const result: IngestionRunResult = {
     runAt: nowIso,
@@ -995,6 +1057,9 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
     totalChileValid: summaries.reduce((acc, s) => acc + s.chileValidCount, 0),
     totalAfterScamFilter: summaries.reduce((acc, s) => acc + s.afterScamFilterCount, 0),
     totalAfterDedup: deduped.length,
+    hiddenByAgeTotal,
+    totalDropPct,
+    totalDropAlert,
     snapshotSizeBytes,
     snapshotGzipBytes,
     revalidated,

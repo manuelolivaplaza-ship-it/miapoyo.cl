@@ -43,15 +43,25 @@ export function isPublicoOrGetonboard(offer: CatalogOffer): boolean {
 }
 
 /**
- * Emite JobPosting JSON-LD SOLO para ofertas directas en Chile o ATS autorizados
- * donde fullDescriptionAllowed === true y availability === "active" (nunca jobicy, himalayas, remoteok, remoto internacional, nivel publico ni getonboard).
- * Incluye validThrough siempre, y baseSalary UNICAMENTE si fue declarado por el empleador.
+ * Emite JobPosting JSON-LD SOLO para ofertas directas publicadas en el panel de empresas
+ * por empleadores verificados (0 JobPosting en ofertas ingestadas de ATS/portales/crawlers).
+ * Incluye validThrough siempre, y baseSalary UNICAMENTE si fue declarado y showSalary !== false.
  */
 export function jobPostingLd(offer: CatalogOffer, regionLabel?: string): Ld | null {
+  const isDirectOffer = offer.source.id === "publicacion-directa" || offer.source.id === "miapoyo"
+  if (!isDirectOffer || offer.verifiedEmployer !== true) {
+    return null
+  }
   if (!offer.fullDescriptionAllowed || offer.availability !== "active") {
     return null
   }
   if (REMOTE_ONLY_AGGREGATOR_IDS.has(offer.source.id) || offer.isInternationalRemote || isPublicoOrGetonboard(offer)) {
+    return null
+  }
+  if (!offer.description || offer.description.trim().length < 40 || !offer.company || !offer.company.trim()) {
+    return null
+  }
+  if (offer.modality !== "remoto" && !regionLabel && !offer.comuna) {
     return null
   }
 
@@ -66,8 +76,6 @@ export function jobPostingLd(offer: CatalogOffer, regionLabel?: string): Ld | nu
     (offer.contract && EMPLOYMENT_TYPE_MAP[offer.contract]) ||
     undefined
 
-  const isDirectOffer = offer.source.id === "publicacion-directa" || offer.source.id === "miapoyo"
-
   const ld: Ld = {
     "@context": "https://schema.org",
     "@type": "JobPosting",
@@ -79,10 +87,10 @@ export function jobPostingLd(offer: CatalogOffer, regionLabel?: string): Ld | nu
     inLanguage: offer.language ?? "es",
     hiringOrganization: {
       "@type": "Organization",
-      name: offer.company || "Empresa publicada en el aviso",
+      name: offer.company.trim(),
       ...(offer.employerSlug ? { sameAs: `${siteConfig.url}/empresas/${offer.employerSlug}` } : {}),
     },
-    ...(isDirectOffer ? { directApply: true } : {}),
+    directApply: offer.applyMode !== "external",
     identifier: {
       "@type": "PropertyValue",
       name: offer.source.name,
@@ -109,8 +117,8 @@ export function jobPostingLd(offer: CatalogOffer, regionLabel?: string): Ld | nu
     }
   }
 
-  // Solo sueldo declarado por el empleador, nunca referencia INE.
-  if (offer.salary && (offer.salary.min !== undefined || offer.salary.max !== undefined)) {
+  // Solo sueldo declarado por el empleador cuando showSalary !== false, nunca referencia INE.
+  if (offer.showSalary !== false && offer.salary && (offer.salary.min !== undefined || offer.salary.max !== undefined)) {
     const { min, max, currency, period } = offer.salary
     const unitText = UNIT_TEXT_MAP[period] ?? "MONTH"
     ld.baseSalary = {

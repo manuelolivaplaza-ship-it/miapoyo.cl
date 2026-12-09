@@ -70,6 +70,7 @@ import { toReactiveResume } from "@/lib/resume/rr-bridge"
 import { exportEncryptedCv, removeAccountCv } from "@/lib/resume/storage"
 import { cn } from "@/lib/utils"
 import { CargoSearchSelect } from "./rich-pickers"
+import { TalentConsentCard } from "./talent-consent-card"
 import { WorkspaceHeader } from "./workspace-header"
 
 export interface ProfileCargoOption {
@@ -1415,6 +1416,13 @@ function ProfileEditor({
                 )}
               </div>
             </section>
+
+            <TalentConsentCard
+              defaultHeadline={profile.headline || profile.cargo || ""}
+              defaultRegion={profile.region || ""}
+              defaultSkills={profile.radar?.skills ?? []}
+              defaultYears={typeof profile.experience === "string" ? EXPERIENCE_YEARS[profile.experience] ?? null : null}
+            />
           </div>
         </TabsContent>
       </div>

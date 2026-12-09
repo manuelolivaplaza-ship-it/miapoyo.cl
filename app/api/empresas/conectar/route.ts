@@ -18,6 +18,7 @@ const previewSchema = z.object({
   action: z.literal("preview").optional(),
   provider: atsProviderSchema,
   portalSlugOrToken: z.string().trim().min(2).max(80),
+  apiKey: z.string().trim().max(300).optional(),
 })
 
 const connectSchema = z.object({
@@ -29,6 +30,7 @@ const connectSchema = z.object({
   contactEmail: z.string().trim().email("Ingresa un correo corporativo válido.").max(160),
   provider: atsProviderSchema,
   portalSlugOrToken: z.string().trim().min(2, "Ingresa el identificador de tu ATS.").max(80),
+  apiKey: z.string().trim().max(300).optional(),
   authorizationAccepted: z.literal(true, {
     error: "Debes aceptar la autorización expresa para conectar el ATS.",
   }),
@@ -131,7 +133,9 @@ export async function GET(request: Request) {
     if (!parsed.success) {
       return privateJson({ ok: false, error: "Parámetros de previsualización inválidos." }, 400)
     }
-    const preview = await previewAtsOffers(parsed.data.provider, parsed.data.portalSlugOrToken)
+    const preview = await previewAtsOffers(parsed.data.provider, parsed.data.portalSlugOrToken, {
+      apiKey: parsed.data.apiKey,
+    })
     return privateJson(preview, preview.ok ? 200 : 400)
   }
 
@@ -163,7 +167,9 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       return privateJson({ ok: false, error: "Selecciona un ATS e ingresa un identificador válido." }, 400)
     }
-    const preview = await previewAtsOffers(parsed.data.provider, parsed.data.portalSlugOrToken)
+    const preview = await previewAtsOffers(parsed.data.provider, parsed.data.portalSlugOrToken, {
+      apiKey: parsed.data.apiKey,
+    })
     return privateJson(preview, preview.ok ? 200 : 400)
   }
 
@@ -220,7 +226,7 @@ export async function POST(request: Request) {
     return privateJson({ message: emailLimit.message }, 429)
   }
 
-  const preview = await previewAtsOffers(data.provider, slug)
+  const preview = await previewAtsOffers(data.provider, slug, { apiKey: data.apiKey })
   if (!preview.ok) {
     return privateJson({ message: preview.error ?? "No pudimos validar el tablero público del ATS." }, 400)
   }
@@ -233,6 +239,7 @@ export async function POST(request: Request) {
     contactEmail: normalizedEmail,
     provider: data.provider,
     portalSlugOrToken: slug,
+    apiKey: data.apiKey,
     ipPrefix: ipBucketKey,
   })
 

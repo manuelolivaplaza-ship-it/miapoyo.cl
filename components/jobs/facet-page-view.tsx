@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { OtherPortalsBlock } from "@/components/jobs/other-portals-block"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
 import { SourceNote } from "@/components/site/source-note"
@@ -451,6 +452,10 @@ export function FacetPageView({
             </div>
           </div>
         </nav>
+        <OtherPortalsBlock
+          cargo={crumbLabel}
+          pagina={path}
+        />
       </div>
     </>
   )

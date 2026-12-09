@@ -3,6 +3,8 @@
 import {
   ArrowRightIcon,
   CheckIcon,
+  ChevronDownIcon,
+  FileSearchIcon,
   FileTextIcon,
   FileUpIcon,
   ListChecksIcon,
@@ -18,7 +20,6 @@ import { CvToolLoader } from "@/components/cv/cv-tool-loader"
 import type { CargoOption, RegionOption } from "@/components/cv/cv-tool"
 import { LoadingRows } from "@/components/site/states"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { completedLevelsCount } from "@/lib/account/levels"
 import { accountRequest, updateAccountProfile } from "@/lib/account/session"
 import { useProfile } from "@/lib/alerts/use-local"
@@ -75,6 +76,7 @@ export function CvHub({ cargos, regions }: { cargos: CargoOption[]; regions: Reg
   const store = usePlatformStore()
   const [syncingSkills, setSyncingSkills] = useState(false)
   const [buildingFromProfile, setBuildingFromProfile] = useState(false)
+  const [reviewOpen, setReviewOpen] = useState(false)
   const [syncMessage, setSyncMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null)
 
   useEffect(() => {
@@ -243,124 +245,130 @@ export function CvHub({ cargos, regions }: { cargos: CargoOption[]; regions: Reg
   )
 
   return (
-    <Tabs defaultValue="cv" className="flex flex-1 flex-col gap-0">
+    <div className="flex flex-1 flex-col">
       <WorkspaceHeader
         section="Herramientas"
         title="Currículum"
         subtitle="14 plantillas, descarga en PDF o Word, conectado con tu radar de empleos"
-        actions={
-          <TabsList className="no-scrollbar h-10 max-w-full justify-start overflow-x-auto rounded-lg bg-muted/70 p-0.5">
-            <TabsTrigger value="cv" className="h-9 rounded-md px-3 text-xs">
-              Mi CV
-            </TabsTrigger>
-            <TabsTrigger value="analizar" className="h-9 rounded-md px-3 text-xs">
-              Revisar un archivo
-            </TabsTrigger>
-          </TabsList>
-        }
       />
 
-      <div className="p-4 sm:p-6 lg:p-10">
+      <div className="p-4 sm:p-6 lg:px-10 lg:pt-1 lg:pb-12">
         {!profileReady ? (
           <LoadingRows rows={3} label="Cargando tu currículum" />
         ) : (
           <>
-            <TabsContent value="cv" className="mt-0 space-y-6">
+            <div className="space-y-10">
               {profile && !storeReady && <LoadingRows rows={1} label="Consultando currículum guardado" />}
 
               {hero}
 
-              {hasResume && (
-                <section
-                  aria-labelledby="estado-cv-titulo"
-                  className="card-pop overflow-hidden"
-                >
-                  <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
-                    <div className="flex min-w-0 items-start gap-4">
-                      {/* Miniatura de hoja: marca que hay un documento guardado */}
-                      <span
-                        aria-hidden="true"
-                        className="hidden h-20 w-15 shrink-0 flex-col gap-1.5 rounded-md border border-black/[0.1] bg-[#FAFAF9] p-2 sm:flex"
+              {/* Tus currículums: lo que ya creaste, justo debajo de la tarjeta principal */}
+              {(storeReady || !profile) && (
+                <section aria-labelledby="mis-cv-titulo">
+                  <SectionTitle
+                    id="mis-cv-titulo"
+                    title="Tus currículums"
+                    detail={hasResume || guestSaved ? "Ábrelo para editarlo, cambiar la plantilla o descargarlo en PDF o Word." : undefined}
+                  />
+                  <div className="mt-4">
+                    {hasResume ? (
+                      <section
+                        aria-labelledby="estado-cv-titulo"
+                        className="card-pop overflow-hidden"
                       >
-                        <span className="h-1.5 w-8 rounded-full bg-foreground" />
-                        <span className="h-1 w-full rounded-full bg-black/15" />
-                        <span className="h-1 w-full rounded-full bg-black/15" />
-                        <span className="h-1 w-3/4 rounded-full bg-black/15" />
-                        <span className="mt-1 h-1 w-full rounded-full bg-black/10" />
-                        <span className="h-1 w-2/3 rounded-full bg-black/10" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
-                          <CheckIcon className="size-3.5" aria-hidden="true" />
-                          Guardado en tu cuenta
-                        </p>
-                        <h2 id="estado-cv-titulo" className="display mt-1 text-[1.625rem] leading-tight text-foreground">
-                          {profile?.name?.trim() || "Tu currículum"}
-                        </h2>
-                        <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                          {[
-                            updatedLabel ? `Actualizado ${updatedLabel}` : "Recién guardado",
-                            resumeSummary.extractedYears !== null
-                              ? `${resumeSummary.extractedYears} ${resumeSummary.extractedYears === 1 ? "año" : "años"} de experiencia`
-                              : null,
-                            `${resumeSummary.extractedSkills.length} ${resumeSummary.extractedSkills.length === 1 ? "habilidad" : "habilidades"}`,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 flex-wrap gap-2">
-                      <Button asChild size="sm" className="min-h-10 rounded-lg px-4 text-xs">
-                        <Link href="/app/cv/editor">
-                          <FileTextIcon className="size-3.5" aria-hidden="true" />
-                          Abrir en el editor
-                        </Link>
-                      </Button>
-                      {profileHasData && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={buildingFromProfile}
-                          onClick={() => void handleBuildCvFromProfile()}
-                          className="min-h-10 rounded-lg px-3.5 text-xs"
-                        >
-                          {buildingFromProfile ? "Armando borrador…" : "Actualizar con mi perfil"}
-                        </Button>
-                      )}
-                    </div>
-                  </div>
+                        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
+                          <div className="flex min-w-0 items-start gap-4">
+                            {/* Miniatura de hoja: marca que hay un documento guardado */}
+                            <span
+                              aria-hidden="true"
+                              className="hidden h-20 w-15 shrink-0 flex-col gap-1.5 rounded-md border border-black/[0.1] bg-[#FAFAF9] p-2 sm:flex"
+                            >
+                              <span className="h-1.5 w-8 rounded-full bg-foreground" />
+                              <span className="h-1 w-full rounded-full bg-black/15" />
+                              <span className="h-1 w-full rounded-full bg-black/15" />
+                              <span className="h-1 w-3/4 rounded-full bg-black/15" />
+                              <span className="mt-1 h-1 w-full rounded-full bg-black/10" />
+                              <span className="h-1 w-2/3 rounded-full bg-black/10" />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+                                <CheckIcon className="size-3.5" aria-hidden="true" />
+                                Guardado en tu cuenta
+                              </p>
+                              <h2 id="estado-cv-titulo" className="display mt-1 text-[1.625rem] leading-tight text-foreground">
+                                {profile?.name?.trim() || "Tu currículum"}
+                              </h2>
+                              <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                {[
+                                  updatedLabel ? `Actualizado ${updatedLabel}` : "Recién guardado",
+                                  resumeSummary.extractedYears !== null
+                                    ? `${resumeSummary.extractedYears} ${resumeSummary.extractedYears === 1 ? "año" : "años"} de experiencia`
+                                    : null,
+                                  `${resumeSummary.extractedSkills.length} ${resumeSummary.extractedSkills.length === 1 ? "habilidad" : "habilidades"}`,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 flex-wrap gap-2">
+                            <Button asChild size="sm" className="min-h-10 rounded-lg px-4 text-xs">
+                              <Link href="/app/cv/editor">
+                                <FileTextIcon className="size-3.5" aria-hidden="true" />
+                                Abrir en el editor
+                              </Link>
+                            </Button>
+                            {profileHasData && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={buildingFromProfile}
+                                onClick={() => void handleBuildCvFromProfile()}
+                                className="min-h-10 rounded-lg px-3.5 text-xs"
+                              >
+                                {buildingFromProfile ? "Armando borrador…" : "Actualizar con mi perfil"}
+                              </Button>
+                            )}
+                          </div>
+                        </div>
 
-                  {resumeSummary.extractedSkills.length > 0 && (
-                    <div className="flex flex-col gap-3 border-t border-black/[0.07] bg-[#FAFAF9] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                      <ul className="flex flex-wrap gap-1.5" aria-label="Habilidades detectadas en tu currículum">
-                        {resumeSummary.extractedSkills.map((skill) => (
-                          <li key={skill} className="rounded-md border border-black/[0.08] bg-background px-2 py-0.5 text-xs">
-                            {skill}
-                          </li>
-                        ))}
-                      </ul>
-                      {skillSync.added > 0 ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="min-h-10 shrink-0 rounded-lg bg-background text-xs"
-                          disabled={syncingSkills}
-                          onClick={() => void handleSyncRadarSkills()}
-                        >
-                          <RefreshCwIcon className={syncingSkills ? "size-3.5 animate-spin" : "size-3.5"} aria-hidden="true" />
-                          {syncingSkills ? "Sincronizando…" : `Sumar ${skillSync.added} al radar`}
-                        </Button>
-                      ) : (
-                        <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                          <CheckIcon className="size-3.5 text-foreground" aria-hidden="true" />
-                          Ya están en tu radar
-                        </span>
-                      )}
-                    </div>
-                  )}
+                        {resumeSummary.extractedSkills.length > 0 && (
+                          <div className="flex flex-col gap-3 border-t border-black/[0.07] bg-[#FAFAF9] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                            <ul className="flex flex-wrap gap-1.5" aria-label="Habilidades detectadas en tu currículum">
+                              {resumeSummary.extractedSkills.map((skill) => (
+                                <li key={skill} className="rounded-md border border-black/[0.08] bg-background px-2 py-0.5 text-xs">
+                                  {skill}
+                                </li>
+                              ))}
+                            </ul>
+                            {skillSync.added > 0 ? (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="min-h-10 shrink-0 rounded-lg bg-background text-xs"
+                                disabled={syncingSkills}
+                                onClick={() => void handleSyncRadarSkills()}
+                              >
+                                <RefreshCwIcon className={syncingSkills ? "size-3.5 animate-spin" : "size-3.5"} aria-hidden="true" />
+                                {syncingSkills ? "Sincronizando…" : `Sumar ${skillSync.added} al radar`}
+                              </Button>
+                            ) : (
+                              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+                                <CheckIcon className="size-3.5 text-foreground" aria-hidden="true" />
+                                Ya están en tu radar
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </section>
+                    ) : guestSaved ? (
+                      <SavedDraftCard />
+                    ) : (
+                      <EmptyCvList />
+                    )}
+                  </div>
                 </section>
               )}
 
@@ -379,10 +387,11 @@ export function CvHub({ cargos, regions }: { cargos: CargoOption[]; regions: Reg
 
               {(storeReady || !profile) && (
                 <section aria-labelledby="como-partir-titulo">
-                  <h2 id="como-partir-titulo" className="text-sm font-semibold text-foreground">
-                    {hasResume ? "Crear otra versión" : "Otras formas de empezar"}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-muted-foreground">Todas abren el mismo editor con vista previa en vivo.</p>
+                  <SectionTitle
+                    id="como-partir-titulo"
+                    title={hasResume || guestSaved ? "Crear otra versión" : "Otras formas de empezar"}
+                    detail="Todas abren el mismo editor con vista previa en vivo."
+                  />
                   <ul className="mt-4 grid gap-3 sm:grid-cols-3">
                     {START_METHODS.map(({ id, href, title, description, icon: Icon }) => (
                       <li key={id} className="flex">
@@ -405,27 +414,119 @@ export function CvHub({ cargos, regions }: { cargos: CargoOption[]; regions: Reg
                   </ul>
                 </section>
               )}
-            </TabsContent>
 
-            <TabsContent value="analizar" className="mt-0">
-              <section aria-labelledby="analizar-cv-titulo" className="rounded-xl border border-black/[0.08] bg-background p-5 sm:p-6">
-                <div className="max-w-2xl">
-                  <h2 id="analizar-cv-titulo" className="text-sm font-semibold text-foreground">
-                    Revisa un PDF o Word contra un cargo antes de enviarlo
-                  </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    Revisamos que las secciones se lean bien, cómo están redactados tus logros y el sueldo oficial del grupo ocupacional según el INE.
-                  </p>
+              {/* Revisar un archivo: herramienta secundaria, al final y plegada hasta que se pide */}
+              <section aria-labelledby="analizar-cv-titulo" className="card-pop overflow-hidden">
+                <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                  <div className="flex min-w-0 items-start gap-3.5">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-black/[0.05] text-foreground" aria-hidden="true">
+                      <FileSearchIcon className="size-[1.125rem]" />
+                    </span>
+                    <div className="min-w-0">
+                      <h2 id="analizar-cv-titulo" className="text-sm font-semibold text-foreground">
+                        Revisar un archivo antes de enviarlo
+                      </h2>
+                      <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-foreground">
+                        Sube un PDF o Word y revisamos que las secciones se lean bien, cómo están redactados tus logros y el sueldo oficial del grupo ocupacional según el INE.
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-expanded={reviewOpen}
+                    aria-controls="analizar-cv-panel"
+                    onClick={() => setReviewOpen((open) => !open)}
+                    className="min-h-10 shrink-0 rounded-full px-4 text-xs"
+                  >
+                    {reviewOpen ? "Ocultar" : "Revisar un archivo"}
+                    <ChevronDownIcon
+                      className={reviewOpen ? "size-3.5 rotate-180 transition-transform" : "size-3.5 transition-transform"}
+                      aria-hidden="true"
+                    />
+                  </Button>
                 </div>
-                <div className="mt-5 max-w-3xl">
-                  <CvToolLoader cargos={cargos} regions={regions} />
-                </div>
+                {reviewOpen && (
+                  <div id="analizar-cv-panel" className="border-t border-black/[0.07] p-5 sm:p-6">
+                    <div className="max-w-3xl">
+                      <CvToolLoader cargos={cargos} regions={regions} />
+                    </div>
+                  </div>
+                )}
               </section>
-            </TabsContent>
+            </div>
           </>
         )}
       </div>
-    </Tabs>
+    </div>
+  )
+}
+
+function SectionTitle({ id, title, detail }: { id: string; title: string; detail?: string }) {
+  return (
+    <div>
+      <h2 id={id} className="text-base font-semibold tracking-tight text-foreground">
+        {title}
+      </h2>
+      {detail && <p className="mt-0.5 text-xs text-muted-foreground">{detail}</p>}
+    </div>
+  )
+}
+
+/** Borrador de invitado guardado en este navegador. */
+function SavedDraftCard() {
+  return (
+    <div className="card-pop flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="flex min-w-0 items-center gap-4">
+        <MiniSheet />
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-muted-foreground">Borrador en este navegador</p>
+          <p className="display mt-0.5 text-[1.375rem] leading-tight text-foreground">Mi currículum</p>
+          <p className="mt-1 text-xs text-muted-foreground">Crea una cuenta para tenerlo en cualquier dispositivo.</p>
+        </div>
+      </div>
+      <Button asChild size="sm" className="min-h-10 shrink-0 rounded-full px-4 text-xs">
+        <Link href="/app/cv/editor">
+          <FileTextIcon className="size-3.5" aria-hidden="true" />
+          Abrir en el editor
+        </Link>
+      </Button>
+    </div>
+  )
+}
+
+/** Sin currículums todavía: el lugar queda marcado para que se entienda dónde aparecerán. */
+function EmptyCvList() {
+  return (
+    <div className="flex items-center gap-4 rounded-[1.25rem] border border-dashed border-black/15 p-5 sm:p-6 lg:rounded-[1.75rem]">
+      <MiniSheet faded />
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-foreground">Aún no tienes currículums</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          Los que crees aparecerán aquí, listos para editar o descargar en PDF o Word.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+/** Miniatura de hoja de CV. */
+function MiniSheet({ faded = false }: { faded?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={
+        faded
+          ? "flex h-16 w-12 shrink-0 flex-col gap-1.5 rounded-md border border-dashed border-black/20 p-2 opacity-60"
+          : "flex h-16 w-12 shrink-0 flex-col gap-1.5 rounded-md border border-black/[0.1] bg-[#FAFAF9] p-2"
+      }
+    >
+      <span className="h-1.5 w-6 rounded-full bg-foreground" />
+      <span className="h-1 w-full rounded-full bg-black/15" />
+      <span className="h-1 w-full rounded-full bg-black/15" />
+      <span className="h-1 w-3/4 rounded-full bg-black/15" />
+    </span>
   )
 }
 

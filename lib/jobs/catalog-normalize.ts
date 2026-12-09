@@ -250,7 +250,10 @@ export function slugifyCompany(name: string): string | undefined {
 export function deduplicate(offers: CatalogOffer[]) {
   const seenIds = new Set<string>()
   const seenUrls = new Set<string>()
+  const isDirectOffer = (o: CatalogOffer) =>
+    o.source.id === "publicacion-directa" || o.source.id === "miapoyo" || o.nivel === "directo"
   const ordered = [...offers].sort((a, b) =>
+    Number(isDirectOffer(b)) - Number(isDirectOffer(a)) ||
     Number(a.source.id === "jobicy") - Number(b.source.id === "jobicy") ||
     Number(a.source.aggregates) - Number(b.source.aggregates) ||
     b.datePosted.localeCompare(a.datePosted) ||

@@ -12,6 +12,7 @@ interface ParsedRobots {
   crawlDelayMs: number
   unrestricted: boolean
   skipHostForRun: boolean
+  networkError?: boolean
   fetchedAt: number
   rawStatus: number
 }
@@ -120,85 +121,104 @@ export async function getRobotsPolicyForHost(origin: string): Promise<ParsedRobo
   }
 
   const robotsUrl = `${new URL(origin).origin}/robots.txt`
-  try {
-    const response = await fetch(robotsUrl, {
-      method: "GET",
-      headers: {
-        "User-Agent": getBotUserAgent(),
-        Accept: "text/plain,text/*;q=0.9,*/*;q=0.1",
-      },
-      redirect: "follow",
-      signal: AbortSignal.timeout(8000),
-    })
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const response = await fetch(robotsUrl, {
+        method: "GET",
+        headers: {
+          "User-Agent": getBotUserAgent(),
+          Accept: "text/plain,text/*;q=0.9,*/*;q=0.1",
+        },
+        redirect: "follow",
+        signal: AbortSignal.timeout(8000),
+      })
 
-    if (response.status >= 500) {
+      if (response.status >= 500) {
+        const policy: ParsedRobots = {
+          rules: [],
+          crawlDelayMs: 0,
+          unrestricted: false,
+          skipHostForRun: true,
+          fetchedAt: Date.now(),
+          rawStatus: response.status,
+        }
+        robotsCache.set(host, policy)
+        return policy
+      }
+
+      if (response.status === 404 || response.status === 401) {
+        const policy: ParsedRobots = {
+          rules: [],
+          crawlDelayMs: 0,
+          unrestricted: true,
+          skipHostForRun: false,
+          fetchedAt: Date.now(),
+          rawStatus: response.status,
+        }
+        robotsCache.set(host, policy)
+        return policy
+      }
+
+      if (!response.ok) {
+        const policy: ParsedRobots = {
+          rules: [{ type: "disallow", path: "/" }],
+          crawlDelayMs: 0,
+          unrestricted: false,
+          skipHostForRun: false,
+          fetchedAt: Date.now(),
+          rawStatus: response.status,
+        }
+        robotsCache.set(host, policy)
+        return policy
+      }
+
+      const text = await response.text()
+      const parsed = parseRobotsTxt(text, "miapoyobot")
+      const policy: ParsedRobots = {
+        rules: parsed.rules,
+        crawlDelayMs: parsed.crawlDelayMs,
+        unrestricted: parsed.rules.length === 0,
+        skipHostForRun: false,
+        fetchedAt: Date.now(),
+        rawStatus: response.status,
+      }
+      robotsCache.set(host, policy)
+      return policy
+    } catch {
+      if (attempt < 2) {
+        await sleep(1500)
+        continue
+      }
       const policy: ParsedRobots = {
         rules: [],
         crawlDelayMs: 0,
         unrestricted: false,
         skipHostForRun: true,
+        networkError: true,
         fetchedAt: Date.now(),
-        rawStatus: response.status,
+        rawStatus: 0,
       }
       robotsCache.set(host, policy)
       return policy
     }
-
-    if (response.status === 404 || response.status === 401) {
-      const policy: ParsedRobots = {
-        rules: [],
-        crawlDelayMs: 0,
-        unrestricted: true,
-        skipHostForRun: false,
-        fetchedAt: Date.now(),
-        rawStatus: response.status,
-      }
-      robotsCache.set(host, policy)
-      return policy
-    }
-
-    if (!response.ok) {
-      const policy: ParsedRobots = {
-        rules: [{ type: "disallow", path: "/" }],
-        crawlDelayMs: 0,
-        unrestricted: false,
-        skipHostForRun: false,
-        fetchedAt: Date.now(),
-        rawStatus: response.status,
-      }
-      robotsCache.set(host, policy)
-      return policy
-    }
-
-    const text = await response.text()
-    const parsed = parseRobotsTxt(text, "miapoyobot")
-    const policy: ParsedRobots = {
-      rules: parsed.rules,
-      crawlDelayMs: parsed.crawlDelayMs,
-      unrestricted: parsed.rules.length === 0,
-      skipHostForRun: false,
-      fetchedAt: Date.now(),
-      rawStatus: response.status,
-    }
-    robotsCache.set(host, policy)
-    return policy
-  } catch {
-    const policy: ParsedRobots = {
-      rules: [],
-      crawlDelayMs: 0,
-      unrestricted: false,
-      skipHostForRun: true,
-      fetchedAt: Date.now(),
-      rawStatus: 0,
-    }
-    robotsCache.set(host, policy)
-    return policy
   }
+  const fallbackPolicy: ParsedRobots = {
+    rules: [],
+    crawlDelayMs: 0,
+    unrestricted: false,
+    skipHostForRun: true,
+    networkError: true,
+    fetchedAt: Date.now(),
+    rawStatus: 0,
+  }
+  robotsCache.set(host, fallbackPolicy)
+  return fallbackPolicy
 }
 
 export async function checkRobotsPolicy(targetUrl: string): Promise<{
   allowed: boolean
   skipHostForRun: boolean
+  networkError?: boolean
   crawlDelayMs: number
   reason?: string
 }> {
@@ -209,6 +229,7 @@ export async function checkRobotsPolicy(targetUrl: string): Promise<{
     return {
       allowed: false,
       skipHostForRun: true,
+      networkError: Boolean(policy.networkError),
       crawlDelayMs: policy.crawlDelayMs,
       reason: `robots.txt devolvió ${policy.rawStatus || "error de red"} en ${parsed.host}; se omite host en esta corrida`,
     }

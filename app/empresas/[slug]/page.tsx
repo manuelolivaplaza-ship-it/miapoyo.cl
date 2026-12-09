@@ -108,9 +108,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const companyName = offers[0].company
   const minActive = indexacion.minCompanyActiveOffers ?? 3
-  const isVerified = offers.some((o) => o.verifiedEmployer)
-  const metrics = await computeCompanyMetrics(slug, companyName, offers)
-  const indexable = isVerified || Boolean(offers.length >= minActive && metrics.hasAnyMetricAboveThreshold)
+  const isVerifiedDirect = offers.some(
+    (o) => o.verifiedEmployer && (o.source.id === "publicacion-directa" || o.source.id === "miapoyo"),
+  )
+  const indexable = isVerifiedDirect || offers.length >= minActive
 
   return buildMetadata({
     title: formatCompanySeoTitle(companyName),
@@ -185,7 +186,7 @@ async function CompanyProfileContent({ params }: Props) {
           {isVerified && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#121210] px-3 py-1 text-xs font-medium text-white">
               <ShieldCheckIcon className="size-3.5" aria-hidden="true" />
-              Empresa verificada
+              Perfil verificado por la empresa
             </span>
           )}
         </div>
@@ -215,6 +216,17 @@ async function CompanyProfileContent({ params }: Props) {
             ? `Datos provenientes de convocatorias públicas oficiales (${offers[0].source.name}).`
             : `Datos provenientes de publicaciones directas o fuentes autorizadas (${offers[0].source.name}).`}
         </p>
+
+        {!isVerified && (
+          <div className="pt-1">
+            <Link
+              href={`/empresas/panel?reclamar=${encodeURIComponent(slug)}`}
+              className="inline-flex min-h-9 items-center rounded-full border border-black/[0.14] bg-[#FAFAFA] px-4 text-xs font-medium text-foreground hover:border-foreground"
+            >
+              ¿Trabajas aquí en selección? Reclama esta ficha
+            </Link>
+          </div>
+        )}
       </header>
 
       <section className="mt-8 space-y-4">

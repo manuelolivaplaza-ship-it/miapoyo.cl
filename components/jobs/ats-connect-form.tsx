@@ -31,6 +31,7 @@ export function AtsConnectForm({ providers, authorizationVersion, authorizationT
   const baseId = useId()
   const [provider, setProvider] = useState(providers[0]?.id ?? "greenhouse")
   const [portalSlug, setPortalSlug] = useState("")
+  const [bukApiKey, setBukApiKey] = useState("")
   const [companyName, setCompanyName] = useState("")
   const [companyRut, setCompanyRut] = useState("")
   const [contactName, setContactName] = useState("")
@@ -79,6 +80,7 @@ export function AtsConnectForm({ providers, authorizationVersion, authorizationT
           action: "preview",
           provider,
           portalSlugOrToken: portalSlug.trim(),
+          ...(provider === "buk" ? { apiKey: bukApiKey.trim() } : {}),
         }),
       })
       const json = (await res.json()) as {
@@ -109,6 +111,10 @@ export function AtsConnectForm({ providers, authorizationVersion, authorizationT
     setSuccessMsg("")
     setDevVerifyUrl("")
 
+    if (provider === "buk" && !bukApiKey.trim()) {
+      setSubmitError("Para conectar Buk debes ingresar la API key de lectura del módulo Selección.")
+      return
+    }
     if (!rutCheck?.valid) {
       setSubmitError("Ingresa un RUT de empresa chileno válido (ej. 76.123.456-7).")
       return
@@ -139,6 +145,7 @@ export function AtsConnectForm({ providers, authorizationVersion, authorizationT
           contactEmail: contactEmail.trim(),
           provider,
           portalSlugOrToken: portalSlug.trim(),
+          ...(provider === "buk" ? { apiKey: bukApiKey.trim() } : {}),
           authorizationAccepted: true,
           website_hp: websiteHp,
           startedAt: startedAtRef.current,
@@ -230,6 +237,27 @@ export function AtsConnectForm({ providers, authorizationVersion, authorizationT
             {selectedProvider?.hint && <p className="text-xs text-muted-foreground">{selectedProvider.hint}</p>}
           </div>
         </div>
+
+        {provider === "buk" && (
+          <div className="space-y-1.5">
+            <label htmlFor={`${baseId}-buk-key`} className="block text-xs font-medium text-foreground">
+              API key de Buk (permiso de solo lectura en módulo Selección)
+            </label>
+            <input
+              id={`${baseId}-buk-key`}
+              type="password"
+              required
+              autoComplete="off"
+              value={bukApiKey}
+              onChange={(e) => setBukApiKey(e.target.value)}
+              placeholder="Pega aquí tu API key generada en Buk"
+              className="min-h-11 w-full rounded-xl border border-black/[0.15] bg-background px-3 text-sm text-foreground focus:border-foreground focus:outline-none"
+            />
+            <p className="text-xs text-muted-foreground">
+              Se guarda cifrada en el servidor y se usa únicamente para leer procesos de selección abiertos y publicados. Puedes revocarla con un clic.
+            </p>
+          </div>
+        )}
 
         {previewError && (
           <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900">

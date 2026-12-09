@@ -512,6 +512,9 @@ const curatedRowSchema = z.object({
   language: z.string().nullable().optional(),
   last_verified_at: z.string().nullable().optional(),
   full_description_allowed: z.boolean().nullable().optional(),
+  apply_mode: z.enum(["external", "internal"]).nullable().optional(),
+  show_salary: z.boolean().nullable().optional(),
+  workflow_status: z.string().nullable().optional(),
 })
 
 function supabaseRestConfig() {
@@ -548,6 +551,7 @@ export const curatedOffersConnector: CatalogConnector = {
         const parsed = curatedRowSchema.safeParse(item)
         if (!parsed.success) continue
         const row = parsed.data
+        if (row.workflow_status && row.workflow_status !== "published") continue
         const applyUrl = httpsUrl(row.url)
         if (!applyUrl || isProhibitedDomain(applyUrl.hostname)) continue
         const regionSlug = row.region_slug && getRegion(row.region_slug) ? row.region_slug : undefined
@@ -583,6 +587,9 @@ export const curatedOffersConnector: CatalogConnector = {
           url: applyUrl.href,
           language: row.language ?? "es",
           lastVerifiedAt: row.last_verified_at ?? undefined,
+          nivel: "directo",
+          applyMode: row.apply_mode ?? undefined,
+          showSalary: row.show_salary ?? true,
           weeklyHours: row.weekly_hours ?? undefined,
           inclusionLaw21015: Boolean(row.inclusion_ley_21015),
           noExperience: Boolean(row.no_experience),
@@ -642,6 +649,7 @@ const publicJobRowSchema = z.object({
   availability: z.enum(["active", "closed", "unconfirmed"]).nullable().optional(),
   date_posted: z.string(),
   valid_through: z.string().nullable().optional(),
+  first_seen_at: z.string().nullable().optional(),
   last_seen_at: z.string().nullable().optional(),
 })
 
@@ -667,6 +675,10 @@ export const snapshotConnector: CatalogConnector = {
     try {
       const raw = await fs.readFile(filePath, "utf8")
       const parsed: unknown = JSON.parse(raw)
+      const snapshotGeneratedAt =
+        parsed && typeof parsed === "object" && !Array.isArray(parsed) && typeof (parsed as { generatedAt?: unknown }).generatedAt === "string"
+          ? (parsed as { generatedAt: string }).generatedAt
+          : undefined
       const list = Array.isArray(parsed)
         ? parsed
         : parsed && typeof parsed === "object" && Array.isArray((parsed as { offers?: unknown }).offers)
@@ -680,6 +692,7 @@ export const snapshotConnector: CatalogConnector = {
         const sourceId = typeof rec.sourceId === "string" ? rec.sourceId : undefined
         const sourceName = typeof rec.sourceName === "string" ? rec.sourceName : undefined
         const company = typeof rec.company === "string" ? rec.company.trim() : ""
+        const nivel = typeof rec.nivel === "string" ? rec.nivel : undefined
         const normalized = rec.source
           ? rec
           : {
@@ -688,6 +701,9 @@ export const snapshotConnector: CatalogConnector = {
               url: rec.url ?? rec.applyUrl,
               description: rec.description ?? rec.excerpt ?? "",
               employerSlug: company ? (rec.employerSlug ?? rec.companySlug) : "",
+              nivel,
+              lastVerifiedAt: typeof rec.lastVerifiedAt === "string" ? rec.lastVerifiedAt : snapshotGeneratedAt,
+              firstSeenAt: typeof rec.firstSeenAt === "string" ? rec.firstSeenAt : undefined,
               source: {
                 id: sourceId ?? "ats-publicos",
                 name: sourceName ?? "Fuente pública",
@@ -705,7 +721,6 @@ export const snapshotConnector: CatalogConnector = {
         const offer = sanitizeOffer(normalized)
         if (!offer) continue
         if (isProhibitedDomain(offer.url)) continue
-        const nivel = typeof rec.nivel === "string" ? rec.nivel : undefined
         offers.push(enforceDescriptionPolicy(offer, nivel))
       }
       return offers
@@ -793,6 +808,8 @@ export const publicJobsConnector: CatalogConnector = {
           isInternationalRemote: Boolean(row.is_international_remote),
           verifiedEmployer: row.nivel === "autorizado" || isDirect,
           fullDescriptionAllowed: fullAllowed,
+          nivel: row.nivel,
+          firstSeenAt: row.first_seen_at ?? undefined,
           lastVerifiedAt: row.last_seen_at ?? undefined,
           alsoPublishedOn: row.also_published_on ?? undefined,
           scamFlags: row.scam_flags ?? undefined,

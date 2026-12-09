@@ -7,6 +7,7 @@ import { salaryCells } from "@/lib/data/views"
 import { deduplicate, plainText, publishDay, slugifyCompany } from "./catalog-normalize"
 import { catalogConnectors, isProhibitedDomain, type CatalogConnector } from "./connectors"
 import type { CatalogOffer, SearchCatalog } from "./catalog-model"
+import { getCatalogMaxAgeDays, getCatalogMaxRunAgeHours, isOfferVisibleByPresence } from "./freshness"
 import { applyScamFilterToOffer } from "./scam-filter"
 
 const freshness = 15 * 60_000
@@ -157,7 +158,7 @@ function applyPermissionAndAging(
   const allowFull =
     !isGetOnBoard &&
     !isPublicAts &&
-    (permissionLevel === "directo" || (permissionLevel === "autorizado" && offer.fullDescriptionAllowed !== false) || offer.source.id === "jobicy") &&
+    permissionLevel === "directo" &&
     offer.fullDescriptionAllowed !== false
 
   const agedOver60d = offer.datePosted < sixtyDaysAgo
@@ -197,9 +198,8 @@ function fromConnector(connector: CatalogConnector) {
 export async function getSearchCatalog(options?: { includeInternational?: boolean }): Promise<SearchCatalog> {
   await connection()
   const now = new Date()
-  const today = publishDay(now.toISOString()) ?? now.toISOString().slice(0, 10)
-  const thirtyDaysAgoDate = new Date(now.getTime() - 30 * 86_400_000)
-  const thirtyDaysAgo = publishDay(thirtyDaysAgoDate.toISOString()) ?? thirtyDaysAgoDate.toISOString().slice(0, 10)
+  const maxAgeDays = getCatalogMaxAgeDays()
+  const maxRunAgeHours = getCatalogMaxRunAgeHours()
   const sixtyDaysAgoDate = new Date(now.getTime() - 60 * 86_400_000)
   const sixtyDaysAgo = publishDay(sixtyDaysAgoDate.toISOString()) ?? sixtyDaysAgoDate.toISOString().slice(0, 10)
 
@@ -212,9 +212,26 @@ export async function getSearchCatalog(options?: { includeInternational?: boolea
   const current: CatalogOffer[] = []
   for (const { offers } of results) {
     for (const offer of offers) {
-      if (offer.availability === "closed") continue
-      if (offer.datePosted > today || offer.datePosted < thirtyDaysAgo) continue
-      if (offer.validThrough && offer.validThrough < today) continue
+      const isDirectOffer =
+        offer.source.id === "publicacion-directa" ||
+        offer.source.id === "miapoyo" ||
+        offer.id.startsWith("publicacion-directa:")
+      if (
+        !isOfferVisibleByPresence(
+          {
+            id: offer.id,
+            sourceId: offer.source.id,
+            availability: offer.availability,
+            datePosted: offer.datePosted,
+            firstSeenAt: offer.firstSeenAt,
+            validThrough: offer.validThrough,
+            lastVerifiedAt: offer.lastVerifiedAt,
+          },
+          { now, maxAgeDays, maxRunAgeHours, isDirectOffer },
+        )
+      ) {
+        continue
+      }
       if (isExcludedOffer(offer.url, rules)) continue
 
       const p90 = offer.ciuoCode
@@ -243,6 +260,22 @@ export async function getSearchCatalog(options?: { includeInternational?: boolea
 export async function getOfferById(id: string): Promise<CatalogOffer | null> {
   const catalog = await getSearchCatalog()
   return catalog.offers.find((offer) => offer.id === id) ?? null
+}
+
+/**
+ * Busca un aviso incluso si ya venció o se cerró recientemente, para poder renderizar
+ * la vista de aviso cerrado (sin JobPosting y en noindex) durante su ventana de gracia.
+ */
+export async function getOfferByIdIncludingClosed(id: string): Promise<CatalogOffer | null> {
+  const active = await getOfferById(id)
+  if (active) return active
+
+  const results = await Promise.all(catalogConnectors().map(fromConnector))
+  for (const { offers } of results) {
+    const found = offers.find((o) => o.id === id)
+    if (found) return found
+  }
+  return null
 }
 
 export async function getOffersByCompanySlug(slug: string): Promise<CatalogOffer[]> {

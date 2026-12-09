@@ -21,8 +21,10 @@ import { HiringCompaniesDirectory } from "@/components/jobs/hiring-companies-dir
 import { JobCardV5, formatRelativeTimeEs } from "@/components/jobs/job-card-v5"
 import { JobFilters, type FilterCounts, type JobFilterState } from "@/components/jobs/job-filters"
 import { JobSearchBar } from "@/components/jobs/job-search-bar"
+import { OtherPortalsBlock } from "@/components/jobs/other-portals-block"
 import comunasJson from "@/data/official/comunas.json"
 import { track } from "@/lib/analytics"
+import type { FitEntry } from "@/lib/encaje/types"
 import type { HiringCompanyEntry } from "@/lib/jobs/hiring-directory"
 import type {
   CatalogContract,
@@ -165,6 +167,9 @@ interface EmpleosHubStudioProps {
   hasSourceError: boolean
   onlyRemote: boolean
   hiringCompanies?: HiringCompanyEntry[]
+  totalChileCount?: number
+  totalInternacionalCount?: number
+  activeCompanyPortalsCount?: number
 }
 
 const SAVED_SEARCHES_KEY = "miapoyo:busquedas-guardadas:v1"
@@ -266,17 +271,23 @@ export function EmpleosHubStudio({
   cargosIndex,
   hasSourceError,
   hiringCompanies = [],
+  totalChileCount,
+  totalInternacionalCount,
+  activeCompanyPortalsCount,
 }: EmpleosHubStudioProps) {
   const platform = usePlatformStore()
   const searchInputRef = useRef<HTMLInputElement | null>(null)
 
   const [allOffers, setAllOffers] = useState<JobCardOffer[]>(offers)
+  const [fullCatalogLoaded, setFullCatalogLoaded] = useState(false)
   const [tab, setTab] = useState<"chile" | "internacional">(initialTab)
   const [viewMode, setViewMode] = useState<"lista" | "mapa">("lista")
   const [query, setQuery] = useState(initialQuery)
   const [region, setRegion] = useState(initialRegion)
   const [comuna, setComuna] = useState(initialComuna)
   const [orden, setOrden] = useState<SortOrder>("fecha")
+  const ordenTouchedRef = useRef(false)
+  const [fitMap, setFitMap] = useState<Map<string, FitEntry> | null>(null)
   const [visibleLimit, setVisibleLimit] = useState(PAGE_STEP)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
@@ -338,6 +349,7 @@ export function EmpleosHubStudio({
             if (!active || !data?.offers?.length) return
             startTransition(() => {
               setAllOffers(data.offers!)
+              setFullCatalogLoaded(true)
             })
           })
           .catch(() => undefined)
@@ -425,6 +437,52 @@ export function EmpleosHubStudio({
     if (skills.length === 0 && roles.length === 0 && years === null) return null
     return { ...emptySearchProfile(), roles, skills, years, region }
   }, [platform.resumeSummary, guestCv, region])
+
+  // Perfil local para el puntaje de encaje (invitados: CV del navegador; cuentas: el servidor usa su perfil).
+  const encajeProfile = useMemo(() => {
+    const skills =
+      platform.resumeSummary.extractedSkills.length > 0
+        ? platform.resumeSummary.extractedSkills
+        : (guestCv?.skills ?? [])
+    const roles = guestCv?.roles ?? []
+    if (skills.length === 0 && roles.length === 0) return null
+    return {
+      roles: roles.slice(0, 6),
+      skills: skills.slice(0, 40),
+      years: platform.resumeSummary.extractedYears ?? guestCv?.years ?? null,
+    }
+  }, [platform.resumeSummary, guestCv])
+  const encajeEnabled = Boolean(encajeProfile || platform.ownerId)
+
+  useEffect(() => {
+    if (!encajeEnabled) return
+    const controller = new AbortController()
+    fetch("/api/encaje", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profile: encajeProfile ?? undefined }),
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { profile?: boolean; results?: FitEntry[] } | null) => {
+        if (!data?.profile || !data.results?.length) return
+        setFitMap(new Map(data.results.map((r) => [r.id, r])))
+        if (!ordenTouchedRef.current) setOrden("calce")
+      })
+      .catch(() => undefined)
+    return () => controller.abort()
+  }, [encajeEnabled, encajeProfile])
+
+  const sendFitSignal = useCallback(
+    (jobId: string, signal: "guardar" | "no_me_interesa" | "postular") => {
+      if (!fitMap || typeof navigator === "undefined" || !navigator.sendBeacon) return
+      navigator.sendBeacon(
+        "/api/encaje/senal",
+        new Blob([JSON.stringify({ jobId, signal, profile: encajeProfile ?? undefined })], { type: "text/plain" }),
+      )
+    },
+    [fitMap, encajeProfile],
+  )
 
   const matchCache = useMemo(() => {
     const map = new Map<string, ReturnType<typeof scoreJob>>()
@@ -524,6 +582,13 @@ export function EmpleosHubStudio({
 
   const results = useMemo(() => {
     const filteredList = activePool.filter((o) => matchesOfferWithFilters(o))
+    if (orden === "calce" && fitMap) {
+      return [...filteredList].sort((a, b) => {
+        const sa = fitMap.get(a.id)?.s ?? -1
+        const sb = fitMap.get(b.id)?.s ?? -1
+        return sb - sa || b.datePosted.localeCompare(a.datePosted)
+      })
+    }
     if (orden === "calce" && browserProfile) {
       return [...filteredList].sort((a, b) => {
         const ma = matchCache.get(a.id)
@@ -541,7 +606,7 @@ export function EmpleosHubStudio({
       })
     }
     return [...filteredList].sort((a, b) => b.datePosted.localeCompare(a.datePosted))
-  }, [activePool, matchesOfferWithFilters, orden, browserProfile, matchCache, searchIndex])
+  }, [activePool, matchesOfferWithFilters, orden, fitMap, browserProfile, matchCache, searchIndex])
 
   // Contadores facetados para deshabilitar opciones en 0 sin ocultarlas.
   const filterCounts: FilterCounts = useMemo(() => {
@@ -900,15 +965,30 @@ export function EmpleosHubStudio({
 
   const locationLabel = comuna || (region ? regionNames.get(region) ?? region : "")
 
+  const hasAnySearchOrFilter = Boolean(query.trim() || region || comuna || activeFilterCount > 0)
+  const displayedHeaderCount =
+    !fullCatalogLoaded && !hasAnySearchOrFilter
+      ? tab === "chile"
+        ? (totalChileCount ?? results.length)
+        : (totalInternacionalCount ?? results.length)
+      : results.length
+  const displayedChileTabCount = !fullCatalogLoaded ? (totalChileCount ?? chileOffers.length) : chileOffers.length
+  const displayedIntlTabCount = !fullCatalogLoaded
+    ? (totalInternacionalCount ?? internationalOffers.length)
+    : internationalOffers.length
+  const displayedSourceCount = !fullCatalogLoaded
+    ? (activeCompanyPortalsCount ?? activeSourceCount)
+    : activeSourceCount
+
   return (
     <div className="grid gap-6">
       {/* Encabezado de estado del catálogo y controles principales */}
       <div className="flex flex-col gap-3 border-b border-black/[0.08] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="grid gap-1">
           <p className="text-sm font-medium text-foreground">
-            {results.length.toLocaleString("es-CL")} avisos en{" "}
+            {displayedHeaderCount.toLocaleString("es-CL")} avisos en{" "}
             {tab === "chile" ? "Chile" : "modalidad remota internacional"} · actualizado{" "}
-            {latestUpdateLabel} · de {activeSourceCount} fuentes
+            {latestUpdateLabel} · de {displayedSourceCount} fuentes
           </p>
           {hasSourceError && (
             <p className="text-xs text-muted-foreground">
@@ -931,7 +1011,7 @@ export function EmpleosHubStudio({
                 tab === "chile" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              Chile ({chileOffers.length.toLocaleString("es-CL")})
+              Chile ({displayedChileTabCount.toLocaleString("es-CL")})
             </button>
             <button
               type="button"
@@ -948,7 +1028,7 @@ export function EmpleosHubStudio({
               )}
             >
               <GlobeIcon className="size-3" aria-hidden="true" />
-              <span>Internacional ({internationalOffers.length.toLocaleString("es-CL")})</span>
+              <span>Internacional ({displayedIntlTabCount.toLocaleString("es-CL")})</span>
             </button>
           </div>
 
@@ -1045,12 +1125,15 @@ export function EmpleosHubStudio({
               id="empleos-orden"
               name="orden"
               value={orden}
-              onChange={(e) => setOrden(e.target.value as SortOrder)}
+              onChange={(e) => {
+                ordenTouchedRef.current = true
+                setOrden(e.target.value as SortOrder)
+              }}
               aria-label="Ordenar avisos"
               className="bg-transparent font-medium text-foreground focus:outline-none"
             >
               <option value="fecha">Más recientes</option>
-              {browserProfile && <option value="calce">Mejor calce con CV</option>}
+              {(fitMap || browserProfile) && <option value="calce">Mejor para ti</option>}
               <option value="sueldo">Mayor sueldo publicado</option>
             </select>
           </label>
@@ -1351,7 +1434,7 @@ export function EmpleosHubStudio({
               <div className="grid gap-3">
                 <ul className="grid gap-3" aria-label="Listado de avisos de empleo">
                   {visibleResults.map((offer, idx) => {
-                    const match = browserProfile ? matchCache.get(offer.id) : undefined
+                    const match = browserProfile && !fitMap ? matchCache.get(offer.id) : undefined
                     return (
                       <li key={offer.id}>
                         <JobCardV5
@@ -1360,6 +1443,7 @@ export function EmpleosHubStudio({
                           salaryRef={resolveSalaryReference(offer)}
                           matchScore={match?.score ?? null}
                           lacksRequirements={match?.lacksRequirements}
+                          fit={fitMap?.get(offer.id) ?? null}
                           status={tracker[offer.id]}
                           nowMs={nowMs}
                           isSelected={selectedOfferId === offer.id}
@@ -1369,9 +1453,16 @@ export function EmpleosHubStudio({
                             setSelectedOfferId(offer.id)
                             track("job_view", { offer_id: offer.id, source: offer.source.id })
                           }}
-                          onToggleSave={() => toggleSaveOffer(offer)}
-                          onDismiss={() => dismissOffer(offer.id)}
+                          onToggleSave={() => {
+                            if (!tracker[offer.id]) sendFitSignal(offer.id, "guardar")
+                            toggleSaveOffer(offer)
+                          }}
+                          onDismiss={() => {
+                            sendFitSignal(offer.id, "no_me_interesa")
+                            dismissOffer(offer.id)
+                          }}
                           onDirectApply={() => handleDirectApply(offer)}
+                          onApplyClick={() => sendFitSignal(offer.id, "postular")}
                         />
                       </li>
                     )
@@ -1567,6 +1658,13 @@ export function EmpleosHubStudio({
           </div>
         </div>
       )}
+      {/* Bloque «Busca también en otros portales» (al final de /empleos y en búsquedas con 0–5 resultados) */}
+      <OtherPortalsBlock
+        cargo={query.trim() || undefined}
+        ciudad={locationLabel || undefined}
+        regionSlug={region || undefined}
+        pagina="/empleos"
+      />
     </div>
   )
 }

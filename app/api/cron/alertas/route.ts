@@ -6,6 +6,9 @@ import { sendAlertDigestEmail, signAlertUnsubscribe, type AlertDigestOffer } fro
 import { buildAlertNotification, PUSH_ENABLED } from "@/lib/alerts/push"
 import { listSubscriptions, sendPush } from "@/lib/alerts/push-server"
 import { sendWhatsAppAlertMessage } from "@/lib/alerts/whatsapp"
+import { runEmployerLifecycleJobs } from "@/lib/empresas/expiry-jobs"
+import { syncAllActiveEmployerFeeds } from "@/lib/empresas/feed-sync"
+import { runWeeklyEmployerDigests } from "@/lib/empresas/weekly-digest"
 import { cargos, regionName } from "@/lib/data/official"
 import { salaryCells } from "@/lib/data/views"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
@@ -267,6 +270,17 @@ async function runAlertEvaluation(request: Request) {
     }
   }
 
+  const [employerDigest, employerLifecycle, employerFeeds] = await Promise.all([
+    runWeeklyEmployerDigests(new Date(nowMs)).catch(() => ({ sent: 0, checked: 0 })),
+    runEmployerLifecycleJobs(new Date(nowMs)).catch(() => ({
+      expiredClosed: 0,
+      reminders7d: 0,
+      reminders2d: 0,
+      dailyAppDigests: 0,
+    })),
+    syncAllActiveEmployerFeeds().catch(() => ({ feeds: 0, synced: 0 })),
+  ])
+
   return privateJson({
     ok: true,
     offersChecked: catalog.offers.length,
@@ -276,6 +290,9 @@ async function runAlertEvaluation(request: Request) {
     emailsSent,
     pushSent,
     whatsappSent,
+    employerDigest,
+    employerLifecycle,
+    employerFeeds,
   })
 }
 

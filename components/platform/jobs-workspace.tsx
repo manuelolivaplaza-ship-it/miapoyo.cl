@@ -38,7 +38,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { useId, useMemo, useState } from "react"
+import { useEffect, useId, useMemo, useState } from "react"
 import { EmptyState, ErrorState, LoadingRows } from "@/components/site/states"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -221,8 +221,20 @@ export function JobsWorkspace({
   const searchedMatches =
     sort === "recientes" ? [...filteredMatches].sort((a, b) => a.daysOld - b.daysOld || b.score - a.score) : filteredMatches
 
-  const selectedDesktopMatch =
-    searchedMatches.find((m) => m.offer.id === activeOfferId) ?? searchedMatches[0] ?? null
+  // El detalle de escritorio se abre solo cuando eliges una oferta; al entrar, las ofertas tienen todo el ancho.
+  const selectedDesktopMatch = activeOfferId
+    ? (searchedMatches.find((m) => m.offer.id === activeOfferId) ?? null)
+    : null
+  const detailOpen = selectedDesktopMatch !== null
+
+  useEffect(() => {
+    if (!activeOfferId) return
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !event.defaultPrevented) setActiveOfferId(null)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [activeOfferId])
 
   async function handleMoveOrUpdateApp(params: {
     offerId: string
@@ -312,11 +324,12 @@ export function JobsWorkspace({
   }
 
   return (
-    <Tabs value={tab} onValueChange={setTab} className="flex flex-1 flex-col gap-0 lg:min-h-0">
+    <Tabs value={tab} onValueChange={setTab} className="flex flex-1 flex-col gap-0">
       <WorkspaceHeader
         section="Empleos"
         title="Radar y postulaciones"
         subtitle={effectiveRadar.roles.join(", ") || "Configura tus cargos objetivo"}
+        compact
         actions={
           <TabsList className="no-scrollbar h-9 max-w-full justify-start overflow-x-auto rounded-lg bg-muted/70 p-0.5">
             <TabsTrigger value="radar" className="h-8 rounded-md px-3 text-xs">
@@ -337,11 +350,12 @@ export function JobsWorkspace({
       />
 
       {/* VISTA 1: RADAR (lista + detalle del aviso) */}
-      <TabsContent value="radar" className="mt-0 flex flex-1 flex-col lg:min-h-0">
+      <TabsContent value="radar" className="mt-0 flex flex-1 flex-col">
         {/* Búsqueda, orden y filtros rápidos */}
-        <div className="border-b border-black/[0.07] bg-background px-4 py-3 sm:px-6 lg:border-transparent lg:px-10 lg:pt-0 lg:pb-5">
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
+        {/* En escritorio búsqueda, filtros y orden van en una sola fila para dejarle la pantalla a las ofertas */}
+        <div className="border-b border-black/[0.07] bg-background px-4 py-3 sm:px-6 lg:sticky lg:top-0 lg:z-20 lg:flex lg:items-center lg:gap-3 lg:border-transparent lg:bg-[var(--app-frame)] lg:px-8 lg:pt-2 lg:pb-4">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center lg:contents">
+            <div className="relative flex-1 lg:w-[15rem] lg:flex-none xl:w-[20rem] 2xl:w-[24rem]">
               <SearchIcon
                 className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
@@ -354,12 +368,12 @@ export function JobsWorkspace({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Busca cargo, empresa o herramienta"
-                className="h-11 rounded-xl border-black/[0.1] bg-[#FAFAF9] pl-10 text-sm"
+                placeholder="Cargo, empresa o herramienta"
+                className="h-11 rounded-xl border-black/[0.1] bg-[#FAFAF9] pl-10 text-sm lg:h-10 lg:rounded-full lg:border-transparent lg:bg-white lg:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]"
               />
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground" id="radar-sort-label">
+            <div className="flex items-center gap-2 lg:order-last lg:shrink-0">
+              <span className="text-xs text-muted-foreground lg:hidden xl:inline" id="radar-sort-label">
                 Ordenar
               </span>
               <RichSelectMenu
@@ -379,7 +393,7 @@ export function JobsWorkspace({
           <div
             role="group"
             aria-label="Filtros rápidos"
-            className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+            className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:mt-0 lg:min-w-0 lg:flex-1 lg:flex-nowrap lg:pr-6 lg:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] 2xl:[mask-image:none]"
           >
             {QUICK_FILTERS.map(({ id, label }) => {
               const active = quickFilter === id
@@ -438,15 +452,24 @@ export function JobsWorkspace({
             />
           </div>
         ) : (
-          <div className="grid flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.15fr)] lg:gap-4 lg:px-10 lg:pb-8">
+          // En escritorio la página entera se desplaza: las ofertas van en dos columnas sobre el fondo de la página
+          // y el detalle, al elegir una, queda fijo a la derecha mientras bajas.
+          <div className="flex-1 lg:flex lg:items-start lg:gap-5 lg:px-8 lg:pb-10">
             {/* Lista de ofertas */}
-            <div className="bg-[#F6F6F4] lg:min-h-0 lg:overflow-y-auto lg:rounded-[1.75rem] lg:bg-white/50 lg:[scrollbar-width:none]">
-              <p className="px-4 pt-4 text-xs text-muted-foreground sm:px-6" aria-live="polite">
+            <div className="bg-[#F6F6F4] lg:min-w-0 lg:flex-1 lg:bg-transparent">
+              <p className="px-4 pt-4 text-xs text-muted-foreground sm:px-6 lg:px-1 lg:pt-0" aria-live="polite">
                 <span className="font-medium text-foreground tabular-nums">{searchedMatches.length}</span>{" "}
                 {searchedMatches.length === 1 ? "oferta" : "ofertas"} · {sort === "calce" ? "mejor calce primero" : "más recientes primero"}
                 {searchedMatches.length > 50 && " · mostrando 50"}
               </p>
-              <ul aria-label="Ofertas para ti" className="space-y-2.5 p-3 sm:px-5 sm:py-4">
+              <ul
+                aria-label="Ofertas para ti"
+                className={cn(
+                  "space-y-2.5 p-3 sm:px-5 sm:py-4 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 lg:px-0 lg:pt-3 lg:pb-0",
+                  // Con el detalle abierto queda menos ancho: una columna hasta pantallas grandes.
+                  detailOpen && "lg:grid-cols-1 min-[1400px]:grid-cols-2",
+                )}
+              >
                 {searchedMatches.slice(0, 50).map((match) => {
                   const { offer, score, isFresh, freshnessLabel } = match
                   const tracked = mergedAppsMap.get(offer.id)
@@ -460,21 +483,22 @@ export function JobsWorkspace({
                     .filter(Boolean)
                     .join(" · ")
                   return (
-                    <li key={offer.id}>
+                    <li key={offer.id} className="md:flex">
                       <article
                         className={cn(
-                          "card-pop overflow-hidden",
+                          "card-pop overflow-hidden md:flex md:w-full md:flex-col",
                           isSelected && "lg:border-[var(--app-ink)] lg:ring-1 lg:ring-[var(--app-ink)]",
                         )}
                       >
                         <button
                           type="button"
                           aria-current={isSelected ? "true" : undefined}
+                          aria-controls={isSelected ? "detalle-aviso" : undefined}
                           onClick={() => {
                             setActiveOfferId(offer.id)
                             if (window.innerWidth < 1024) setMobileSheetMatch(match)
                           }}
-                          className="block w-full p-4 text-left focus-visible:-outline-offset-2 sm:p-5"
+                          className="block w-full p-4 text-left focus-visible:-outline-offset-2 sm:p-5 md:flex-1 lg:px-4 lg:pt-3.5 lg:pb-3"
                         >
                           <div className="flex items-start gap-3.5">
                             <CompanyMark name={offer.company} />
@@ -496,7 +520,7 @@ export function JobsWorkspace({
                             </div>
                             <MatchRing score={score} />
                           </div>
-                          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs sm:pl-[3.625rem]">
+                          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs sm:pl-[3.625rem] lg:mt-2">
                             <span
                               className={cn(
                                 "rounded-md px-2 py-1",
@@ -513,7 +537,7 @@ export function JobsWorkspace({
                             )}
                           </div>
                         </button>
-                        <div className="flex items-center justify-between gap-2 border-t border-dashed border-foreground/25 py-1.5 pr-2 pl-4 sm:pl-5">
+                        <div className="flex items-center justify-between gap-2 border-t border-dashed border-foreground/25 py-1.5 pr-2 pl-4 sm:pl-5 lg:py-0.5 lg:pl-4">
                           <p className="min-w-0 truncate text-xs text-muted-foreground">
                             <CheckIcon className="mr-1 inline size-3 -translate-y-px text-foreground" aria-hidden="true" />
                             {matchReason(match)}
@@ -537,7 +561,7 @@ export function JobsWorkspace({
                                     snapshot: snapshotFromOffer(offer),
                                   })
                               }}
-                              className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                              className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:size-8"
                             >
                               {tracked && tracked.status !== "descartada" ? (
                                 <BookmarkCheckIcon className="size-4 text-foreground" aria-hidden="true" />
@@ -550,7 +574,7 @@ export function JobsWorkspace({
                               onClick={() => handleDismissOffer(match, false)}
                               aria-label={`Descartar ${offer.title}`}
                               title="Descartar"
-                              className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                              className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:size-8"
                             >
                               <XIcon className="size-4" aria-hidden="true" />
                             </button>
@@ -560,7 +584,7 @@ export function JobsWorkspace({
                                 onClick={() => handleDismissOffer(match, true)}
                                 title={`No mostrar más avisos de ${offer.company}`}
                                 aria-label={`No mostrar más avisos de ${offer.company}`}
-                                className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:size-8"
                               >
                                 <EyeOffIcon className="size-4" aria-hidden="true" />
                               </button>
@@ -574,12 +598,30 @@ export function JobsWorkspace({
               </ul>
             </div>
 
-            {/* Detalle del aviso seleccionado (escritorio) */}
-            <aside aria-label="Detalle del aviso" className="hidden bg-background lg:block lg:min-h-0 lg:overflow-hidden lg:rounded-[1.75rem] lg:[--background:#ffffff]">
-              {selectedDesktopMatch && (
-                <ApplyCopilotPanel match={selectedDesktopMatch} profile={effectiveProfile} />
-              )}
-            </aside>
+            {/* Detalle del aviso elegido (escritorio): fijo bajo la barra de filtros mientras bajas y se cierra con la X o Esc */}
+            {selectedDesktopMatch && (
+              <aside
+                id="detalle-aviso"
+                aria-label="Detalle del aviso"
+                className="hidden bg-background lg:sticky lg:top-[4.5rem] lg:flex lg:h-[calc(100dvh-8.5rem)] lg:w-[25rem] lg:shrink-0 lg:flex-col lg:overflow-hidden lg:rounded-[1.75rem] lg:shadow-[0_1px_2px_rgb(16_24_40/0.04),0_24px_48px_-28px_rgb(16_24_40/0.3)] lg:[--background:#ffffff] xl:w-[28rem] 2xl:w-[32rem]"
+              >
+                <div className="flex shrink-0 items-center justify-between border-b border-black/[0.06] py-2 pr-2 pl-5">
+                  <p className="text-xs font-medium text-muted-foreground">Detalle del aviso</p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveOfferId(null)}
+                    aria-label="Cerrar el detalle del aviso"
+                    title="Cerrar (Esc)"
+                    className="grid size-9 place-items-center rounded-full text-foreground/70 transition-colors hover:bg-black/[0.05] hover:text-foreground"
+                  >
+                    <XIcon className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="min-h-0 flex-1">
+                  <ApplyCopilotPanel match={selectedDesktopMatch} profile={effectiveProfile} />
+                </div>
+              </aside>
+            )}
           </div>
         )}
       </TabsContent>

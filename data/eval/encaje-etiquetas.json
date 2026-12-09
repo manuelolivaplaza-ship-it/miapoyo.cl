@@ -1,0 +1,1237 @@
+{
+  "anotador": "Claude (subagente independiente, sin acceso al cálculo del puntaje)",
+  "criterio": "¿Le recomendarías a esta persona postular a este aviso, con una probabilidad razonable de quedar en la etapa de entrevista?",
+  "fecha": "2026-12-08",
+  "etiquetas": {
+    "dev-backend": {
+      "ashby-toku:9ae9e463-c2f7-4754-b0b3-db4e02122cb0": {
+        "relevante": false,
+        "nota": "Cargo comercial de preventa, fuera de su área"
+      },
+      "getonboard:desarrollador-frontend-3it-santiago-dceb": {
+        "relevante": false,
+        "nota": "Frontend Angular/JS, no maneja ese stack"
+      },
+      "himalayas:ingeniero-de-datos-aws-y-etl": {
+        "relevante": true,
+        "nota": "Data engineer Python/SQL, paso adyacente, remoto LATAM"
+      },
+      "lever-xepelin:fa316770-a734-4da3-a413-05caef4c50a5": {
+        "relevante": true,
+        "nota": "Software engineer en Santiago híbrido, calza con su perfil"
+      },
+      "workable-huzzle:155AF1AB3C": {
+        "relevante": false,
+        "nota": "Desarrollo CMS, stack distinto y aviso sin detalle"
+      },
+      "teamtailor-tinet:d6a37c8a-d5af-4eec-9061-c7a0fbb9fbda": {
+        "relevante": true,
+        "nota": "DevOps cloud adyacente; tiene Docker, aprende AWS/Kubernetes"
+      },
+      "workable-azumo:14123FA587": {
+        "relevante": true,
+        "nota": "DevOps cloud remoto en Santiago, paso adyacente razonable"
+      },
+      "greenhouse-chile:8415771": {
+        "relevante": true,
+        "nota": "Software engineer Python/SQL en Santiago; senior alcanzable con 4 años"
+      },
+      "jobicy:167520": {
+        "relevante": false,
+        "nota": "Remoto internacional probablemente fuera de LATAM, stack React"
+      },
+      "getonboard:software-development-engineer-healthatom-remote-7fe9": {
+        "relevante": true,
+        "nota": "Desarrollo con Python e integración de APIs, nivel intermedio"
+      },
+      "teamtailor-apiuxtech:e3023093-bfa3-4250-8446-342352cfa994": {
+        "relevante": false,
+        "nota": "RPA es especialidad distinta a su backend"
+      },
+      "sap-csb-sonda:Niederweningen-Bi-de-Chile-Desarrollador-de-SW-4-RM-1455665200": {
+        "relevante": true,
+        "nota": "Desarrollador de software en RM, cargo genérico afín"
+      },
+      "workable-fpmarkets:5FDF9A9666": {
+        "relevante": false,
+        "nota": "Desarrollo de negocios comercial, no técnico"
+      },
+      "workable-pavago:ABC574EECF": {
+        "relevante": true,
+        "nota": "Ingeniería de IA/automatización, adyacente para backend Python"
+      },
+      "jobicy:150052": {
+        "relevante": false,
+        "nota": "Requiere RPG/AS400 y JD Edwards, no los maneja"
+      },
+      "getonboard:ingeniero-a-de-software-full-stack-macal-santiago": {
+        "relevante": false,
+        "nota": "Cargo junior 0-2 años, bajo su nivel de 4 años"
+      },
+      "getonboard:backend-engineer-python-fren-one-remote": {
+        "relevante": true,
+        "nota": "Backend Python remoto, calce directo de stack"
+      },
+      "workable-azumo:5C0CEA31C3": {
+        "relevante": true,
+        "nota": "Data engineer remoto, paso adyacente con Python/SQL"
+      },
+      "teamtailor-apiuxtech:dfec2afa-809e-4da6-ad67-9c1e3b811cf7": {
+        "relevante": false,
+        "nota": "Soporte N3, retroceso para desarrolladora backend"
+      },
+      "himalayas:full-stack-and-backend-nodejs-typescript-javascript-engineer-senior-remote": {
+        "relevante": false,
+        "nota": "Senior Node/TypeScript, stack que no maneja"
+      }
+    },
+    "dev-frontend": {
+      "jobicy:167520": {
+        "relevante": false,
+        "nota": "Remoto internacional con inglés; su inglés es básico"
+      },
+      "workable-dacodes-mx:D7133E6042": {
+        "relevante": false,
+        "nota": "Senior PHP/Laravel con inglés requerido, no calza"
+      },
+      "lever-minesense:26515f1f-7c7c-4ccf-986e-071cb0a793d0": {
+        "relevante": false,
+        "nota": "Técnico de campo minero en Iquique, otro rubro"
+      },
+      "sap-csb-duoc-uc:Santiago-Docente-Sostenibilidad-Sede-Alameda-CL-8370043-1338837062": {
+        "relevante": false,
+        "nota": "Docencia en sostenibilidad, área ajena"
+      },
+      "getonboard:fullstack-developer-tcit-santiago": {
+        "relevante": true,
+        "nota": "Full stack inicial con React, acorde a su nivel"
+      },
+      "himalayas:senior-react-full-stack-developer": {
+        "relevante": false,
+        "nota": "Senior para EE.UU./Europa, inglés avanzado requerido"
+      },
+      "getonboard:semi-senior-qa-test-engineer-java-junit-23people-remote": {
+        "relevante": false,
+        "nota": "QA con Java/JUnit, stack y rol distintos"
+      },
+      "teamtailor-apiuxtech:39c1bcb6-b98c-4545-a454-ed0730a39c51": {
+        "relevante": false,
+        "nota": "Backend sin experiencia suya en servidor"
+      },
+      "teamtailor-carozzi:b1f058e4-5965-429b-baca-9f53fca273c6": {
+        "relevante": false,
+        "nota": "Operador de caldera, rubro industrial ajeno"
+      },
+      "himalayas:full-stack-and-backend-nodejs-typescript-javascript-engineer-senior-remote": {
+        "relevante": false,
+        "nota": "Senior Node remoto internacional, nivel y stack lejanos"
+      },
+      "getonboard:desarrollador-a-fullstack-semisenior-agroprime-santiago": {
+        "relevante": false,
+        "nota": "Exige .NET y Angular con 3+ años"
+      },
+      "getonboard:desarrollador-full-stack-java-net-bc-tecnologia-santiago": {
+        "relevante": false,
+        "nota": "Full stack Java/.NET, no maneja esos lenguajes"
+      },
+      "getonboard:analista-qa-funcional-bc-tecnologia-santiago": {
+        "relevante": false,
+        "nota": "QA funcional con 3 años mínimos, rol distinto"
+      },
+      "sap-csb-duoc-uc:Providencia-Docente-Desarrollo-Fullstack-I-Antonio-Varas-Diurno-Duoc-UC-CL-7500961-1338807062": {
+        "relevante": false,
+        "nota": "Docencia sin interés declarado y con solo 2 años"
+      },
+      "getonboard:desarrollador-frontend-3it-santiago-dceb": {
+        "relevante": false,
+        "nota": "Frontend Angular nivel avanzado, sobre su nivel"
+      },
+      "teamtailor-global66:a61ea861-421c-48bc-8fd6-a805b0665553": {
+        "relevante": true,
+        "nota": "Desarrollo web de growth en Santiago, adyacente a frontend"
+      },
+      "lever-fintual:bc47cbeb-0e51-4119-89c9-d39595ac8782": {
+        "relevante": true,
+        "nota": "Full stack en Fintual, paso natural desde frontend"
+      },
+      "sap-csb-duoc-uc:La-Florida-Docente-Desarrollo-Fullstack-I-Sede-Plaza-Vespucio-Jornada-Diurna-Duoc-UC-CL-8242254-1338": {
+        "relevante": false,
+        "nota": "Docencia sin interés declarado y con solo 2 años"
+      },
+      "sap-csb-duoc-uc:Santiago-Docente-Desarrollo-Full-Stack-I-Sede-Alameda-Jornada-diurna-CL-8370043-1337706162": {
+        "relevante": false,
+        "nota": "Docencia sin interés declarado y con solo 2 años"
+      },
+      "jobicy:167549": {
+        "relevante": false,
+        "nota": "Remoto internacional con inglés; su inglés es básico"
+      }
+    },
+    "analista-datos": {
+      "getonboard:lider-tecnico-de-datos-aws-dsac-chile-santiago": {
+        "relevante": false,
+        "nota": "Liderazgo en ingeniería de datos, pide 4-5 años en AWS"
+      },
+      "ashby-hirehangar:43d6a87c-9cc6-4c89-ba61-d7fea5fff3d2": {
+        "relevante": false,
+        "nota": "Cargo Lead con horario EE.UU., sobre su nivel"
+      },
+      "teamtailor-finning:47194db6-ee1b-4a67-a0ed-1483d84908e6": {
+        "relevante": false,
+        "nota": "Instructor de mantención en Antofagasta, otro rubro y región"
+      },
+      "getonboard:tech-lead-senior-riesgo-gcp-factor-it-santiago": {
+        "relevante": false,
+        "nota": "Tech lead senior, muy sobre su experiencia"
+      },
+      "teamtailor-carozzi:f98bfe69-ec72-4481-a9d7-b7bd690a6311": {
+        "relevante": false,
+        "nota": "Práctica profesional, muy bajo su nivel"
+      },
+      "teamtailor-betterfly:f98b6ea1-a447-41d5-9237-db6ca41ed7e5": {
+        "relevante": true,
+        "nota": "Analista de datos senior con Power BI y SQL, alcanzable"
+      },
+      "getonboard:ingeniero-qa-funcional-3it-santiago": {
+        "relevante": false,
+        "nota": "QA funcional, rol distinto al análisis de datos"
+      },
+      "teamtailor-vincicompass:aa6a53bf-c893-42af-b8b8-827141671ab4": {
+        "relevante": false,
+        "nota": "Rol comercial de distribución de fondos, no analítico"
+      },
+      "teamtailor-finning:059a9abe-7522-4fcf-8332-dcc4073f8eaa": {
+        "relevante": false,
+        "nota": "Ciencia de datos en Antofagasta, fuera de su región"
+      },
+      "teamtailor-carozzi:a8bfe375-f349-4864-8194-ab6dd874291b": {
+        "relevante": false,
+        "nota": "Calidad de producción alimentaria, no análisis de datos"
+      },
+      "teamtailor-apiuxtech:6dc0f649-cee3-407c-9513-9a7968c06332": {
+        "relevante": false,
+        "nota": "Arquitectura cloud AWS, fuera de su perfil"
+      },
+      "workable-fibraconsulting:593C63EBDC": {
+        "relevante": false,
+        "nota": "Gerencia de finanzas, otra área y nivel"
+      },
+      "greenhouse-binance:5045089101": {
+        "relevante": false,
+        "nota": "Atención al cliente, fuera de su área"
+      },
+      "ashby-toku:e8626dff-0acd-4486-9d3b-2251bfa28d3d": {
+        "relevante": false,
+        "nota": "Data engineer con experiencia exigida, salto grande"
+      },
+      "teamtailor-hrgrowin:36225932-4cff-449e-90ae-f138d4429087": {
+        "relevante": false,
+        "nota": "Liderazgo de finanzas corporativas, otra área"
+      },
+      "sap-csb-duoc-uc:San-Joaqu_C3_ADn-Docente-Base-de-Datos-Aplicada-II-Sede-San-Joaqu_C3_ADn-Diurna-CL-8970117-133834166": {
+        "relevante": false,
+        "nota": "Docencia sin interés declarado"
+      },
+      "getonboard:bi-analytics-leader-cumplo-santiago": {
+        "relevante": false,
+        "nota": "Exige 5 años y 3 liderando equipos"
+      },
+      "teamtailor-puelchehc:7d6c9f7e-20ab-48fa-997f-9b4b54e73a17": {
+        "relevante": true,
+        "nota": "Analista BI y control de gestión, paso adyacente"
+      },
+      "greenhouse-btgpactualchile:6250389004": {
+        "relevante": false,
+        "nota": "Marketing de medios pagados, otra especialidad"
+      },
+      "getonboard:tech-lead-neuralworks-santiago-0e9f": {
+        "relevante": false,
+        "nota": "Tech lead cloud, sobre su nivel y perfil"
+      }
+    },
+    "ejecutivo-ventas": {
+      "jobicy:158982": {
+        "relevante": false,
+        "nota": "Revisión de traducciones al maltés, otro rubro"
+      },
+      "jobicy:158962": {
+        "relevante": false,
+        "nota": "Ventas en EE.UU. con inglés, no lo habla"
+      },
+      "workable-pavago:64EB11C159": {
+        "relevante": false,
+        "nota": "Head of Sales, muy sobre su nivel"
+      },
+      "himalayas:marketing-operations-assistant": {
+        "relevante": false,
+        "nota": "Asistente de marketing con inglés, otra área"
+      },
+      "sap-csb-duoc-uc:Cerrillos-Docente-Gesti_C3_B3n-de-Sistemas-ERP-Sede-Plaza-Oeste-Jornada-Diurna-y-Vespertina-CL-92404": {
+        "relevante": false,
+        "nota": "Docencia en sistemas ERP, área ajena"
+      },
+      "workable-huzzle:88B57E4037": {
+        "relevante": false,
+        "nota": "Aviso remoto en inglés, no habla inglés"
+      },
+      "getonboard:ingeniero-de-estudios-actuariales-bnp-paribas-cardif-santiago-88d4": {
+        "relevante": false,
+        "nota": "Ingeniería actuarial, requiere título universitario afín"
+      },
+      "sap-csb-duoc-uc:San-Bernardo-Docente-Fundamentos-de-Ventas-Sede-San-Bernardo-Jornada-diurna-yo-vespertina-CL-8071189": {
+        "relevante": false,
+        "nota": "Docencia sin interés declarado ni título exigido"
+      },
+      "teamtailor-global66:055abf01-dc30-4007-a96c-85447d45c46b": {
+        "relevante": true,
+        "nota": "Venta B2B hunter en Santiago, calce directo"
+      },
+      "teamtailor-jobsglexecutive:ec2aa7b2-3c4b-4530-a3ee-4f2e6601b2ad": {
+        "relevante": false,
+        "nota": "Director de marca de lujo, muy sobre su nivel"
+      },
+      "workable-huzzle:645DEC05AE": {
+        "relevante": false,
+        "nota": "Aviso remoto en inglés, no habla inglés"
+      },
+      "getonboard:ingeniero-a-de-ventas-tecnicas-ps-grupo-hunting-concepcion-2fa6": {
+        "relevante": false,
+        "nota": "En Concepción, sueldo muy bajo y pide ingeniería"
+      },
+      "greenhouse-datadog:7131404": {
+        "relevante": false,
+        "nota": "AE estratégico global, exige inglés y más nivel"
+      },
+      "teamtailor-hrgrowin:7dab270e-50b6-4895-a89a-a79585a4d781": {
+        "relevante": false,
+        "nota": "Prevención de riesgos, otra profesión"
+      },
+      "teamtailor-jobsglexecutive:232d5709-dbe9-41fc-a112-b72095b95ef6": {
+        "relevante": true,
+        "nota": "Asesoría comercial con cartera propia en Santiago"
+      },
+      "getonboard:ejecutivo-comercial-chile-vr-group-santiago": {
+        "relevante": true,
+        "nota": "Ejecutivo comercial B2B en Santiago con 5+ años"
+      },
+      "workable-action1:BC2A8676A8": {
+        "relevante": false,
+        "nota": "Empresa extranjera remota, requiere inglés"
+      },
+      "ashby-frontcareers:91e4b4ad-9ce3-4bc7-896e-f36ff234eca1": {
+        "relevante": false,
+        "nota": "SaaS estadounidense, venta en inglés probable"
+      },
+      "teamtailor-puelchehc:a4f47219-e7db-43f3-a0e2-2601ab8850b3": {
+        "relevante": false,
+        "nota": "KAM senior en Puerto Varas, fuera de su región"
+      },
+      "workable-rentokil-initial:A2A047149A": {
+        "relevante": false,
+        "nota": "Ejecutivo comercial en Temuco, fuera de su región"
+      }
+    },
+    "contador": {
+      "teamtailor-tenpo:05fee58c-8112-4fc7-8e9b-1c86f745ab9d": {
+        "relevante": true,
+        "nota": "Control normativo financiero, adyacente a auditoría contable"
+      },
+      "teamtailor-nubox:5cd29f8b-6b08-437d-9b8a-dcc84efeb2ce": {
+        "relevante": false,
+        "nota": "Rol de venta de software contable, no contabilidad"
+      },
+      "workable-validate-talent:6A921E0550": {
+        "relevante": true,
+        "nota": "Gerencia financiera para contador, paso alcanzable con 6 años"
+      },
+      "teamtailor-puelchehc:2070f114-c61c-4210-8465-74cea6fc950a": {
+        "relevante": true,
+        "nota": "Jefatura contable en Santiago, paso natural con 6 años"
+      },
+      "teamtailor-tenpo:86f4f5f6-d7e5-42c0-a335-d01b99b34196": {
+        "relevante": false,
+        "nota": "Práctica, muy bajo su nivel"
+      },
+      "getonboard:administrativo-a-de-remuneraciones-ps-grupo-hunting-santiago-19f0": {
+        "relevante": false,
+        "nota": "Remuneraciones con sueldo muy inferior a su mínimo"
+      },
+      "teamtailor-vincicompass:1894ac8c-9d65-4a5f-86f7-6c82e5e70d3c": {
+        "relevante": false,
+        "nota": "Práctica de riesgo cuantitativo, muy bajo su nivel"
+      },
+      "workable-gramian:3B734AFD4E": {
+        "relevante": false,
+        "nota": "Ingeniería de software, fuera de su área"
+      },
+      "teamtailor-tenpo:bc60c3e2-c842-4ef9-beb2-5b1401839562": {
+        "relevante": true,
+        "nota": "Especialista contable con SAP en Las Condes, calce directo"
+      },
+      "teamtailor-global66:d25bb00a-3d8f-4b47-9d8f-ef98e86ac9a2": {
+        "relevante": false,
+        "nota": "Desarrollo backend, fuera de su área"
+      },
+      "teamtailor-tenpo:9ff365af-6cc0-4b9e-816f-0938eafabbf5": {
+        "relevante": true,
+        "nota": "Riesgo de terceros, adyacente a su perfil auditor"
+      },
+      "workable-validate-talent:6E3300E5EF": {
+        "relevante": true,
+        "nota": "Contador auditor en Vitacura, calce directo"
+      },
+      "himalayas:ejecutivo-atencion-cliente-cobranzas-call-center-banco-ripley": {
+        "relevante": false,
+        "nota": "Call center de cobranzas, muy bajo su perfil"
+      },
+      "greenhouse-cabify:8935395002": {
+        "relevante": false,
+        "nota": "Remuneraciones en RR.HH., no es su especialidad"
+      },
+      "workable-jobicompany:6E6EF746AB": {
+        "relevante": true,
+        "nota": "Coordinación contable en Santiago, acorde a su experiencia"
+      },
+      "getonboard:profesional-en-contabilidad-y-finanzas-23people-remote": {
+        "relevante": false,
+        "nota": "Práctica para egresados con sueldo muy bajo"
+      },
+      "teamtailor-hrgrowin:36225932-4cff-449e-90ae-f138d4429087": {
+        "relevante": false,
+        "nota": "Liderazgo de finanzas corporativas con inglés exigido"
+      },
+      "workable-shadow-light-studios:DD09262615": {
+        "relevante": false,
+        "nota": "Desarrollo web Shopify, fuera de su área"
+      },
+      "workable-fibraconsulting:1849B222DB": {
+        "relevante": false,
+        "nota": "Director corporativo, muy sobre su nivel"
+      },
+      "workable-clients-blackbox-inc:9AEB70D6BD": {
+        "relevante": false,
+        "nota": "Edición de video, fuera de su área"
+      }
+    },
+    "soporte-ti": {
+      "sap-csb-sonda:Niederweningen-Bi-de-Chile-Ingeniero-de-Infraestructura-y-Virtualizaci_C3_B3n-RM-1441219100": {
+        "relevante": false,
+        "nota": "Ingeniería en virtualización, sobre su nivel técnico actual"
+      },
+      "teamtailor-geovictoria:d02ec8aa-5837-47d9-9d0d-2e232bf5cb8f": {
+        "relevante": false,
+        "nota": "Ingeniería en ciberseguridad, fuera de su experiencia"
+      },
+      "teamtailor-finning:0bf89de0-9afe-4408-98db-eb35e6eebe02": {
+        "relevante": false,
+        "nota": "Técnico de palas mineras en Antofagasta, otro rubro"
+      },
+      "getonboard:lider-tecnico-senior-tech-lead-factor-it-santiago": {
+        "relevante": false,
+        "nota": "Tech lead de desarrollo, muy sobre su perfil"
+      },
+      "teamtailor-carozzi:c157f3ee-4b86-486c-81d2-ae60a1aead92": {
+        "relevante": false,
+        "nota": "Prevención de riesgos en Viña del Mar, otra área"
+      },
+      "getonboard:tecnico-a-de-soporte-en-control-de-acceso-y-redes-comunidadfeliz-remote": {
+        "relevante": true,
+        "nota": "Soporte en redes y terreno en RM, calce directo"
+      },
+      "sap-csb-duoc-uc:Providencia-Especialista-de-Desarrollo-y-Gesti_C3_B3n-Docente-Sant-7500662-1337965562": {
+        "relevante": false,
+        "nota": "Gestión docente, fuera de su área"
+      },
+      "sap-csb-duoc-uc:Huechuraba-Docente-Negocios-Internacionales-Sede-Plaza-Norte-Diurno-Duoc-UC-CL-8600349-1337920062": {
+        "relevante": false,
+        "nota": "Docencia en negocios internacionales, área ajena"
+      },
+      "teamtailor-puelchehc:40a86592-9217-45c5-bb68-2e483ab4644c": {
+        "relevante": false,
+        "nota": "Técnico de piscicultura en Los Lagos, otro rubro"
+      },
+      "teamtailor-apiuxtech:1af78f49-8571-4592-a47d-f4ea912c8779": {
+        "relevante": true,
+        "nota": "Administración de sistemas, paso natural desde soporte TI"
+      },
+      "teamtailor-finning:155fed0d-4acb-4c18-a012-d1aab43fa9a6": {
+        "relevante": false,
+        "nota": "Instructor de maquinaria en Antofagasta, otra región"
+      },
+      "sap-csb-sonda:Niederweningen-Bi-de-Chile-Especialista-en-Redes-para-Miner_C3_ADa-II-R-1452693400": {
+        "relevante": false,
+        "nota": "Especialista en redes mineras, sobre su nivel y sin ubicación"
+      },
+      "greenhouse-clara:5288616007": {
+        "relevante": false,
+        "nota": "Country lead comercial, fuera de su perfil"
+      },
+      "greenhouse-authenticbrandsgroup:6209731004": {
+        "relevante": false,
+        "nota": "Dirección de redes sociales, área ajena"
+      },
+      "getonboard:account-manager-audience-mediastream-santiago-5cae": {
+        "relevante": false,
+        "nota": "Venta B2B de medios, área ajena"
+      },
+      "workable-azumo:14123FA587": {
+        "relevante": false,
+        "nota": "DevOps cloud remoto, fuera de su experiencia"
+      },
+      "getonboard:practicante-de-ciberseguridad-zerviz-technologies-santiago": {
+        "relevante": false,
+        "nota": "Práctica para estudiantes, no aplica a titulado"
+      },
+      "sap-csb-duoc-uc:San-Bernardo-Docente-T_C3_A9cnicas-aplicadas-de-mantenimiento_2C-Electricidad-MVP-Sede-San-Bernardo-": {
+        "relevante": false,
+        "nota": "Docencia en electricidad, área ajena"
+      },
+      "getonboard:soporte-ti-experiencia-con-mac-prontopaga-santiago": {
+        "relevante": true,
+        "nota": "Soporte TI junior en Santiago, acorde a su experiencia"
+      },
+      "workable-jobicompany:7CE46C3D07": {
+        "relevante": false,
+        "nota": "Técnico O&M en Antofagasta, fuera de su región"
+      }
+    },
+    "docente-electricidad": {
+      "getonboard:product-owner-cumplo-santiago-e448": {
+        "relevante": false,
+        "nota": "Product owner fintech, fuera de su área"
+      },
+      "teamtailor-carozzi:8871bfd4-b054-4d98-8302-e44e90a67332": {
+        "relevante": false,
+        "nota": "Mecánico en planta de Maule, ni docencia ni su región"
+      },
+      "sap-csb-duoc-uc:Vi_C3_B1a-Del-Mar-Docente-Gesti_C3_B3n-de-Personas-en-Log_C3_ADstica-Sede-Vi_C3_B1a-del-Mar-Jornada-": {
+        "relevante": false,
+        "nota": "Docencia en logística en Viña, área y región ajenas"
+      },
+      "teamtailor-finning:9154165e-a6b9-4d3b-838d-e9696c55592b": {
+        "relevante": false,
+        "nota": "Técnico eléctrico en Calama, fuera de RM/Biobío"
+      },
+      "sap-csb-duoc-uc:Maip_C3_BA-Encargado_28a_29-de-Mantenci_C3_B3n-Sant-9251863-1338144962": {
+        "relevante": true,
+        "nota": "Mantención en sede Duoc Maipú, su oficio de base"
+      },
+      "sap-csb-duoc-uc:Nacimiento-Docente-Herrmientas-Digitales-para-la-comunicacion-electricidad-Campus-Nacimiento-CL-4550": {
+        "relevante": true,
+        "nota": "Docencia en carrera de electricidad en Biobío, región aceptada"
+      },
+      "greenhouse-btgpactualchile:6135246004": {
+        "relevante": false,
+        "nota": "Práctica en banco, muy bajo su nivel"
+      },
+      "ashby-toku:3b31dedf-2d95-486f-9d79-4435a45f7d2c": {
+        "relevante": false,
+        "nota": "Cargo para abogado en cumplimiento, área ajena"
+      },
+      "workable-rentokil-initial:CB793EAEA4": {
+        "relevante": false,
+        "nota": "Control de plagas en Puerto Montt, otro rubro"
+      },
+      "sap-csb-duoc-uc:Huechuraba-Docente-Nivelaci_C3_B3n-matem_C3_A1tica-Herramientas-de-Estadistica-Sede-Plaza-Norte-CL-8": {
+        "relevante": false,
+        "nota": "Docencia de matemática, no es su especialidad"
+      },
+      "sap-csb-duoc-uc:Providencia-Auxiliar-de-Mantenci_C3_B3n-Sant-7500961-1338476162": {
+        "relevante": false,
+        "nota": "Auxiliar de mantención, muy bajo sus 8 años"
+      },
+      "sap-csb-duoc-uc:Huechuraba-Docente-Automatizaci_C3_B3n-de-Procesos-Rob_C3_B3ticos-II-Sede-Plaza-Norte-CL-8600349-133": {
+        "relevante": false,
+        "nota": "Asignatura de RPA informático, no automatización industrial"
+      },
+      "getonboard:docente-computer-vision-deep-learning-sede-alonso-de-ovall-duoc-uc-santiago": {
+        "relevante": false,
+        "nota": "Exige ingeniería y 5 años en ciencia de datos"
+      },
+      "sap-csb-duoc-uc:San-Bernardo-Docente-Dise_C3_B1o-de-Mallas-y-Protecciones-El_C3_A9ctricas-Sede-San-Bernardo-Jornada-": {
+        "relevante": true,
+        "nota": "Docencia en mallas y protecciones eléctricas, su especialidad"
+      },
+      "teamtailor-finning:89ee3e25-e329-47da-bff2-598c05d398a5": {
+        "relevante": false,
+        "nota": "Ingeniería eléctrica en Antofagasta con inglés, otra región"
+      },
+      "sap-csb-codelco:Posada-Lilen-Convocatoria-Operadorases-Mina-DGM-Pala-El_C3_A9ctrica_2C-Cargador-Frontal-o-Perforador": {
+        "relevante": false,
+        "nota": "Operador de mina Codelco, no es su objetivo"
+      },
+      "teamtailor-finning:a2aaae8c-4103-4c86-b338-c84b8469ba7b": {
+        "relevante": false,
+        "nota": "Ingeniería eléctrica en Antofagasta con inglés, otra región"
+      },
+      "workable-hirehawk:9D9300C348": {
+        "relevante": false,
+        "nota": "Redes sociales, área ajena"
+      },
+      "sap-csb-duoc-uc:San-Bernardo-Docente-T_C3_A9cnicas-aplicadas-de-mantenimiento_2C-Electricidad-MVP-Sede-San-Bernardo-": {
+        "relevante": true,
+        "nota": "Docencia en mantenimiento eléctrico, calce directo"
+      },
+      "teamtailor-fracttal:69a3094c-51d6-42f0-9386-ddb0250ce740": {
+        "relevante": false,
+        "nota": "Prospección comercial SaaS, fuera de su objetivo"
+      }
+    },
+    "disenadora": {
+      "greenhouse-chile:7958231": {
+        "relevante": false,
+        "nota": "Ingeniería de software staff, fuera de su área"
+      },
+      "teamtailor-carozzi:e7a17c87-194e-456b-afca-ddd53ac1299f": {
+        "relevante": false,
+        "nota": "Práctica en comunicaciones, bajo su nivel"
+      },
+      "getonboard:docente-desarrollo-cloud-native-sede-san-joaquin-diur-y-vesp-duoc-uc-santiago": {
+        "relevante": false,
+        "nota": "Docencia en cloud, exige ingeniería informática"
+      },
+      "himalayas:finance-and-administration-manager-caribbean-remote-6368339827": {
+        "relevante": false,
+        "nota": "Gerencia de finanzas en el Caribe, área ajena"
+      },
+      "teamtailor-tenpo:579e9710-ebd2-4e85-b0ce-6387ab97ed52": {
+        "relevante": false,
+        "nota": "Ciencia de datos, fuera de su área"
+      },
+      "sap-csb-duoc-uc:Vi_C3_B1a-Del-Mar-Docente-Arquitectura-TI-Contempor_C3_A1neas-Sede-Vi_C3_B1a-del-Mar-Jornada-Diurna-": {
+        "relevante": false,
+        "nota": "Docencia en arquitectura TI en Viña, área ajena"
+      },
+      "workable-clients-blackbox-inc:6260492605": {
+        "relevante": false,
+        "nota": "Edición de video, no domina herramientas de video"
+      },
+      "sap-csb-sonda:Niederweningen-Bi-de-Chile-Ingeniero-Especialista-Radiocomunicaciones-II-R-1450923800": {
+        "relevante": false,
+        "nota": "Ingeniería de radiocomunicaciones en Calama, área ajena"
+      },
+      "sap-csb-duoc-uc:La-Florida-Docente-GESTI_C3_93N-DE-RIESGOS-Escuela-de-Informatica-y-telecomunicaciones-PV-CL-8242254": {
+        "relevante": false,
+        "nota": "Docencia en gestión de riesgos TI, área ajena"
+      },
+      "lever-minesense:ac69f7da-10ab-4c1a-93d8-df6546f58da0": {
+        "relevante": false,
+        "nota": "Ingeniería de campo minera en Iquique, área ajena"
+      },
+      "greenhouse-cabify:8928330002": {
+        "relevante": false,
+        "nota": "Analista contable, fuera de su área"
+      },
+      "teamtailor-atlasrenewableenergy:d9b9fc99-3b44-45d9-9087-bb37416a35ee": {
+        "relevante": true,
+        "nota": "Marketing y comunicaciones con redes y marca, adyacente"
+      },
+      "teamtailor-carozzi:a645458a-fa09-43ab-b5a9-d3264590fd0e": {
+        "relevante": false,
+        "nota": "KAM de exportaciones, rol comercial ajeno"
+      },
+      "teamtailor-apiuxtech:101fae0d-083d-464f-b5e6-674fd490f6ba": {
+        "relevante": false,
+        "nota": "Práctica de reclutamiento, área y nivel ajenos"
+      },
+      "teamtailor-hrgrowin:a2fa973a-d3d3-4f78-bd60-6e6514b17fe8": {
+        "relevante": false,
+        "nota": "Exige título de ingeniero comercial"
+      },
+      "workable-dacodes-mx:D7133E6042": {
+        "relevante": false,
+        "nota": "Desarrollo PHP senior, fuera de su área"
+      },
+      "teamtailor-hrgrowin:62847e59-7fdc-4417-aaf8-852235b4737c": {
+        "relevante": false,
+        "nota": "Venta de maquinaria en Antofagasta, área ajena"
+      },
+      "workable-clients-blackbox-inc:6B88A4D37D": {
+        "relevante": false,
+        "nota": "Edición de video, no domina herramientas de video"
+      },
+      "teamtailor-finning:a2aaae8c-4103-4c86-b338-c84b8469ba7b": {
+        "relevante": false,
+        "nota": "Ingeniería eléctrica en Antofagasta, área ajena"
+      },
+      "getonboard:forward-deployed-ai-engineer-portugues-omnix-ai-corp-sao-paulo-rio-de-janeiro-bogota-medellin-santia": {
+        "relevante": false,
+        "nota": "Ingeniería de IA con portugués, fuera de su área"
+      }
+    },
+    "product-owner": {
+      "himalayas:full-stack-and-backend-nodejs-typescript-javascript-engineer-senior-remote": {
+        "relevante": false,
+        "nota": "Ingeniería de software senior, no es su rol"
+      },
+      "getonboard:jefe-de-proyectos-ti-bnp-paribas-cardif-santiago": {
+        "relevante": true,
+        "nota": "Jefatura de proyectos TI híbrida, calce directo"
+      },
+      "getonboard:lider-de-revenue-operations-growth-tcit-santiago": {
+        "relevante": false,
+        "nota": "Revenue operations con HubSpot, área comercial ajena"
+      },
+      "workable-dacodes-mx:026AB012C5": {
+        "relevante": false,
+        "nota": "Tech lead de IA, requiere perfil de ingeniería"
+      },
+      "teamtailor-geovictoria:64257072-04dc-442d-9677-0b29a2738277": {
+        "relevante": false,
+        "nota": "Gerencia global, muy sobre su nivel"
+      },
+      "getonboard:semi-senior-qa-test-engineer-java-junit-23people-remote": {
+        "relevante": false,
+        "nota": "QA con Java, rol técnico ajeno"
+      },
+      "teamtailor-hrgrowin:caa26cfc-5edf-4338-b33e-f67e90a0ca69": {
+        "relevante": false,
+        "nota": "Analista PMO junior, muy bajo sus 7 años"
+      },
+      "teamtailor-finning:a5e42221-535a-4240-8f6f-37b7f5d84aa5": {
+        "relevante": false,
+        "nota": "Capacitación en Antofagasta, área y región ajenas"
+      },
+      "teamtailor-finning:feabeaa9-08fa-4c4f-b948-7dd4d3e20ade": {
+        "relevante": false,
+        "nota": "Soldador en Antofagasta, oficio ajeno"
+      },
+      "teamtailor-apiuxtech:08eda77c-2801-492f-9668-41372ba93e5f": {
+        "relevante": false,
+        "nota": "QA senior, rol técnico ajeno"
+      },
+      "workable-jobicompany:F74938E8DF": {
+        "relevante": false,
+        "nota": "Jefatura minera de perforación, rubro ajeno"
+      },
+      "jobicy:149980": {
+        "relevante": false,
+        "nota": "Engineering manager, requiere trayectoria de ingeniería"
+      },
+      "teamtailor-jobsglexecutive:adf4730f-5bae-4063-a608-cf02663f2b70": {
+        "relevante": false,
+        "nota": "Product manager de marketing farmacéutico, no producto digital"
+      },
+      "getonboard:jefe-a-de-proyectos-ti-sector-salud-ps-grupo-hunting-santiago": {
+        "relevante": false,
+        "nota": "Sueldo informado muy por debajo de su mínimo"
+      },
+      "getonboard:software-engineer-technical-lead-data-acquisition-checkr-santiago": {
+        "relevante": false,
+        "nota": "Tech lead con 10+ años de ingeniería, no aplica"
+      },
+      "getonboard:customer-support-lead-us-hours-factory-app-remote": {
+        "relevante": false,
+        "nota": "Liderazgo de soporte al cliente, área ajena"
+      },
+      "ashby-rehire:7e63df40-2404-4fcb-9846-1cfa57d2371f": {
+        "relevante": false,
+        "nota": "Consultoría SAP SuccessFactors, especialidad ajena"
+      },
+      "greenhouse-ebury:5041086101": {
+        "relevante": true,
+        "nota": "Product manager de pagos en Santiago, paso natural"
+      },
+      "teamtailor-hrgrowin:4a43c2e0-6156-4deb-a311-59a64b20fea3": {
+        "relevante": false,
+        "nota": "Seguridad ocupacional, área ajena"
+      },
+      "jobicy:158982": {
+        "relevante": false,
+        "nota": "Revisión de traducciones al maltés, área ajena"
+      }
+    },
+    "rrhh": {
+      "sap-csb-duoc-uc:Santiago-Docente-Obras-de-Infraestructura-Obras-Civiles-Sede-Alameda-Jornada-Diurna-CL-8370043-13377": {
+        "relevante": false,
+        "nota": "Docencia en obras civiles, área ajena"
+      },
+      "teamtailor-nubox:5cd29f8b-6b08-437d-9b8a-dcc84efeb2ce": {
+        "relevante": false,
+        "nota": "Venta de software contable, área ajena"
+      },
+      "greenhouse-btgpactualchile:5650218004": {
+        "relevante": false,
+        "nota": "Banco de talentos genérico de banca de inversión"
+      },
+      "teamtailor-hrgrowin:36225932-4cff-449e-90ae-f138d4429087": {
+        "relevante": false,
+        "nota": "Liderazgo de finanzas con inglés, área ajena"
+      },
+      "teamtailor-finning:a06ad9d7-04b3-4546-bcd6-5aeb086eb7a0": {
+        "relevante": false,
+        "nota": "Mecánico especialista en Calama, oficio ajeno"
+      },
+      "sap-csb-duoc-uc:Santiago-Docente-Compensaci_C3_B3n-Integral-Gesti_C3_B3n-de-Personas-Sede-Alameda-CL-8370043-1338415": {
+        "relevante": false,
+        "nota": "Docencia sin interés declarado"
+      },
+      "teamtailor-finning:95cc8e0a-3b6c-40f3-aced-7b547976b909": {
+        "relevante": false,
+        "nota": "Asesor técnico en Antofagasta con inglés, área ajena"
+      },
+      "teamtailor-apiuxtech:101fae0d-083d-464f-b5e6-674fd490f6ba": {
+        "relevante": false,
+        "nota": "Práctica de selección, muy bajo su nivel"
+      },
+      "greenhouse-cabify:8935395002": {
+        "relevante": true,
+        "nota": "Analista de RR.HH. en remuneraciones, calce directo"
+      },
+      "greenhouse-cabify:8861749002": {
+        "relevante": false,
+        "nota": "Excelencia operacional con SQL/Python, área ajena"
+      },
+      "teamtailor-finning:7aacdab2-2bec-4414-ab84-3318bf2be5c3": {
+        "relevante": false,
+        "nota": "Técnico mecánico en Calama, oficio ajeno"
+      },
+      "sap-csb-duoc-uc:San-Joaqu_C3_ADn-Docente-Ciberseguridad-Avanzada-I-Sede-San-Joaqu_C3_ADn-Jornada-Diurna-Duoc-UC-CL-8": {
+        "relevante": false,
+        "nota": "Docencia en ciberseguridad, área ajena"
+      },
+      "sap-csb-duoc-uc:Vi_C3_B1a-Del-Mar-Docente-Gesti_C3_B3n-de-Personas-en-Log_C3_ADstica-Sede-Vi_C3_B1a-del-Mar-Jornada-": {
+        "relevante": false,
+        "nota": "Docencia en Viña del Mar, sin interés ni región"
+      },
+      "getonboard:administrativo-a-de-remuneraciones-ps-grupo-hunting-santiago-19f0": {
+        "relevante": false,
+        "nota": "Sueldo informado muy por debajo de su mínimo"
+      },
+      "workable-dacodes-mx:D7133E6042": {
+        "relevante": false,
+        "nota": "Desarrollo PHP, área ajena"
+      },
+      "workable-rentokil-initial:51E300DD62": {
+        "relevante": false,
+        "nota": "Banco de talentos en Antofagasta, fuera de región"
+      },
+      "workable-rentokil-initial:ECA69C1AA4": {
+        "relevante": false,
+        "nota": "Banco de talentos en Antofagasta, fuera de región"
+      },
+      "teamtailor-finning:c6a738c2-b569-4825-bb81-c3a83a941e93": {
+        "relevante": false,
+        "nota": "Prevención de riesgos en Antofagasta, área ajena"
+      },
+      "sap-csb-duoc-uc:San-Bernardo-Docente-Propuesta-de-Valor-y-Precios-Sede-San-Bernardo-Jornada-diurna-yo-vespertina-CL-": {
+        "relevante": false,
+        "nota": "Docencia en marketing, área ajena"
+      },
+      "himalayas:freelance-marketing-graphic-designer-short-form-video-editor-9889377177": {
+        "relevante": false,
+        "nota": "Diseño y video freelance en inglés, área ajena"
+      }
+    },
+    "ciberseguridad": {
+      "sap-csb-duoc-uc:San-Bernardo-Docente-Sistema-de-Seguridad-Confort-y-Climatizaci_C3_B3n-Sede-San-Bernardo-Jornada-Diu": {
+        "relevante": false,
+        "nota": "Docencia en seguridad física y climatización, área ajena"
+      },
+      "sap-csb-duoc-uc:Cerrillos-Docente-Desarrollo-Cloud-Native-II-Sede-Plaza-Oeste-Jornada-Diurna-Duoc-UC-CL-9240466-1338": {
+        "relevante": false,
+        "nota": "Docencia en desarrollo cloud, no es su especialidad"
+      },
+      "greenhouse-chile:8202760": {
+        "relevante": false,
+        "nota": "DevOps senior, especialidad distinta a ciberseguridad"
+      },
+      "getonboard:cybersecurity-technical-lead-prontopaga-santiago": {
+        "relevante": false,
+        "nota": "Exige inglés avanzado; su nivel es intermedio"
+      },
+      "getonboard:analista-de-seguridad-de-la-informacion-prontopaga-santiago": {
+        "relevante": true,
+        "nota": "Seguridad de la información con 5 años, calce directo"
+      },
+      "getonboard:practicante-de-ciberseguridad-zerviz-technologies-santiago": {
+        "relevante": false,
+        "nota": "Práctica para estudiantes, muy bajo su nivel"
+      },
+      "teamtailor-hrgrowin:5144b617-5aeb-4ed5-adaa-21ed8d2f0d5d": {
+        "relevante": false,
+        "nota": "Soporte de infraestructura, no ciberseguridad"
+      },
+      "workable-huzzle:8496400209": {
+        "relevante": false,
+        "nota": "Ventas de ciberseguridad, rol comercial"
+      },
+      "teamtailor-hrgrowin:7dab270e-50b6-4895-a89a-a79585a4d781": {
+        "relevante": false,
+        "nota": "Seguridad ocupacional, otra profesión"
+      },
+      "workable-metova:3D6D3C06ED": {
+        "relevante": false,
+        "nota": "Desarrollo full stack, fuera de su área"
+      },
+      "teamtailor-jobsglexecutive:34da109c-ea14-424b-ac3b-92abc604acae": {
+        "relevante": false,
+        "nota": "Supervisión de seguridad física, otra área"
+      },
+      "getonboard:technical-lead-cloud-arkho-santiago": {
+        "relevante": false,
+        "nota": "Tech lead cloud de desarrollo, perfil distinto"
+      },
+      "teamtailor-apiuxtech:53360ba2-1989-417e-a0e8-75d6d36f4735": {
+        "relevante": true,
+        "nota": "Consultoría senior en ciberseguridad, calce directo"
+      },
+      "ashby-toku:1e91c15c-db7e-4207-b90f-10e5b6c992da": {
+        "relevante": true,
+        "nota": "Security engineer con AWS y certificaciones, calce directo"
+      },
+      "workable-hirehawk:44330752F9": {
+        "relevante": false,
+        "nota": "Alianzas con creadores, área ajena"
+      },
+      "teamtailor-tinet:d6a37c8a-d5af-4eec-9061-c7a0fbb9fbda": {
+        "relevante": false,
+        "nota": "DevOps con Node/Kubernetes, especialidad distinta"
+      },
+      "sap-csb-duoc-uc:Puerto-Montt-Docente-Sistemas-de-Seguridad_2C-Confort-y-Climatizaci_C3_B3n-_-Sist_-de-Seg_-y-Confort": {
+        "relevante": false,
+        "nota": "Docencia en seguridad física en Puerto Montt"
+      },
+      "teamtailor-jobsglexecutive:e7e47c29-857c-47d6-8c52-9065426f286a": {
+        "relevante": false,
+        "nota": "Jefatura de logística, área ajena"
+      },
+      "getonboard:team-lead-flutter-tribu-b2b-grupo-mariposa-remote": {
+        "relevante": false,
+        "nota": "Liderazgo en Flutter, área ajena"
+      },
+      "teamtailor-apiuxtech:6dc0f649-cee3-407c-9513-9a7968c06332": {
+        "relevante": false,
+        "nota": "Arquitectura de soluciones AWS, especialidad distinta"
+      }
+    },
+    "practica-comercial": {
+      "teamtailor-apiuxtech:a3b578b7-6df2-4954-9b86-445ff03b4362": {
+        "relevante": true,
+        "nota": "Práctica de gestión en Santiago, carrera afín"
+      },
+      "ashby-hirehangar:ce7eaf09-e933-44de-8265-dddb49682c17": {
+        "relevante": false,
+        "nota": "Impuestos de EE.UU. en horario estadounidense, fuera de alcance"
+      },
+      "teamtailor-hrgrowin:caa26cfc-5edf-4338-b33e-f67e90a0ca69": {
+        "relevante": true,
+        "nota": "Analista PMO junior, primer empleo alcanzable"
+      },
+      "getonboard:soporte-ti-experiencia-con-mac-prontopaga-santiago": {
+        "relevante": false,
+        "nota": "Soporte TI, requiere formación informática"
+      },
+      "greenhouse-btgpactualchile:6135246004": {
+        "relevante": true,
+        "nota": "Práctica en operaciones de banco, calce directo"
+      },
+      "teamtailor-finning:7a90435d-7341-4cc9-84b4-c7aea9c3c234": {
+        "relevante": false,
+        "nota": "Prácticas en Antofagasta, fuera de su región"
+      },
+      "himalayas:marketing-operations-assistant": {
+        "relevante": true,
+        "nota": "Asistente junior de marketing remoto LATAM, alcanzable"
+      },
+      "sap-csb-duoc-uc:San-Bernardo-Docente-Pr_C3_A1ctica-Cl_C3_ADnica-II-Sede-San-Bernardo-Diurno-CL-8071189-1338561062": {
+        "relevante": false,
+        "nota": "Docencia clínica, área ajena"
+      },
+      "greenhouse-btgpactualchile:6212670004": {
+        "relevante": true,
+        "nota": "Práctica de operaciones en BTG, calce directo"
+      },
+      "teamtailor-vincicompass:6bd0a43b-4f20-4e03-a128-c7db1c0d7150": {
+        "relevante": true,
+        "nota": "Analista de inversiones, apto para recién egresado comercial"
+      },
+      "teamtailor-atlasrenewableenergy:5d6fccf1-bf1f-4516-8892-9d51feb1ad95": {
+        "relevante": false,
+        "nota": "Analista contable senior, requiere experiencia"
+      },
+      "lever-xepelin:2480c348-6d6f-44ad-b53e-ca19b6020579": {
+        "relevante": true,
+        "nota": "Trainee en producto bancario, calce directo"
+      },
+      "greenhouse-btgpactualchile:5630854004": {
+        "relevante": false,
+        "nota": "Práctica técnica con Python y Docker, perfil informático"
+      },
+      "teamtailor-carozzi:d5220385-ae03-4052-86e2-a1855cee86ff": {
+        "relevante": false,
+        "nota": "Supervisión de producción, requiere experiencia operativa"
+      },
+      "teamtailor-finning:fe0ec646-5b95-41c3-bf68-1ba362673e61": {
+        "relevante": false,
+        "nota": "Mecánico en Calama, oficio ajeno"
+      },
+      "lever-xepelin:ca9820e9-c11f-469c-9d65-2b99c820530a": {
+        "relevante": true,
+        "nota": "Práctica comercial en fintech, calce directo"
+      },
+      "greenhouse-btgpactualchile:6008989004": {
+        "relevante": true,
+        "nota": "Trainee contable en banco, apto para ingeniería comercial"
+      },
+      "getonboard:analista-de-seguridad-de-la-informacion-prontopaga-santiago": {
+        "relevante": false,
+        "nota": "Exige 5 años en seguridad de la información"
+      },
+      "teamtailor-apiuxtech:00f3dec5-35ab-41bc-b2f6-bb93806dd56e": {
+        "relevante": false,
+        "nota": "QA de software, perfil informático"
+      },
+      "getonboard:ingeniero-qa-funcional-3it-santiago": {
+        "relevante": false,
+        "nota": "QA con 3-5 años de experiencia técnica"
+      }
+    },
+    "administrativa": {
+      "himalayas:ejecutivo-atencion-cliente-cobranzas-call-center-banco-ripley": {
+        "relevante": true,
+        "nota": "Atención y cobranza en call center, afín a su experiencia"
+      },
+      "teamtailor-carozzi:6cfeef28-da18-4196-b850-731c39550dfe": {
+        "relevante": true,
+        "nota": "Administrativo de expedición en RM, calce directo"
+      },
+      "teamtailor-jobsglexecutive:95c93dd9-1389-40b1-a33d-f89092595b87": {
+        "relevante": false,
+        "nota": "Exige licencia profesional A4 de conducción"
+      },
+      "teamtailor-finning:538797fe-e37c-4320-9e1f-ec8c490d2382": {
+        "relevante": false,
+        "nota": "Asistente de planificación en Calama, fuera de región"
+      },
+      "greenhouse-cabify:8971475002": {
+        "relevante": true,
+        "nota": "Atención al cliente en Santiago, afín a su experiencia"
+      },
+      "lever-applydigital:542823d0-a5f9-4293-b482-5742045674b5": {
+        "relevante": false,
+        "nota": "Nómina de contratistas en empresa extranjera, requiere inglés"
+      },
+      "teamtailor-jobsglexecutive:e39f96f0-d1a9-41af-89e5-00bdf0c5096f": {
+        "relevante": false,
+        "nota": "Exige licencia profesional A4 de conducción"
+      },
+      "teamtailor-carozzi:b0de8cee-2849-4a98-9683-32031ff31a7b": {
+        "relevante": true,
+        "nota": "Administrativo de producción en RM, calce directo"
+      },
+      "sap-csb-duoc-uc:Huechuraba-Docente-Gesti_C3_B3n-de-Instalaciones-Logisticas-Sede-Plaza-Norte-CL-8600349-1338505762": {
+        "relevante": false,
+        "nota": "Docencia en logística, área ajena"
+      },
+      "getonboard:soporte-ti-experiencia-con-mac-prontopaga-santiago": {
+        "relevante": false,
+        "nota": "Soporte TI, requiere formación informática"
+      },
+      "ashby-latamcent:648e1e69-7717-4e7f-8dd2-f4f78b4aa09a": {
+        "relevante": false,
+        "nota": "Implementación de IA en inglés, área ajena"
+      },
+      "getonboard:administrativo-reclamos-siniestros-masivos-bnp-paribas-cardif-santiago": {
+        "relevante": false,
+        "nota": "Exige título técnico; ella tiene enseñanza media"
+      },
+      "teamtailor-jobsglexecutive:e7e47c29-857c-47d6-8c52-9065426f286a": {
+        "relevante": false,
+        "nota": "Jefatura de operaciones, muy sobre su nivel"
+      },
+      "teamtailor-puelchehc:40a86592-9217-45c5-bb68-2e483ab4644c": {
+        "relevante": false,
+        "nota": "Piscicultura en Los Lagos, rubro y región ajenos"
+      },
+      "teamtailor-finning:e356d83a-62cd-4165-9827-d4e7f4a46ce1": {
+        "relevante": false,
+        "nota": "Asistente logístico en Antofagasta, fuera de región"
+      },
+      "lever-despegar:baf849f1-679f-44e6-8d2a-bff00e2d653e": {
+        "relevante": false,
+        "nota": "Asesor de viajes en Viña del Mar, fuera de región"
+      },
+      "sap-csb-sonda:Niederweningen-Bi-de-Chile-Desarrollador-Fullstack-RM-1452741300": {
+        "relevante": false,
+        "nota": "Desarrollo de software, área ajena"
+      },
+      "lever-despegar:19871591-97c3-41a9-b112-ca6227af09c6": {
+        "relevante": true,
+        "nota": "Atención presencial de clientes en Santiago, adyacente"
+      },
+      "teamtailor-hrgrowin:4a43c2e0-6156-4deb-a311-59a64b20fea3": {
+        "relevante": false,
+        "nota": "Seguridad ocupacional, otra profesión"
+      },
+      "teamtailor-finning:e5173277-cc8c-4b7f-ad5f-940ddf78439f": {
+        "relevante": false,
+        "nota": "Administrativo de contrato en Iquique, fuera de región"
+      }
+    },
+    "data-engineer": {
+      "getonboard:tech-lead-senior-riesgo-gcp-factor-it-santiago": {
+        "relevante": false,
+        "nota": "Híbrido en Santiago; busca solo remoto"
+      },
+      "teamtailor-apiuxtech:00f3dec5-35ab-41bc-b2f6-bb93806dd56e": {
+        "relevante": false,
+        "nota": "QA con agentes de IA, rol distinto"
+      },
+      "getonboard:software-cloud-engineer-datadog-lead-merapar-santiago": {
+        "relevante": false,
+        "nota": "Lead de Datadog híbrido; busca solo remoto"
+      },
+      "greenhouse-chile:7958231": {
+        "relevante": false,
+        "nota": "Staff engineer en oficina Checkr; busca solo remoto"
+      },
+      "getonboard:software-engineer-technical-lead-data-acquisition-checkr-santiago": {
+        "relevante": false,
+        "nota": "Exige 10+ años e híbrido presencial"
+      },
+      "greenhouse-artefactlinkedin:8755578002": {
+        "relevante": true,
+        "nota": "Consultoría de datos remota LATAM, afín a su perfil"
+      },
+      "sap-csb-duoc-uc:Santiago-Docente-Gesti_C3_B3n-de-Datos-para-IA-Padre-Alonso-Ovalle-Diurno-Duoc-UC-CL-8330303-1338543": {
+        "relevante": false,
+        "nota": "Docencia presencial, no es su objetivo"
+      },
+      "teamtailor-carozzi:e8c0c8c0-f99a-414c-85c0-3ea5ffa6221d": {
+        "relevante": false,
+        "nota": "Operador de máquina, oficio ajeno"
+      },
+      "teamtailor-apiuxtech:850b329e-7bff-425d-acde-55cc3665d83f": {
+        "relevante": false,
+        "nota": "DevOps sin modalidad remota, especialidad distinta"
+      },
+      "sap-csb-duoc-uc:Las-Condes-Docente-Introducci_C3_B3n-a-Herramientas-Devops-Sede-San-Carlos-de-Apoquindo-Jornada-Diur": {
+        "relevante": false,
+        "nota": "Docencia presencial, no es su objetivo"
+      },
+      "getonboard:lider-tecnico-de-datos-aws-dsac-chile-santiago": {
+        "relevante": false,
+        "nota": "Calza en datos AWS pero es híbrido"
+      },
+      "greenhouse-chile:8148556": {
+        "relevante": false,
+        "nota": "Engineering manager, sobre su nivel y no remoto"
+      },
+      "greenhouse-artefactlinkedin:8961936002": {
+        "relevante": false,
+        "nota": "Gerencia de consultoría, sobre su nivel"
+      },
+      "workable-partner-one-capital:215F66BC56": {
+        "relevante": false,
+        "nota": "Planificación de data centers, área distinta"
+      },
+      "getonboard:senior-back-end-engineer-checkr-santiago": {
+        "relevante": false,
+        "nota": "Backend senior híbrido; busca solo remoto"
+      },
+      "getonboard:senior-software-engineer-integraciones-crawler-checkr-santiago": {
+        "relevante": false,
+        "nota": "Backend senior híbrido; busca solo remoto"
+      },
+      "sap-csb-duoc-uc:Providencia-Docente-Introd_-a-Cloud-computing-Desarrollo-Cloud-native-II-Antonio-Varas-D-yo-V-CL-750": {
+        "relevante": false,
+        "nota": "Docencia presencial, no es su objetivo"
+      },
+      "greenhouse-cabify:8971475002": {
+        "relevante": false,
+        "nota": "Atención al cliente presencial, área ajena"
+      },
+      "greenhouse-chile:8415773": {
+        "relevante": false,
+        "nota": "Senior en oficina Checkr Santiago; busca solo remoto"
+      },
+      "teamtailor-carozzi:f98bfe69-ec72-4481-a9d7-b7bd690a6311": {
+        "relevante": false,
+        "nota": "Práctica profesional, muy bajo su nivel"
+      }
+    },
+    "docente-farmacia": {
+      "sap-csb-duoc-uc:Concepci_C3_B3n-Docente-Programa-de-Matem_C3_A1tica-Sede-Concepci_C3_B3n-CL-4030000-1338563562": {
+        "relevante": false,
+        "nota": "Docencia de matemática en Concepción, área y región ajenas"
+      },
+      "getonboard:jefe-a-de-proyectos-ti-sector-salud-ps-grupo-hunting-santiago": {
+        "relevante": false,
+        "nota": "Jefatura de proyectos TI, área ajena"
+      },
+      "sap-csb-duoc-uc:Huechuraba-Docente-Introduccion-al-comercio-exterior-Sede-Plaza-Norte-CL-8600349-1338500162": {
+        "relevante": false,
+        "nota": "Docencia en comercio exterior, área ajena"
+      },
+      "sap-csb-duoc-uc:Huechuraba-Docente-Gesti_C3_B3n-de-Instalaciones-Logisticas-Sede-Plaza-Norte-CL-8600349-1338505762": {
+        "relevante": false,
+        "nota": "Docencia en logística, área ajena"
+      },
+      "teamtailor-jobsglexecutive:95c93dd9-1389-40b1-a33d-f89092595b87": {
+        "relevante": false,
+        "nota": "Exige licencia A4 de conducción, área ajena"
+      },
+      "teamtailor-carozzi:09583f3e-bdc1-4d76-821e-73378f3b31a2": {
+        "relevante": false,
+        "nota": "Práctica de ingeniería en Maule, área y nivel ajenos"
+      },
+      "sap-csb-duoc-uc:Las-Condes-Docente-Salud-Familiar-y-Comunitaria-Sede-San-Carlos-de-Apoquindo-Jornada-diurna-Duoc-UC-": {
+        "relevante": false,
+        "nota": "Salud familiar suele ser de enfermería, no farmacia"
+      },
+      "teamtailor-finning:a2aaae8c-4103-4c86-b338-c84b8469ba7b": {
+        "relevante": false,
+        "nota": "Ingeniería eléctrica en Antofagasta, área ajena"
+      },
+      "sap-csb-duoc-uc:Nacimiento-Docente-Atenci_C3_B3n-de-la-Mujer-y-RN-Escuela-de-Salud-y-Bienestar-Campus-Nacimiento-Duo": {
+        "relevante": false,
+        "nota": "Docencia obstétrica en Biobío, especialidad y región ajenas"
+      },
+      "workable-hirehawk:9D9300C348": {
+        "relevante": false,
+        "nota": "Redes sociales, área ajena"
+      },
+      "teamtailor-jobsglexecutive:23279cfa-0d98-40eb-9776-1a23155648ff": {
+        "relevante": false,
+        "nota": "Head de marketing, área ajena"
+      },
+      "sap-csb-duoc-uc:Huechuraba-Docente-Automatizaci_C3_B3n-de-Procesos-Rob_C3_B3ticos-II-Sede-Plaza-Norte-CL-8600349-133": {
+        "relevante": false,
+        "nota": "Docencia en RPA informático, área ajena"
+      },
+      "workable-validate-talent:B9F8F75308": {
+        "relevante": false,
+        "nota": "Técnico en enfermería, otra profesión y nivel"
+      },
+      "teamtailor-jobsglexecutive:266b9481-2767-405b-a57c-e5681b43302d": {
+        "relevante": false,
+        "nota": "KAM de alimentos, área comercial ajena"
+      },
+      "sap-csb-duoc-uc:Valpara_C3_ADso-Docente-Practica-Clinica-II-Sede-Valparaiso-CL-2362803-1338012262": {
+        "relevante": false,
+        "nota": "Práctica clínica en Valparaíso, fuera de su región"
+      },
+      "sap-csb-duoc-uc:Puente-Alto-Docente-Tec_-Qu_C3_ADmica-y-Farmacia-Puente-Alto-CL-8190777-1338753862": {
+        "relevante": true,
+        "nota": "Docencia en técnico en química y farmacia, calce directo"
+      },
+      "sap-csb-duoc-uc:San-Bernardo-Docente-Pr_C3_A1ctica-Cl_C3_ADnica-II-Sede-San-Bernardo-Diurno-CL-8071189-1338561062": {
+        "relevante": false,
+        "nota": "Práctica clínica probablemente de enfermería, no farmacia"
+      },
+      "sap-csb-duoc-uc:San-Bernardo-Docente-Introd_-a-la-Farmacia-y-salud-p_C3_BAblica-Sede-San-Bernardo-Jornada-diurna-Duo": {
+        "relevante": true,
+        "nota": "Docencia en farmacia y salud pública, calce directo"
+      },
+      "sap-csb-duoc-uc:Concepci_C3_B3n-Docente-Atenci_C3_B3n-de-la-Mujer-y-Reci_C3_A9n-Nacido_2C-Pr_C3_A1ctica-Cl_C3_ADnica": {
+        "relevante": false,
+        "nota": "Docencia obstétrica en Concepción, especialidad y región ajenas"
+      },
+      "teamtailor-betterfly:f98b6ea1-a447-41d5-9237-db6ca41ed7e5": {
+        "relevante": false,
+        "nota": "Analista de datos, área ajena"
+      }
+    }
+  }
+}

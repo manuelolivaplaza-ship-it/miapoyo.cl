@@ -1,7 +1,6 @@
 import indexacion from "@/data/config/indexacion.json"
 import type { CatalogOffer } from "@/lib/jobs/catalog-model"
 import { isEligibleCompanyProfileOffer, resolveCompanyProfileSlug } from "@/lib/jobs/company-eligibility"
-import { computeCompanyMetrics } from "@/lib/jobs/company-metrics"
 import type { SitemapUrl } from "../types"
 
 export function empresas(): SitemapUrl[] {
@@ -9,8 +8,8 @@ export function empresas(): SitemapUrl[] {
 }
 
 /**
- * «sitemap-empresas.xml»: perfiles públicos de empresas elegibles que superan
- * el umbral mínimo de avisos vigentes y métricas, o están verificadas.
+ * «sitemap-empresas.xml»: perfiles públicos de empresas elegibles con >= 3 avisos visibles
+ * o empresas verificadas con >= 1 aviso directo vigente (v9 §4.3).
  */
 export async function empresasFromOffers(offers: CatalogOffer[] = []): Promise<SitemapUrl[]> {
   if (offers.length === 0) return []
@@ -20,7 +19,7 @@ export async function empresasFromOffers(offers: CatalogOffer[] = []): Promise<S
     {
       name: string
       offers: CatalogOffer[]
-      verified: boolean
+      verifiedDirect: boolean
       lastmod: string
     }
   >()
@@ -31,17 +30,21 @@ export async function empresasFromOffers(offers: CatalogOffer[] = []): Promise<S
     const name = offer.company?.trim()
     if (!slug || !name) continue
 
+    const isDirectVerified =
+      Boolean(offer.verifiedEmployer) &&
+      (offer.source.id === "publicacion-directa" || offer.source.id === "miapoyo")
+
     const current = groups.get(slug)
     const lastmod = current && current.lastmod > offer.datePosted ? current.lastmod : offer.datePosted
     if (current) {
       current.offers.push(offer)
-      if (offer.verifiedEmployer) current.verified = true
+      if (isDirectVerified) current.verifiedDirect = true
       current.lastmod = lastmod
     } else {
       groups.set(slug, {
         name,
         offers: [offer],
-        verified: Boolean(offer.verifiedEmployer),
+        verifiedDirect: isDirectVerified,
         lastmod,
       })
     }
@@ -51,13 +54,11 @@ export async function empresasFromOffers(offers: CatalogOffer[] = []): Promise<S
   const urls: SitemapUrl[] = []
 
   for (const [slug, group] of groups) {
-    if (group.verified) {
+    if (group.verifiedDirect && group.offers.length >= 1) {
       urls.push({ path: `/empresas/${slug}`, lastmod: group.lastmod })
       continue
     }
-    if (group.offers.length < minActive) continue
-    const metrics = await computeCompanyMetrics(slug, group.name, group.offers)
-    if (metrics.hasAnyMetricAboveThreshold) {
+    if (group.offers.length >= minActive) {
       urls.push({ path: `/empresas/${slug}`, lastmod: group.lastmod })
     }
   }
