@@ -49,7 +49,7 @@ export function ChileTerritoryAtlas({
   )
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-black/[0.1] bg-background">
+    <div className="overflow-hidden rounded-[1.75rem] bg-background shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
       {/* Barra interactiva de filtro por macrozona y ordenamiento */}
       <div className="flex flex-col gap-3 border-b border-black/[0.08] bg-[#FAFAFA] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="no-scrollbar flex flex-wrap items-center gap-1.5 max-md:relative max-md:flex-nowrap max-md:overflow-x-auto" role="group" aria-label="Filtrar por macrozona">

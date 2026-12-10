@@ -116,7 +116,7 @@ export function JobCardV5({
       className={cn(
         "group relative rounded-2xl border bg-background p-4 transition-colors sm:p-5",
         isSelected
-          ? "border-foreground ring-1 ring-foreground"
+          ? "border-black/30 ring-1 ring-black/10"
           : isFocused
             ? "border-foreground/50 bg-muted/20"
             : "border-black/[0.1] hover:border-black/[0.24]",

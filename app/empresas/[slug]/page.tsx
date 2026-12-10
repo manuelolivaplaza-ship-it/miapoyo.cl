@@ -221,7 +221,7 @@ async function CompanyProfileContent({ params }: Props) {
           <div className="pt-1">
             <Link
               href={`/empresas/panel?reclamar=${encodeURIComponent(slug)}`}
-              className="inline-flex min-h-9 items-center rounded-full border border-black/[0.14] bg-[#FAFAFA] px-4 text-xs font-medium text-foreground hover:border-foreground"
+              className="inline-flex min-h-9 items-center rounded-full border border-black/[0.14] bg-[#FAFAFA] px-4 text-xs font-medium text-foreground hover:border-black/25"
             >
               ¿Trabajas aquí en selección? Reclama esta ficha
             </Link>
@@ -338,7 +338,7 @@ async function CompanyProfileContent({ params }: Props) {
                 {offer.fullDescriptionAllowed && (
                   <Link
                     href={`/empleos/aviso/${encodeURIComponent(offer.id)}`}
-                    className="inline-flex min-h-10 items-center rounded-full border border-black/[0.12] px-4 text-xs font-medium text-foreground hover:border-foreground"
+                    className="inline-flex min-h-10 items-center rounded-full border border-black/[0.12] px-4 text-xs font-medium text-foreground hover:border-black/25"
                   >
                     Ver detalle
                   </Link>
@@ -383,7 +383,7 @@ async function CompanyProfileContent({ params }: Props) {
           <Link
             key={item.href}
             href={item.href}
-            className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-[#FAFAFA] px-3 text-xs text-foreground hover:border-foreground"
+            className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-[#FAFAFA] px-3 text-xs text-foreground hover:border-black/25"
           >
             {item.label}
           </Link>

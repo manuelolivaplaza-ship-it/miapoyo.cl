@@ -267,13 +267,14 @@
   }
 
   /*
-    Tarjeta de opción: borde negro, esquinas amplias y una sombra sólida corta que se despega al pasar
-    el cursor. Marca lo que se puede tocar en la plataforma; los bloques informativos no la usan.
+    Tarjeta de opción: borde fino gris (nunca negro), esquinas amplias y una sombra suave que se despega
+    al pasar el cursor. Marca lo que se puede tocar en la plataforma; los bloques informativos no la usan.
   */
   .card-pop {
-    border: 1px solid var(--foreground);
+    border: 1px solid rgb(0 0 0 / 0.08);
     border-radius: 1.25rem;
     background: var(--background);
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
     transition:
       transform 160ms cubic-bezier(0.32, 0.72, 0, 1),
       box-shadow 160ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -535,9 +536,22 @@
   animation-delay: var(--d, 0ms);
 }
 
-/* Herramientas a pantalla completa (editor de CV): sin menú ni pie del sitio. */
-body:has([data-app-workspace]) [data-site-chrome] {
+/*
+  La plataforma (/app) y el editor de CV van sin menú ni pie del sitio.
+  Ojo: al navegar, React deja montada la ruta anterior oculta con style="display: none" (Activity).
+  Por eso solo cuenta el marcador visible; si no, al pasar de /app a /sueldos el menú desaparecía.
+*/
+body:has([data-app-workspace]:not([style*="display: none"]):not([style*="display: none"] *)) [data-site-chrome] {
   display: none;
+}
+
+/* Vistas que ocupan la pantalla desde arriba: el contenido no reserva el alto del menú. Mismo cuidado con las rutas ocultas. */
+#contenido:has(
+    :is([data-assistant-workspace], [data-auth-page], [data-app-workspace], [data-fullbleed-hero]):not([style*="display: none"]):not(
+        [style*="display: none"] *
+      )
+  ) {
+  padding-top: 0;
 }
 
 /* Selector nativo con ícono propio: oculta flecha nativa y picker-icon en todos los motores. */

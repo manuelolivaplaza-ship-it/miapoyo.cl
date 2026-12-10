@@ -121,7 +121,7 @@ export function RadarHomeShowcase({
                   className={cn(
                     "group relative cursor-pointer rounded-2xl border p-3.5 text-left transition-colors sm:p-4",
                     selected
-                      ? "border-foreground bg-[#FAFAFA] text-foreground"
+                      ? "border-black/40 bg-[#FAFAFA] text-foreground"
                       : "border-black/[0.08] bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
                   )}
                 >

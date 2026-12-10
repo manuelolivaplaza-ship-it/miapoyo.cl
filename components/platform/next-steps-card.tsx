@@ -58,7 +58,7 @@ export function NextStepsCard({
       aria-roledescription="carrusel"
       aria-label={steps.length > 0 ? "Pasos que te faltan" : "Tus mejores opciones hoy"}
       className={cn(
-        "relative aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] border border-foreground bg-white lg:rounded-[0.875rem] lg:border-black/[0.09]",
+        "relative aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] border border-black/[0.08] bg-white lg:rounded-[0.875rem] lg:border-black/[0.09]",
         className,
       )}
     >
@@ -115,7 +115,7 @@ export function NextStepsCard({
                     <button
                       type="button"
                       onClick={() => onOpenMatch(m)}
-                      className="flex w-full items-center gap-2.5 rounded-xl border border-foreground bg-white p-2 text-left transition-colors hover:bg-[#f4f4f3] lg:border-black/[0.09]"
+                      className="flex w-full items-center gap-2.5 rounded-xl border border-black/[0.08] bg-white p-2 text-left transition-colors hover:bg-[#f4f4f3] lg:border-black/[0.09]"
                     >
                       <CompanyMark name={m.offer.company} size="sm" />
                       <span className="min-w-0 flex-1">

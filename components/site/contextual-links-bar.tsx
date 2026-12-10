@@ -33,7 +33,7 @@ export function ContextualLinksBar({
           <li key={item.href}>
             <Link
               href={item.href}
-              className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-[#FAFAFA] px-3.5 text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-background"
+              className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-[#FAFAFA] px-3.5 text-xs font-medium text-foreground transition-colors hover:border-black/25 hover:bg-background"
             >
               {item.label}
             </Link>

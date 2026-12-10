@@ -424,7 +424,7 @@ export function EmployerPanel({ initialSession, magicLinkError, magicToken }: Pr
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.15] px-4 text-xs font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.15] px-4 text-xs font-medium text-foreground hover:border-black/25"
           >
             <LogOutIcon className="size-3.5" aria-hidden="true" />
             <span>Cerrar sesión</span>
@@ -452,7 +452,7 @@ export function EmployerPanel({ initialSession, magicLinkError, magicToken }: Pr
             className={`min-h-9 rounded-full px-4 text-xs font-medium transition-colors ${
               activeTab === key
                 ? "bg-[#121210] text-white"
-                : "border border-black/[0.12] bg-background text-foreground hover:border-foreground"
+                : "border border-black/[0.12] bg-background text-foreground hover:border-black/25"
             }`}
           >
             {label}
@@ -514,7 +514,7 @@ export function EmployerPanel({ initialSession, magicLinkError, magicToken }: Pr
                         <button
                           type="button"
                           onClick={() => startEditing(offer)}
-                          className="inline-flex min-h-9 items-center gap-1 rounded-full border border-black/[0.15] px-3 text-xs font-medium text-foreground hover:border-foreground"
+                          className="inline-flex min-h-9 items-center gap-1 rounded-full border border-black/[0.15] px-3 text-xs font-medium text-foreground hover:border-black/25"
                         >
                           <Edit3Icon className="size-3.5" aria-hidden="true" />
                           <span>Editar</span>
@@ -522,7 +522,7 @@ export function EmployerPanel({ initialSession, magicLinkError, magicToken }: Pr
                         <button
                           type="button"
                           onClick={() => runAction({ action: "renew_offer", offerId: offer.id })}
-                          className="inline-flex min-h-9 items-center gap-1 rounded-full border border-black/[0.15] px-3 text-xs font-medium text-foreground hover:border-foreground"
+                          className="inline-flex min-h-9 items-center gap-1 rounded-full border border-black/[0.15] px-3 text-xs font-medium text-foreground hover:border-black/25"
                         >
                           <RefreshCwIcon className="size-3.5" aria-hidden="true" />
                           <span>Renovar (máx. 60d)</span>
@@ -651,7 +651,7 @@ export function EmployerPanel({ initialSession, magicLinkError, magicToken }: Pr
                 <button
                   type="button"
                   onClick={downloadApplicationsJson}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.15] px-4 text-xs font-medium text-foreground hover:border-foreground"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.15] px-4 text-xs font-medium text-foreground hover:border-black/25"
                 >
                   <DownloadIcon className="size-3.5" aria-hidden="true" />
                   <span>Descargar postulaciones y CV (JSON)</span>

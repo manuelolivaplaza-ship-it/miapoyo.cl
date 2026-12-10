@@ -459,7 +459,8 @@ export function AppShell({
         /* Marco de la plataforma en escritorio: riel de iconos con el logo y la página a todo el alto */
         <div data-app-frame className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1">
-            <nav aria-label="Secciones de la plataforma" className="relative z-20 hidden w-[5.25rem] shrink-0 flex-col items-center pt-4 pb-5 lg:flex">
+            {/* z-40: las etiquetas al pasar el cursor deben quedar sobre las barras de cada sección (z-20/z-30). */}
+            <nav aria-label="Secciones de la plataforma" className="relative z-40 hidden w-[5.25rem] shrink-0 flex-col items-center pt-4 pb-5 lg:flex">
               <Link href="/" aria-label="MiApoyo, ir al inicio" className="mb-6 inline-flex min-h-10 items-center justify-center rounded-md px-2">
                 <BrandMark className="h-auto w-16" />
               </Link>

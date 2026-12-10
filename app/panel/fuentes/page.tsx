@@ -262,7 +262,7 @@ async function SourcesAdminGate() {
               </Link>
               <Link
                 href="/app"
-                className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-5 text-sm font-medium text-foreground hover:border-foreground"
+                className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-5 text-sm font-medium text-foreground hover:border-black/25"
               >
                 Ir a mi cuenta
               </Link>

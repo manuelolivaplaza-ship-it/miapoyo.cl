@@ -630,7 +630,7 @@ export default function DesempleoPage() {
                     <a
                       href={`/datos/${d.file}`}
                       download
-                      className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-black/[0.12] bg-background px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
+                      className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-black/[0.12] bg-background px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-black/25 hover:bg-foreground hover:text-background"
                     >
                       <DownloadIcon className="size-3.5" aria-hidden="true" />
                       <span>{d.file}</span>

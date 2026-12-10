@@ -62,7 +62,7 @@ async function VerifyContent({ searchParams }: { searchParams: Promise<{ token?:
               </Link>
               <Link
                 href="/empleos"
-                className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-5 text-sm font-medium text-foreground hover:border-foreground"
+                className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-5 text-sm font-medium text-foreground hover:border-black/25"
               >
                 Ir a empleos
               </Link>
@@ -93,7 +93,7 @@ async function VerifyContent({ searchParams }: { searchParams: Promise<{ token?:
             </Link>
             <Link
               href="/empresas/publicar"
-              className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-5 text-sm font-medium text-foreground hover:border-foreground"
+              className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-5 text-sm font-medium text-foreground hover:border-black/25"
             >
               Publicar otra vacante
             </Link>

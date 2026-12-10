@@ -55,7 +55,7 @@ export function HiringCompaniesDirectory({ companies, compact = false }: HiringC
               "inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors",
               selectedSector === "todos"
                 ? "border-foreground bg-[#121210] text-white"
-                : "border-black/[0.1] bg-background text-foreground hover:border-foreground",
+                : "border-black/[0.1] bg-background text-foreground hover:border-black/25",
             )}
           >
             Todos ({companies.length})
@@ -69,7 +69,7 @@ export function HiringCompaniesDirectory({ companies, compact = false }: HiringC
                 "inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-medium capitalize transition-colors",
                 selectedSector === sector
                   ? "border-foreground bg-[#121210] text-white"
-                  : "border-black/[0.1] bg-background text-foreground hover:border-foreground",
+                  : "border-black/[0.1] bg-background text-foreground hover:border-black/25",
               )}
             >
               {sector} ({count})
@@ -107,7 +107,7 @@ export function HiringCompaniesDirectory({ companies, compact = false }: HiringC
                       directory: "empresas_contratando",
                     })
                   }
-                  className="inline-flex min-h-9 items-center gap-1 rounded-full border border-black/[0.12] bg-background px-3.5 text-xs font-medium text-foreground hover:border-foreground"
+                  className="inline-flex min-h-9 items-center gap-1 rounded-full border border-black/[0.12] bg-background px-3.5 text-xs font-medium text-foreground hover:border-black/25"
                 >
                   <span>Ver sus vacantes</span>
                   <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />

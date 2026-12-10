@@ -105,7 +105,7 @@ export function SalaryExplorer({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-black/[0.1] bg-background shadow-[0_20px_48px_-34px_rgb(0_0_0/0.16)]">
+    <div className="overflow-hidden rounded-[1.75rem] bg-background shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
       {/* Cabecera de filtros con menús flotantes a medida */}
       <div className="border-b border-black/[0.08] bg-[#FAFAFA] p-4 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)_minmax(0,1fr)]">
@@ -210,7 +210,7 @@ export function SalaryExplorer({
                   key={ex}
                   type="button"
                   onClick={() => updateQuery(ex)}
-                  className="rounded-lg border border-dashed border-black/15 bg-background px-2.5 py-1 text-xs text-muted-foreground hover:border-foreground hover:text-foreground"
+                  className="rounded-lg border border-dashed border-black/15 bg-background px-2.5 py-1 text-xs text-muted-foreground hover:border-black/25 hover:text-foreground"
                 >
                   {ex}
                 </button>
@@ -245,7 +245,7 @@ export function SalaryExplorer({
               <Link
                 key={career.slug}
                 href={`/carreras/${career.slug}`}
-                className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-black/[0.08] bg-background px-2.5 font-medium text-foreground transition-colors hover:border-foreground"
+                className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-black/[0.08] bg-background px-2.5 font-medium text-foreground transition-colors hover:border-black/25"
               >
                 {career.name}
                 <ArrowRightIcon className="size-3" aria-hidden="true" />

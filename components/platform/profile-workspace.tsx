@@ -2,24 +2,21 @@
 
 import {
   ArrowRightIcon,
-  BanknoteIcon,
-  KeyRoundIcon,
-  Link2Icon,
-  MailIcon,
-  PhoneIcon,
-  UserRoundIcon,
-  BriefcaseBusinessIcon,
   CheckCircle2Icon,
   CheckIcon,
   DownloadIcon,
   EyeIcon,
   EyeOffIcon,
   FileTextIcon,
-  GraduationCapIcon,
+  KeyRoundIcon,
+  Link2Icon,
   LogOutIcon,
+  MailIcon,
   MessagesSquareIcon,
+  PhoneIcon,
   PlusIcon,
   Trash2Icon,
+  UserRoundIcon,
   XIcon,
 } from "lucide-react"
 import Link from "next/link"
@@ -30,7 +27,6 @@ import { LoginRequired } from "@/components/alerts/login-required"
 import type { RegionOption } from "@/components/alerts/types"
 import { SourceLine } from "@/components/cv/source-line"
 import { LoadingRows } from "@/components/site/states"
-import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -554,147 +550,157 @@ function ProfileEditor({
   const primaryBenchmark =
     salaryView?.regional && salaryView.regional.p50 !== null ? salaryView.regional : salaryView?.national ?? null
 
+  // Hay cambios sin guardar en «Datos»: se compara lo escrito con el perfil guardado.
+  const savedSkills = profile.radar?.skills ?? []
+  const identityDirty =
+    name.trim() !== (profile.name ?? "").trim() ||
+    phone.trim() !== (profile.phone ?? "").trim() ||
+    region !== (profile.region ?? "") ||
+    linkedinUrl.trim() !== (profile.linkedinUrl ?? "").trim() ||
+    cargo !== (profile.cargo ?? "") ||
+    headline.trim() !== (profile.headline ?? "").trim() ||
+    experience !== (profile.experience ?? "") ||
+    education !== (profile.education ?? "") ||
+    modality !== (profile.modality ?? "") ||
+    skills.join("\u0000") !== savedSkills.join("\u0000")
+  const summaryDirty = summary.trim() !== (profile.summary ?? "").trim()
+
+  /** Cambia de pestaña y lleva el foco al campo que falta. */
+  function goTo(target: string, field?: string) {
+    setTab(target)
+    if (field === "w-role") setAddingWork(true)
+    if (!field) return
+    window.setTimeout(() => {
+      const el = document.getElementById(`${baseId}-${field}`)
+      if (!el) return
+      el.scrollIntoView({ behavior: "smooth", block: "center" })
+      el.focus({ preventScroll: true })
+    }, 80)
+  }
+
+  const nextLevel = ACCOUNT_LEVELS.find((l) => !isLevelComplete(profile, l)) ?? null
+  const nextStep = (() => {
+    if (!nextLevel) return null
+    if (nextLevel.level === 4) {
+      return {
+        title: "Suma tu primera experiencia laboral",
+        tab: "trayectoria",
+        field: workHistory.length === 0 ? "w-role" : "summary",
+      }
+    }
+    const missing = nextLevel.fields.filter((f) => !String(profile[f] ?? "").trim())
+    const labels = missing.map((f) => FIELD_LABELS[f] ?? f)
+    return {
+      title: `Agrega ${joinList(labels)}`,
+      tab: "identidad",
+      field: missing[0],
+    }
+  })()
+
+  const roleLine = selectedCargo?.name ?? (headline.trim() || null)
+  const workCountLabel = workHistory.length + educationHistory.length
+
   return (
-    <Tabs value={tab} onValueChange={setTab} className="flex flex-1 flex-col gap-0">
-      <div className="space-y-6 p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 lg:p-7">
-        {/* Ficha del perfil: en el teléfono es una tarjeta con borde negro; en escritorio, la cabecera plana de la sección */}
-        <section
-          aria-labelledby="perfil-titulo"
-          className="relative overflow-hidden rounded-[1.75rem] border border-foreground bg-[radial-gradient(120%_100%_at_100%_0%,#ffffff_0%,#f4f4f2_55%,#ebebe8_100%)] lg:-mx-7 lg:-mt-7 lg:rounded-none lg:border-0 lg:border-b lg:border-black/[0.07] lg:bg-none"
-        >
-          <div className="relative flex flex-col gap-5 p-5 pr-16 sm:flex-row sm:items-center sm:gap-7 sm:p-7 lg:gap-6 lg:px-10 lg:pt-8 lg:pb-7">
-            <div className="relative shrink-0 self-start sm:self-center">
-              <ProfileRing done={doneCount} />
-              <span className="absolute -right-1 -bottom-1 rounded-full border-2 border-white bg-foreground px-2 py-0.5 text-[0.6875rem] font-semibold text-white tabular-nums">
-                {doneCount}/4
-              </span>
+    <Tabs value={tab} onValueChange={setTab} className="flex flex-1 flex-col gap-0 bg-[var(--app-frame)]">
+      <div className="mx-auto w-full max-w-[76rem] px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-12 sm:px-6 lg:px-10 lg:pt-20">
+        {/* Cabecera: quién eres, qué te falta y el siguiente paso */}
+        <header className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-end lg:gap-10">
+          <div className="min-w-0 pr-12 lg:pr-0">
+            <p className="flex items-center gap-2.5 text-[13px] text-muted-foreground">
+              <span className="font-medium text-foreground">Mi perfil</span>
+              <span aria-hidden="true" className="h-3.5 w-px bg-black/15" />
+              <span className="truncate">Lo usan tu CV, tu Radar y el Asistente</span>
+            </p>
+            <div className="mt-5 flex items-center gap-4">
+              <Avatar name={name} />
+              <div className="min-w-0">
+                <h1
+                  id="perfil-titulo"
+                  className="text-[1.875rem] leading-[1.04] font-medium tracking-[-0.03em] text-foreground sm:text-[2.5rem] lg:text-[2.75rem]"
+                >
+                  {name.trim() || "Tu perfil"}
+                </h1>
+                <p className="mt-1.5 text-[15px] leading-snug">
+                  {roleLine ? (
+                    <>
+                      <span className="text-foreground">{roleLine}</span>
+                      {selectedRegionName ? (
+                        <span className="block text-muted-foreground sm:inline">
+                          <span className="hidden sm:inline"> · </span>
+                          {selectedRegionName}
+                        </span>
+                      ) : null}
+                    </>
+                  ) : (
+                    <span className="text-muted-foreground">Cuéntanos a qué te dedicas y dónde buscas trabajo.</span>
+                  )}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-brand lg:hidden">Perfil y cuenta</p>
-              <h1
-                id="perfil-titulo"
-                className="display mt-1 text-[2rem] leading-[1.02] text-foreground sm:text-[2.75rem] lg:mt-0 lg:font-sans lg:text-[1.75rem] lg:leading-tight lg:font-semibold lg:tracking-[-0.035em]"
-              >
-                {name.trim() || "Tu perfil profesional"}
-              </h1>
-              <p className="mt-1.5 text-[0.8125rem] text-foreground/70">
-                {[selectedCargo?.name ?? (headline.trim() || null), selectedRegionName || null].filter(Boolean).join(" · ") ||
-                  "Cuéntanos a qué te dedicas y dónde buscas trabajo"}
-              </p>
-              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tus datos de contacto">
-                <ContactChip icon={<MailIcon className="size-3.5" aria-hidden="true" />} value={profile.email} empty="Correo" onAdd={() => setTab("cuenta")} />
-                <ContactChip icon={<PhoneIcon className="size-3.5" aria-hidden="true" />} value={phone.trim()} empty="Agregar celular" onAdd={() => setTab("identidad")} />
-                <ContactChip icon={<Link2Icon className="size-3.5" aria-hidden="true" />} value={linkedinUrl.trim().replace(/^https?:\/\/(www\.)?/, "")} empty="Agregar LinkedIn" onAdd={() => setTab("identidad")} />
-              </ul>
-            </div>
+            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tus datos de contacto">
+              <ContactChip icon={<MailIcon className="size-3.5" aria-hidden="true" />} value={profile.email} empty="Correo" onAdd={() => goTo("cuenta")} />
+              <ContactChip icon={<PhoneIcon className="size-3.5" aria-hidden="true" />} value={phone.trim()} empty="Agregar celular" onAdd={() => goTo("identidad", "phone")} />
+              <ContactChip icon={<Link2Icon className="size-3.5" aria-hidden="true" />} value={linkedinUrl.trim().replace(/^https?:\/\/(www\.)?/, "")} empty="Agregar LinkedIn" onAdd={() => goTo("identidad", "linkedin")} />
+            </ul>
           </div>
-        </section>
 
-        {/* Los 4 niveles, cada uno en su tarjeta: tocar lleva a la pestaña donde se completa */}
-        <section aria-labelledby="niveles-titulo">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="niveles-titulo" className="text-base font-semibold tracking-tight text-foreground">
-              {doneCount >= 4 ? "Perfil completo" : `Te ${4 - doneCount === 1 ? "falta 1 nivel" : `faltan ${4 - doneCount} niveles`}`}
-            </h2>
-            <p className="hidden text-xs text-muted-foreground sm:block">Al registrarte solo pedimos tu correo</p>
-          </div>
-          <ol className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-            {ACCOUNT_LEVELS.map((lvl) => {
-              const complete = isLevelComplete(profile, lvl)
-              const current = !complete && ACCOUNT_LEVELS.find((l) => !isLevelComplete(profile, l))?.level === lvl.level
-              const targetTab = lvl.level === 1 ? "cuenta" : lvl.level === 4 ? "trayectoria" : "identidad"
-              const Icon = LEVEL_ICONS[lvl.level - 1]
-              return (
-                <li key={lvl.level} className="flex">
-                  <button
-                    type="button"
-                    onClick={() => setTab(targetTab)}
-                    aria-current={current ? "step" : undefined}
-                    className={cn("card-pop flex w-full flex-col p-3.5 text-left", current && "border-brand ring-1 ring-brand")}
-                  >
-                    <span className="flex items-center justify-between gap-2">
-                      <span
-                        className={cn(
-                          "tile size-9",
-                          complete ? "border-foreground bg-foreground text-white" : current ? "border-brand bg-white text-brand" : "",
-                        )}
-                      >
-                        {complete ? <CheckIcon className="size-4" aria-hidden="true" /> : <Icon className="size-4" aria-hidden="true" />}
-                      </span>
-                      <span className="text-[0.6875rem] font-medium text-muted-foreground tabular-nums">Nivel {lvl.level}</span>
-                    </span>
-                    <span className="mt-2.5 block text-[0.8125rem] font-semibold text-foreground">{lvl.shortTitle}</span>
-                    <span className={cn("mt-auto block pt-1.5 text-[0.6875rem] font-medium", current ? "text-brand" : "text-muted-foreground")}>
-                      {complete ? "Completo" : current ? "Completar →" : "Pendiente"}
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-        </section>
+          <ProgressCard
+            profile={profile}
+            doneCount={doneCount}
+            nextStep={nextStep}
+            onGo={goTo}
+            onOpenCv={() => void handlePushProfileToCv(true)}
+            syncingCv={syncingCv}
+          />
+        </header>
 
-        <TabsList className="no-scrollbar h-auto w-full justify-start gap-1 overflow-x-auto rounded-full border border-foreground bg-white p-1 sm:w-fit">
-          <TabsTrigger value="identidad" className="h-9 flex-none rounded-full px-4 text-xs data-active:bg-foreground data-active:text-white data-active:shadow-none">
-            Contacto y especialidad
+        <TabsList className="mt-8 flex h-auto w-full gap-1 rounded-full bg-black/[0.05] p-1 group-data-horizontal/tabs:h-auto sm:w-fit lg:mt-10">
+          <TabsTrigger value="identidad" className={TAB_TRIGGER}>
+            <span className="sm:hidden">Datos</span>
+            <span className="hidden sm:inline">Datos y especialidad</span>
           </TabsTrigger>
-          <TabsTrigger value="trayectoria" className="h-9 flex-none rounded-full px-4 text-xs data-active:bg-foreground data-active:text-white data-active:shadow-none">
-            Historial laboral
-            {workHistory.length + educationHistory.length > 0 ? (
-              <span className="ml-1 opacity-70 tabular-nums">({workHistory.length + educationHistory.length})</span>
-            ) : null}
+          <TabsTrigger value="trayectoria" className={TAB_TRIGGER}>
+            Experiencia
+            {workCountLabel > 0 ? <span className="tabular-nums opacity-60">{workCountLabel}</span> : null}
           </TabsTrigger>
-          <TabsTrigger value="cuenta" className="h-9 flex-none rounded-full px-4 text-xs data-active:bg-foreground data-active:text-white data-active:shadow-none">
-            Cuenta y datos
+          <TabsTrigger value="cuenta" className={TAB_TRIGGER}>
+            Cuenta
           </TabsTrigger>
         </TabsList>
 
-        {formStatus && (
-          <p
-            role={formStatus.kind === "error" ? "alert" : "status"}
-            className={
-              formStatus.kind === "error"
-                ? "rounded-xl border border-destructive/40 bg-background px-4 py-3 text-xs text-destructive"
-                : "flex items-center gap-2 rounded-xl border border-black/[0.08] bg-[#FAFAFA] px-4 py-3 text-xs text-foreground"
-            }
-          >
-            {formStatus.kind === "ok" && <CheckCircle2Icon className="size-4 shrink-0" aria-hidden="true" />}
-            <span>{formStatus.text}</span>
-          </p>
-        )}
+        <div aria-live="polite">
+          {formStatus && (
+            <p
+              role={formStatus.kind === "error" ? "alert" : "status"}
+              className={cn(
+                "mt-4 flex items-center gap-2 rounded-2xl px-4 py-3 text-[13.5px]",
+                formStatus.kind === "error" ? "bg-white text-destructive ring-1 ring-destructive/30" : "bg-white text-foreground",
+              )}
+            >
+              {formStatus.kind === "ok" && <CheckCircle2Icon className="size-4 shrink-0 text-[#12b886]" aria-hidden="true" />}
+              <span>{formStatus.text}</span>
+            </p>
+          )}
+        </div>
 
-        {/* PESTAÑA 1: CONTACTO Y ESPECIALIDAD (NIVELES 2 Y 3) */}
-        <TabsContent value="identidad" className="mt-0">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.88fr)] lg:items-start">
+        {/* PESTAÑA 1: DATOS Y ESPECIALIDAD */}
+        <TabsContent value="identidad" className="mt-5 lg:mt-6">
+          <div className={CONTENT_GRID}>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
                 void saveAllChanges()
               }}
               noValidate
-              className="space-y-6"
+              className="space-y-4 lg:space-y-5"
             >
-              <section
-                aria-labelledby="nivel2-contacto"
-                className="card-pop overflow-hidden"
+              <Panel
+                id="perfil-contacto"
+                title="Contacto"
+                description="Va en el encabezado de tu CV y nos dice en qué región mostrarte avisos."
               >
-                <div className="border-b border-dashed border-black/15 px-5 py-4">
-                  <span className="tile mb-2.5 size-9" aria-hidden="true">
-                    <PhoneIcon className="size-4" />
-                  </span>
-                  <h2 id="nivel2-contacto" className="text-[0.9375rem] font-semibold text-foreground">
-                    Nivel 2 · Identidad y contacto
-                  </h2>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Se usa para rellenar el encabezado de tu Currículum y ubicar ofertas en tu región.
-                  </p>
-                </div>
-
-                <div className="grid gap-4 p-5 sm:grid-cols-2">
-                  <div className="grid gap-1.5 sm:col-span-2">
-                    <Label htmlFor={`${baseId}-name`} className="text-xs font-medium">
-                      Nombre completo
-                    </Label>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field id={`${baseId}-name`} label="Nombre completo" className="sm:col-span-2">
                     <Input
                       id={`${baseId}-name`}
                       name="name"
@@ -702,14 +708,10 @@ function ProfileEditor({
                       onChange={(e) => setName(e.target.value)}
                       autoComplete="name"
                       placeholder="Ej. Camila Rojas Soto"
-                      className="h-11 rounded-xl text-sm"
+                      className={INPUT}
                     />
-                  </div>
-
-                  <div className="grid gap-1.5">
-                    <Label htmlFor={`${baseId}-phone`} className="text-xs font-medium">
-                      Número de contacto (Chile)
-                    </Label>
+                  </Field>
+                  <Field id={`${baseId}-phone`} label="Celular" hint="9 dígitos, parte con 9">
                     <Input
                       id={`${baseId}-phone`}
                       name="phone"
@@ -719,20 +721,16 @@ function ProfileEditor({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+56 9 1234 5678"
-                      className="h-11 rounded-xl text-sm"
+                      className={INPUT}
                     />
-                  </div>
-
-                  <div className="grid gap-1.5">
-                    <Label htmlFor={`${baseId}-region`} className="text-xs font-medium">
-                      Región donde resides
-                    </Label>
+                  </Field>
+                  <Field id={`${baseId}-region`} label="Región donde vives">
                     <NativeSelect
                       id={`${baseId}-region`}
                       name="region"
                       value={region}
                       onChange={(e) => setRegion(e.target.value)}
-                      className="w-full! [&_select]:h-11 [&_select]:rounded-xl"
+                      className={SELECT}
                     >
                       <NativeSelectOption value="">Todo Chile</NativeSelectOption>
                       {regions.map((r) => (
@@ -741,72 +739,46 @@ function ProfileEditor({
                         </NativeSelectOption>
                       ))}
                     </NativeSelect>
-                  </div>
-
-                  <div className="grid gap-1.5 sm:col-span-2">
-                    <Label htmlFor={`${baseId}-linkedin`} className="text-xs font-medium">
-                      LinkedIn o portafolio (opcional)
-                    </Label>
+                  </Field>
+                  <Field id={`${baseId}-linkedin`} label="LinkedIn o portafolio" hint="Opcional" className="sm:col-span-2">
                     <Input
                       id={`${baseId}-linkedin`}
                       name="linkedinUrl"
                       value={linkedinUrl}
                       onChange={(e) => setLinkedinUrl(e.target.value)}
                       placeholder="linkedin.com/in/tu-perfil"
-                      className="h-11 rounded-xl text-sm"
+                      className={INPUT}
                     />
-                  </div>
+                  </Field>
                 </div>
-              </section>
+              </Panel>
 
-              <section
-                aria-labelledby="nivel3-especialidad"
-                className="card-pop overflow-hidden"
+              <Panel
+                id="perfil-especialidad"
+                title="Qué haces y qué buscas"
+                description="Con esto calculamos tu compatibilidad con cada aviso y tu sueldo de referencia."
               >
-                <div className="border-b border-dashed border-black/15 px-5 py-4">
-                  <span className="tile mb-2.5 size-9" aria-hidden="true">
-                    <BriefcaseBusinessIcon className="size-4" />
-                  </span>
-                  <h2 id="nivel3-especialidad" className="text-[0.9375rem] font-semibold text-foreground">
-                    Nivel 3 · A qué te dedicas y qué buscas
-                  </h2>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Calibra el porcentaje de compatibilidad de empleos, tu sueldo de referencia INE y las respuestas del Asistente IA.
-                  </p>
-                </div>
-
-                <div className="grid gap-4 p-5 sm:grid-cols-2">
-                  <div className="grid gap-1.5">
-                    <Label htmlFor={`${baseId}-cargo`} className="text-xs font-medium">
-                      Cargo principal de referencia
-                    </Label>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field id={`${baseId}-cargo`} label="Cargo principal">
                     <CargoSearchSelect id={`${baseId}-cargo`} value={cargo} onChange={setCargo} cargos={cargos} />
-                  </div>
-
-                  <div className="grid gap-1.5">
-                    <Label htmlFor={`${baseId}-headline`} className="text-xs font-medium">
-                      Titular profesional para tu CV (opcional)
-                    </Label>
+                  </Field>
+                  <Field id={`${baseId}-headline`} label="Titular para tu CV" hint="Opcional">
                     <Input
                       id={`${baseId}-headline`}
                       name="headline"
                       value={headline}
                       onChange={(e) => setHeadline(e.target.value)}
                       placeholder="Ej. Analista de datos comerciales y BI"
-                      className="h-11 rounded-xl text-sm"
+                      className={INPUT}
                     />
-                  </div>
-
-                  <div className="grid gap-1.5">
-                    <Label htmlFor={`${baseId}-experience`} className="text-xs font-medium">
-                      Años de experiencia
-                    </Label>
+                  </Field>
+                  <Field id={`${baseId}-experience`} label="Años de experiencia">
                     <NativeSelect
                       id={`${baseId}-experience`}
                       name="experience"
                       value={experience}
                       onChange={(e) => setExperience(e.target.value)}
-                      className="w-full! [&_select]:h-11 [&_select]:rounded-xl"
+                      className={SELECT}
                     >
                       <NativeSelectOption value="">Elige una opción</NativeSelectOption>
                       {EXPERIENCE_OPTIONS.map((option) => (
@@ -815,18 +787,14 @@ function ProfileEditor({
                         </NativeSelectOption>
                       ))}
                     </NativeSelect>
-                  </div>
-
-                  <div className="grid gap-1.5">
-                    <Label htmlFor={`${baseId}-education`} className="text-xs font-medium">
-                      Nivel de estudios
-                    </Label>
+                  </Field>
+                  <Field id={`${baseId}-education`} label="Nivel de estudios">
                     <NativeSelect
                       id={`${baseId}-education`}
                       name="education"
                       value={education}
                       onChange={(e) => setEducation(e.target.value)}
-                      className="w-full! [&_select]:h-11 [&_select]:rounded-xl"
+                      className={SELECT}
                     >
                       <NativeSelectOption value="">Elige una opción</NativeSelectOption>
                       {EDUCATION_OPTIONS.map((option) => (
@@ -835,18 +803,14 @@ function ProfileEditor({
                         </NativeSelectOption>
                       ))}
                     </NativeSelect>
-                  </div>
-
-                  <div className="grid gap-1.5 sm:col-span-2">
-                    <Label htmlFor={`${baseId}-modality`} className="text-xs font-medium">
-                      Modalidad preferida
-                    </Label>
+                  </Field>
+                  <Field id={`${baseId}-modality`} label="Modalidad que buscas" className="sm:col-span-2">
                     <NativeSelect
                       id={`${baseId}-modality`}
                       name="modality"
                       value={modality}
                       onChange={(e) => setModality(e.target.value)}
-                      className="w-full! [&_select]:h-11 [&_select]:rounded-xl"
+                      className={SELECT}
                     >
                       <NativeSelectOption value="">Elige una opción</NativeSelectOption>
                       {MODALITY_OPTIONS.map((option) => (
@@ -855,12 +819,12 @@ function ProfileEditor({
                         </NativeSelectOption>
                       ))}
                     </NativeSelect>
-                  </div>
-
-                  <div className="grid gap-1.5 sm:col-span-2">
-                    <Label htmlFor={`${baseId}-skill`} className="text-xs font-medium">
-                      Herramientas y habilidades que manejas
-                    </Label>
+                  </Field>
+                  <Field
+                    id={`${baseId}-skill`}
+                    label="Herramientas y habilidades"
+                    className="sm:col-span-2"
+                  >
                     <div className="flex gap-2">
                       <Input
                         id={`${baseId}-skill`}
@@ -873,554 +837,402 @@ function ProfileEditor({
                           }
                         }}
                         placeholder="Ej. Excel, SQL, SAP, atención a clientes…"
-                        className="h-11 rounded-xl text-sm"
+                        className={INPUT}
                       />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={addSkillChip}
-                        className="min-h-10 shrink-0 rounded-lg px-3.5 text-xs"
-                      >
+                      <button type="button" onClick={addSkillChip} className={cn(PILL_SECONDARY, "h-11 shrink-0")}>
                         <PlusIcon className="size-3.5" aria-hidden="true" />
                         Agregar
-                      </Button>
+                      </button>
                     </div>
                     {skills.length > 0 && (
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Tus habilidades">
                         {skills.map((s) => (
-                          <button
-                            key={s}
-                            type="button"
-                            onClick={() => setSkills(skills.filter((x) => x !== s))}
-                            className="inline-flex min-h-7 items-center gap-1 rounded-md border border-black/[0.08] bg-[#FAFAFA] px-2.5 text-xs font-medium text-foreground hover:bg-muted"
-                          >
-                            {s}
-                            <XIcon className="size-3 text-muted-foreground" aria-hidden="true" />
-                          </button>
+                          <li key={s}>
+                            <button
+                              type="button"
+                              onClick={() => setSkills(skills.filter((x) => x !== s))}
+                              aria-label={`Quitar ${s}`}
+                              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-black/[0.05] pr-2.5 pl-3 text-[13px] font-medium text-foreground transition-colors hover:bg-black/[0.09]"
+                            >
+                              {s}
+                              <XIcon className="size-3 text-muted-foreground" aria-hidden="true" />
+                            </button>
+                          </li>
                         ))}
-                      </div>
+                      </ul>
                     )}
-                  </div>
+                  </Field>
                 </div>
+              </Panel>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.07] bg-[#FAFAFA] px-5 py-3.5">
-                  <Button type="submit" size="sm" className="min-h-11 rounded-xl px-4 text-xs" disabled={saving}>
-                    {saving ? "Guardando…" : "Guardar contacto y especialidad"}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      void saveAllChanges().then((ok) => {
-                        if (ok) setTab("trayectoria")
-                      })
-                    }}
-                    disabled={saving}
-                    className="min-h-11 rounded-xl bg-background px-3.5 text-xs"
-                  >
-                    Continuar al Nivel 4 (Historial laboral)
-                    <ArrowRightIcon className="size-3.5" aria-hidden="true" />
-                  </Button>
+              {/* Barra de guardado: se queda a la vista mientras haya cambios sin guardar. En el teléfono
+                  la página entera hace scroll, así que va fija sobre la barra de navegación inferior;
+                  en escritorio el panel hace scroll y basta con sticky. */}
+              {identityDirty && <div aria-hidden="true" className="h-[3.25rem] lg:hidden" />}
+              <div
+                className={cn(
+                  "z-30",
+                  identityDirty &&
+                    "fixed inset-x-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] lg:sticky lg:inset-x-auto lg:bottom-6",
+                )}
+              >
+                <div
+                  className={cn(
+                    "flex items-center justify-between gap-3 rounded-full p-1.5 pl-5",
+                    identityDirty ? "bg-[#181716] text-white shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)]" : "bg-transparent pl-1",
+                  )}
+                >
+                  {identityDirty ? (
+                    <>
+                      <p className="text-[13.5px] whitespace-nowrap">Cambios sin guardar</p>
+                      <button type="submit" disabled={saving} className={cn(PILL_ON_DARK, "shrink-0")}>
+                        {saving ? "Guardando…" : "Guardar cambios"}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="flex items-center gap-1.5 text-[13.5px] whitespace-nowrap text-muted-foreground">
+                        <CheckIcon className="size-4" aria-hidden="true" />
+                        Todo guardado
+                      </p>
+                      <button type="button" onClick={() => goTo("trayectoria")} className={cn(PILL_SECONDARY, "shrink-0")}>
+                        Ir a experiencia
+                        <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+                      </button>
+                    </>
+                  )}
                 </div>
-              </section>
+              </div>
             </form>
 
-            <RightProfileColumn
-              profile={profile}
+            <SideColumn
+              name={name}
+              roleLine={roleLine}
+              email={profile.email}
+              phone={phone}
+              regionName={selectedRegionName}
+              linkedinUrl={linkedinUrl}
+              skills={skills}
+              workHistory={workHistory}
+              educationHistory={educationHistory}
               salaryView={salaryView}
               primaryBenchmark={primaryBenchmark}
               selectedRegionName={selectedRegionName}
-              workCount={workHistory.length}
-              eduCount={educationHistory.length}
-              skillsCount={skills.length}
               syncingCv={syncingCv}
               onPushToCv={handlePushProfileToCv}
+              onChooseCargo={() => goTo("identidad", "cargo")}
             />
           </div>
         </TabsContent>
 
-        {/* PESTAÑA 2: HISTORIAL LABORAL Y FORMACIÓN (NIVEL 4) */}
-        <TabsContent value="trayectoria" className="mt-0">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.88fr)] lg:items-start">
-            <div className="space-y-6">
-              {/* Resumen profesional */}
-              <section
-                aria-labelledby="resumen-profesional-titulo"
-                className="card-pop overflow-hidden"
+        {/* PESTAÑA 2: EXPERIENCIA Y ESTUDIOS */}
+        <TabsContent value="trayectoria" className="mt-5 lg:mt-6">
+          <div className={CONTENT_GRID}>
+            <div className="space-y-4 lg:space-y-5">
+              <Panel
+                id="resumen-profesional-titulo"
+                title="Resumen profesional"
+                description="En 2 a 4 líneas: qué haces y qué aportas. Abre tu CV y orienta al Asistente."
               >
-                <div className="border-b border-dashed border-black/15 px-5 py-4">
-                  <span className="tile mb-2.5 size-9" aria-hidden="true">
-                    <FileTextIcon className="size-4" />
-                  </span>
-                  <h2 id="resumen-profesional-titulo" className="text-[0.9375rem] font-semibold text-foreground">
-                    Resumen profesional
-                  </h2>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    En 2 a 4 líneas, cuenta qué haces y qué aportas. Aparecerá en el inicio de tu CV y orientará al Asistente IA.
-                  </p>
+                <Label htmlFor={`${baseId}-summary`} className="sr-only">
+                  Resumen profesional
+                </Label>
+                <Textarea
+                  id={`${baseId}-summary`}
+                  rows={4}
+                  maxLength={900}
+                  value={summary}
+                  onChange={(e) => setSummary(e.target.value)}
+                  placeholder="Ej. Analista con 3 años de experiencia transformando datos operativos y comerciales en reportes accionables con SQL, Excel y Python."
+                  className="min-h-28 rounded-2xl px-4 py-3 text-[15px] leading-relaxed"
+                />
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <span className="text-[12.5px] text-muted-foreground tabular-nums">{summary.length}/900</span>
+                  <button
+                    type="button"
+                    disabled={saving || !summaryDirty}
+                    onClick={() => void saveAllChanges(workHistory, educationHistory, summary, "Resumen profesional guardado.")}
+                    className={summaryDirty ? PILL_PRIMARY : PILL_SECONDARY}
+                  >
+                    {saving ? "Guardando…" : summaryDirty ? "Guardar resumen" : "Guardado"}
+                  </button>
                 </div>
-                <div className="space-y-3 p-5">
-                  <Label htmlFor={`${baseId}-summary`} className="sr-only">
-                    Resumen profesional
-                  </Label>
-                  <Textarea
-                    id={`${baseId}-summary`}
-                    rows={3}
-                    maxLength={900}
-                    value={summary}
-                    onChange={(e) => setSummary(e.target.value)}
-                    placeholder="Ej. Analista con 3 años de experiencia transformando datos operativos y comerciales en reportes accionables con SQL, Excel y Python."
-                    className="rounded-lg text-sm"
-                  />
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[0.6875rem] text-muted-foreground tabular-nums">
-                      {summary.length}/900 caracteres
-                    </span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={saving}
-                      onClick={() => void saveAllChanges(workHistory, educationHistory, summary, "Resumen profesional guardado.")}
-                      className="min-h-9 rounded-lg text-xs"
-                    >
-                      {saving ? "Guardando…" : "Guardar resumen"}
-                    </Button>
-                  </div>
-                </div>
-              </section>
+              </Panel>
 
-              {/* Historial laboral */}
-              <section
-                aria-labelledby="historial-laboral-titulo"
-                className="card-pop overflow-hidden"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-black/15 px-5 py-4">
-                  <div>
-                    <span className="tile mb-2.5 size-9" aria-hidden="true">
-                      <BriefcaseBusinessIcon className="size-4" />
-                    </span>
-                    <h2 id="historial-laboral-titulo" className="text-[0.9375rem] font-semibold text-foreground">
-                      Experiencias laborales y proyectos
-                    </h2>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      El Asistente IA las usa para personalizar entrevistas y respuestas; tu CV las incorpora directo.
-                    </p>
-                  </div>
-                  {!addingWork && workHistory.length < 12 && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setAddingWork(true)}
-                      className="min-h-9 rounded-lg text-xs"
-                    >
+              <Panel
+                id="historial-laboral-titulo"
+                title="Experiencia laboral"
+                description="Trabajos, prácticas o proyectos. Tu CV las incluye y el Asistente las usa en tus entrevistas."
+                action={
+                  !addingWork && workHistory.length < 12 ? (
+                    <button type="button" onClick={() => goTo("trayectoria", "w-role")} className={PILL_SECONDARY}>
                       <PlusIcon className="size-3.5" aria-hidden="true" />
-                      Agregar experiencia
-                    </Button>
-                  )}
-                </div>
-
-                <div className="divide-y divide-black/[0.06]">
-                  {addingWork && (
-                    <div className="space-y-3.5 bg-[#FAFAFA] p-5">
-                      <p className="text-xs font-semibold text-foreground">Nueva experiencia laboral</p>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="grid gap-1.5">
-                          <Label htmlFor={`${baseId}-w-role`} className="text-xs">
-                            Cargo o rol
-                          </Label>
-                          <Input
-                            id={`${baseId}-w-role`}
-                            value={workDraft.role}
-                            onChange={(e) => setWorkDraft({ ...workDraft, role: e.target.value })}
-                            placeholder="Ej. Analista de operaciones"
-                            className="h-9 rounded-lg bg-background text-sm"
-                          />
-                        </div>
-                        <div className="grid gap-1.5">
-                          <Label htmlFor={`${baseId}-w-company`} className="text-xs">
-                            Empresa o proyecto
-                          </Label>
-                          <Input
-                            id={`${baseId}-w-company`}
-                            value={workDraft.company}
-                            onChange={(e) => setWorkDraft({ ...workDraft, company: e.target.value })}
-                            placeholder="Ej. Falabella Retail"
-                            className="h-9 rounded-lg bg-background text-sm"
-                          />
-                        </div>
-                        <div className="grid gap-1.5">
-                          <Label htmlFor={`${baseId}-w-from`} className="text-xs">
-                            Desde (año o mes/año)
-                          </Label>
-                          <Input
-                            id={`${baseId}-w-from`}
-                            value={workDraft.from}
-                            onChange={(e) => setWorkDraft({ ...workDraft, from: e.target.value })}
-                            placeholder="Ej. Mar 2023"
-                            className="h-9 rounded-lg bg-background text-sm"
-                          />
-                        </div>
-                        <div className="grid gap-1.5">
-                          <Label htmlFor={`${baseId}-w-to`} className="text-xs">
-                            Hasta
-                          </Label>
-                          <Input
-                            id={`${baseId}-w-to`}
-                            disabled={workDraft.current}
-                            value={workDraft.current ? "Actualidad" : workDraft.to}
-                            onChange={(e) => setWorkDraft({ ...workDraft, to: e.target.value })}
-                            placeholder="Ej. Dic 2025"
-                            className="h-9 rounded-lg bg-background text-sm"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <Checkbox
-                          id={`${baseId}-w-current`}
-                          checked={workDraft.current}
-                          onCheckedChange={(v) => setWorkDraft({ ...workDraft, current: v === true })}
-                        />
-                        <Label htmlFor={`${baseId}-w-current`} className="text-xs text-muted-foreground">
-                          Trabajo aquí actualmente
-                        </Label>
-                      </div>
-
-                      <div className="grid gap-1.5">
-                        <Label htmlFor={`${baseId}-w-ach`} className="text-xs">
-                          Principales responsabilidades o logros comprobables
-                        </Label>
-                        <Textarea
-                          id={`${baseId}-w-ach`}
-                          rows={3}
-                          value={workDraft.achievements}
-                          onChange={(e) => setWorkDraft({ ...workDraft, achievements: e.target.value })}
-                          placeholder="Una idea por línea: qué hiciste, con qué herramientas y qué resultado lograste."
-                          className="rounded-lg bg-background text-sm"
-                        />
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={handleAddWorkEntry}
-                          disabled={saving}
-                          className="min-h-9 rounded-lg px-3.5 text-xs"
-                        >
-                          Guardar experiencia
-                        </Button>
-                        {workHistory.length > 0 && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setAddingWork(false)}
-                            className="min-h-9 rounded-lg text-xs"
-                          >
-                            Cancelar
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {workHistory.length === 0 && !addingWork ? (
-                    <div className="p-5 text-xs text-muted-foreground">
-                      Aún no registras experiencias laborales. Suma al menos una para completar el Nivel 4.
-                    </div>
-                  ) : (
-                    workHistory.map((item) => (
-                      <div key={item.id} className="flex items-start justify-between gap-3 p-5">
-                        <div className="flex min-w-0 items-start gap-3">
-                          <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-black/[0.08] bg-[#FAFAFA]">
-                            <BriefcaseBusinessIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-foreground">
-                              {item.role} · <span className="font-normal text-muted-foreground">{item.company}</span>
-                            </p>
-                            {(item.from || item.to || item.current) && (
-                              <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">
-                                {[item.from, item.current ? "Actualidad" : item.to].filter(Boolean).join(" - ")}
-                              </p>
-                            )}
-                            {item.achievements && (
-                              <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-muted-foreground">
-                                {item.achievements}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveWorkEntry(item.id)}
-                          aria-label={`Eliminar experiencia en ${item.company}`}
-                          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-destructive"
-                        >
-                          <Trash2Icon className="size-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </section>
-
-              {/* Estudios y certificaciones */}
-              <section
-                aria-labelledby="estudios-titulo"
-                className="card-pop overflow-hidden"
+                      Agregar
+                    </button>
+                  ) : null
+                }
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-black/15 px-5 py-4">
-                  <div>
-                    <span className="tile mb-2.5 size-9" aria-hidden="true">
-                      <GraduationCapIcon className="size-4" />
-                    </span>
-                    <h2 id="estudios-titulo" className="text-[0.9375rem] font-semibold text-foreground">
-                      Estudios, carreras y certificaciones
-                    </h2>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      Carreras técnicas, universitarias, bootcamps o cursos relevantes.
-                    </p>
-                  </div>
-                  {!addingEdu && educationHistory.length < 10 && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setAddingEdu(true)}
-                      className="min-h-9 rounded-lg text-xs"
-                    >
-                      <PlusIcon className="size-3.5" aria-hidden="true" />
-                      Agregar estudio
-                    </Button>
-                  )}
-                </div>
-
-                <div className="divide-y divide-black/[0.06]">
-                  {addingEdu && (
-                    <div className="space-y-3.5 bg-[#FAFAFA] p-5">
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="grid gap-1.5">
-                          <Label htmlFor={`${baseId}-e-degree`} className="text-xs">
-                            Carrera, título o certificación
-                          </Label>
-                          <Input
-                            id={`${baseId}-e-degree`}
-                            value={eduDraft.degree}
-                            onChange={(e) => setEduDraft({ ...eduDraft, degree: e.target.value })}
-                            placeholder="Ej. Ingeniería en Administración"
-                            className="h-9 rounded-lg bg-background text-sm"
-                          />
-                        </div>
-                        <div className="grid gap-1.5">
-                          <Label htmlFor={`${baseId}-e-inst`} className="text-xs">
-                            Institución
-                          </Label>
-                          <Input
-                            id={`${baseId}-e-inst`}
-                            value={eduDraft.institution}
-                            onChange={(e) => setEduDraft({ ...eduDraft, institution: e.target.value })}
-                            placeholder="Ej. Duoc UC"
-                            className="h-9 rounded-lg bg-background text-sm"
-                          />
-                        </div>
-                        <div className="grid gap-1.5">
-                          <Label htmlFor={`${baseId}-e-year`} className="text-xs">
-                            Periodo o año
-                          </Label>
-                          <Input
-                            id={`${baseId}-e-year`}
-                            value={eduDraft.year}
-                            onChange={(e) => setEduDraft({ ...eduDraft, year: e.target.value })}
-                            placeholder="Ej. 2020 - 2024"
-                            className="h-9 rounded-lg bg-background text-sm"
-                          />
-                        </div>
-                        <div className="grid gap-1.5">
-                          <Label htmlFor={`${baseId}-e-status`} className="text-xs">
-                            Estado
-                          </Label>
-                          <NativeSelect
-                            id={`${baseId}-e-status`}
-                            value={eduDraft.status}
-                            onChange={(e) => setEduDraft({ ...eduDraft, status: e.target.value as EducationStatus })}
-                            className="w-full! [&_select]:h-9 [&_select]:bg-background"
-                          >
-                            {educationStatuses.map((st) => (
-                              <NativeSelectOption key={st} value={st}>
-                                {st}
-                              </NativeSelectOption>
-                            ))}
-                          </NativeSelect>
-                        </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={handleAddEduEntry}
-                          disabled={saving}
-                          className="min-h-9 rounded-lg px-3.5 text-xs"
-                        >
-                          Guardar estudio
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setAddingEdu(false)}
-                          className="min-h-9 rounded-lg text-xs"
-                        >
+                {addingWork && (
+                  <div className={cn(INSET, "mb-4 space-y-4")}>
+                    <p className="text-[14px] font-medium text-foreground">Nueva experiencia</p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field id={`${baseId}-w-role`} label="Cargo o rol">
+                        <Input
+                          id={`${baseId}-w-role`}
+                          value={workDraft.role}
+                          onChange={(e) => setWorkDraft({ ...workDraft, role: e.target.value })}
+                          placeholder="Ej. Analista de operaciones"
+                          className={cn(INPUT, "bg-white")}
+                        />
+                      </Field>
+                      <Field id={`${baseId}-w-company`} label="Empresa o proyecto">
+                        <Input
+                          id={`${baseId}-w-company`}
+                          value={workDraft.company}
+                          onChange={(e) => setWorkDraft({ ...workDraft, company: e.target.value })}
+                          placeholder="Ej. Falabella Retail"
+                          className={cn(INPUT, "bg-white")}
+                        />
+                      </Field>
+                      <Field id={`${baseId}-w-from`} label="Desde" hint="Año o mes y año">
+                        <Input
+                          id={`${baseId}-w-from`}
+                          value={workDraft.from}
+                          onChange={(e) => setWorkDraft({ ...workDraft, from: e.target.value })}
+                          placeholder="Ej. Mar 2023"
+                          className={cn(INPUT, "bg-white")}
+                        />
+                      </Field>
+                      <Field id={`${baseId}-w-to`} label="Hasta">
+                        <Input
+                          id={`${baseId}-w-to`}
+                          disabled={workDraft.current}
+                          value={workDraft.current ? "Actualidad" : workDraft.to}
+                          onChange={(e) => setWorkDraft({ ...workDraft, to: e.target.value })}
+                          placeholder="Ej. Dic 2025"
+                          className={cn(INPUT, "bg-white")}
+                        />
+                      </Field>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`${baseId}-w-current`}
+                        checked={workDraft.current}
+                        onCheckedChange={(v) => setWorkDraft({ ...workDraft, current: v === true })}
+                      />
+                      <Label htmlFor={`${baseId}-w-current`} className="text-[13.5px] font-normal text-muted-foreground">
+                        Trabajo aquí actualmente
+                      </Label>
+                    </div>
+                    <Field id={`${baseId}-w-ach`} label="Qué hiciste y qué lograste" hint="Una idea por línea">
+                      <Textarea
+                        id={`${baseId}-w-ach`}
+                        rows={3}
+                        value={workDraft.achievements}
+                        onChange={(e) => setWorkDraft({ ...workDraft, achievements: e.target.value })}
+                        placeholder="Qué hiciste, con qué herramientas y qué resultado lograste."
+                        className="rounded-2xl bg-white px-4 py-3 text-[15px]"
+                      />
+                    </Field>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={handleAddWorkEntry} disabled={saving} className={PILL_PRIMARY}>
+                        Guardar experiencia
+                      </button>
+                      {workHistory.length > 0 && (
+                        <button type="button" onClick={() => setAddingWork(false)} className={PILL_GHOST}>
                           Cancelar
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-
-                  {educationHistory.length === 0 && !addingEdu ? (
-                    <div className="p-5 text-xs text-muted-foreground">
-                      Sin estudios o certificaciones detalladas aún. Puedes agregarlas para que aparezcan en tu Currículum.
-                    </div>
-                  ) : (
-                    educationHistory.map((edu) => (
-                      <div key={edu.id} className="flex items-start justify-between gap-3 p-5">
-                        <div className="flex min-w-0 items-start gap-3">
-                          <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-black/[0.08] bg-[#FAFAFA]">
-                            <GraduationCapIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-foreground">{edu.degree}</p>
-                            <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">
-                              {[edu.institution, edu.year, edu.status].filter(Boolean).join(" · ")}
-                            </p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveEduEntry(edu.id)}
-                          aria-label={`Eliminar ${edu.degree}`}
-                          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-destructive"
-                        >
-                          <Trash2Icon className="size-3.5" aria-hidden="true" />
                         </button>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </section>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {workHistory.length === 0 && !addingWork ? (
+                  <EmptyState text="Aún no registras experiencias. Suma al menos una y tu CV se arma solo." />
+                ) : workHistory.length > 0 ? (
+                  <ul className="divide-y divide-black/[0.06]">
+                    {workHistory.map((item) => (
+                      <EntryRow
+                        key={item.id}
+                        title={item.role}
+                        meta={[item.company, [item.from, item.current ? "Actualidad" : item.to].filter(Boolean).join(" – ")]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        body={item.achievements}
+                        current={item.current}
+                        removeLabel={`Eliminar experiencia en ${item.company}`}
+                        onRemove={() => handleRemoveWorkEntry(item.id)}
+                      />
+                    ))}
+                  </ul>
+                ) : null}
+              </Panel>
+
+              <Panel
+                id="estudios-titulo"
+                title="Estudios y certificaciones"
+                description="Carreras técnicas o universitarias, bootcamps y cursos relevantes."
+                action={
+                  !addingEdu && educationHistory.length < 10 ? (
+                    <button type="button" onClick={() => setAddingEdu(true)} className={PILL_SECONDARY}>
+                      <PlusIcon className="size-3.5" aria-hidden="true" />
+                      Agregar
+                    </button>
+                  ) : null
+                }
+              >
+                {addingEdu && (
+                  <div className={cn(INSET, "mb-4 space-y-4")}>
+                    <p className="text-[14px] font-medium text-foreground">Nuevo estudio</p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field id={`${baseId}-e-degree`} label="Carrera, título o certificación">
+                        <Input
+                          id={`${baseId}-e-degree`}
+                          value={eduDraft.degree}
+                          onChange={(e) => setEduDraft({ ...eduDraft, degree: e.target.value })}
+                          placeholder="Ej. Ingeniería en Administración"
+                          className={cn(INPUT, "bg-white")}
+                        />
+                      </Field>
+                      <Field id={`${baseId}-e-inst`} label="Institución">
+                        <Input
+                          id={`${baseId}-e-inst`}
+                          value={eduDraft.institution}
+                          onChange={(e) => setEduDraft({ ...eduDraft, institution: e.target.value })}
+                          placeholder="Ej. Duoc UC"
+                          className={cn(INPUT, "bg-white")}
+                        />
+                      </Field>
+                      <Field id={`${baseId}-e-year`} label="Periodo o año">
+                        <Input
+                          id={`${baseId}-e-year`}
+                          value={eduDraft.year}
+                          onChange={(e) => setEduDraft({ ...eduDraft, year: e.target.value })}
+                          placeholder="Ej. 2020 – 2024"
+                          className={cn(INPUT, "bg-white")}
+                        />
+                      </Field>
+                      <Field id={`${baseId}-e-status`} label="Estado">
+                        <NativeSelect
+                          id={`${baseId}-e-status`}
+                          value={eduDraft.status}
+                          onChange={(e) => setEduDraft({ ...eduDraft, status: e.target.value as EducationStatus })}
+                          className={cn(SELECT, "[&_select]:bg-white")}
+                        >
+                          {educationStatuses.map((st) => (
+                            <NativeSelectOption key={st} value={st}>
+                              {st}
+                            </NativeSelectOption>
+                          ))}
+                        </NativeSelect>
+                      </Field>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={handleAddEduEntry} disabled={saving} className={PILL_PRIMARY}>
+                        Guardar estudio
+                      </button>
+                      <button type="button" onClick={() => setAddingEdu(false)} className={PILL_GHOST}>
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {educationHistory.length === 0 && !addingEdu ? (
+                  <EmptyState text="Sin estudios todavía. Agrégalos para que aparezcan en tu CV." />
+                ) : educationHistory.length > 0 ? (
+                  <ul className="divide-y divide-black/[0.06]">
+                    {educationHistory.map((edu) => (
+                      <EntryRow
+                        key={edu.id}
+                        title={edu.degree}
+                        meta={[edu.institution, edu.year, edu.status].filter(Boolean).join(" · ")}
+                        removeLabel={`Eliminar ${edu.degree}`}
+                        onRemove={() => handleRemoveEduEntry(edu.id)}
+                      />
+                    ))}
+                  </ul>
+                ) : null}
+              </Panel>
             </div>
 
-            <RightProfileColumn
-              profile={profile}
+            <SideColumn
+              name={name}
+              roleLine={roleLine}
+              email={profile.email}
+              phone={phone}
+              regionName={selectedRegionName}
+              linkedinUrl={linkedinUrl}
+              skills={skills}
+              workHistory={workHistory}
+              educationHistory={educationHistory}
               salaryView={salaryView}
               primaryBenchmark={primaryBenchmark}
               selectedRegionName={selectedRegionName}
-              workCount={workHistory.length}
-              eduCount={educationHistory.length}
-              skillsCount={skills.length}
               syncingCv={syncingCv}
               onPushToCv={handlePushProfileToCv}
+              onChooseCargo={() => goTo("identidad", "cargo")}
             />
           </div>
         </TabsContent>
 
-        {/* PESTAÑA 3: CUENTA Y PRIVACIDAD */}
-        <TabsContent value="cuenta" className="mt-0">
-          <div className="max-w-2xl space-y-6">
-            <section
-              aria-labelledby="nivel1-cuenta"
-              className="card-pop overflow-hidden p-5 sm:p-6"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <span className="tile mb-2.5 size-9" aria-hidden="true">
-                    <MailIcon className="size-4" />
+        {/* PESTAÑA 3: CUENTA */}
+        <TabsContent value="cuenta" className="mt-5 lg:mt-6">
+          <div className="max-w-3xl space-y-4 lg:space-y-5">
+            <Panel id="nivel1-cuenta" title="Acceso">
+              <div className="divide-y divide-black/[0.06]">
+                <SettingRow title="Correo" description={profile.email}>
+                  <span className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                    <span className="size-1.5 rounded-full bg-[#12b886]" aria-hidden="true" />
+                    Cuenta activa
                   </span>
-                  <h2 id="nivel1-cuenta" className="text-[0.9375rem] font-semibold text-foreground">
-                    Nivel 1 · Credenciales de acceso
-                  </h2>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Correo registrado: <strong className="font-medium text-foreground">{profile.email}</strong>
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-medium text-foreground">
-                  <CheckIcon className="size-3.5" aria-hidden="true" />
-                  Activa
-                </span>
+                </SettingRow>
+                <PasswordRow />
               </div>
-            </section>
+            </Panel>
 
-            <ChangePasswordCard />
-
-            <section
-              aria-labelledby="tus-datos-titulo"
-              className="card-pop overflow-hidden p-5 sm:p-6"
-            >
-              <span className="tile mb-2.5 size-9" aria-hidden="true">
-                <DownloadIcon className="size-4" />
-              </span>
-              <h2 id="tus-datos-titulo" className="text-[0.9375rem] font-semibold text-foreground">
-                Portabilidad, sesión y borrado
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Descarga en JSON tu perfil completo, historial laboral, conversaciones, postulaciones y currículum guardado, cierra sesión o elimina tu cuenta de forma definitiva.
-              </p>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="min-h-9 rounded-lg px-3.5 text-xs"
-                  onClick={() => void handleExport()}
-                  disabled={accountAction}
+            <Panel id="tus-datos-titulo" title="Tus datos">
+              <div className="divide-y divide-black/[0.06]">
+                <SettingRow
+                  title="Descargar mis datos"
+                  description="Perfil, experiencia, conversaciones, postulaciones y CV en un archivo JSON."
                 >
-                  <DownloadIcon className="size-3.5" aria-hidden="true" />
-                  Exportar mis datos
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="min-h-9 rounded-lg px-3.5 text-xs"
-                  onClick={() => void handleSignOut()}
-                  disabled={accountAction}
-                >
-                  <LogOutIcon className="size-3.5" aria-hidden="true" />
-                  Cerrar sesión
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="min-h-9 rounded-lg px-3.5 text-xs text-destructive hover:text-destructive"
-                  onClick={() => setAskDelete(true)}
-                  disabled={accountAction}
-                >
-                  <Trash2Icon className="size-3.5" aria-hidden="true" />
-                  Eliminar cuenta y datos
-                </Button>
+                  <button type="button" onClick={() => void handleExport()} disabled={accountAction} className={PILL_SECONDARY}>
+                    <DownloadIcon className="size-3.5" aria-hidden="true" />
+                    Descargar
+                  </button>
+                </SettingRow>
+                <SettingRow title="Cerrar sesión" description="Sales de tu cuenta en este navegador.">
+                  <button type="button" onClick={() => void handleSignOut()} disabled={accountAction} className={PILL_SECONDARY}>
+                    <LogOutIcon className="size-3.5" aria-hidden="true" />
+                    Cerrar sesión
+                  </button>
+                </SettingRow>
+                <SettingRow title="Eliminar cuenta" description="Borra tu cuenta y todos tus datos. No se puede deshacer.">
+                  <button
+                    type="button"
+                    onClick={() => setAskDelete(true)}
+                    disabled={accountAction}
+                    className={cn(PILL_SECONDARY, "text-destructive hover:text-destructive")}
+                  >
+                    <Trash2Icon className="size-3.5" aria-hidden="true" />
+                    Eliminar
+                  </button>
+                </SettingRow>
               </div>
-
               <div aria-live="polite">
                 {accountMessage && (
                   <p
-                    className={
-                      accountMessage.kind === "error"
-                        ? "mt-3 rounded-lg border border-destructive/40 px-3.5 py-2.5 text-xs text-destructive"
-                        : "mt-3 rounded-lg border bg-[#FAFAFA] px-3.5 py-2.5 text-xs"
-                    }
+                    className={cn(
+                      "mt-4 rounded-2xl px-4 py-3 text-[13.5px]",
+                      accountMessage.kind === "error" ? "text-destructive ring-1 ring-destructive/30" : "bg-[#f6f6f5] text-foreground",
+                    )}
                   >
                     {accountMessage.text}
                   </p>
                 )}
               </div>
-            </section>
+            </Panel>
 
             <TalentConsentCard
               defaultHeadline={profile.headline || profile.cargo || ""}
@@ -1444,8 +1256,541 @@ function ProfileEditor({
   )
 }
 
-function ChangePasswordCard() {
+/* ─── Estilos compartidos ─────────────────────────────────────────────────────────────────────── */
+
+const PILL =
+  "inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-[13.5px] font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50"
+const PILL_PRIMARY = cn(PILL, "bg-[#181716] text-white hover:bg-[#2b2927]")
+const PILL_SECONDARY = cn(PILL, "bg-white text-foreground shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] hover:bg-black/[0.03]")
+const PILL_GHOST = cn(PILL, "text-muted-foreground hover:bg-black/[0.04] hover:text-foreground")
+const PILL_ON_DARK = cn(PILL, "bg-white text-[#201f1d] hover:bg-white/90")
+const PILL_ON_DARK_GHOST = cn(PILL, "text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)] hover:bg-white/[0.06]")
+
+const INPUT = "h-11 rounded-xl px-3.5 text-[15px]"
+const SELECT = "w-full! [&_select]:h-11 [&_select]:rounded-xl [&_select]:bg-transparent [&_select]:text-[15px]"
+const INSET = "rounded-2xl bg-[#f6f6f5] p-4 sm:p-5"
+const CARD = "rounded-[1.75rem] bg-white shadow-[0_1px_2px_rgb(16_24_40/0.04)]"
+const CONTENT_GRID = "grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-start lg:gap-6"
+const TAB_TRIGGER =
+  "h-10 flex-1 gap-1.5 rounded-full px-4 text-[13.5px] font-medium text-muted-foreground data-active:bg-white data-active:text-foreground data-active:shadow-[0_1px_2px_rgb(0_0_0/0.08)] sm:flex-none"
+
+const FIELD_LABELS: Record<string, string> = {
+  name: "tu nombre",
+  phone: "tu celular",
+  region: "tu región",
+  cargo: "tu cargo",
+  experience: "tus años de experiencia",
+  education: "tus estudios",
+  modality: "la modalidad que buscas",
+}
+
+function joinList(items: string[]) {
+  if (items.length <= 1) return items[0] ?? ""
+  return `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`
+}
+
+/* ─── Piezas de la página ─────────────────────────────────────────────────────────────────────── */
+
+function Panel({
+  id,
+  title,
+  description,
+  action,
+  children,
+}: {
+  id: string
+  title: string
+  description?: string
+  action?: React.ReactNode
+  children: React.ReactNode
+}) {
+  return (
+    <section aria-labelledby={id} className={cn(CARD, "p-5 sm:p-7")}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 max-w-xl">
+          <h2 id={id} className="text-lg font-medium tracking-[-0.015em] text-foreground sm:text-xl">
+            {title}
+          </h2>
+          {description && <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{description}</p>}
+        </div>
+        {action}
+      </div>
+      <div className="mt-5 sm:mt-6">{children}</div>
+    </section>
+  )
+}
+
+function Field({
+  id,
+  label,
+  hint,
+  className,
+  children,
+}: {
+  id: string
+  label: string
+  hint?: string
+  className?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className={cn("grid gap-1.5", className)}>
+      <Label htmlFor={id} className="flex items-baseline justify-between gap-2 text-[13px] font-medium text-foreground">
+        {label}
+        {hint && <span className="text-[12px] font-normal text-muted-foreground">{hint}</span>}
+      </Label>
+      {children}
+    </div>
+  )
+}
+
+function EmptyState({ text }: { text: string }) {
+  return <p className={cn(INSET, "text-[14px] leading-relaxed text-muted-foreground")}>{text}</p>
+}
+
+function EntryRow({
+  title,
+  meta,
+  body,
+  current,
+  removeLabel,
+  onRemove,
+}: {
+  title: string
+  meta: string
+  body?: string
+  current?: boolean
+  removeLabel: string
+  onRemove: () => void
+}) {
+  return (
+    <li className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-medium text-foreground">
+          {title}
+          {current && (
+            <span className="rounded-full bg-[#e3f8f0] px-2 py-0.5 text-[11.5px] font-medium text-[#0b7a59]">Actual</span>
+          )}
+        </p>
+        {meta && <p className="mt-0.5 text-[13.5px] text-muted-foreground">{meta}</p>}
+        {body && <p className="mt-2 whitespace-pre-line text-[13.5px] leading-relaxed text-foreground/75">{body}</p>}
+      </div>
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={removeLabel}
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-black/[0.05] hover:text-destructive"
+      >
+        <Trash2Icon className="size-4" aria-hidden="true" />
+      </button>
+    </li>
+  )
+}
+
+function SettingRow({
+  title,
+  description,
+  children,
+}: {
+  title: string
+  description?: string
+  children?: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      <div className="min-w-0">
+        <p className="text-[14.5px] font-medium text-foreground">{title}</p>
+        {description && <p className="mt-0.5 text-[13.5px] break-words text-muted-foreground">{description}</p>}
+      </div>
+      {children && <div className="shrink-0">{children}</div>}
+    </div>
+  )
+}
+
+/** Iniciales del nombre en un círculo de tinta; sin nombre, el ícono de persona. */
+function Avatar({ name }: { name: string }) {
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("")
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-14 shrink-0 place-items-center rounded-full bg-[#181716] text-lg font-medium tracking-tight text-white sm:size-16 sm:text-xl"
+    >
+      {initials || <UserRoundIcon className="size-6" />}
+    </span>
+  )
+}
+
+/** Progreso en cuatro tramos y una sola acción: lo siguiente que conviene completar. */
+function ProgressCard({
+  profile,
+  doneCount,
+  nextStep,
+  onGo,
+  onOpenCv,
+  syncingCv,
+}: {
+  profile: LocalProfile
+  doneCount: number
+  nextStep: { title: string; tab: string; field?: string } | null
+  onGo: (tab: string, field?: string) => void
+  onOpenCv: () => void
+  syncingCv: boolean
+}) {
+  const pct = Math.round((Math.min(4, doneCount) / 4) * 100)
+  return (
+    <section aria-labelledby="progreso-titulo" className={cn(CARD, "p-5 sm:p-6")}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="progreso-titulo" className="text-[15px] font-medium text-foreground">
+          {doneCount >= 4 ? "Perfil completo" : `Tu perfil va en ${pct}%`}
+        </h2>
+        <span className="text-[13px] text-muted-foreground tabular-nums">{doneCount} de 4</span>
+      </div>
+      <ol className="mt-3 grid grid-cols-4 gap-1.5">
+        {ACCOUNT_LEVELS.map((lvl) => {
+          const complete = isLevelComplete(profile, lvl)
+          const target = lvl.level === 1 ? "cuenta" : lvl.level === 4 ? "trayectoria" : "identidad"
+          return (
+            <li key={lvl.level}>
+              <button
+                type="button"
+                onClick={() => onGo(target)}
+                className="group block w-full pt-1 text-left"
+                aria-label={`${lvl.shortTitle}: ${complete ? "completo" : "pendiente"}`}
+              >
+                <span
+                  className={cn(
+                    "block h-1.5 rounded-full transition-colors",
+                    complete ? "bg-[#181716]" : "bg-black/[0.08] group-hover:bg-black/[0.16]",
+                  )}
+                />
+                <span
+                  className={cn(
+                    "mt-2 block truncate text-[12px]",
+                    complete ? "text-foreground" : "text-muted-foreground group-hover:text-foreground",
+                  )}
+                >
+                  {lvl.shortTitle}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-black/[0.06] pt-4">
+        {nextStep ? (
+          <>
+            <div className="min-w-0">
+              <p className="text-[12.5px] text-muted-foreground">Siguiente paso</p>
+              <p className="text-[14.5px] leading-snug font-medium text-foreground">{nextStep.title}</p>
+            </div>
+            <button type="button" onClick={() => onGo(nextStep.tab, nextStep.field)} className={cn(PILL_PRIMARY, "shrink-0")}>
+              Completar
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="min-w-0 text-[13.5px] leading-snug text-muted-foreground">
+              <span className="text-foreground">Todo listo.</span> Tu CV, tu Radar y el Asistente usan tus datos.
+            </p>
+            <button type="button" onClick={onOpenCv} disabled={syncingCv} className={cn(PILL_PRIMARY, "shrink-0")}>
+              {syncingCv ? "Abriendo…" : "Ver mi CV"}
+            </button>
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
+
+interface SalaryView {
+  cargo: ProfileCargoOption
+  national: SalaryBenchmark | null
+  regional: SalaryBenchmark | null
+}
+
+/** Columna derecha (abajo en el teléfono): el CV en vivo y el sueldo de referencia. */
+function SideColumn({
+  salaryView,
+  primaryBenchmark,
+  selectedRegionName,
+  syncingCv,
+  onPushToCv,
+  onChooseCargo,
+  ...cv
+}: CvPreviewProps & {
+  salaryView: SalaryView | null
+  primaryBenchmark: SalaryBenchmark | null
+  selectedRegionName: string | null
+  syncingCv: boolean
+  onPushToCv: (openEditorAfter: boolean) => Promise<void>
+  onChooseCargo: () => void
+}) {
+  return (
+    <div className="space-y-4 lg:space-y-5">
+      <CvPreviewCard {...cv} syncingCv={syncingCv} onOpen={() => void onPushToCv(true)} />
+      <SalaryCard
+        salaryView={salaryView}
+        primaryBenchmark={primaryBenchmark}
+        selectedRegionName={selectedRegionName}
+        onChooseCargo={onChooseCargo}
+      />
+    </div>
+  )
+}
+
+interface CvPreviewProps {
+  name: string
+  roleLine: string | null
+  email?: string
+  phone: string
+  regionName: string | null
+  linkedinUrl: string
+  skills: string[]
+  workHistory: ProfileWorkEntry[]
+  educationHistory: ProfileEducationEntry[]
+}
+
+/** Encabezado del CV dibujado con lo que se va escribiendo: muestra qué ve una empresa y qué falta. */
+function CvPreviewCard({
+  name,
+  roleLine,
+  email,
+  phone,
+  regionName,
+  linkedinUrl,
+  skills,
+  workHistory,
+  educationHistory,
+  syncingCv,
+  onOpen,
+}: CvPreviewProps & { syncingCv: boolean; onOpen: () => void }) {
+  const firstWork = workHistory[0]
+  const firstEdu = educationHistory[0]
+  const linkedin = linkedinUrl.trim().replace(/^https?:\/\/(www\.)?/, "")
+  return (
+    <aside aria-labelledby="cv-preview-titulo" className="rounded-[1.75rem] bg-[#181716] p-5 text-white sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="cv-preview-titulo" className="text-[15px] font-medium">
+          Así se ve tu CV
+        </h2>
+        <span className="inline-flex items-center gap-1.5 text-[12px] text-white/55">
+          <span className="size-1.5 rounded-full bg-[#3ecf8e]" aria-hidden="true" />
+          En vivo
+        </span>
+      </div>
+      <p className="mt-1 text-[13.5px] leading-relaxed text-white/60">
+        Lo que completas aquí llena tu currículum. Lo marcado en gris aún falta.
+      </p>
+
+      <div className="mt-4 rounded-2xl bg-white p-4 text-[#181716] sm:p-5">
+        <p className="text-[17px] leading-tight font-semibold tracking-[-0.01em]">
+          {name.trim() || <Missing>Tu nombre</Missing>}
+        </p>
+        <p className="mt-1 text-[12.5px] text-black/60">{roleLine || <Missing>Tu cargo</Missing>}</p>
+        <p className="mt-2.5 flex flex-wrap gap-x-2 gap-y-1 text-[11.5px] text-black/55">
+          {email ? (
+            <>
+              <span className="max-w-full truncate">{email}</span>
+              <span aria-hidden="true">·</span>
+            </>
+          ) : null}
+          {phone.trim() ? <span>{phone.trim()}</span> : <Missing>celular</Missing>}
+          <span aria-hidden="true">·</span>
+          {regionName ? <span>{regionName}</span> : <Missing>región</Missing>}
+          {linkedin ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="max-w-full truncate">{linkedin}</span>
+            </>
+          ) : null}
+        </p>
+
+        <div className="my-3.5 h-px bg-black/[0.08]" />
+
+        <p className="text-[11px] font-semibold tracking-wide text-black/45">Experiencia</p>
+        {firstWork ? (
+          <div className="mt-1.5">
+            <p className="text-[12.5px] font-medium">
+              {firstWork.role} <span className="font-normal text-black/55">· {firstWork.company}</span>
+            </p>
+            <p className="text-[11.5px] text-black/45">
+              {[firstWork.from, firstWork.current ? "Actualidad" : firstWork.to].filter(Boolean).join(" – ")}
+              {workHistory.length > 1 ? ` · y ${workHistory.length - 1} más` : ""}
+            </p>
+          </div>
+        ) : (
+          <div className="mt-2 space-y-1.5" aria-label="Sin experiencia todavía">
+            <span className="block h-2 w-3/4 rounded-full bg-black/[0.07]" />
+            <span className="block h-2 w-1/2 rounded-full bg-black/[0.07]" />
+          </div>
+        )}
+
+        {firstEdu && (
+          <>
+            <p className="mt-3 text-[11px] font-semibold tracking-wide text-black/45">Estudios</p>
+            <p className="mt-1.5 text-[12.5px] font-medium">
+              {firstEdu.degree} <span className="font-normal text-black/55">· {firstEdu.institution}</span>
+            </p>
+          </>
+        )}
+
+        <p className="mt-3 text-[11px] font-semibold tracking-wide text-black/45">Habilidades</p>
+        {skills.length > 0 ? (
+          <ul className="mt-1.5 flex flex-wrap gap-1">
+            {skills.slice(0, 6).map((s) => (
+              <li key={s} className="rounded-md bg-black/[0.05] px-1.5 py-0.5 text-[11.5px]">
+                {s}
+              </li>
+            ))}
+            {skills.length > 6 && <li className="px-1 py-0.5 text-[11.5px] text-black/45">+{skills.length - 6}</li>}
+          </ul>
+        ) : (
+          <div className="mt-2 flex gap-1" aria-label="Sin habilidades todavía">
+            <span className="h-4 w-12 rounded-md bg-black/[0.07]" />
+            <span className="h-4 w-16 rounded-md bg-black/[0.07]" />
+            <span className="h-4 w-10 rounded-md bg-black/[0.07]" />
+          </div>
+        )}
+      </div>
+
+      <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+        {[
+          { n: workHistory.length, label: "Experiencias" },
+          { n: educationHistory.length, label: "Estudios" },
+          { n: skills.length, label: "Habilidades" },
+        ].map((s) => (
+          <div key={s.label} className="rounded-xl bg-white/[0.06] px-2 py-2.5">
+            <dd className="text-lg leading-none font-medium tabular-nums">{s.n}</dd>
+            <dt className="mt-1 text-[11.5px] text-white/55">{s.label}</dt>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        <button type="button" onClick={onOpen} disabled={syncingCv} className={PILL_ON_DARK}>
+          <FileTextIcon className="size-3.5" aria-hidden="true" />
+          {syncingCv ? "Armando tu CV…" : "Abrir en el editor"}
+        </button>
+        <Link href="/app/asistente" className={PILL_ON_DARK_GHOST}>
+          <MessagesSquareIcon className="size-3.5" aria-hidden="true" />
+          Preguntar al Asistente
+        </Link>
+      </div>
+    </aside>
+  )
+}
+
+function Missing({ children }: { children: React.ReactNode }) {
+  return <span className="rounded bg-black/[0.06] px-1.5 font-normal text-black/40">{children}</span>
+}
+
+/** Sueldo líquido de referencia del INE para el cargo elegido, con el rango donde está la mitad. */
+function SalaryCard({
+  salaryView,
+  primaryBenchmark,
+  selectedRegionName,
+  onChooseCargo,
+}: {
+  salaryView: SalaryView | null
+  primaryBenchmark: SalaryBenchmark | null
+  selectedRegionName: string | null
+  onChooseCargo: () => void
+}) {
+  const b = primaryBenchmark
+  const hasRange = Boolean(b?.hasRange && b.p25 !== null && b.p50 !== null && b.p75 !== null && b.p75 > b.p25)
+  const medianPos =
+    hasRange && b && b.p25 !== null && b.p50 !== null && b.p75 !== null
+      ? 12 + ((b.p50 - b.p25) / (b.p75 - b.p25)) * 76
+      : 50
+
+  return (
+    <aside aria-labelledby="sueldo-ine-titulo" className={cn(CARD, "p-5 sm:p-6")}>
+      <p className="text-[13px] text-muted-foreground">Sueldo de referencia · INE</p>
+      {!salaryView ? (
+        <>
+          <h2 id="sueldo-ine-titulo" className="mt-1 text-[17px] font-medium tracking-[-0.01em] text-foreground">
+            ¿Cuánto se gana en tu cargo?
+          </h2>
+          <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">
+            Elige tu cargo y te mostramos el sueldo líquido mediano y su rango oficial.
+          </p>
+          <button type="button" onClick={onChooseCargo} className={cn(PILL_SECONDARY, "mt-4")}>
+            Elegir mi cargo
+          </button>
+        </>
+      ) : (
+        <>
+          <h2 id="sueldo-ine-titulo" className="mt-1 text-[15px] font-medium text-foreground">
+            {salaryView.cargo.name}
+            <span className="font-normal text-muted-foreground"> · {b?.scopeLabel ?? selectedRegionName ?? "Chile"}</span>
+          </h2>
+          {b && b.p50 !== null ? (
+            <>
+              <p className="mt-3 text-[2.25rem] leading-none font-medium tracking-[-0.03em] text-foreground tabular-nums">
+                {formatCLP(b.p50)}
+              </p>
+              <p className="mt-1.5 text-[13px] text-muted-foreground">líquido al mes · mediana</p>
+
+              {hasRange && b.p25 !== null && b.p75 !== null && (
+                <div className="mt-5">
+                  <div className="relative h-2 rounded-full bg-black/[0.06]" aria-hidden="true">
+                    <div className="absolute inset-y-0 right-[12%] left-[12%] rounded-full bg-black/[0.18]" />
+                    <div
+                      className="absolute -top-1 h-4 w-1 -translate-x-1/2 rounded-full bg-[#181716]"
+                      style={{ left: `${medianPos}%` }}
+                    />
+                  </div>
+                  <div className="mt-2 flex justify-between text-[12.5px] text-muted-foreground tabular-nums">
+                    <span>{formatCLP(b.p25)}</span>
+                    <span>{formatCLP(b.p75)}</span>
+                  </div>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">
+                    <span className="text-foreground">La mitad gana entre {formatCLP(b.p25)} y {formatCLP(b.p75)}.</span>{" "}
+                    Un cuarto gana menos y otro cuarto gana más.
+                  </p>
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="mt-2 text-[14px] text-muted-foreground">Sin dato suficiente para este cargo.</p>
+          )}
+
+          {salaryView.regional && salaryView.regional.p50 === null && salaryView.national?.p50 !== null && (
+            <p className={cn(INSET, "mt-4 text-[13px] leading-relaxed text-muted-foreground")}>
+              En {selectedRegionName} no hay muestra suficiente según el estándar del INE. Mostramos la cifra nacional.
+            </p>
+          )}
+
+          <p className="mt-4 text-[12.5px] leading-relaxed text-muted-foreground">
+            Grupo «{salaryView.cargo.groupName}» (CIUO {salaryView.cargo.groupCode})
+            {b ? `, pesos líquidos de ${b.pricesMonthLabel}` : ""}.
+          </p>
+          {b && (
+            <div className="mt-2">
+              <SourceLine note={b.source} />
+            </div>
+          )}
+
+          <Link href={`/sueldos/${salaryView.cargo.slug}`} className={cn(PILL_SECONDARY, "mt-4")}>
+            Ver ficha de sueldos
+            <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+          </Link>
+        </>
+      )}
+    </aside>
+  )
+}
+
+/** Fila de contraseña: se despliega el formulario solo cuando se pide. */
+function PasswordRow() {
   const id = useId()
+  const [open, setOpen] = useState(false)
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -1480,6 +1825,7 @@ function ChangePasswordCard() {
       setConfirmPassword("")
       setShowPassword(false)
       setShowConfirm(false)
+      setOpen(false)
       setStatus({ kind: "ok", text: "Actualizamos tu contraseña." })
     } catch (error) {
       setStatus({
@@ -1492,287 +1838,113 @@ function ChangePasswordCard() {
   }
 
   return (
-    <section
-      aria-labelledby="cambiar-clave-titulo"
-      className="card-pop overflow-hidden p-5 sm:p-6"
-    >
-      <span className="tile mb-2.5 size-9" aria-hidden="true">
-        <KeyRoundIcon className="size-4" />
-      </span>
-      <h2 id="cambiar-clave-titulo" className="text-[0.9375rem] font-semibold text-foreground">
-        Cambiar contraseña
-      </h2>
-      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        Define una nueva contraseña de al menos 8 caracteres para acceder a tu cuenta.
-      </p>
+    <div className="py-4 last:pb-0">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <div className="min-w-0">
+          <p className="text-[14.5px] font-medium text-foreground">Contraseña</p>
+          <p className="mt-0.5 text-[13.5px] text-muted-foreground">Mínimo 8 caracteres.</p>
+        </div>
+        {!open && (
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(true)
+              setStatus(null)
+              window.setTimeout(() => document.getElementById(`${id}-password`)?.focus(), 30)
+            }}
+            className={cn(PILL_SECONDARY, "self-start sm:self-auto")}
+          >
+            <KeyRoundIcon className="size-3.5" aria-hidden="true" />
+            Cambiar
+          </button>
+        )}
+      </div>
 
-      <form onSubmit={onSubmit} noValidate aria-busy={saving} className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor={`${id}-password`} className="text-xs font-medium">
-            Nueva contraseña
-          </Label>
-          <div className="relative">
-            <Input
-              id={`${id}-password`}
-              name="newPassword"
-              type={showPassword ? "text" : "password"}
-              autoComplete="new-password"
-              maxLength={128}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="h-11 rounded-xl pr-10 text-sm"
-            />
+      {open && (
+        <form onSubmit={onSubmit} noValidate aria-busy={saving} className={cn(INSET, "mt-4 grid gap-4 sm:grid-cols-2")}>
+          <PasswordInput id={`${id}-password`} label="Nueva contraseña" name="newPassword" value={password} onChange={setPassword} shown={showPassword} onToggle={() => setShowPassword(!showPassword)} />
+          <PasswordInput id={`${id}-confirm`} label="Repítela" name="confirmPassword" value={confirmPassword} onChange={setConfirmPassword} shown={showConfirm} onToggle={() => setShowConfirm(!showConfirm)} />
+          <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <button type="submit" className={PILL_PRIMARY} disabled={saving}>
+              {saving ? "Guardando…" : "Guardar contraseña"}
+            </button>
             <button
               type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-              className="absolute inset-y-0 right-1 my-auto inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+              className={PILL_GHOST}
+              onClick={() => {
+                setOpen(false)
+                setPassword("")
+                setConfirmPassword("")
+                setStatus(null)
+              }}
             >
-              {showPassword ? <EyeOffIcon className="size-4" aria-hidden="true" /> : <EyeIcon className="size-4" aria-hidden="true" />}
+              Cancelar
             </button>
           </div>
-        </div>
-
-        <div className="grid gap-1.5">
-          <Label htmlFor={`${id}-confirm`} className="text-xs font-medium">
-            Confirmar contraseña
-          </Label>
-          <div className="relative">
-            <Input
-              id={`${id}-confirm`}
-              name="confirmPassword"
-              type={showConfirm ? "text" : "password"}
-              autoComplete="new-password"
-              maxLength={128}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="h-11 rounded-xl pr-10 text-sm"
-            />
-            <button
-              type="button"
-              onClick={() => setShowConfirm(!showConfirm)}
-              aria-label={showConfirm ? "Ocultar confirmación" : "Mostrar confirmación"}
-              className="absolute inset-y-0 right-1 my-auto inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-            >
-              {showConfirm ? <EyeOffIcon className="size-4" aria-hidden="true" /> : <EyeIcon className="size-4" aria-hidden="true" />}
-            </button>
-          </div>
-        </div>
-
-        <div className="sm:col-span-2">
-          <Button type="submit" variant="outline" size="sm" className="min-h-9 rounded-lg px-4 text-xs" disabled={saving}>
-            {saving ? "Guardando…" : "Guardar contraseña"}
-          </Button>
-        </div>
-      </form>
+        </form>
+      )}
 
       <div aria-live="polite">
         {status && (
           <p
-            className={
-              status.kind === "error"
-                ? "mt-3 rounded-lg border border-destructive/40 px-3.5 py-2.5 text-xs text-destructive"
-                : "mt-3 flex items-center gap-2 rounded-lg border bg-[#FAFAFA] px-3.5 py-2.5 text-xs text-foreground"
-            }
+            className={cn(
+              "mt-3 flex items-center gap-2 text-[13.5px]",
+              status.kind === "error" ? "text-destructive" : "text-foreground",
+            )}
           >
-            {status.kind === "ok" && <CheckCircle2Icon className="size-3.5 shrink-0" aria-hidden="true" />}
+            {status.kind === "ok" && <CheckCircle2Icon className="size-4 shrink-0 text-[#12b886]" aria-hidden="true" />}
             <span>{status.text}</span>
           </p>
         )}
       </div>
-    </section>
-  )
-}
-
-function RightProfileColumn({
-  salaryView,
-  primaryBenchmark,
-  selectedRegionName,
-  workCount,
-  eduCount,
-  skillsCount,
-  syncingCv,
-  onPushToCv,
-}: {
-  profile: LocalProfile
-  salaryView: {
-    cargo: ProfileCargoOption
-    national: SalaryBenchmark | null
-    regional: SalaryBenchmark | null
-  } | null
-  primaryBenchmark: SalaryBenchmark | null
-  selectedRegionName: string | null
-  workCount: number
-  eduCount: number
-  skillsCount: number
-  syncingCv: boolean
-  onPushToCv: (openEditorAfter: boolean) => Promise<void>
-}) {
-  return (
-    <div className="space-y-6">
-      {/* Tarjeta de sincronización viva con Currículum y Asistente IA */}
-      <aside
-        aria-labelledby="conexiones-perfil"
-        className="card-pop overflow-hidden p-5"
-      >
-        <span className="tile mb-2.5 size-9" aria-hidden="true">
-          <Link2Icon className="size-4" />
-        </span>
-        <h2 id="conexiones-perfil" className="text-[0.9375rem] font-semibold text-foreground">
-          Conectado con tus herramientas
-        </h2>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Lo que guardas aquí alimenta tu Currículum y le da contexto real al Asistente IA para orientarte según tu experiencia.
-        </p>
-
-        <div className="mt-3.5 grid grid-cols-3 divide-x overflow-hidden rounded-lg border border-black/[0.07] bg-[#FAFAFA] text-center">
-          <div className="p-2.5">
-            <p className="text-sm font-semibold text-foreground tabular-nums">{workCount}</p>
-            <p className="text-[0.6875rem] text-muted-foreground">Experiencias</p>
-          </div>
-          <div className="p-2.5">
-            <p className="text-sm font-semibold text-foreground tabular-nums">{eduCount}</p>
-            <p className="text-[0.6875rem] text-muted-foreground">Estudios</p>
-          </div>
-          <div className="p-2.5">
-            <p className="text-sm font-semibold text-foreground tabular-nums">{skillsCount}</p>
-            <p className="text-[0.6875rem] text-muted-foreground">Habilidades</p>
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-col gap-2">
-          <Button
-            type="button"
-            size="sm"
-            disabled={syncingCv}
-            onClick={() => void onPushToCv(true)}
-            className={cn("min-h-10 w-full justify-center rounded-lg text-xs")}
-          >
-            <FileTextIcon className="size-3.5" aria-hidden="true" />
-            {syncingCv ? "Armando tu CV…" : "Llevar mis datos al editor de CV"}
-          </Button>
-          <Button asChild variant="outline" size="sm" className="min-h-9 w-full justify-center rounded-lg text-xs">
-            <Link href="/app/asistente">
-              <MessagesSquareIcon className="size-3.5" aria-hidden="true" />
-              Abrir Asistente IA con mi contexto
-            </Link>
-          </Button>
-        </div>
-      </aside>
-
-      {/* Referencia salarial INE */}
-      <aside aria-labelledby="sueldo-ine-titulo" className="card-pop overflow-hidden">
-        <div className="border-b border-dashed border-black/15 px-5 py-4">
-          <span className="tile mb-2.5 size-9" aria-hidden="true">
-            <BanknoteIcon className="size-4" />
-          </span>
-          <h2 id="sueldo-ine-titulo" className="text-[0.9375rem] font-semibold text-foreground">
-            Referencia de sueldo líquido (INE)
-          </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Encuesta Suplementaria de Ingresos según tu cargo y región.
-          </p>
-        </div>
-
-        <div className="p-5">
-          {!salaryView ? (
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Elige un cargo en el Nivel 3 para ver el sueldo líquido mediano y el rango oficial del INE.
-            </p>
-          ) : (
-            <div className="space-y-4">
-              <div className="rounded-lg border border-black/[0.07] bg-[#FAFAFA] p-4">
-                <p className="text-xs font-medium text-muted-foreground">
-                  {salaryView.cargo.name} · {primaryBenchmark?.scopeLabel ?? selectedRegionName ?? "Chile"}
-                </p>
-                {primaryBenchmark && primaryBenchmark.p50 !== null ? (
-                  <>
-                    <p className="mt-1.5 text-3xl font-semibold tracking-tight text-foreground tabular-nums">
-                      {formatCLP(primaryBenchmark.p50)}
-                    </p>
-                    {primaryBenchmark.hasRange && primaryBenchmark.p25 !== null && primaryBenchmark.p75 !== null ? (
-                      <div className="mt-3 space-y-1.5">
-                        <div className="relative h-1.5 rounded-full bg-black/8" aria-hidden="true">
-                          <div className="absolute inset-y-0 right-[22%] left-[22%] rounded-full bg-black/25" />
-                          <div className="absolute -top-0.5 left-1/2 h-2.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground" />
-                        </div>
-                        <div className="flex justify-between text-[0.6875rem] text-muted-foreground tabular-nums">
-                          <span>P25: {formatCLP(primaryBenchmark.p25)}</span>
-                          <span>P75: {formatCLP(primaryBenchmark.p75)}</span>
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="mt-1.5 text-xs text-muted-foreground">
-                        Mediana mensual líquida del grupo ocupacional.
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  <p className="mt-2 text-xs text-muted-foreground">Sin dato suficiente</p>
-                )}
-              </div>
-
-              {salaryView.regional && salaryView.regional.p50 === null && salaryView.national?.p50 !== null && (
-                <p className="rounded-lg border border-dashed border-black/15 p-3 text-xs text-muted-foreground">
-                  En {selectedRegionName} no hay muestra suficiente según el estándar del INE. Se muestra la cifra nacional.
-                </p>
-              )}
-
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                Gran grupo ocupacional <strong className="font-medium text-foreground">«{salaryView.cargo.groupName}»</strong>{" "}
-                (CIUO {salaryView.cargo.groupCode})
-                {primaryBenchmark ? `, pesos líquidos de ${primaryBenchmark.pricesMonthLabel}` : ""}.
-              </p>
-
-              {primaryBenchmark && <SourceLine note={primaryBenchmark.source} />}
-
-              <Button asChild variant="outline" size="sm" className="min-h-9 rounded-lg px-3.5 text-xs">
-                <Link href={`/sueldos/${salaryView.cargo.slug}`}>
-                  Ver ficha completa de sueldos
-                  <ArrowRightIcon className="size-3.5" aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-          )}
-        </div>
-      </aside>
     </div>
   )
 }
 
-const LEVEL_ICONS = [MailIcon, PhoneIcon, BriefcaseBusinessIcon, GraduationCapIcon]
-
-/** Avatar con el ícono de persona en vidrio y un anillo azul que marca cuántos niveles van. */
-function ProfileRing({ done }: { done: number }) {
-  const size = 96
-  const stroke = 4
-  const r = (size - stroke) / 2
-  const c = 2 * Math.PI * r
+function PasswordInput({
+  id,
+  label,
+  name,
+  value,
+  onChange,
+  shown,
+  onToggle,
+}: {
+  id: string
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  shown: boolean
+  onToggle: () => void
+}) {
   return (
-    <span className="relative inline-grid size-24 place-items-center" role="img" aria-label={`Perfil ${done} de 4 niveles`}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={stroke} className="text-black/10" />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - Math.min(4, done) / 4)}
-          className="text-brand-bright"
+    <Field id={id} label={label}>
+      <div className="relative">
+        <Input
+          id={id}
+          name={name}
+          type={shown ? "text" : "password"}
+          autoComplete="new-password"
+          maxLength={128}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={cn(INPUT, "bg-white pr-11")}
         />
-      </svg>
-      <span className="glass glass-dense grid size-[4.75rem] place-items-center rounded-full text-foreground">
-        <UserRoundIcon className="size-9" aria-hidden="true" />
-      </span>
-    </span>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={shown ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`}
+          className="absolute inset-y-0 right-1.5 my-auto inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+        >
+          {shown ? <EyeOffIcon className="size-4" aria-hidden="true" /> : <EyeIcon className="size-4" aria-hidden="true" />}
+        </button>
+      </div>
+    </Field>
   )
 }
 
-/** Dato de contacto en píldora; si falta, queda punteado y lleva a completarlo. */
+/** Dato de contacto en píldora; si falta, es un botón que lleva a completarlo. */
 function ContactChip({
   icon,
   value,
@@ -1786,8 +1958,8 @@ function ContactChip({
 }) {
   if (value) {
     return (
-      <li className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border border-foreground bg-white px-3 text-xs font-medium text-foreground">
-        {icon}
+      <li className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full bg-white px-3 text-[13px] text-foreground shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
+        <span className="text-muted-foreground">{icon}</span>
         <span className="truncate">{value}</span>
       </li>
     )
@@ -1797,7 +1969,7 @@ function ContactChip({
       <button
         type="button"
         onClick={onAdd}
-        className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-dashed border-black/30 bg-white/70 px-3 text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-white"
+        className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-foreground shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14)] transition-colors hover:bg-white"
       >
         <PlusIcon className="size-3.5" aria-hidden="true" />
         {empty}

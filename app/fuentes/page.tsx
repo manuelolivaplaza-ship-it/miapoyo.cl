@@ -268,7 +268,7 @@ async function JobSourcesRegistrySection() {
         <div className="flex flex-wrap gap-2.5">
           <Link
             href="/bot"
-            className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-4 text-sm font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-4 text-sm font-medium text-foreground hover:border-black/25"
           >
             Sobre MiApoyoBot
           </Link>
@@ -368,7 +368,7 @@ async function JobSourcesRegistrySection() {
               <Link
                 key={f.path}
                 href={f.path}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25"
               >
                 {f.path.replace(/^\/empleos\//, "").replace(/\//g, " · ")}
               </Link>
@@ -377,7 +377,7 @@ async function JobSourcesRegistrySection() {
               <Link
                 key={e.path}
                 href={e.path}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25"
               >
                 {e.path.replace(/^\/empresas\//, "")}
               </Link>

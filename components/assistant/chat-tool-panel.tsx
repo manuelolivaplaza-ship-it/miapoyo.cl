@@ -163,7 +163,7 @@ function AvisoForm({
                     setTexto(offerToText(o))
                     setLabel(`${o.title}${o.company ? ` · ${o.company}` : ""}`)
                   }}
-                  className="max-w-56 truncate rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+                  className="max-w-56 truncate rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-black/25"
                 >
                   {o.title}
                   {o.company ? ` · ${o.company}` : ""}
@@ -497,7 +497,7 @@ export function ToolPanel({
   return (
     <section
       aria-labelledby={titleId}
-      className="tool-enter rounded-[1.5rem] border border-foreground bg-white p-4 shadow-[0_18px_40px_-28px_rgb(0_0_0/0.35)] sm:p-5"
+      className="tool-enter rounded-[1.5rem] border border-black/[0.08] bg-white p-4 shadow-[0_18px_40px_-28px_rgb(0_0_0/0.35)] sm:p-5"
     >
       <div className="mb-4 flex items-start gap-3">
         <span className="tile size-10">

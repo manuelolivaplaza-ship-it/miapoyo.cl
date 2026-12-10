@@ -111,7 +111,7 @@ export default async function EmpresaGuiaPage({ params }: Props) {
           <Link
             key={l.href}
             href={l.href}
-            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.14] bg-background px-4 text-xs font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.14] bg-background px-4 text-xs font-medium text-foreground hover:border-black/25"
           >
             {l.label}
           </Link>

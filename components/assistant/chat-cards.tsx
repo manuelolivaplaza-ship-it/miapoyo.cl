@@ -14,11 +14,11 @@ import { formatCLP } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { TOOL_META } from "./chat-tool-panel"
 
-const shell = "overflow-hidden rounded-[1.5rem] border border-foreground bg-white text-[0.9375rem] leading-relaxed text-foreground"
+const shell = "overflow-hidden rounded-[1.5rem] border border-black/[0.08] bg-white text-[0.9375rem] leading-relaxed text-foreground"
 const primaryButton =
   "inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
 const secondaryButton =
-  "inline-flex min-h-11 items-center gap-2 rounded-full border border-black/15 bg-white px-4 text-sm font-medium text-foreground transition-colors hover:border-foreground disabled:opacity-50"
+  "inline-flex min-h-11 items-center gap-2 rounded-full border border-black/15 bg-white px-4 text-sm font-medium text-foreground transition-colors hover:border-black/25 disabled:opacity-50"
 
 function SectionTitle({ children, count }: { children: ReactNode; count?: number }) {
   return (
@@ -97,7 +97,7 @@ function SourceFoot({ range }: { range: SalaryRange }) {
 
 const STATE_UI = {
   cumple: { icon: CheckIcon, label: "Cumples", cls: "bg-foreground text-white" },
-  parcial: { icon: MinusIcon, label: "Parcial", cls: "border border-foreground bg-white text-foreground" },
+  parcial: { icon: MinusIcon, label: "Parcial", cls: "border border-black/15 bg-white text-foreground" },
   falta: { icon: XIcon, label: "Te falta", cls: "border border-dashed border-black/40 bg-white text-foreground/70" },
   sin_dato: { icon: CircleDashedIcon, label: "Sin dato en tu perfil", cls: "bg-[#f1f1ef] text-muted-foreground" },
 } as const
@@ -169,7 +169,7 @@ export function OfferAnalysisCard({
                       <p className="text-sm font-medium leading-snug">
                         {r.texto}
                         {r.tipo === "excluyente" && (
-                          <span className="ml-1.5 inline-flex -translate-y-px rounded-full border border-foreground px-1.5 py-px align-middle text-[0.625rem] font-semibold uppercase">
+                          <span className="ml-1.5 inline-flex -translate-y-px rounded-full border border-black/15 px-1.5 py-px align-middle text-[0.625rem] font-semibold uppercase">
                             Excluyente
                           </span>
                         )}
@@ -334,7 +334,7 @@ export function SalaryCheckCard({
           <p className="display text-[2.25rem] leading-none tabular-nums sm:text-[2.75rem]">{formatCLP(monto)}</p>
           <span className="text-sm text-muted-foreground">líquidos al mes</span>
         </div>
-        <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-foreground px-3 py-1 text-[0.8125rem] font-semibold">
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-black/15 px-3 py-1 text-[0.8125rem] font-semibold">
           {verdict.label}
           {diff !== null && (
             <span className="font-normal text-muted-foreground tabular-nums">
@@ -425,7 +425,7 @@ export function BestOffersCard({
 }) {
   const [openId, setOpenId] = useState<string | null>(data.items[0]?.id ?? null)
   const action =
-    "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/12 bg-white px-3.5 text-[0.8125rem] font-medium text-foreground transition-colors hover:border-foreground disabled:opacity-50"
+    "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/12 bg-white px-3.5 text-[0.8125rem] font-medium text-foreground transition-colors hover:border-black/25 disabled:opacity-50"
 
   return (
     <article

@@ -83,7 +83,7 @@ async function AtsConnectContent({ searchParams }: Props) {
             </Link>
             <Link
               href="/empresas/conectar"
-              className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+              className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
             >
               Conectar otro ATS
             </Link>

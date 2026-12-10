@@ -157,25 +157,25 @@ export default function PortalesEmpleoChileEmpresasPage() {
         </Link>
         <Link
           href="/empresas/publicar"
-          className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+          className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
         >
           Publicar ofertas de empleo gratis
         </Link>
         <Link
           href="/empresas/guias/como-publicar-una-oferta-de-trabajo"
-          className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+          className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
         >
           Cómo publicar una oferta
         </Link>
         <Link
           href="/empresas/guias/como-redactar-un-aviso-de-trabajo"
-          className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+          className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
         >
           Cómo redactar un aviso
         </Link>
         <Link
           href="/empresas/guias/como-reclutar-personal"
-          className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+          className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
         >
           Cómo reclutar personal
         </Link>

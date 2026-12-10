@@ -220,7 +220,7 @@ export default function HerramientasHubPage() {
               <Link
                 key={calc.href}
                 href={calc.href}
-                className="group flex flex-col justify-between rounded-2xl border border-black/[0.1] bg-background p-6 transition-colors hover:border-foreground"
+                className="group flex flex-col justify-between rounded-2xl border border-black/[0.1] bg-background p-6 transition-colors hover:border-black/25"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">

@@ -73,7 +73,7 @@ export function FeedsAtsTab({
           </div>
           <Link
             href="/empresas/conectar"
-            className="inline-flex min-h-9 items-center rounded-full border border-black/[0.12] px-4 text-xs font-medium hover:border-foreground"
+            className="inline-flex min-h-9 items-center rounded-full border border-black/[0.12] px-4 text-xs font-medium hover:border-black/25"
           >
             Conectar ATS (Buk, Greenhouse, Lever…)
           </Link>

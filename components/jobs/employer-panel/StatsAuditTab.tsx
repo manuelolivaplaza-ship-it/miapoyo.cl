@@ -29,14 +29,14 @@ export function StatsAuditTab({
           <div className="flex flex-wrap gap-2">
             <a
               href="/api/empresas/panel/estadisticas?formato=csv"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.12] px-4 text-xs font-medium hover:border-foreground"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.12] px-4 text-xs font-medium hover:border-black/25"
             >
               <DownloadIcon className="size-3.5" aria-hidden="true" />
               Exportar estadísticas CSV
             </a>
             <a
               href="/api/empresas/panel/estadisticas?tipo=postulaciones&formato=csv"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.12] px-4 text-xs font-medium hover:border-foreground"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.12] px-4 text-xs font-medium hover:border-black/25"
             >
               <DownloadIcon className="size-3.5" aria-hidden="true" />
               Exportar postulaciones CSV

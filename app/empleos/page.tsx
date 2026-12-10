@@ -148,14 +148,14 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
               </Link>
               <Link
                 href="/empresas/publicar"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground max-md:hidden"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-black/25 max-md:hidden"
               >
                 <BriefcaseBusinessIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                 <span>Publicar aviso gratis</span>
               </Link>
               <Link
                 href="/alertas"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground max-md:hidden"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-black/25 max-md:hidden"
               >
                 <BellRingIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                 <span>Configurar alertas</span>
@@ -543,7 +543,7 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
             {aggregation.map((agg) => (
               <li key={`${agg.cargoSlug}/${agg.regionSlug}`}><Link
                 href={`/empleos/${agg.cargoSlug}/${agg.regionSlug}`}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground max-md:min-h-10"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25 max-md:min-h-10"
               >
                 {agg.cargoSlug} · {agg.regionSlug}
               </Link></li>
@@ -551,7 +551,7 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
             {Array.from(new Set(aggregation.map((agg) => agg.cargoSlug))).map((cSlug) => (
               <li key={cSlug}><Link
                 href={`/empleos/${cSlug}`}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground max-md:min-h-10"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25 max-md:min-h-10"
               >
                 {cSlug}
               </Link></li>
@@ -559,7 +559,7 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
             {indexableFacets.map((f) => (
               <li key={f.path}><Link
                 href={f.path}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground max-md:min-h-10"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25 max-md:min-h-10"
               >
                 {f.path.replace(/^\/empleos\//, "").replace(/\//g, " · ")}
               </Link></li>
@@ -567,7 +567,7 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
             {indexableEmpresas.map((e) => (
               <li key={e.path}><Link
                 href={e.path}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground max-md:min-h-10"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25 max-md:min-h-10"
               >
                 {e.path.replace(/^\/empresas\//, "")}
               </Link></li>

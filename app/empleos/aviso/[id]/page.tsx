@@ -416,7 +416,7 @@ async function OfferDetailContent({ params }: Props) {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href={`/asistente?modo=entrevista&cargo=${encodeURIComponent(offer.title)}`}
-                className="inline-flex min-h-11 items-center rounded-full border border-black/[0.12] bg-background px-4 text-xs font-medium text-foreground hover:border-foreground"
+                className="inline-flex min-h-11 items-center rounded-full border border-black/[0.12] bg-background px-4 text-xs font-medium text-foreground hover:border-black/25"
               >
                 Preparar entrevista
               </Link>

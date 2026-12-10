@@ -246,7 +246,7 @@ export default async function GuidePage({ params }: PageProps<"/guias/[slug]">) 
                       key={d.href}
                       href={d.href}
                       download
-                      className="group flex items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background p-4 transition-colors hover:border-foreground"
+                      className="group flex items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background p-4 transition-colors hover:border-black/25"
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-foreground group-hover:underline underline-offset-4">
@@ -335,7 +335,7 @@ export default async function GuidePage({ params }: PageProps<"/guias/[slug]">) 
                       <Link
                         key={l.href}
                         href={l.href}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.1] bg-[#FAFAFA] px-3.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.1] bg-[#FAFAFA] px-3.5 text-sm font-medium text-foreground transition-colors hover:border-black/25"
                       >
                         <span>{l.label}</span>
                         <ArrowRightIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />

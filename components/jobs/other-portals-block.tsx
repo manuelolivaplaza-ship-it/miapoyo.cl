@@ -75,7 +75,7 @@ export function OtherPortalsBlock({
               target="_blank"
               rel="nofollow noopener noreferrer"
               onClick={() => handlePortalClick(item.id)}
-              className="inline-flex min-h-9 items-center rounded-full border border-black/[0.12] bg-background px-3.5 text-xs font-medium text-foreground underline-offset-4 hover:border-foreground hover:underline"
+              className="inline-flex min-h-9 items-center rounded-full border border-black/[0.12] bg-background px-3.5 text-xs font-medium text-foreground underline-offset-4 hover:border-black/25 hover:underline"
             >
               {item.nombre}
             </a>

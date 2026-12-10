@@ -392,7 +392,7 @@ export default async function GroupSalaryPage({ params }: { params: Promise<{ ci
                 <li key={c.slug}>
                   <Link
                     href={`/sueldos/${c.slug}`}
-                    className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                    className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-black/25"
                   >
                     <span>{c.name}</span>
                     <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -412,7 +412,7 @@ export default async function GroupSalaryPage({ params }: { params: Promise<{ ci
               <li key={code}>
                 <Link
                   href={`/sueldos/grupo/${code}`}
-                  className="flex min-h-11 items-center justify-between rounded-xl border border-black/[0.08] bg-[#FAFAFA] px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                  className="flex min-h-11 items-center justify-between rounded-xl border border-black/[0.08] bg-[#FAFAFA] px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-black/25"
                 >
                   <span>
                     {code}. {groupName(code)}
@@ -443,7 +443,7 @@ export default async function GroupSalaryPage({ params }: { params: Promise<{ ci
             <li>
               <Link
                 href="/empleos"
-                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-black/25"
               >
                 <span>Ofertas de empleo en Chile</span>
                 <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -452,7 +452,7 @@ export default async function GroupSalaryPage({ params }: { params: Promise<{ ci
             <li>
               <Link
                 href="/guias/sueldo-bruto-y-liquido"
-                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-black/25"
               >
                 <span>Sueldo bruto y líquido</span>
                 <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -461,7 +461,7 @@ export default async function GroupSalaryPage({ params }: { params: Promise<{ ci
             <li>
               <Link
                 href="/guias/ley-40-horas"
-                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-black/25"
               >
                 <span>Ley de 40 horas en Chile</span>
                 <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -470,7 +470,7 @@ export default async function GroupSalaryPage({ params }: { params: Promise<{ ci
             <li>
               <Link
                 href="/guias/finiquito"
-                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-black/[0.09] bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-black/25"
               >
                 <span>Cómo calcular el finiquito</span>
                 <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

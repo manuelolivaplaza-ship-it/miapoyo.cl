@@ -184,7 +184,7 @@ export function ModerationPanel() {
             className={`min-h-10 rounded-full px-4 text-xs font-medium transition-colors sm:text-sm ${
               tab === "pending_review"
                 ? "bg-[#121210] text-white"
-                : "border border-black/[0.12] bg-background text-foreground hover:border-foreground"
+                : "border border-black/[0.12] bg-background text-foreground hover:border-black/25"
             }`}
           >
             Pendientes ({pendingCount})
@@ -197,7 +197,7 @@ export function ModerationPanel() {
             className={`min-h-10 rounded-full px-4 text-xs font-medium transition-colors sm:text-sm ${
               tab === "recent"
                 ? "bg-[#121210] text-white"
-                : "border border-black/[0.12] bg-background text-foreground hover:border-foreground"
+                : "border border-black/[0.12] bg-background text-foreground hover:border-black/25"
             }`}
           >
             Historial reciente ({offers.length - pendingCount})
@@ -210,7 +210,7 @@ export function ModerationPanel() {
             className={`min-h-10 rounded-full px-4 text-xs font-medium transition-colors sm:text-sm ${
               tab === "all"
                 ? "bg-[#121210] text-white"
-                : "border border-black/[0.12] bg-background text-foreground hover:border-foreground"
+                : "border border-black/[0.12] bg-background text-foreground hover:border-black/25"
             }`}
           >
             Todas ({offers.length})
@@ -223,7 +223,7 @@ export function ModerationPanel() {
             className={`min-h-10 rounded-full px-4 text-xs font-medium transition-colors sm:text-sm ${
               tab === "employers"
                 ? "bg-[#121210] text-white"
-                : "border border-black/[0.12] bg-background text-foreground hover:border-foreground"
+                : "border border-black/[0.12] bg-background text-foreground hover:border-black/25"
             }`}
           >
             Empresas ({employers.length})
@@ -234,7 +234,7 @@ export function ModerationPanel() {
           type="button"
           onClick={() => void loadOffers()}
           disabled={loading}
-          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-4 text-xs font-medium text-foreground hover:border-foreground disabled:opacity-50"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-black/[0.12] bg-background px-4 text-xs font-medium text-foreground hover:border-black/25 disabled:opacity-50"
         >
           <RefreshCwIcon className={`size-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
           <span>Actualizar</span>
@@ -372,7 +372,7 @@ export function ModerationPanel() {
                     href={offer.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] px-3.5 text-xs font-medium text-foreground hover:border-foreground"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] px-3.5 text-xs font-medium text-foreground hover:border-black/25"
                   >
                     <span>URL postulación</span>
                     <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
@@ -498,7 +498,7 @@ export function ModerationPanel() {
                     type="button"
                     disabled={isBusy}
                     onClick={() => setPendingAction({ id: offer.id, action: "request_changes" })}
-                    className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-4 text-xs font-medium text-foreground hover:border-foreground disabled:opacity-50 sm:text-sm"
+                    className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-4 text-xs font-medium text-foreground hover:border-black/25 disabled:opacity-50 sm:text-sm"
                   >
                     Solicitar cambios
                   </button>

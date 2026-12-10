@@ -319,7 +319,7 @@ export function ApplyCopilotPanel({
                         disabled={addingSkill === skill}
                         onClick={() => handleAddRealSkill(skill)}
                         aria-label={`Sumar ${skill} a mis habilidades`}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-md border border-dashed border-black/25 px-2 text-xs text-foreground transition-colors hover:border-solid hover:border-foreground disabled:opacity-60"
+                        className="inline-flex min-h-8 items-center gap-1 rounded-md border border-dashed border-black/25 px-2 text-xs text-foreground transition-colors hover:border-solid hover:border-black/25 disabled:opacity-60"
                       >
                         <PlusIcon className="size-3" aria-hidden="true" />
                         {skill}

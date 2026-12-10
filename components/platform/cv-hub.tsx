@@ -28,7 +28,6 @@ import { defaultRadarPreferences } from "@/lib/platform/types"
 import { hasProfileCvContent, profileToResume } from "@/lib/resume/profile-bridge"
 import { toReactiveResume } from "@/lib/resume/rr-bridge"
 import { hasGuestCv } from "@/lib/resume/storage"
-import { WorkspaceHeader } from "./workspace-header"
 
 const START_METHODS = [
   {
@@ -194,13 +193,10 @@ export function CvHub({ cargos, regions }: { cargos: CargoOption[]; regions: Reg
 
   return (
     <div className="flex flex-1 flex-col">
-      <WorkspaceHeader
-        section="Herramientas"
-        title="Currículum"
-        subtitle="Tus currículums, listos para editar y descargar en PDF o Word"
-      />
+      {/* Sin título visible: la sección ya está marcada en el menú. */}
+      <h1 className="sr-only">Currículum</h1>
 
-      <div className="p-4 sm:p-6 lg:px-10 lg:pt-1 lg:pb-12">
+      <div className="p-4 pt-[max(1.5rem,env(safe-area-inset-top))] sm:p-6 lg:px-10 lg:pt-8 lg:pb-12">
         {!profileReady || !listReady ? (
           <LoadingRows rows={2} label="Cargando tus currículums" />
         ) : (

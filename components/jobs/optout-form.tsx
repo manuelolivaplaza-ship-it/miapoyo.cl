@@ -195,7 +195,7 @@ export function OptoutForm({
                 key={opt.id}
                 className={`flex min-h-11 cursor-pointer flex-col rounded-xl border p-3.5 text-sm transition-colors ${
                   method === opt.id
-                    ? "border-foreground bg-[#FAFAFA]"
+                    ? "border-black/40 bg-[#FAFAFA]"
                     : "border-black/[0.12] bg-background hover:border-black/[0.3]"
                 }`}
               >

@@ -502,7 +502,7 @@ export function CareersInteractiveCatalog({
                         </button>
                         <Link
                           href={`/carreras/${car.slug}`}
-                          className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-black/[0.09] bg-background px-2.5 text-xs font-semibold text-foreground transition-colors hover:border-foreground"
+                          className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-black/[0.09] bg-background px-2.5 text-xs font-semibold text-foreground transition-colors hover:border-black/25"
                         >
                           Abrir ficha
                           <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
@@ -594,7 +594,7 @@ export function CareersInteractiveCatalog({
                       Progresión habitual de carrera
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-foreground">
-                      <Link href={`/sueldos/${activeCareer.progression.fromSlug}`} className="rounded-lg border bg-background px-2.5 py-1 hover:border-foreground">
+                      <Link href={`/sueldos/${activeCareer.progression.fromSlug}`} className="rounded-lg border bg-background px-2.5 py-1 hover:border-black/25">
                         {activeCareer.progression.fromName}
                       </Link>
                       <ArrowRightIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
@@ -624,7 +624,7 @@ export function CareersInteractiveCatalog({
                 </Link>
                 <Link
                   href="/registro?seguir=%2Fapp%2Fempleos"
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:border-foreground"
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:border-black/25"
                 >
                   <BriefcaseBusinessIcon className="size-3.5" aria-hidden="true" />
                   Ver empleos
@@ -687,7 +687,7 @@ export function CareerHeadToHead({
               </div>
               <Link
                 href={`/carreras/${car.slug}`}
-                className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-black/[0.09] px-2.5 text-xs font-medium hover:border-foreground"
+                className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-black/[0.09] px-2.5 text-xs font-medium hover:border-black/25"
               >
                 Ficha
                 <ArrowUpRightIcon className="size-3" aria-hidden="true" />
@@ -714,7 +714,7 @@ export function CareerHeadToHead({
                   <Link
                     key={cg.slug}
                     href={`/sueldos/${cg.slug}`}
-                    className="rounded-lg border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+                    className="rounded-lg border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-black/25"
                   >
                     {cg.name}
                   </Link>
@@ -845,7 +845,7 @@ export function RegionalDemandMatrix({
                       <Link
                         key={cg.slug}
                         href={`/sueldos/${cg.slug}`}
-                        className="rounded border border-black/[0.07] bg-[#F5F5F3] px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+                        className="rounded border border-black/[0.07] bg-[#F5F5F3] px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:border-black/25 hover:text-foreground"
                       >
                         {cg.name}
                       </Link>

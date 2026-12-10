@@ -206,7 +206,7 @@ export function CompetitorComparisonPage({ config }: { config: ComparisonPageCon
           </Link>
           <Link
             href="/empresas/precios"
-            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
           >
             Ver tabla de precios completa
           </Link>

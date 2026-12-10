@@ -319,7 +319,7 @@ function DetailBody({
           className={cn(
             "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors",
             isComparing
-              ? "border-foreground bg-muted text-foreground"
+              ? "border-black/30 bg-muted text-foreground"
               : "border-black/[0.12] bg-background text-foreground hover:bg-muted/60",
           )}
         >

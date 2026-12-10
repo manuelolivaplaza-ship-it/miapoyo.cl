@@ -450,7 +450,7 @@ export function CvInteractiveLab({ cargos }: { cargos: CvLabCargoSalary[] }) {
                           "inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-all",
                           active
                             ? "border-foreground bg-foreground text-background"
-                            : "border-dashed border-black/20 bg-[#FAFAFA] text-muted-foreground hover:border-foreground hover:text-foreground",
+                            : "border-dashed border-black/20 bg-[#FAFAFA] text-muted-foreground hover:border-black/25 hover:text-foreground",
                         )}
                       >
                         {active ? (

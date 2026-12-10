@@ -120,14 +120,14 @@ export function BulkUploadTab({
           <div className="flex flex-wrap gap-2">
             <a
               href="/api/empresas/panel/plantilla?formato=xlsx"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.12] px-4 text-xs font-medium hover:border-foreground"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.12] px-4 text-xs font-medium hover:border-black/25"
             >
               <DownloadIcon className="size-3.5" aria-hidden="true" />
               Plantilla Excel (.xlsx)
             </a>
             <a
               href="/api/empresas/panel/plantilla?formato=csv"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.12] px-4 text-xs font-medium hover:border-foreground"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/[0.12] px-4 text-xs font-medium hover:border-black/25"
             >
               <DownloadIcon className="size-3.5" aria-hidden="true" />
               Plantilla CSV
@@ -138,7 +138,7 @@ export function BulkUploadTab({
         {feedback && <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-900">{feedback}</p>}
         {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
 
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-black/[0.18] bg-[#FAFAFA] p-6 text-center hover:border-foreground">
+        <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-black/[0.18] bg-[#FAFAFA] p-6 text-center hover:border-black/25">
           <UploadCloudIcon className="size-6 text-muted-foreground" aria-hidden="true" />
           <span className="text-xs font-medium text-foreground">
             {busy ? "Procesando archivo..." : "Selecciona un archivo .xlsx o .csv (máx. 4 MB)"}

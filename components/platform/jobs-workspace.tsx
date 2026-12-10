@@ -330,21 +330,21 @@ export function JobsWorkspace({
       <WorkspaceHeader
         section="Empleos"
         title="Radar y postulaciones"
-        subtitle={effectiveRadar.roles.join(", ") || "Configura tus cargos objetivo"}
         compact
+        hideTitle
         actions={
-          <TabsList className="no-scrollbar h-9 max-w-full justify-start overflow-x-auto rounded-lg bg-muted/70 p-0.5">
-            <TabsTrigger value="radar" className="h-8 rounded-md px-3 text-xs">
+          <TabsList className="no-scrollbar h-9 w-full max-w-full justify-start overflow-x-auto rounded-lg bg-muted/70 p-0.5 sm:w-auto">
+            <TabsTrigger value="radar" className="h-8 flex-1 rounded-md px-2 text-xs sm:flex-none sm:px-3">
               Radar
               {radarData ? (
-                <span className="ml-1 text-muted-foreground tabular-nums">({searchedMatches.length})</span>
+                <span className="ml-1 hidden text-muted-foreground tabular-nums sm:inline">({searchedMatches.length})</span>
               ) : null}
             </TabsTrigger>
-            <TabsTrigger value="tablero" className="h-8 rounded-md px-3 text-xs">
+            <TabsTrigger value="tablero" className="h-8 flex-1 rounded-md px-2 text-xs sm:flex-none sm:px-3">
               Postulaciones
-              <span className="ml-1 text-muted-foreground tabular-nums">({activeAppsCount})</span>
+              <span className="ml-1 hidden text-muted-foreground tabular-nums sm:inline">({activeAppsCount})</span>
             </TabsTrigger>
-            <TabsTrigger value="preferencias" className="h-8 rounded-md px-3 text-xs">
+            <TabsTrigger value="preferencias" className="h-8 flex-1 rounded-md px-2 text-xs sm:flex-none sm:px-3">
               Preferencias
             </TabsTrigger>
           </TabsList>
@@ -355,7 +355,7 @@ export function JobsWorkspace({
       <TabsContent value="radar" className="mt-0 flex flex-1 flex-col">
         {/* Búsqueda, orden y filtros rápidos */}
         {/* En escritorio búsqueda, filtros y orden van en una sola fila para dejarle la pantalla a las ofertas */}
-        <div className="border-b border-black/[0.07] bg-background px-4 py-3 sm:px-6 lg:sticky lg:top-0 lg:z-20 lg:flex lg:items-center lg:gap-3 lg:border-transparent lg:bg-[var(--app-frame)] lg:px-8 lg:pt-2 lg:pb-4">
+        <div className="border-b border-black/[0.07] bg-background px-4 py-3 sm:px-6 lg:flex lg:items-start lg:gap-3 lg:border-transparent lg:bg-transparent lg:px-8 lg:pt-1 lg:pb-5">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center lg:contents">
             <div className="relative flex-1 lg:w-[15rem] lg:flex-none xl:w-[20rem] 2xl:w-[24rem]">
               <SearchIcon
@@ -395,7 +395,7 @@ export function JobsWorkspace({
           <div
             role="group"
             aria-label="Filtros rápidos"
-            className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:mt-0 lg:min-w-0 lg:flex-1 lg:flex-nowrap lg:pr-6 lg:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] 2xl:[mask-image:none]"
+            className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:mt-0 lg:min-w-0 lg:flex-1 lg:flex-wrap lg:overflow-visible"
           >
             {QUICK_FILTERS.map(({ id, label }) => {
               const active = quickFilter === id
@@ -407,7 +407,7 @@ export function JobsWorkspace({
                   aria-pressed={active}
                   onClick={() => setQuickFilter(id)}
                   className={cn(
-                    "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors",
+                    "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors lg:min-h-10",
                     active
                       ? "border-brand bg-brand text-white lg:border-[var(--app-ink)] lg:bg-[var(--app-ink)]"
                       : "border-black/[0.1] bg-background text-foreground hover:border-black/30",
@@ -489,7 +489,7 @@ export function JobsWorkspace({
                       <article
                         className={cn(
                           "card-pop overflow-hidden md:flex md:w-full md:flex-col",
-                          isSelected && "lg:border-[var(--app-ink)] lg:ring-1 lg:ring-[var(--app-ink)]",
+                          isSelected && "lg:border-black/25 lg:ring-1 lg:ring-black/10",
                         )}
                       >
                         <button
@@ -533,7 +533,7 @@ export function JobsWorkspace({
                             </span>
                             <OfferFlags match={match} />
                             {tracked && tracked.status !== "descartada" && (
-                              <span className="rounded-md border border-foreground px-2 py-0.5 text-[0.6875rem] font-medium text-foreground">
+                              <span className="rounded-md border border-black/15 px-2 py-0.5 text-[0.6875rem] font-medium text-foreground">
                                 {applicationStatusLabels[tracked.status]}
                               </span>
                             )}
@@ -605,7 +605,7 @@ export function JobsWorkspace({
               <aside
                 id="detalle-aviso"
                 aria-label="Detalle del aviso"
-                className="hidden bg-background lg:sticky lg:top-[4.5rem] lg:flex lg:h-[calc(100dvh-8.5rem)] lg:w-[25rem] lg:shrink-0 lg:flex-col lg:overflow-hidden lg:rounded-[1.75rem] lg:shadow-[0_1px_2px_rgb(16_24_40/0.04),0_24px_48px_-28px_rgb(16_24_40/0.3)] lg:[--background:#ffffff] xl:w-[28rem] 2xl:w-[32rem]"
+                className="hidden bg-background lg:sticky lg:top-5 lg:flex lg:h-[calc(100dvh-2.5rem)] lg:w-[25rem] lg:shrink-0 lg:flex-col lg:overflow-hidden lg:rounded-[1.75rem] lg:shadow-[0_1px_2px_rgb(16_24_40/0.04),0_24px_48px_-28px_rgb(16_24_40/0.3)] lg:[--background:#ffffff] xl:w-[28rem] 2xl:w-[32rem]"
               >
                 <div className="flex shrink-0 items-center justify-between border-b border-black/[0.06] py-2 pr-2 pl-5">
                   <p className="text-xs font-medium text-muted-foreground">Detalle del aviso</p>
@@ -1436,7 +1436,7 @@ function RadarSettingsForm({
                       key={starter}
                       type="button"
                       onClick={() => addRoleByName(starter)}
-                      className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-black/[0.08] bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+                      className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-black/[0.08] bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:border-black/25"
                     >
                       <PlusIcon className="size-3" aria-hidden="true" />
                       {starter}
@@ -1454,7 +1454,7 @@ function RadarSettingsForm({
                     key={sug}
                     type="button"
                     onClick={() => addRoleByName(sug)}
-                    className="inline-flex min-h-7 items-center gap-1 rounded-md border border-dashed border-black/15 bg-[#FAFAFA] px-2 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+                    className="inline-flex min-h-7 items-center gap-1 rounded-md border border-dashed border-black/15 bg-[#FAFAFA] px-2 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:border-black/25 hover:text-foreground"
                   >
                     <PlusIcon className="size-2.5" aria-hidden="true" />
                     {sug}
@@ -1516,7 +1516,7 @@ function RadarSettingsForm({
                       className={cn(
                         "flex flex-col items-start rounded-xl border p-3.5 text-left transition-all",
                         selected
-                          ? "border-foreground bg-[#FAFAFA] ring-1 ring-foreground"
+                          ? "border-black/30 bg-[#FAFAFA] ring-1 ring-black/10"
                           : "border-black/[0.09] bg-background hover:border-foreground/30 hover:bg-[#FAFAFA]/60",
                       )}
                     >
@@ -1629,7 +1629,7 @@ function RadarSettingsForm({
                     <button
                       type="button"
                       onClick={() => setMinSalary(formatSalaryInputDigits(String(Math.round(primaryIneStats.p25!))))}
-                      className="inline-flex min-h-7 items-center rounded-md border border-black/[0.08] bg-[#FAFAFA] px-2 text-[0.6875rem] font-medium text-foreground transition-colors hover:border-foreground tabular-nums"
+                      className="inline-flex min-h-7 items-center rounded-md border border-black/[0.08] bg-[#FAFAFA] px-2 text-[0.6875rem] font-medium text-foreground transition-colors hover:border-black/25 tabular-nums"
                     >
                       P25 ({formatCLP(primaryIneStats.p25)})
                     </button>
@@ -1637,7 +1637,7 @@ function RadarSettingsForm({
                   <button
                     type="button"
                     onClick={() => setMinSalary(formatSalaryInputDigits(String(Math.round(primaryIneStats.p50))))}
-                    className="inline-flex min-h-7 items-center rounded-md border border-black/[0.08] bg-[#FAFAFA] px-2 text-[0.6875rem] font-medium text-foreground transition-colors hover:border-foreground tabular-nums"
+                    className="inline-flex min-h-7 items-center rounded-md border border-black/[0.08] bg-[#FAFAFA] px-2 text-[0.6875rem] font-medium text-foreground transition-colors hover:border-black/25 tabular-nums"
                   >
                     Mediana ({formatCLP(primaryIneStats.p50)})
                   </button>
@@ -1705,7 +1705,7 @@ function RadarSettingsForm({
                         key={label}
                         type="button"
                         onClick={() => addSkill(label)}
-                        className="inline-flex min-h-7 items-center gap-1 rounded-md border border-black/[0.09] bg-background px-2 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+                        className="inline-flex min-h-7 items-center gap-1 rounded-md border border-black/[0.09] bg-background px-2 text-xs font-medium text-foreground transition-colors hover:border-black/25"
                       >
                         <PlusIcon className="size-3" aria-hidden="true" />
                         <span>{label}</span>

@@ -34,7 +34,14 @@ import { ApplyCopilotSheet } from "./apply-copilot"
 import { NextStepsCard, type NextStep } from "./next-steps-card"
 import { CompanyMark, MatchRing, OfferFlags, matchReason, offerPay } from "./offer-meta"
 import { OnboardingWizard } from "./onboarding-wizard"
-import { MobileNextStep, MobileOfferList, MobileSkillGap, MobileSummaryHeader } from "./summary-mobile"
+import {
+  MobileGreeting,
+  MobileNextStep,
+  MobileOfferList,
+  MobileSalaryCard,
+  MobileSearchStats,
+  MobileSkillGap,
+} from "./summary-mobile"
 import { WorkspaceHeader } from "./workspace-header"
 
 export function CommandCenter({
@@ -169,7 +176,7 @@ export function CommandCenter({
   }
 
   const topPicks = radarData?.dailySelection.slice(0, 3) ?? []
-  const firstName = profile.name?.trim().split(/s+/)[0]
+  const firstName = profile.name?.trim().split(/\s+/)[0]
   const stageHref = (etapa: string) => `/app/empleos?vista=tablero&etapa=${etapa}`
   const funnel = [
     { label: "Nuevas en tu radar", value: radarData?.unreviewed.length, hint: "Sin revisar todavía", href: "/app/empleos" },
@@ -198,7 +205,7 @@ export function CommandCenter({
     .filter((c) => !c.done)
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col max-sm:bg-[#f4f4f3]">
       <h1 className="sr-only max-sm:hidden lg:hidden">Resumen de tu búsqueda: {primaryRole}</h1>
 
       {/* En escritorio, el resumen abre con saludo y el embudo de la búsqueda, como un panel de trabajo */}
@@ -281,25 +288,18 @@ export function CommandCenter({
           </nav>
         </div>
 
-        {/* Celular: saludo, cifras de la búsqueda y el siguiente paso del plan */}
-        <div className="mb-7 space-y-5 sm:hidden">
-          <MobileSummaryHeader
-            firstName={firstName}
-            roleLabel={primaryRole}
-            placeLabel={placeLabel}
+        {/* Celular: saludo, el siguiente paso (protagonista) y las cifras de la búsqueda */}
+        <div className="mb-8 space-y-6 sm:hidden">
+          <MobileGreeting firstName={firstName} roleLabel={primaryRole} placeLabel={placeLabel} />
+          <MobileNextStep steps={checklist.map((c) => ({ ...c, title: c.nextTitle }))} />
+          <MobileSearchStats
             stats={[
-              { value: radarData?.unreviewed.length, label: "Nuevas para ti", href: "/app/empleos", tone: "var(--app-sky-soft)" },
-              { value: radarData?.highMatchCount, label: "Con calce alto", href: "/app/empleos", tone: "var(--app-mint-soft)" },
-              { value: totalTracked, label: "En tu tablero", href: "/app/empleos?vista=tablero", tone: "var(--app-violet-soft)" },
+              { value: radarData?.unreviewed.length, label: "Nuevas para ti", href: "/app/empleos" },
+              { value: radarData?.highMatchCount, label: "Calce alto", href: "/app/empleos" },
+              { value: totalTracked, label: "En tu tablero", href: "/app/empleos?vista=tablero" },
             ]}
-            salary={
-              refMedian && refP25 && refP75 && matchedCargo
-                ? { median: refMedian, p25: refP25, p75: refP75, scope: effectiveRadar.region ? regionLabel : "Chile", href: `/sueldos/${matchedCargo.slug}` }
-                : null
-            }
             pipeline={pipeline}
           />
-          <MobileNextStep steps={checklist.map((c) => ({ ...c, title: c.nextTitle }))} />
         </div>
 
         <div className="grid items-start gap-6 sm:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -342,9 +342,9 @@ export function CommandCenter({
 
           {/* Ofertas priorizadas por el radar */}
           <section aria-labelledby="oportunidades-radar">
-            <div className="mb-3 flex items-end justify-between gap-3">
+            <div className="mb-3 flex items-end justify-between gap-3 max-sm:items-baseline max-sm:px-1">
               <div>
-                <h2 id="oportunidades-radar" className="text-lg font-semibold tracking-tight text-foreground sm:text-base">
+                <h2 id="oportunidades-radar" className="text-[17px] font-medium tracking-[-0.01em] text-foreground sm:text-base sm:font-semibold sm:tracking-tight">
                   Mejores ofertas para ti hoy
                 </h2>
                 <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">
@@ -354,7 +354,7 @@ export function CommandCenter({
               {radarData && radarData.unreviewed.length > 0 && (
                 <Link
                   href="/app/empleos"
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-medium text-foreground hover:underline"
+                  className="inline-flex min-h-10 shrink-0 items-center gap-1 text-[13px] text-muted-foreground hover:underline sm:min-h-9 sm:text-xs sm:font-medium sm:text-foreground"
                 >
                   Ver las {radarData.unreviewed.length}
                   <ArrowRightIcon className="size-3.5" aria-hidden="true" />
@@ -415,7 +415,17 @@ export function CommandCenter({
           </div>
 
           {/* Columna derecha: herramientas que piden los avisos y datos de sueldo */}
-          <div className="min-w-0 space-y-5 sm:col-start-2 sm:row-start-1 xl:col-start-2 xl:row-start-2">
+          <div className="min-w-0 space-y-5 max-sm:space-y-6 sm:col-start-2 sm:row-start-1 xl:col-start-2 xl:row-start-2">
+            {refMedian && refP25 && refP75 && matchedCargo && (
+              <MobileSalaryCard
+                roleLabel={matchedCargo.name}
+                median={refMedian}
+                p25={refP25}
+                p75={refP75}
+                scope={effectiveRadar.region ? regionLabel : "Chile"}
+                href={`/sueldos/${matchedCargo.slug}`}
+              />
+            )}
             {radarData && (
               <MobileSkillGap skills={radarData.topMissingSkills} adding={addingSkill} onAdd={handleQuickAddSkill} />
             )}
@@ -449,7 +459,7 @@ export function CommandCenter({
                         disabled={addingSkill === label}
                         onClick={() => handleQuickAddSkill(label)}
                         aria-label={`Agregar ${label} a mis habilidades`}
-                        className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-black/[0.1] px-2.5 text-xs font-medium transition-colors hover:border-foreground disabled:opacity-60"
+                        className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-black/[0.1] px-2.5 text-xs font-medium transition-colors hover:border-black/25 disabled:opacity-60"
                       >
                         <PlusIcon className="size-3.5" aria-hidden="true" />
                         {addingSkill === label ? "Agregando…" : "La manejo"}

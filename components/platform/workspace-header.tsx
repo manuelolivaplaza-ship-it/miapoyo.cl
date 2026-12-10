@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils"
  * en escritorio pasa a sans de peso normal y grande, con la bajada encima.
  * `compact` es para vistas de trabajo (Empleos): en escritorio título y bajada van en una sola línea
  * para dejar la pantalla a las ofertas.
+ * `hideTitle` deja el título solo para lectores de pantalla: la barra muestra únicamente las acciones
+ * (las pestañas de Empleos), porque la sección ya está marcada en el menú.
  */
 export function WorkspaceHeader({
   section,
@@ -14,6 +16,7 @@ export function WorkspaceHeader({
   actions,
   bottom,
   compact = false,
+  hideTitle = false,
   className,
 }: {
   section?: string
@@ -22,8 +25,27 @@ export function WorkspaceHeader({
   actions?: ReactNode
   bottom?: ReactNode
   compact?: boolean
+  hideTitle?: boolean
   className?: string
 }) {
+  if (hideTitle) {
+    return (
+      <header className={cn("bg-background", className)}>
+        <h1 className="sr-only">{title}</h1>
+        <div
+          className={cn(
+            "flex items-center px-4 pt-[max(1rem,env(safe-area-inset-top))] pr-16 pb-3 sm:px-6 sm:pr-16",
+            compact ? "lg:min-h-[4.25rem] lg:px-8 lg:pt-3 lg:pb-3" : "lg:px-10 lg:pt-6 lg:pb-4",
+            "lg:pr-[calc(var(--app-topbar-w,0px)+2.75rem)]",
+          )}
+        >
+          {actions}
+        </div>
+        {bottom && <div className={cn("px-4 sm:px-6", compact ? "lg:px-8" : "lg:px-10")}>{bottom}</div>}
+      </header>
+    )
+  }
+
   return (
     <header className={cn("border-b border-black/[0.07] bg-background lg:border-transparent", className)}>
       <div

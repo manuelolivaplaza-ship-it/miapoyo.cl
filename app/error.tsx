@@ -89,7 +89,7 @@ export default function Error({
             </button>
             <Link
               href="/"
-              className="inline-flex min-h-12 items-center rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+              className="inline-flex min-h-12 items-center rounded-full border border-black/[0.12] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-black/25"
             >
               Ir al inicio
             </Link>

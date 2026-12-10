@@ -66,7 +66,7 @@ export function SourceReviewActions({
         type="button"
         disabled={busy}
         onClick={() => handle("reject")}
-        className="inline-flex min-h-8 items-center rounded-full border border-black/[0.15] bg-background px-3 text-xs font-medium text-foreground hover:border-foreground disabled:opacity-50"
+        className="inline-flex min-h-8 items-center rounded-full border border-black/[0.15] bg-background px-3 text-xs font-medium text-foreground hover:border-black/25 disabled:opacity-50"
       >
         Rechazar
       </button>
@@ -106,7 +106,7 @@ export function PermissionDateInput({ id, initialDate }: { id: string; initialDa
       <button
         type="button"
         onClick={save}
-        className="inline-flex min-h-8 items-center rounded-full border border-black/[0.15] px-2.5 text-xs font-medium hover:border-foreground"
+        className="inline-flex min-h-8 items-center rounded-full border border-black/[0.15] px-2.5 text-xs font-medium hover:border-black/25"
       >
         Guardar
       </button>

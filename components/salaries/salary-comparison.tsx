@@ -75,7 +75,7 @@ export function SalaryComparison({
   const showValue = (v: number | null | undefined) => (v == null ? noData : formatCLP(v))
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-black/[0.1] bg-background shadow-[0_20px_48px_-34px_rgb(0_0_0/0.15)]">
+    <div className="overflow-hidden rounded-[1.75rem] bg-background shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
       {/* Controles superiores */}
       <div className="flex flex-col gap-4 border-b border-black/[0.08] bg-[#FAFAFA] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-6">
         <div className="w-full sm:max-w-72">
@@ -310,7 +310,7 @@ export function SalaryComparison({
                           <Link
                             key={c.slug}
                             href={`/sueldos/${c.slug}`}
-                            className="inline-flex min-h-7.5 items-center gap-1 rounded-lg border border-black/[0.08] bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+                            className="inline-flex min-h-7.5 items-center gap-1 rounded-lg border border-black/[0.08] bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:border-black/25"
                           >
                             {c.name}
                             <ArrowRightIcon className="size-3" aria-hidden="true" />

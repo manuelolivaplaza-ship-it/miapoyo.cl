@@ -146,7 +146,7 @@ export default function EmpresasPublicarPage() {
             href="/empresas/conectar"
             data-track="employer_ats_connect_click"
             data-section="empresas-publicar-hero"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-black/[0.15] bg-background px-6 text-sm font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-black/[0.15] bg-background px-6 text-sm font-medium text-foreground hover:border-black/25"
           >
             <Link2Icon className="size-4" aria-hidden="true" />
             <span>Conectar mi ATS</span>
@@ -242,7 +242,7 @@ export default function EmpresasPublicarPage() {
           </a>
           <a
             href="/api/empresas/panel/plantilla?formato=csv"
-            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
           >
             Descargar plantilla CSV
           </a>

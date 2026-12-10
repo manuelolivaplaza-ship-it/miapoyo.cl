@@ -1602,7 +1602,7 @@ export function OccupationDynamismRadar({
                                 <Link
                                   key={cargo.slug}
                                   href={`/sueldos/${cargo.slug}`}
-                                  className="inline-flex min-h-7.5 items-center gap-1 rounded-lg border border-black/[0.09] bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+                                  className="inline-flex min-h-7.5 items-center gap-1 rounded-lg border border-black/[0.09] bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-black/25"
                                 >
                                   <span>{cargo.name}</span>
                                   <ArrowUpRightIcon className="size-3 text-muted-foreground" aria-hidden="true" />

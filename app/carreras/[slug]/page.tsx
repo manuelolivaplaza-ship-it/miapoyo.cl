@@ -296,7 +296,7 @@ export default async function CareerPage({ params }: PageProps<"/carreras/[slug]
                   rel="noopener"
                   data-track="click_programbi"
                   data-section="carreras"
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-4 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-4 text-sm font-medium text-foreground transition-colors hover:border-black/25"
                 >
                   <span>Ver empleabilidad e ingresos de {career.name} en ProgramBI</span>
                   <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
@@ -387,7 +387,7 @@ export default async function CareerPage({ params }: PageProps<"/carreras/[slug]
             <li>
               <Link
                 href="/guias/como-hacer-un-curriculum"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.1] bg-background px-4 font-medium text-foreground transition-colors hover:border-foreground"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.1] bg-background px-4 font-medium text-foreground transition-colors hover:border-black/25"
               >
                 <BookOpenIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 <span>Cómo hacer un currículum</span>
@@ -396,7 +396,7 @@ export default async function CareerPage({ params }: PageProps<"/carreras/[slug]
             <li>
               <Link
                 href="/guias/entrevista-de-trabajo"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.1] bg-background px-4 font-medium text-foreground transition-colors hover:border-foreground"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.1] bg-background px-4 font-medium text-foreground transition-colors hover:border-black/25"
               >
                 <BookOpenIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 <span>Prepara la entrevista de trabajo</span>

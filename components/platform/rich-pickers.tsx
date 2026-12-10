@@ -661,7 +661,7 @@ export function CargoMultiCombobox({
                   setQuery("")
                   if (selectedRoles.length + 1 >= maxRoles) setOpen(false)
                 }}
-                className="mt-1 flex w-full items-center justify-between gap-2 rounded-lg border border-dashed border-black/15 bg-[#FAFAFA] px-3 py-2.5 text-left text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-muted"
+                className="mt-1 flex w-full items-center justify-between gap-2 rounded-lg border border-dashed border-black/15 bg-[#FAFAFA] px-3 py-2.5 text-left text-xs font-medium text-foreground transition-colors hover:border-black/25 hover:bg-muted"
               >
                 <span className="flex items-center gap-2 truncate">
                   <PlusIcon className="size-3.5 shrink-0" aria-hidden="true" />

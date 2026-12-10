@@ -200,11 +200,11 @@ export function TalentConsentCard({
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border border-black/[0.09] bg-background p-5 sm:p-6">
+    <section className="space-y-4 rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(16_24_40/0.04)] sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-medium text-foreground">Búsqueda de talento (opcional)</h3>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <h3 className="text-lg font-medium tracking-[-0.015em] text-foreground sm:text-xl">Búsqueda de talento</h3>
+          <p className="mt-1 max-w-xl text-[14px] leading-relaxed text-muted-foreground">
             Por defecto está apagado. Si lo activas, empresas verificadas verán solo un perfil anónimo (cargo, comuna,
             años y habilidades), nunca tu nombre, RUT ni teléfono.
           </p>

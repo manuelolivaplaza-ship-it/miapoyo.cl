@@ -67,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </SiteChrome>
         </Suspense>
         <SearchIndexProvider cargos={searchCargos()} careers={searchCareers()} regions={searchRegions()}>
-          <main id="contenido" className="flex flex-1 flex-col pt-14 md:pt-[4.5rem] has-[[data-assistant-workspace]]:pt-0 has-[[data-auth-page]]:pt-0 has-[[data-app-workspace]]:pt-0 has-[[data-fullbleed-hero]]:pt-0">
+          <main id="contenido" className="flex flex-1 flex-col pt-14 md:pt-[4.5rem]">
             {children}
           </main>
           <Suspense>

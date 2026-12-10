@@ -131,13 +131,13 @@ async function CompaniesDirectoryContent() {
           </Link>
           <Link
             href="/empresas/conectar"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
           >
             <span>Conectar ATS</span>
           </Link>
           <Link
             href="/empresas/panel"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
           >
             <span>Panel de empresas</span>
           </Link>
@@ -245,7 +245,7 @@ async function CompaniesDirectoryContent() {
               <Link
                 key={f.path}
                 href={f.path}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-foreground"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25"
               >
                 {f.path.replace(/^\/empleos\//, "").replace(/\//g, " · ")}
               </Link>

@@ -264,7 +264,7 @@ export function SueldosHeroStudio({
                               </button>
                               <Link
                                 href={`/sueldos/${c.slug}`}
-                                className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-black/[0.08] bg-background px-2.5 text-xs font-medium text-foreground hover:border-foreground"
+                                className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-black/[0.08] bg-background px-2.5 text-xs font-medium text-foreground hover:border-black/25"
                               >
                                 Ficha
                                 <ArrowUpRightIcon className="size-3" aria-hidden="true" />

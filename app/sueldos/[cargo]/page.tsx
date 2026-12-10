@@ -275,7 +275,7 @@ export default async function CargoPage({ params }: PageProps<"/sueldos/[cargo]"
                 </Button>
                 <Link
                   href="/alertas"
-                  className="inline-flex min-h-11 items-center rounded-full border border-black/[0.12] bg-background px-4 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                  className="inline-flex min-h-11 items-center rounded-full border border-black/[0.12] bg-background px-4 text-sm font-medium text-foreground transition-colors hover:border-black/25"
                 >
                   Activar alertas de empleo
                 </Link>

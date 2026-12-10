@@ -221,7 +221,7 @@ async function SueldosRegionContent({ params }: Pick<PageProps<"/sueldos/region/
                 </a>
                 <Link
                   href="/datos/desempleo"
-                  className="inline-flex min-h-10 items-center rounded-full border border-black/[0.12] bg-background px-4 font-medium text-foreground transition-colors hover:border-foreground"
+                  className="inline-flex min-h-10 items-center rounded-full border border-black/[0.12] bg-background px-4 font-medium text-foreground transition-colors hover:border-black/25"
                 >
                   Comparar regiones
                 </Link>
@@ -464,7 +464,7 @@ async function SueldosRegionContent({ params }: Pick<PageProps<"/sueldos/region/
               <li key={r.slug}>
                 <Link
                   href={`/sueldos/region/${r.slug}`}
-                  className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-[#FAFAFA] px-4 font-medium text-foreground transition-colors hover:border-foreground"
+                  className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-[#FAFAFA] px-4 font-medium text-foreground transition-colors hover:border-black/25"
                 >
                   Sueldos en {r.name}
                 </Link>
@@ -473,7 +473,7 @@ async function SueldosRegionContent({ params }: Pick<PageProps<"/sueldos/region/
             <li>
               <Link
                 href="/sueldos"
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-4 font-medium text-foreground transition-colors hover:border-foreground"
+                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-4 font-medium text-foreground transition-colors hover:border-black/25"
               >
                 Todos los sueldos por cargo
               </Link>

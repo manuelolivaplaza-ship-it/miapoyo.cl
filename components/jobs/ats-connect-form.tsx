@@ -228,7 +228,7 @@ export function AtsConnectForm({ providers, authorizationVersion, authorizationT
                 type="button"
                 onClick={handlePreview}
                 disabled={previewBusy}
-                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-black/[0.15] bg-[#FAFAFA] px-4 text-xs font-medium text-foreground hover:border-foreground disabled:opacity-50"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-black/[0.15] bg-[#FAFAFA] px-4 text-xs font-medium text-foreground hover:border-black/25 disabled:opacity-50"
               >
                 <EyeIcon className="size-3.5" aria-hidden="true" />
                 <span>{previewBusy ? "Leyendo..." : "Previsualizar"}</span>

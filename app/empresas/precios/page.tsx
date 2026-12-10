@@ -176,37 +176,37 @@ export default function EmpresasPreciosPage() {
           </Link>
           <Link
             href="/empresas/portales-de-empleo-chile"
-            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
           >
             Ver guía de portales para empresas
           </Link>
           <Link
             href="/empresas/alternativa-a-laborum"
-            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
           >
             Alternativa a Laborum
           </Link>
           <Link
             href="/empresas/alternativa-a-computrabajo"
-            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
           >
             Alternativa a Computrabajo
           </Link>
           <Link
             href="/empresas/guias/como-publicar-una-oferta-de-trabajo"
-            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
           >
             Guía: cómo publicar oferta
           </Link>
           <Link
             href="/empresas/guias/como-redactar-un-aviso-de-trabajo"
-            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
           >
             Guía: cómo redactar aviso
           </Link>
           <Link
             href="/empresas/guias/como-reclutar-personal"
-            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-foreground"
+            className="inline-flex min-h-10 items-center rounded-full border border-black/[0.15] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
           >
             Guía: cómo reclutar personal
           </Link>

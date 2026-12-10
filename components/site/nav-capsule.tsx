@@ -32,6 +32,13 @@ export interface NavCapsuleMenuGroup {
 }
 
 const EASE = "ease-[cubic-bezier(0.2,0.9,0.25,1)]"
+const GLASS_SHADOW = "inset 0 1px 0 var(--glass-highlight), 0 18px 40px -14px rgb(0 0 0 / 0.3), 0 2px 6px -2px rgb(0 0 0 / 0.1)"
+/**
+ * Apaga el vidrio propio de una pieza (fondo, borde, sombra, brillo y desenfoque). Se usa cuando la cápsula
+ * y el «+» se unen: los dos quedan sobre una sola placa de vidrio y se ven como una única pieza.
+ */
+const GLASS_OFF =
+  "border-transparent bg-transparent shadow-none [-webkit-backdrop-filter:none] [backdrop-filter:none] before:opacity-0"
 
 export function NavCapsule({
   items,
@@ -85,13 +92,16 @@ export function NavCapsule({
   const shrunk = compact && !menuOpen
 
   // Ancho real (no max-width) para que la animación se vea desde el primer cuadro.
+  // Siempre medido contra la pantalla (vw), nunca en %: el contenedor se ajusta al ancho de la cápsula y,
+  // con %, durante la transición quedaba ancho y la cápsula se encogía pegada a la izquierda para luego
+  // saltar al centro.
   const capsuleWidth = shrunk
     ? hasMenu
       ? "w-[12.5rem]"
       : "w-[15.5rem]"
     : hasMenu
       ? "w-[calc(min(28rem,100vw-1.5rem)-3.875rem)]"
-      : "w-[min(28rem,100%)]"
+      : "w-[min(28rem,100vw-1.5rem)]"
 
   return (
     <>
@@ -115,17 +125,29 @@ export function NavCapsule({
         )}
       >
         <div className={cn("relative flex items-center transition-[gap] duration-[220ms] motion-reduce:transition-none", EASE, joined ? "gap-0" : "gap-2")}>
+          {/* Placa de vidrio única detrás de cápsula y «+» cuando se unen: mismo fondo, brillo y sombra para ambos. */}
+          {hasMenu && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "glass glass-dense pointer-events-none absolute inset-0 rounded-full transition-opacity duration-[220ms] motion-reduce:transition-none",
+                EASE,
+                joined ? "opacity-100" : "opacity-0",
+              )}
+              style={{ boxShadow: GLASS_SHADOW }}
+            />
+          )}
           <ul
             className={cn(
-              "glass glass-dense pointer-events-auto relative grid rounded-full transition-[width,padding,border-radius] duration-[220ms] motion-reduce:transition-none",
+              "glass glass-dense pointer-events-auto relative grid rounded-full transition-[width,padding,background-color,border-color,box-shadow] duration-[220ms] motion-reduce:transition-none",
               EASE,
               capsuleWidth,
               shrunk ? "p-0.5" : "p-1",
-              joined && "rounded-r-none border-r-0",
+              joined && GLASS_OFF,
             )}
             style={{
               gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-              boxShadow: "inset 0 1px 0 var(--glass-highlight), 0 18px 40px -14px rgb(0 0 0 / 0.3), 0 2px 6px -2px rgb(0 0 0 / 0.1)",
+              boxShadow: joined ? undefined : GLASS_SHADOW,
             }}
             data-compact={shrunk ? "" : undefined}
           >
@@ -182,13 +204,21 @@ export function NavCapsule({
                 aria-controls={menuId}
                 onClick={() => setMenuOpen((open) => !open)}
                 className={cn(
-                  "glass glass-dense pointer-events-auto grid shrink-0 place-items-center rounded-full text-foreground transition-[width,height,border-radius,background-color] duration-[220ms] motion-reduce:transition-none",
+                  "glass glass-dense pointer-events-auto grid shrink-0 place-items-center rounded-full text-foreground transition-[width,height,background-color,border-color,box-shadow,color] duration-[220ms] motion-reduce:transition-none",
                   EASE,
                   shrunk ? "h-[2.875rem] w-11" : "size-[3.375rem]",
-                  joined && "rounded-l-none border-l-black/[0.06]",
-                  menuOpen && "bg-foreground text-background [--glass-bg:var(--foreground)]",
+                  joined && GLASS_OFF,
+                  // Abierto: círculo oscuro macizo, sin el brillo ni el borde claro del vidrio que lo ensuciaban.
+                  menuOpen &&
+                    "border-transparent bg-[#181716] text-white [-webkit-backdrop-filter:none] [backdrop-filter:none] before:opacity-0 hover:bg-[#2b2927]",
                 )}
-                style={{ boxShadow: "inset 0 1px 0 var(--glass-highlight), 0 18px 40px -14px rgb(0 0 0 / 0.3), 0 2px 6px -2px rgb(0 0 0 / 0.1)" }}
+                style={{
+                  boxShadow: joined
+                    ? undefined
+                    : menuOpen
+                      ? "0 18px 40px -14px rgb(0 0 0 / 0.45), 0 2px 6px -2px rgb(0 0 0 / 0.2)"
+                      : GLASS_SHADOW,
+                }}
               >
                 <PlusIcon
                   className={cn("size-5 transition-transform duration-300 motion-reduce:transition-none", EASE, menuOpen && "rotate-45")}

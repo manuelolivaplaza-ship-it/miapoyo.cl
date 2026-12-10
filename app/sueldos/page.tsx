@@ -1,7 +1,8 @@
-import { ArrowUpRightIcon, ScaleIcon, ShieldCheckIcon, TrendingUpIcon } from "lucide-react"
+import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react"
 import Link from "next/link"
+import type { ReactNode } from "react"
 import { MobileCollapse } from "@/components/home/mobile-collapse"
-import { CvFrame, Reveal, sectionTitle } from "@/components/site/editorial-frame"
+import { Reveal, sectionTitle } from "@/components/site/editorial-frame"
 import { ChileTerritoryAtlas, type Macrozone, type TerritoryRegionRow } from "@/components/salaries/chile-territory-atlas"
 import type { SalaryGroup, SalaryStats } from "@/components/salaries/explorer-filters"
 import { SalaryComparison } from "@/components/salaries/salary-comparison"
@@ -13,7 +14,9 @@ import { edicionPath, latestEdicion } from "@/content/indice/ediciones"
 import { cargos, getSalary, isPublishable, majorGroups, pricesMonthLabel } from "@/lib/data/official"
 import { employedFor, regionList, salaryCells, salarySourceNote, unemploymentFor } from "@/lib/data/views"
 import { FEATURED_CARGOS, searchCareers } from "@/lib/search-cargos"
+import { formatCLPShort } from "@/lib/format"
 import { buildMetadata } from "@/lib/seo"
+import { cn } from "@/lib/utils"
 import { GROUP_CODES, isRegionalPair } from "@/lib/seo/publicacion"
 import { sueldosDatasetLd } from "@/lib/structured-data/sueldos"
 
@@ -136,6 +139,13 @@ export default function SueldosPage() {
     }
   })
 
+  const national = totals.nacional ?? null
+  // Tres regiones reales para la mini UI de calidad: la mayor, una intermedia y la menor mediana publicada.
+  const ranked = territoryRows
+    .flatMap((row) => (row.p50 == null ? [] : [{ name: row.name, p50: row.p50 }]))
+    .sort((a, b) => b.p50 - a.p50)
+  const qualitySample = ranked.length >= 3 ? [ranked[0], ranked[Math.floor(ranked.length / 2)], ranked[ranked.length - 1]] : ranked
+
   return (
     <>
       {dataset && <JsonLd data={dataset} />}
@@ -152,212 +162,346 @@ export default function SueldosPage() {
         featuredSlugs={[...FEATURED_CARGOS]}
       />
 
-      <CvFrame>
-        {/* ACTO 2: EXPLORADOR VISUAL DE CARGOS Y CARRERAS */}
-        <section id="buscador" aria-labelledby="buscador-titulo" className="scroll-mt-24 p-4 py-10 md:p-8 md:py-16 xl:py-20">
-          <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Directorio interactivo · {searchItems.length} cargos y {careersList.length} carreras
-              </p>
-              <h2 id="buscador-titulo" className={sectionTitle}>
-                Explora por cargo, oficio o <em className="italic">carrera</em>.
-              </h2>
-            </div>
-            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Filtra por región o grupo ocupacional para comparar la distribución central (P25 a P75) y abrir la ficha detallada de cada puesto.
-            </p>
-          </Reveal>
+      {/* Del hero en adelante: fondo gris cálido y tarjetas blancas sin borde, separadas por luminosidad. */}
+      <div className="bg-[#f4f4f3]">
+        <div className="mx-auto w-full max-w-[76rem] px-4 sm:px-6 lg:px-8">
+          <nav aria-label="Secciones de la página" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pt-8 sm:mx-0 sm:flex-wrap sm:px-0 lg:pt-12">
+            {CHAPTERS.map((chapter) => (
+              <a key={chapter.href} href={chapter.href} className={cn(PILL_LIGHT, "shrink-0")}>
+                {chapter.label}
+              </a>
+            ))}
+          </nav>
 
-          <Reveal delay={0.06}>
-            <SalaryExplorer
-              cargos={searchItems}
-              careers={careersList}
-              groups={groups}
-              regions={regions}
-              totals={totals}
-              noData={<NoData />}
+          {/* ACTO 2: EXPLORADOR VISUAL DE CARGOS Y CARRERAS */}
+          <section id="buscador" aria-labelledby="buscador-titulo" className="scroll-mt-24 pt-10 pb-14 lg:pt-14 lg:pb-24">
+            <ChapterHeader
+              id="buscador-titulo"
+              eyebrow="Cargos"
+              tag={`${searchItems.length} fichas y ${careersList.length} carreras`}
+              title={
+                <>
+                  Explora por cargo, oficio o <em className="italic">carrera</em>.
+                </>
+              }
+              lead="Filtra por región o grupo ocupacional."
+              rest="Cada fila muestra el tramo central (P25 a P75) y abre la ficha completa del puesto."
             />
-          </Reveal>
 
-          <div id="fuente-sueldos" className="mt-4 scroll-mt-24">
-            <SourceNote note={note} />
-          </div>
+            <Reveal delay={0.06}>
+              <SalaryExplorer
+                cargos={searchItems}
+                careers={careersList}
+                groups={groups}
+                regions={regions}
+                totals={totals}
+                noData={<NoData />}
+              />
+            </Reveal>
 
-          <nav aria-label="Directorio completo de fichas salariales por cargo" className="mt-5 border-t border-black/[0.07] pt-4">
-            <p className="mb-2 text-xs font-medium text-muted-foreground">
-              Acceso directo a todas las fichas de sueldo por cargo:
-            </p>
-            <MobileCollapse limit={12} label={`Ver los ${sortedCargos.length} cargos`}>
-              <ul className="flex flex-wrap gap-1.5 text-xs">
-                {sortedCargos.map((c) => (
-                  <li key={c.slug}>
-                    <Link
-                      href={`/sueldos/${c.slug}`}
-                      className="inline-flex min-h-7.5 items-center rounded-lg border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-1 text-muted-foreground transition-colors hover:border-foreground/35 hover:bg-background hover:text-foreground max-md:min-h-11"
-                    >
-                      {c.name}
+            <div id="fuente-sueldos" className="mt-4 scroll-mt-24 px-1">
+              <SourceNote note={note} />
+            </div>
+
+            <nav aria-label="Directorio completo de fichas salariales por cargo" className={cn(CARD, "mt-6 p-5 sm:p-7")}>
+              <h3 className="text-[15px] font-medium text-foreground">Todas las fichas de sueldo</h3>
+              <p className="mt-1 text-[13px] text-muted-foreground">Entra directo a la ficha de un cargo.</p>
+              <MobileCollapse limit={12} label={`Ver los ${sortedCargos.length} cargos`} className="mt-4">
+                <ul className="flex flex-wrap gap-1.5">
+                  {sortedCargos.map((c) => (
+                    <li key={c.slug}>
+                      <Link href={`/sueldos/${c.slug}`} className={TAG_LINK}>
+                        {c.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </MobileCollapse>
+            </nav>
+          </section>
+
+          {/* ACTO 3: OBSERVATORIO DE DISTRIBUCIÓN POR GRAN GRUPO CIUO */}
+          <section id="comparador" aria-labelledby="comparador-titulo" className="scroll-mt-24 pb-14 lg:pb-24">
+            <ChapterHeader
+              id="comparador-titulo"
+              eyebrow="Grupos"
+              tag="Percentiles 10 al 90"
+              title={
+                <>
+                  Radiografía por grupo <em className="italic">ocupacional</em>.
+                </>
+              }
+              lead="Toca un grupo para desplegarlo."
+              rest="Verás sus tramos desde el piso (P10) hasta el tramo alto (P90), cuántas personas trabajan en él y sus cargos."
+            />
+
+            <Reveal delay={0.06}>
+              <MobileCollapse limit={5} label={`Ver los ${groups.length} grupos`}>
+                <SalaryComparison groups={groups} regions={regions} totals={totals} noData={<NoData />} />
+              </MobileCollapse>
+            </Reveal>
+
+            <nav aria-label="Páginas por gran grupo ocupacional" className="mt-6">
+              <p className="mb-3 px-1 text-[13px] text-muted-foreground">Ficha completa de cada grupo, con sus 16 regiones:</p>
+              <ul className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+                {GROUP_CODES.map((code) => (
+                  <li key={code} className="shrink-0">
+                    <Link href={`/sueldos/grupo/${code}`} className={cn(TAG_LINK, "bg-white hover:bg-[#ebebea]")}>
+                      <span className="text-muted-foreground tabular-nums">{code}</span>
+                      {shortNames[code] ?? majorGroups[code]}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </MobileCollapse>
-          </nav>
-        </section>
+            </nav>
 
-        {/* ACTO 3: OBSERVATORIO DE DISTRIBUCIÓN POR GRAN GRUPO CIUO */}
-        <section id="comparador" aria-labelledby="comparador-titulo" className="scroll-mt-24 p-4 py-10 md:p-8 md:py-16 xl:py-20">
-          <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                 Anatomía salarial · Percentiles 10 al 90
-              </p>
-              <h2 id="comparador-titulo" className={sectionTitle}>
-                Radiografía por grupo <em className="italic">ocupacional</em>.
-              </h2>
+            <SourceNote note={note} className="mt-5 px-1" />
+          </section>
+
+          {/* ACTO 4: ATLAS TERRITORIAL DE ARICA A MAGALLANES */}
+          <section id="regiones" aria-labelledby="regiones-titulo" className="scroll-mt-24 pb-14 lg:pb-24">
+            <ChapterHeader
+              id="regiones-titulo"
+              eyebrow="Regiones"
+              tag="De Arica a Magallanes"
+              title={
+                <>
+                  Cómo cambia el ingreso de <em className="italic">norte a sur</em>.
+                </>
+              }
+              lead="Cada región frente a la mediana de Chile."
+              rest="Junto a su tasa de desocupación vigente, medida por el INE."
+            />
+
+            <Reveal delay={0.06}>
+              <MobileCollapse limit={6} label={`Ver las ${territoryRows.length} regiones`}>
+                <ChileTerritoryAtlas
+                  regions={territoryRows}
+                  nationalMedian={totals.nacional?.p50 ?? null}
+                  noData={<NoData />}
+                />
+              </MobileCollapse>
+            </Reveal>
+
+            <SourceNote note={note} className="mt-4 px-1" />
+          </section>
+
+          {/* ACTO 5: CLAVES PARA INTERPRETAR Y NEGOCIAR CON DATOS REALES */}
+          <section id="lectura" aria-labelledby="lectura-titulo" className="scroll-mt-24 pb-16 lg:pb-28">
+            <ChapterHeader
+              id="lectura-titulo"
+              eyebrow="Método"
+              tag="Antes de negociar"
+              title={
+                <>
+                  Cómo leer estas cifras al <em className="italic">postular</em>.
+                </>
+              }
+              lead="Tres reglas que usamos en todo el sitio."
+              rest="Así sabes qué número mirar cuando comparas una oferta."
+            />
+
+            <div className="no-scrollbar grid gap-3 max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-1 md:grid-cols-3 [&>article]:max-md:w-[84%] [&>article]:max-md:shrink-0 [&>article]:max-md:snap-start">
+              <article className={cn(CARD, "flex flex-col p-5 sm:p-7")}>
+                <MedianVsMean median={national?.p50 ?? null} mean={national?.media ?? null} />
+                <h3 className="mt-6 text-lg font-medium tracking-tight text-foreground">Mediana antes que promedio</h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
+                  <span className="text-foreground">La mediana deja a la mitad de las personas abajo y a la otra mitad arriba.</span>{" "}
+                  El promedio sale más alto porque los sueldos gerenciales lo estiran hacia arriba.
+                </p>
+              </article>
+
+              <article className={cn(CARD, "flex flex-col p-5 sm:p-7")}>
+                <NetPayReceipt month={month} />
+                <h3 className="mt-6 text-lg font-medium tracking-tight text-foreground">Pesos líquidos de hoy</h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
+                  <span className="text-foreground">Todo monto es lo que llega al bolsillo cada mes,</span> después de AFP y salud,
+                  llevado a pesos de {month} con el IPC oficial.
+                </p>
+              </article>
+
+              <article className={cn(CARD, "flex flex-col p-5 sm:p-7")}>
+                <QualityRows rows={qualitySample} />
+                <h3 className="mt-6 text-lg font-medium tracking-tight text-foreground">Sin cifras inestables</h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
+                  <span className="text-foreground">Si un cruce tiene muy pocas respuestas, no mostramos el número.</span> Preferimos un
+                  guion a una estimación que podría engañarte.
+                </p>
+              </article>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Haz clic en cualquier grupo para desplegar sus tramos desde el piso (P10) hasta el tramo alto (P90), las personas ocupadas y los cargos asociados.
-            </p>
-          </Reveal>
 
-          <Reveal delay={0.06}>
-            <MobileCollapse limit={5} label={`Ver los ${groups.length} grupos`}>
-              <SalaryComparison groups={groups} regions={regions} totals={totals} noData={<NoData />} />
-            </MobileCollapse>
-          </Reveal>
+            {/* Cierre oscuro, como la tarjeta de producto del hero: una llamada clara y una secundaria. */}
+            <div className="mt-3 flex flex-col gap-6 rounded-[1.75rem] bg-[#181716] p-6 text-white sm:p-8 lg:flex-row lg:items-end lg:justify-between lg:p-10">
+              <div className="max-w-xl">
+                <p className="text-[13px] text-white/55">Ya conoces tu rango</p>
+                <p className="mt-2 text-[clamp(1.5rem,3vw,2.25rem)] leading-tight font-medium tracking-[-0.02em]">
+                  Úsalo para elegir ofertas que paguen sobre la mediana.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link href="/empleos" className={PILL_ON_DARK}>
+                  Ver ofertas de empleo
+                  <ArrowRightIcon className="size-4" aria-hidden="true" />
+                </Link>
+                <Link href="/metodologia" className={PILL_ON_DARK_GHOST}>
+                  Metodología
+                </Link>
+              </div>
+            </div>
 
-          <nav aria-label="Páginas canónicas por gran grupo ocupacional" className="mt-6 border-t border-black/[0.07] pt-5">
-            <p className="mb-2.5 text-xs font-medium text-muted-foreground">
-              Páginas canónicas con distribución P10 a P90 y 16 regiones por gran grupo CIUO:
-            </p>
-            <ul className="no-scrollbar flex flex-wrap gap-2 text-xs max-md:relative max-md:-mx-4 max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4">
-              {GROUP_CODES.map((code) => (
-                <li key={code} className="max-md:shrink-0">
+            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1 px-1 text-[13px]">
+              {[
+                { href: "/carreras", label: "Carreras y sus cargos" },
+                { href: "/datos/desempleo", label: "Desempleo e informalidad por región" },
+                { href: edicionPath(latestEdicion.slug), label: "Índice MiApoyo del mes" },
+              ].map((link) => (
+                <li key={link.href}>
                   <Link
-                    href={`/sueldos/grupo/${code}`}
-                    className="inline-flex min-h-8 items-center whitespace-nowrap rounded-lg max-md:min-h-11 border border-black/[0.09] bg-[#FAFAFA] px-3 py-1 font-medium text-foreground transition-colors hover:border-foreground"
+                    href={link.href}
+                    className="inline-flex min-h-10 items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    {code}. {shortNames[code] ?? majorGroups[code]}
+                    {link.label}
+                    <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
                   </Link>
                 </li>
               ))}
             </ul>
-          </nav>
-
-          <SourceNote note={note} className="mt-4" />
-        </section>
-
-        {/* ACTO 4: ATLAS TERRITORIAL DE ARICA A MAGALLANES */}
-        <section id="regiones" aria-labelledby="regiones-titulo" className="scroll-mt-24 p-4 py-10 md:p-8 md:py-16 xl:py-20">
-          <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Geografía salarial · 16 regiones
-              </p>
-              <h2 id="regiones-titulo" className={sectionTitle}>
-                Cómo cambia el ingreso de <em className="italic">norte a sur</em>.
-              </h2>
-            </div>
-            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Compara cada región contra la mediana nacional de Chile junto con su tasa de desocupación vigente medida por el INE.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.06}>
-            <MobileCollapse limit={6} label={`Ver las ${territoryRows.length} regiones`}>
-              <ChileTerritoryAtlas
-                regions={territoryRows}
-                nationalMedian={totals.nacional?.p50 ?? null}
-                noData={<NoData />}
-              />
-            </MobileCollapse>
-          </Reveal>
-
-          <SourceNote note={note} className="mt-4" />
-        </section>
-
-        {/* ACTO 5: CLAVES PARA INTERPRETAR Y NEGOCIAR CON DATOS REALES */}
-        <section id="lectura" aria-labelledby="lectura-titulo" className="p-4 py-10 md:p-8 md:py-16 xl:py-20">
-          <Reveal className="max-w-2xl space-y-2">
-            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              Criterio metodológico
-            </p>
-            <h2 id="lectura-titulo" className={sectionTitle}>
-              Cómo leer estas cifras al <em className="italic">postular</em>.
-            </h2>
-          </Reveal>
-
-          <div className="no-scrollbar mt-8 grid gap-5 lg:grid-cols-3 max-md:relative max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:gap-3 max-md:overflow-x-auto max-md:px-4 max-md:pb-1 [&>article]:max-md:w-[82%] [&>article]:max-md:shrink-0 [&>article]:max-md:snap-start">
-            <article className="rounded-2xl border border-black/[0.09] bg-background p-5 sm:p-6">
-              <span className="inline-flex size-9 items-center justify-center rounded-xl border border-black/[0.08] bg-[#FAFAFA]">
-                <ScaleIcon className="size-4 text-foreground" aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 text-base font-semibold tracking-tight text-foreground">
-                Mediana antes que promedio
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                La mediana (P50) divide exactamente a las personas ocupadas en dos mitades iguales. El promedio suele ser más alto porque se estira hacia arriba con los sueldos gerenciales del tramo P90.
-              </p>
-            </article>
-
-            <article className="rounded-2xl border border-black/[0.09] bg-background p-5 sm:p-6">
-              <span className="inline-flex size-9 items-center justify-center rounded-xl border border-black/[0.08] bg-[#FAFAFA]">
-                <TrendingUpIcon className="size-4 text-foreground" aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 text-base font-semibold tracking-tight text-foreground">
-                Pesos líquidos actualizados por IPC
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                Todos los montos corresponden a ingreso líquido mensual de bolsillo (después de AFP y salud) expresado en pesos reales de {month}, ajustados con la serie oficial del IPC.
-              </p>
-            </article>
-
-            <article className="rounded-2xl border border-black/[0.09] bg-background p-5 sm:p-6">
-              <span className="inline-flex size-9 items-center justify-center rounded-xl border border-black/[0.08] bg-[#FAFAFA]">
-                <ShieldCheckIcon className="size-4 text-foreground" aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 text-base font-semibold tracking-tight text-foreground">
-                Estándar estricto de calidad muestral
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                Cuando un cruce regional tiene pocos encuestados, bajos grados de libertad o alto error estándar, MiApoyo oculta el número en lugar de publicar una estimación inestable.
-              </p>
-            </article>
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-            <Link
-              href="/metodologia"
-              className="inline-flex min-h-10 items-center gap-1.5 font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-            >
-              Leer metodología completa
-              <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/carreras"
-              className="inline-flex min-h-10 items-center gap-1.5 font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
-            >
-              Explorar carreras y cargos asociados
-              <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/datos/desempleo"
-              className="inline-flex min-h-10 items-center gap-1.5 font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
-            >
-              Ver desempleo e informalidad regional
-              <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
-            </Link>
-            <Link
-              href={edicionPath(latestEdicion.slug)}
-              className="inline-flex min-h-10 items-center gap-1.5 font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
-            >
-              Leer Índice MiApoyo mensual
-              <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
-            </Link>
-          </div>
-        </section>
-      </CvFrame>
+          </section>
+        </div>
+      </div>
     </>
+  )
+}
+
+const CHAPTERS = [
+  { href: "#buscador", label: "Por cargo" },
+  { href: "#comparador", label: "Por grupo" },
+  { href: "#regiones", label: "Por región" },
+  { href: "#lectura", label: "Cómo leerlas" },
+]
+
+const CARD = "rounded-[1.75rem] bg-white shadow-[0_1px_2px_rgb(16_24_40/0.04)]"
+const PILL_LIGHT =
+  "inline-flex min-h-10 items-center rounded-full bg-white px-4 text-[13px] font-medium text-foreground shadow-[0_1px_2px_rgb(16_24_40/0.05)] transition-colors hover:bg-[#ebebea] max-md:min-h-11"
+const TAG_LINK =
+  "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#f4f4f3] px-3.5 text-[13px] text-foreground transition-colors hover:bg-[#e8e8e6] max-md:min-h-11"
+const PILL_ON_DARK =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-5 text-sm font-medium text-[#181716] transition-colors hover:bg-white/90"
+const PILL_ON_DARK_GHOST =
+  "inline-flex min-h-11 items-center rounded-full bg-white/10 px-5 text-sm font-medium text-white transition-colors hover:bg-white/15"
+
+/** Encabezado de capítulo: eyebrow con separador, título grande y párrafo en dos tonos a la derecha. */
+function ChapterHeader({
+  id,
+  eyebrow,
+  tag,
+  title,
+  lead,
+  rest,
+}: {
+  id: string
+  eyebrow: string
+  tag: string
+  title: ReactNode
+  lead: string
+  rest: string
+}) {
+  return (
+    <Reveal className="mb-8 flex flex-col gap-4 lg:mb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+      <div className="space-y-3">
+        <p className="flex items-center gap-2.5 text-[13px] text-muted-foreground">
+          <span className="font-medium text-foreground">{eyebrow}</span>
+          <span aria-hidden="true" className="h-3.5 w-px bg-black/15" />
+          {tag}
+        </p>
+        <h2 id={id} className={sectionTitle}>
+          {title}
+        </h2>
+      </div>
+      <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground lg:pb-1">
+        <span className="text-foreground">{lead}</span> {rest}
+      </p>
+    </Reveal>
+  )
+}
+
+/** Mini UI: mediana y promedio de todo Chile sobre una misma barra (datos reales). */
+function MedianVsMean({ median, mean }: { median: number | null; mean: number | null }) {
+  if (median == null || mean == null) return <MiniFrame>{null}</MiniFrame>
+  const max = Math.max(median, mean) * 1.3
+  const pos = (v: number) => `${(v / max) * 100}%`
+  return (
+    <MiniFrame label="Todo Chile · sueldo líquido mensual">
+      <div className="relative mt-8 mb-7 h-2 rounded-full bg-black/[0.07]">
+        <span className="absolute inset-y-0 left-0 rounded-full bg-black/[0.12]" style={{ width: pos(mean) }} />
+        {[
+          { v: median, text: "Mediana", strong: true },
+          { v: mean, text: "Promedio", strong: false },
+        ].map(({ v, text, strong }) => (
+          <span key={text} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: pos(v) }}>
+            <span className={cn("block h-4 w-1 rounded-full", strong ? "bg-[#181716]" : "bg-black/35")} />
+            <span
+              className={cn(
+                "absolute left-1/2 -translate-x-1/2 text-[11px] whitespace-nowrap tabular-nums",
+                strong ? "bottom-6 font-medium text-foreground" : "top-6 text-muted-foreground",
+              )}
+            >
+              {text} {formatCLPShort(v)}
+            </span>
+          </span>
+        ))}
+      </div>
+    </MiniFrame>
+  )
+}
+
+/** Mini UI: qué significa "líquido" en una liquidación de sueldo. */
+function NetPayReceipt({ month }: { month: string }) {
+  return (
+    <MiniFrame label={`En pesos de ${month}`}>
+      <dl className="space-y-1.5 text-[12px]">
+        <div className="flex justify-between gap-3 text-muted-foreground">
+          <dt>Sueldo bruto</dt>
+          <dd>Base del contrato</dd>
+        </div>
+        <div className="flex justify-between gap-3 text-muted-foreground">
+          <dt>AFP y salud</dt>
+          <dd>Se descuentan</dd>
+        </div>
+        <div className="flex justify-between gap-3 border-t border-black/[0.07] pt-1.5 font-medium text-foreground">
+          <dt>Líquido</dt>
+          <dd>Lo que mostramos</dd>
+        </div>
+      </dl>
+    </MiniFrame>
+  )
+}
+
+/** Mini UI: regiones reales con su mediana y un cruce de ejemplo que se oculta por baja calidad. */
+function QualityRows({ rows }: { rows: { name: string; p50: number }[] }) {
+  return (
+    <MiniFrame label="Mediana por región">
+      <ul className="space-y-1.5 text-[12px]">
+        {rows.map((row) => (
+          <li key={row.name} className="flex justify-between gap-3">
+            <span className="truncate text-muted-foreground">{row.name}</span>
+            <span className="font-medium text-foreground tabular-nums">{formatCLPShort(row.p50)}</span>
+          </li>
+        ))}
+        <li className="flex items-center justify-between gap-3">
+          <span className="truncate text-muted-foreground">Ejemplo: cruce con pocas respuestas</span>
+          <span className="shrink-0 rounded-full bg-black/[0.06] px-2 py-0.5 text-[11px] text-muted-foreground">Oculto</span>
+        </li>
+      </ul>
+    </MiniFrame>
+  )
+}
+
+function MiniFrame({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <div className="min-h-[7.5rem] rounded-2xl bg-[#f6f6f5] p-4" aria-hidden="true">
+      {label ? <p className="text-[11px] text-muted-foreground">{label}</p> : null}
+      <div className={label ? "mt-3" : undefined}>{children}</div>
+    </div>
   )
 }

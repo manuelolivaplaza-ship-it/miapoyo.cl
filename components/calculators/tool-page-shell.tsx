@@ -327,7 +327,7 @@ export function ToolPageShell({
                 <Link
                   key={tool.href}
                   href={tool.href}
-                  className="group flex flex-col justify-between rounded-2xl border border-black/[0.1] bg-background p-5 transition-colors hover:border-foreground"
+                  className="group flex flex-col justify-between rounded-2xl border border-black/[0.1] bg-background p-5 transition-colors hover:border-black/25"
                 >
                   <div>
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">

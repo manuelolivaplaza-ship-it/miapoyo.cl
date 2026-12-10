@@ -1,13 +1,6 @@
 "use client"
 
-import {
-  ArrowUpRightIcon,
-  BookOpenIcon,
-  ClockIcon,
-  FileDownIcon,
-  SearchIcon,
-  XIcon,
-} from "lucide-react"
+import { ArrowRightIcon, ArrowUpRightIcon, ClockIcon, FileDownIcon, SearchIcon, XIcon } from "lucide-react"
 import Link from "next/link"
 import { useId, useMemo, useState } from "react"
 import type { ClusterId } from "@/content/guias/types"
@@ -34,6 +27,68 @@ export interface HubClusterItem {
 interface GuiasHubExplorerProps {
   clusters: HubClusterItem[]
   guides: HubGuideItem[]
+}
+
+/** Tarjeta blanca sin borde: se separa del fondo gris por luminosidad y se eleva un poco al pasar el cursor. */
+const CARD =
+  "group relative rounded-[1.75rem] bg-white shadow-[0_1px_2px_rgb(16_24_40/0.04)] transition-shadow duration-200 hover:shadow-[0_12px_32px_-16px_rgb(16_24_40/0.18)]"
+/** El enlace del título cubre toda la tarjeta, así cualquier punto abre la guía. */
+const STRETCHED =
+  "after:absolute after:inset-0 after:rounded-[1.75rem] after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-current"
+
+function FilterChip({
+  active,
+  label,
+  count,
+  onClick,
+}: {
+  active: boolean
+  label: string
+  count: number
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={(event) => {
+        onClick()
+        // En móvil la fila se desplaza de lado: deja visible el tema elegido.
+        event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" })
+      }}
+      className={cn(
+        "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium transition-colors max-md:min-h-11",
+        active
+          ? "bg-[#181716] text-white"
+          : "bg-white text-foreground shadow-[0_1px_2px_rgb(16_24_40/0.05)] hover:bg-[#ebebea]",
+      )}
+    >
+      <span>{label}</span>
+      <span className={cn("tabular-nums", active ? "text-white/60" : "text-muted-foreground")}>{count}</span>
+    </button>
+  )
+}
+
+function Meta({ minutes, docx, onDark = false }: { minutes: number; docx: boolean; onDark?: boolean }) {
+  return (
+    <div className={cn("flex flex-wrap items-center gap-2 text-[12px]", onDark ? "text-white/60" : "text-muted-foreground")}>
+      <span className="inline-flex items-center gap-1 tabular-nums">
+        <ClockIcon className="size-3.5" aria-hidden="true" />
+        {minutes} min de lectura
+      </span>
+      {docx && (
+        <span
+          className={cn(
+            "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5",
+            onDark ? "bg-white/10 text-white" : "bg-[#f4f4f3] text-foreground",
+          )}
+        >
+          <FileDownIcon className="size-3" aria-hidden="true" />
+          Plantilla .docx
+        </span>
+      )}
+    </div>
+  )
 }
 
 export function GuiasHubExplorer({ clusters, guides }: GuiasHubExplorerProps) {
@@ -77,30 +132,30 @@ export function GuiasHubExplorer({ clusters, guides }: GuiasHubExplorerProps) {
 
   return (
     <div>
-      {/* Barra de búsqueda y píldoras de filtro por clúster */}
-      <div className="flex flex-col gap-5 border-b pb-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative w-full lg:max-w-lg">
+      {/* Buscador y temas: fluyen con la página (nada fijo que se monte sobre el contenido). */}
+      <div className="space-y-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative w-full lg:max-w-xl">
             <label htmlFor={searchInputId} className="sr-only">
               Buscar guía por tema o palabra clave
             </label>
-            <div className="relative flex items-center rounded-2xl border border-black/[0.14] bg-background shadow-[0_10px_28px_-18px_rgb(0_0_0/0.16)] transition-all focus-within:border-foreground focus-within:ring-2 focus-within:ring-foreground/10">
-              <SearchIcon className="ml-4 size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div className="flex items-center rounded-full bg-white shadow-[0_1px_2px_rgb(16_24_40/0.05)] transition-shadow focus-within:shadow-[0_0_0_2px_rgb(24_23_22/0.85)]">
+              <SearchIcon className="ml-5 size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <input
                 id={searchInputId}
                 type="search"
                 autoComplete="off"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar guía (ej. finiquito, ATS, práctica, entrevista, SENCE)..."
-                className="h-12 w-full bg-transparent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground sm:text-[0.9375rem]"
+                placeholder="Busca: finiquito, entrevista, práctica, SENCE…"
+                className="h-13 w-full bg-transparent px-3 text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Limpiar búsqueda"
-                  className="mr-3 rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  className="mr-2 inline-flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-[#f4f4f3] hover:text-foreground"
                 >
                   <XIcon className="size-4" aria-hidden="true" />
                 </button>
@@ -108,90 +163,53 @@ export function GuiasHubExplorer({ clusters, guides }: GuiasHubExplorerProps) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-3 px-1 text-[13px] text-muted-foreground" aria-live="polite">
             <span className="tabular-nums">
-              {isFiltered
-                ? `Mostrando ${matchCount} de ${guides.length} guías`
-                : `${guides.length} guías publicadas en ${clusters.length} temas`}
+              {isFiltered ? `${matchCount} de ${guides.length} guías` : `${guides.length} guías en ${clusters.length} temas`}
             </span>
             {isFiltered && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
+                className="min-h-10 font-medium text-foreground underline underline-offset-4 hover:no-underline"
               >
-                Restablecer filtros
+                Ver todas
               </button>
             )}
-          </div>
+          </p>
         </div>
 
-        <div role="group" aria-label="Filtrar guías por tema" className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            aria-pressed={activeCluster === "todos"}
+        <div
+          role="group"
+          aria-label="Filtrar guías por tema"
+          className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+        >
+          <FilterChip
+            active={activeCluster === "todos"}
+            label="Todos"
+            count={guides.length}
             onClick={() => setActiveCluster("todos")}
-            className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors sm:text-sm",
-              activeCluster === "todos"
-                ? "border-foreground bg-foreground text-background"
-                : "border-black/[0.1] bg-background text-muted-foreground hover:border-foreground/40 hover:text-foreground",
-            )}
-          >
-            <span>Todos</span>
-            <span
-              className={cn(
-                "tabular-nums text-[0.75rem]",
-                activeCluster === "todos" ? "text-background/75" : "text-muted-foreground",
-              )}
-            >
-              {guides.length}
-            </span>
-          </button>
-
-          {clusters.map((cluster) => {
-            const active = activeCluster === cluster.id
-            const count = countsByCluster.get(cluster.id) ?? 0
-            return (
-              <button
-                key={cluster.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setActiveCluster(cluster.id)}
-                className={cn(
-                  "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors sm:text-sm",
-                  active
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-black/[0.1] bg-background text-muted-foreground hover:border-foreground/40 hover:text-foreground",
-                )}
-              >
-                <span>{cluster.name}</span>
-                <span
-                  className={cn(
-                    "tabular-nums text-[0.75rem]",
-                    active ? "text-background/75" : "text-muted-foreground",
-                  )}
-                >
-                  {count}
-                </span>
-              </button>
-            )
-          })}
+          />
+          {clusters.map((cluster) => (
+            <FilterChip
+              key={cluster.id}
+              active={activeCluster === cluster.id}
+              label={cluster.name}
+              count={countsByCluster.get(cluster.id) ?? 0}
+              onClick={() => setActiveCluster(cluster.id)}
+            />
+          ))}
         </div>
       </div>
 
       {isFiltered && matchCount === 0 && (
-        <div className="mt-8 rounded-2xl border border-black/[0.09] bg-[#FAFAFA] p-6 text-center sm:p-8">
-          <p className="text-base font-medium text-foreground">
-            No encontramos guías que coincidan con tu búsqueda.
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Prueba con otra palabra clave o vuelve a mostrar los 7 temas completos.
-          </p>
+        <div className="mt-10 rounded-[1.75rem] bg-white p-8 text-center shadow-[0_1px_2px_rgb(16_24_40/0.04)] sm:p-10">
+          <p className="text-lg font-medium text-foreground">No hay guías con esas palabras.</p>
+          <p className="mt-1 text-[14px] text-muted-foreground">Prueba con otra palabra o mira todos los temas.</p>
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 inline-flex min-h-10 items-center rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+            className="mt-5 inline-flex min-h-11 items-center rounded-full bg-[#181716] px-5 text-sm font-medium text-white transition-colors hover:bg-[#2b2927]"
           >
             Ver las {guides.length} guías
           </button>
@@ -199,7 +217,7 @@ export function GuiasHubExplorer({ clusters, guides }: GuiasHubExplorerProps) {
       )}
 
       {/* Todas las guías permanecen en el DOM (SSR e hidratación) usando `hidden` al filtrar */}
-      <div className="mt-8 space-y-12">
+      <div className="mt-12 space-y-14 lg:mt-16 lg:space-y-20">
         {clusters.map((cluster, index) => {
           const clusterGuides = guides.filter((g) => g.cluster === cluster.id)
           const pillar = clusterGuides.find((g) => g.slug === cluster.pillar || g.pillar)
@@ -213,106 +231,69 @@ export function GuiasHubExplorer({ clusters, guides }: GuiasHubExplorerProps) {
               aria-labelledby={`c-${cluster.id}`}
               className={cn("scroll-mt-24", !hasAnyMatch && "hidden")}
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-black/[0.08] pb-3">
-                <div className="flex items-baseline gap-3">
-                  <span className="text-xs font-semibold tracking-wider text-muted-foreground tabular-nums uppercase">
+              <div className="mb-5 flex items-baseline justify-between gap-3 px-1">
+                <h2 id={`c-${cluster.id}`} className="flex items-baseline gap-3 text-2xl font-medium tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
+                  <span className="text-[13px] font-normal tracking-normal text-muted-foreground tabular-nums">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h2 id={`c-${cluster.id}`} className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                    {cluster.name}
-                  </h2>
-                </div>
-                <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                  {cluster.name}
+                </h2>
+                <span className="shrink-0 text-[13px] text-muted-foreground tabular-nums">
                   {clusterGuides.length} {clusterGuides.length === 1 ? "guía" : "guías"}
                 </span>
               </div>
 
-              {pillar && (
-                <article
-                  className={cn(
-                    "group mt-5 rounded-2xl border border-black/[0.1] bg-[#FAFAFA] p-5 transition-colors hover:border-foreground/40 sm:p-6",
-                    !pillarVisible && "hidden",
-                  )}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-2.5 py-0.5 text-[0.6875rem] font-semibold tracking-wide text-background uppercase">
-                      <BookOpenIcon className="size-3" aria-hidden="true" />
-                      Guía principal
-                    </span>
-
-                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
-                      {pillar.hasDocx && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-black/[0.1] bg-background px-2.5 py-0.5 font-medium text-foreground">
-                          <FileDownIcon className="size-3" aria-hidden="true" />
-                          Incluye plantilla .docx
-                        </span>
-                      )}
-                      <span className="inline-flex items-center gap-1 tabular-nums">
-                        <ClockIcon className="size-3.5" aria-hidden="true" />
-                        {pillar.readingMinutes} min
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {/* Guía principal: tarjeta oscura y ancha, el punto de partida de cada tema. */}
+                {pillar && (
+                  <article
+                    className={cn(
+                      "group relative flex flex-col justify-between gap-8 rounded-[1.75rem] bg-[#181716] p-6 text-white transition-colors hover:bg-[#201f1d] sm:col-span-2 sm:p-8",
+                      !pillarVisible && "hidden",
+                    )}
+                  >
+                    <div>
+                      <p className="text-[12px] text-white/55">Empieza aquí</p>
+                      <h3 className="mt-2 max-w-xl text-xl leading-snug font-medium tracking-[-0.015em] sm:text-2xl">
+                        <Link href={`/guias/${pillar.slug}`} className={STRETCHED}>
+                          {pillar.h1}
+                        </Link>
+                      </h3>
+                      <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-white/65 sm:text-[15px]">{pillar.description}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <Meta minutes={pillar.readingMinutes} docx={pillar.hasDocx} onDark />
+                      <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-medium text-[#181716]">
+                        Leer guía
+                        <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                       </span>
                     </div>
-                  </div>
+                  </article>
+                )}
 
-                  <h3 className="mt-3 text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-                    <Link
-                      href={`/guias/${pillar.slug}`}
-                      className="inline-flex items-baseline gap-1.5 underline-offset-4 group-hover:underline"
-                    >
-                      <span>{pillar.h1}</span>
-                      <ArrowUpRightIcon className="size-4 shrink-0 self-center text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" aria-hidden="true" />
-                    </Link>
-                  </h3>
-
-                  <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
-                    {pillar.description}
-                  </p>
-                </article>
-              )}
-
-              {satellites.length > 0 && (
-                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {satellites.map((g) => {
-                    const visible = matchingSlugs.has(g.slug)
-                    return (
-                      <article
-                        key={g.slug}
-                        className={cn(
-                          "group flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-background p-5 transition-colors hover:border-foreground/35",
-                          !visible && "hidden",
-                        )}
-                      >
-                        <div>
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                            <span className="inline-flex items-center gap-1 tabular-nums">
-                              <ClockIcon className="size-3.5" aria-hidden="true" />
-                              {g.readingMinutes} min
-                            </span>
-                            {g.hasDocx && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-black/[0.1] bg-[#FAFAFA] px-2 py-0.5 font-medium text-foreground">
-                                <FileDownIcon className="size-3" aria-hidden="true" />
-                                .docx
-                              </span>
-                            )}
-                          </div>
-
-                          <h3 className="mt-3 text-base font-semibold tracking-tight text-foreground">
-                            <Link
-                              href={`/guias/${g.slug}`}
-                              className="inline-flex items-baseline gap-1 underline-offset-4 group-hover:underline"
-                            >
-                              <span>{g.h1}</span>
-                              <ArrowUpRightIcon className="size-3.5 shrink-0 self-center text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" aria-hidden="true" />
-                            </Link>
-                          </h3>
-
-                          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{g.description}</p>
-                        </div>
-                      </article>
-                    )
-                  })}
-                </div>
-              )}
+                {satellites.map((g) => (
+                  <article
+                    key={g.slug}
+                    className={cn(CARD, "flex flex-col justify-between gap-6 p-6", !matchingSlugs.has(g.slug) && "hidden")}
+                  >
+                    <div>
+                      <h3 className="text-[17px] leading-snug font-medium tracking-[-0.01em] text-foreground">
+                        <Link href={`/guias/${g.slug}`} className={STRETCHED}>
+                          {g.h1}
+                        </Link>
+                      </h3>
+                      <p className="mt-2 line-clamp-3 text-[14px] leading-relaxed text-muted-foreground">{g.description}</p>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <Meta minutes={g.readingMinutes} docx={g.hasDocx} />
+                      <ArrowUpRightIcon
+                        className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </article>
+                ))}
+              </div>
             </section>
           )
         })}

@@ -130,13 +130,13 @@ export default function BotPage() {
             </Link>
             <Link
               href="/empresas/conectar"
-              className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-5 text-sm font-medium text-foreground hover:border-foreground"
+              className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-5 text-sm font-medium text-foreground hover:border-black/25"
             >
               Conectar ATS con autorización
             </Link>
             <Link
               href="/fuentes"
-              className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-5 text-sm font-medium text-foreground hover:border-foreground"
+              className="inline-flex min-h-11 items-center rounded-full border border-black/[0.14] bg-background px-5 text-sm font-medium text-foreground hover:border-black/25"
             >
               Ver registro de fuentes
             </Link>

@@ -179,7 +179,7 @@ export function DirectApplyModal({
         <button
           type="button"
           onClick={handleDownloadCv}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-4 text-xs font-medium text-foreground hover:border-foreground"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-4 text-xs font-medium text-foreground hover:border-black/25"
         >
           <DownloadIcon className="size-3.5" aria-hidden="true" />
           <span>Descargar mi CV listo</span>
@@ -188,7 +188,7 @@ export function DirectApplyModal({
         <button
           type="button"
           onClick={handleCopyAnswers}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-4 text-xs font-medium text-foreground hover:border-foreground"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-4 text-xs font-medium text-foreground hover:border-black/25"
         >
           <CopyIcon className="size-3.5" aria-hidden="true" />
           <span>{copiedAnswers ? "Respuestas copiadas" : "Copiar respuestas frecuentes"}</span>
