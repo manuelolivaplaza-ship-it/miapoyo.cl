@@ -85,7 +85,7 @@ export function ChileTerritoryAtlas({
           {(
             [
               ["geografico", "Norte a Sur"],
-              ["sueldo", "Mayor mediana"],
+              ["sueldo", "Mayor sueldo"],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -108,9 +108,9 @@ export function ChileTerritoryAtlas({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] px-4 py-2.5 text-xs text-muted-foreground sm:px-5">
           <span className="inline-flex items-center gap-1.5">
             <CompassIcon className="size-3.5 text-foreground" aria-hidden="true" />
-            Línea punteada: mediana nacional de Chile (<strong className="font-semibold text-foreground tabular-nums">{formatCLP(nationalMedian)}</strong>)
+            Línea punteada: sueldo típico de Chile (<strong className="font-semibold text-foreground tabular-nums">{formatCLP(nationalMedian)}</strong>)
           </span>
-          <span>Haz clic en cualquier región para abrir su ficha completa</span>
+          <span>Toca una región para ver su ficha</span>
         </div>
       )}
 
@@ -184,7 +184,7 @@ export function ChileTerritoryAtlas({
 
                   <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs tabular-nums">
                     <div>
-                      <span className="text-muted-foreground">Mediana: </span>
+                      <span className="text-muted-foreground">Típico: </span>
                       <strong className="text-sm font-bold text-foreground">
                         {reg.p50 !== null ? formatCLP(reg.p50) : noData}
                       </strong>

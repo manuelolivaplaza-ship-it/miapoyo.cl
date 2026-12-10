@@ -174,7 +174,7 @@ async function SueldosRegionContent({ params }: Pick<PageProps<"/sueldos/region/
       {/* Cabecera editorial + Resumen oscuro con las 3 métricas clave de la región */}
       <section
         aria-labelledby="region-titulo"
-        className="border-b bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,#F3F3F0_0%,#FFFFFF_75%)] pt-10 pb-12 sm:pt-14 sm:pb-14 lg:pt-16 lg:pb-16"
+        data-hero-wash className="border-b bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,#F3F3F0_0%,#FFFFFF_75%)] pt-10 pb-12 sm:pt-14 sm:pb-14 lg:pt-16 lg:pb-16"
       >
         <div className="mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-12">
           <nav aria-label="Ruta de navegación">

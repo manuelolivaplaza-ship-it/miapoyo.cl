@@ -48,7 +48,7 @@ export default function DescargasPage() {
       {/* Cabecera editorial coherente con el observatorio laboral */}
       <section
         aria-labelledby="descargas-titulo"
-        className="relative overflow-x-clip border-b bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,#F3F3F0_0%,#FFFFFF_75%)] pt-12 pb-12 sm:pt-16 sm:pb-16"
+        data-hero-wash className="relative overflow-x-clip border-b bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,#F3F3F0_0%,#FFFFFF_75%)] pt-12 pb-12 sm:pt-16 sm:pb-16"
       >
         <div className="mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-12">
           <nav aria-label="Ruta de navegación" className="mb-5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

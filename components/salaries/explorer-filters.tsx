@@ -28,7 +28,7 @@ export interface SalaryGroup {
   byRegion: Record<string, SalaryStats>
 }
 
-export const salaryMetricLabels = { p50: "Mediana", media: "Promedio" } as const
+export const salaryMetricLabels = { p50: "Sueldo típico", media: "Promedio" } as const
 
 /**
  * Selector desplegable flotante de región con buscador instantáneo (sin <select> nativo).

@@ -92,7 +92,7 @@ export function SalaryComparison({
           <div className="hidden items-center gap-3 text-xs text-muted-foreground md:flex" aria-hidden="true">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-6 rounded-full bg-foreground/22" />
-              Mitad central (P25 a P75)
+              Rango normal (la mitad de las personas)
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-3.5 w-1 rounded-full bg-foreground" />
@@ -184,7 +184,7 @@ export function SalaryComparison({
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {row.cargoSamples.length > 0
                           ? `${row.cargoSamples.length} fichas de cargo`
-                          : `Grupo CIUO ${row.code}`}
+                          : `Grupo ${row.code}`}
                       </p>
                     </div>
                     <span className="text-right text-sm font-bold tabular-nums lg:hidden">
@@ -287,11 +287,11 @@ export function SalaryComparison({
                     <dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-5">
                       {(
                         [
-                          ["P10 (piso)", row.stats?.p10],
-                          ["P25", row.stats?.p25],
-                          ["Mediana (P50)", row.stats?.p50],
-                          ["P75", row.stats?.p75],
-                          ["P90 (tramo alto)", row.stats?.p90],
+                          ["Más bajo (10 %)", row.stats?.p10],
+                          ["Bajo (25 %)", row.stats?.p25],
+                          ["Típico", row.stats?.p50],
+                          ["Alto (75 %)", row.stats?.p75],
+                          ["Más alto (90 %)", row.stats?.p90],
                         ] as const
                       ).map(([lbl, val]) => (
                         <div key={lbl} className="rounded-lg border border-black/[0.06] bg-background p-2.5">

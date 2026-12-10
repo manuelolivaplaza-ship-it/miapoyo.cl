@@ -117,7 +117,7 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
       {/* Hero editorial luminoso */}
       <section
         aria-labelledby="empleos-titulo"
-        className="relative overflow-x-clip border-b bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,#F3F3F0_0%,#FFFFFF_75%)] pt-8 pb-8 sm:pt-18 sm:pb-16 lg:pt-22 lg:pb-20"
+        data-hero-wash className="relative overflow-x-clip border-b bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,#F3F3F0_0%,#FFFFFF_75%)] pt-8 pb-8 sm:pt-18 sm:pb-16 lg:pt-22 lg:pb-20"
       >
         <div className="mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-12">
           <div className="max-w-3xl">

@@ -144,6 +144,7 @@ export function CvHero() {
     <MotionRoot>
       <section
         aria-labelledby="curriculum-titulo"
+        data-hero-wash
         className="relative flex w-full flex-col items-center overflow-hidden border-b bg-[radial-gradient(ellipse_75%_50%_at_50%_0%,#F4F4F1_0%,#FFFFFF_75%)] pt-14 pb-14 sm:pt-20 sm:pb-20"
       >
         <Spotlight {...spotlight} />

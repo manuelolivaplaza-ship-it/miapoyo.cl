@@ -75,7 +75,7 @@ export default async function GuidePage({ params }: PageProps<"/guias/[slug]">) 
       />
 
       {/* Cabecera editorial limpia */}
-      <header className="border-b bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,#F3F3F0_0%,#FFFFFF_75%)] pt-10 pb-10 sm:pt-14 sm:pb-12">
+      <header data-hero-wash className="border-b bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,#F3F3F0_0%,#FFFFFF_75%)] pt-10 pb-10 sm:pt-14 sm:pb-12">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Ruta de navegación">
             <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">

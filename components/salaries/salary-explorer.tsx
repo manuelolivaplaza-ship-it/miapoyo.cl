@@ -227,7 +227,7 @@ export function SalaryExplorer({
             {matches.length === 1 ? "1 cargo encontrado" : `${matches.length} cargos disponibles`}
           </p>
           <p className="text-xs text-muted-foreground">
-            {currentRegion.name} · Dato del grupo INE ESI (sueldo líquido mensual y rango P25 a P75)
+            {currentRegion.name} · Sueldo líquido al mes. La barra gris es el rango normal y la marca negra, el sueldo típico.
           </p>
         </div>
         <SalaryMetricPicker metric={metric} onChange={setMetric} />
@@ -319,8 +319,8 @@ export function SalaryExplorer({
                             />
                           </div>
                           <div className="flex justify-between text-[0.6875rem] text-muted-foreground tabular-nums">
-                            <span>{p25 !== null ? `P25 ${formatCLPShort(p25)}` : "Grupo CIUO"}</span>
-                            <span>{p75 !== null ? `P75 ${formatCLPShort(p75)}` : ""}</span>
+                            <span>{p25 !== null ? formatCLPShort(p25) : "Sin rango"}</span>
+                            <span>{p75 !== null ? formatCLPShort(p75) : ""}</span>
                           </div>
                         </div>
                       ) : (
@@ -353,7 +353,7 @@ export function SalaryExplorer({
                           )}
                         </div>
                         <p className="text-[0.6875rem] text-muted-foreground">
-                          {salaryMetricLabels[metric]} del grupo INE ESI
+                          {salaryMetricLabels[metric]} · dato INE
                           {region !== "nacional" && !regional ? " · Ficha nacional" : ""}
                         </p>
                       </div>

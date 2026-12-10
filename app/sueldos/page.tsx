@@ -140,11 +140,7 @@ export default function SueldosPage() {
   })
 
   const national = totals.nacional ?? null
-  // Tres regiones reales para la mini UI de calidad: la mayor, una intermedia y la menor mediana publicada.
-  const ranked = territoryRows
-    .flatMap((row) => (row.p50 == null ? [] : [{ name: row.name, p50: row.p50 }]))
-    .sort((a, b) => b.p50 - a.p50)
-  const qualitySample = ranked.length >= 3 ? [ranked[0], ranked[Math.floor(ranked.length / 2)], ranked[ranked.length - 1]] : ranked
+
 
   return (
     <>
@@ -173,19 +169,57 @@ export default function SueldosPage() {
             ))}
           </nav>
 
+          {/* Antes de los datos: las tres palabras que se usan en toda la página, con un ejemplo real de Chile. */}
+          <section id="como-leer" aria-labelledby="como-leer-titulo" className="scroll-mt-24 pt-10 lg:pt-14">
+            <h2 id="como-leer-titulo" className="px-1 text-[17px] font-medium tracking-[-0.01em] text-foreground">
+              Tres palabras para leer todas las cifras
+            </h2>
+            <div className="no-scrollbar mt-4 grid gap-3 max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-1 md:grid-cols-3 [&>article]:max-md:w-[84%] [&>article]:max-md:shrink-0 [&>article]:max-md:snap-start">
+              <article className={cn(CARD, "flex flex-col p-5 sm:p-6")}>
+                <MedianVsMean median={national?.p50 ?? null} mean={national?.media ?? null} />
+                <h3 className="mt-5 text-lg font-medium tracking-tight text-foreground">Sueldo típico</h3>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
+                  <span className="text-foreground">Lo que gana la persona del medio:</span> la mitad gana menos y la otra mitad, más. Lo
+                  preferimos al promedio, que suben los sueldos muy altos.
+                </p>
+              </article>
+
+              <article className={cn(CARD, "flex flex-col p-5 sm:p-6")}>
+                <NormalRange low={national?.p25 ?? null} typical={national?.p50 ?? null} high={national?.p75 ?? null} />
+                <h3 className="mt-5 text-lg font-medium tracking-tight text-foreground">Rango normal</h3>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
+                  <span className="text-foreground">La mitad de las personas gana dentro de este rango.</span> Si una oferta cae
+                  adentro, es un sueldo habitual para ese trabajo.
+                </p>
+              </article>
+
+              <article className={cn(CARD, "flex flex-col p-5 sm:p-6")}>
+                <NetPayReceipt month={month} />
+                <h3 className="mt-5 text-lg font-medium tracking-tight text-foreground">Sueldo líquido</h3>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
+                  <span className="text-foreground">Lo que llega al bolsillo cada mes,</span> después de AFP y salud, en pesos de{" "}
+                  {month}.
+                </p>
+              </article>
+            </div>
+            <p className="mt-4 px-1 text-[13px] leading-relaxed text-muted-foreground">
+              Si en una región hay muy pocas respuestas, verás un guion en vez de una cifra poco confiable.
+            </p>
+          </section>
+
           {/* ACTO 2: EXPLORADOR VISUAL DE CARGOS Y CARRERAS */}
           <section id="buscador" aria-labelledby="buscador-titulo" className="scroll-mt-24 pt-10 pb-14 lg:pt-14 lg:pb-24">
             <ChapterHeader
               id="buscador-titulo"
-              eyebrow="Cargos"
+              eyebrow="Por cargo"
               tag={`${searchItems.length} fichas y ${careersList.length} carreras`}
               title={
                 <>
-                  Explora por cargo, oficio o <em className="italic">carrera</em>.
+                  Busca tu <em className="italic">cargo</em>.
                 </>
               }
-              lead="Filtra por región o grupo ocupacional."
-              rest="Cada fila muestra el tramo central (P25 a P75) y abre la ficha completa del puesto."
+              lead="Cada fila muestra el sueldo típico y el rango normal."
+              rest="Puedes filtrar por región o tipo de trabajo, y tocar una fila para ver la ficha completa."
             />
 
             <Reveal delay={0.06}>
@@ -224,15 +258,15 @@ export default function SueldosPage() {
           <section id="comparador" aria-labelledby="comparador-titulo" className="scroll-mt-24 pb-14 lg:pb-24">
             <ChapterHeader
               id="comparador-titulo"
-              eyebrow="Grupos"
-              tag="Percentiles 10 al 90"
+              eyebrow="Por tipo de trabajo"
+              tag="10 grandes grupos"
               title={
                 <>
-                  Radiografía por grupo <em className="italic">ocupacional</em>.
+                  Qué tipo de trabajo <em className="italic">paga más</em>.
                 </>
               }
-              lead="Toca un grupo para desplegarlo."
-              rest="Verás sus tramos desde el piso (P10) hasta el tramo alto (P90), cuántas personas trabajan en él y sus cargos."
+              lead="Toca un grupo para ver el detalle."
+              rest="Verás desde lo que ganan los sueldos más bajos hasta los más altos, cuántas personas trabajan ahí y sus cargos."
             />
 
             <Reveal delay={0.06}>
@@ -242,7 +276,7 @@ export default function SueldosPage() {
             </Reveal>
 
             <nav aria-label="Páginas por gran grupo ocupacional" className="mt-6">
-              <p className="mb-3 px-1 text-[13px] text-muted-foreground">Ficha completa de cada grupo, con sus 16 regiones:</p>
+              <p className="mb-3 px-1 text-[13px] text-muted-foreground">Ficha de cada tipo de trabajo, con sus 16 regiones:</p>
               <ul className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
                 {GROUP_CODES.map((code) => (
                   <li key={code} className="shrink-0">
@@ -262,15 +296,15 @@ export default function SueldosPage() {
           <section id="regiones" aria-labelledby="regiones-titulo" className="scroll-mt-24 pb-14 lg:pb-24">
             <ChapterHeader
               id="regiones-titulo"
-              eyebrow="Regiones"
+              eyebrow="Por región"
               tag="De Arica a Magallanes"
               title={
                 <>
-                  Cómo cambia el ingreso de <em className="italic">norte a sur</em>.
+                  Cómo cambia el sueldo de <em className="italic">norte a sur</em>.
                 </>
               }
-              lead="Cada región frente a la mediana de Chile."
-              rest="Junto a su tasa de desocupación vigente, medida por el INE."
+              lead="Cada región frente al sueldo típico de Chile."
+              rest="También ves cuánta gente busca trabajo ahí (desocupación del INE)."
             />
 
             <Reveal delay={0.06}>
@@ -286,52 +320,10 @@ export default function SueldosPage() {
             <SourceNote note={note} className="mt-4 px-1" />
           </section>
 
-          {/* ACTO 5: CLAVES PARA INTERPRETAR Y NEGOCIAR CON DATOS REALES */}
-          <section id="lectura" aria-labelledby="lectura-titulo" className="scroll-mt-24 pb-16 lg:pb-28">
-            <ChapterHeader
-              id="lectura-titulo"
-              eyebrow="Método"
-              tag="Antes de negociar"
-              title={
-                <>
-                  Cómo leer estas cifras al <em className="italic">postular</em>.
-                </>
-              }
-              lead="Tres reglas que usamos en todo el sitio."
-              rest="Así sabes qué número mirar cuando comparas una oferta."
-            />
-
-            <div className="no-scrollbar grid gap-3 max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-1 md:grid-cols-3 [&>article]:max-md:w-[84%] [&>article]:max-md:shrink-0 [&>article]:max-md:snap-start">
-              <article className={cn(CARD, "flex flex-col p-5 sm:p-7")}>
-                <MedianVsMean median={national?.p50 ?? null} mean={national?.media ?? null} />
-                <h3 className="mt-6 text-lg font-medium tracking-tight text-foreground">Mediana antes que promedio</h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
-                  <span className="text-foreground">La mediana deja a la mitad de las personas abajo y a la otra mitad arriba.</span>{" "}
-                  El promedio sale más alto porque los sueldos gerenciales lo estiran hacia arriba.
-                </p>
-              </article>
-
-              <article className={cn(CARD, "flex flex-col p-5 sm:p-7")}>
-                <NetPayReceipt month={month} />
-                <h3 className="mt-6 text-lg font-medium tracking-tight text-foreground">Pesos líquidos de hoy</h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
-                  <span className="text-foreground">Todo monto es lo que llega al bolsillo cada mes,</span> después de AFP y salud,
-                  llevado a pesos de {month} con el IPC oficial.
-                </p>
-              </article>
-
-              <article className={cn(CARD, "flex flex-col p-5 sm:p-7")}>
-                <QualityRows rows={qualitySample} />
-                <h3 className="mt-6 text-lg font-medium tracking-tight text-foreground">Sin cifras inestables</h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
-                  <span className="text-foreground">Si un cruce tiene muy pocas respuestas, no mostramos el número.</span> Preferimos un
-                  guion a una estimación que podría engañarte.
-                </p>
-              </article>
-            </div>
-
+          {/* Cierre: qué hacer con lo que acabas de ver. */}
+          <section aria-label="Siguiente paso" className="pb-16 lg:pb-28">
             {/* Cierre oscuro, como la tarjeta de producto del hero: una llamada clara y una secundaria. */}
-            <div className="mt-3 flex flex-col gap-6 rounded-[1.75rem] bg-[#181716] p-6 text-white sm:p-8 lg:flex-row lg:items-end lg:justify-between lg:p-10">
+            <div className="flex flex-col gap-6 rounded-[1.75rem] bg-[#181716] p-6 text-white sm:p-8 lg:flex-row lg:items-end lg:justify-between lg:p-10">
               <div className="max-w-xl">
                 <p className="text-[13px] text-white/55">Ya conoces tu rango</p>
                 <p className="mt-2 text-[clamp(1.5rem,3vw,2.25rem)] leading-tight font-medium tracking-[-0.02em]">
@@ -374,10 +366,10 @@ export default function SueldosPage() {
 }
 
 const CHAPTERS = [
+  { href: "#como-leer", label: "Cómo leer las cifras" },
   { href: "#buscador", label: "Por cargo" },
-  { href: "#comparador", label: "Por grupo" },
+  { href: "#comparador", label: "Por tipo de trabajo" },
   { href: "#regiones", label: "Por región" },
-  { href: "#lectura", label: "Cómo leerlas" },
 ]
 
 const CARD = "rounded-[1.75rem] bg-white shadow-[0_1px_2px_rgb(16_24_40/0.04)]"
@@ -435,7 +427,7 @@ function MedianVsMean({ median, mean }: { median: number | null; mean: number | 
       <div className="relative mt-8 mb-7 h-2 rounded-full bg-black/[0.07]">
         <span className="absolute inset-y-0 left-0 rounded-full bg-black/[0.12]" style={{ width: pos(mean) }} />
         {[
-          { v: median, text: "Mediana", strong: true },
+          { v: median, text: "Típico", strong: true },
           { v: mean, text: "Promedio", strong: false },
         ].map(({ v, text, strong }) => (
           <span key={text} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: pos(v) }}>
@@ -477,22 +469,31 @@ function NetPayReceipt({ month }: { month: string }) {
   )
 }
 
-/** Mini UI: regiones reales con su mediana y un cruce de ejemplo que se oculta por baja calidad. */
-function QualityRows({ rows }: { rows: { name: string; p50: number }[] }) {
+/** Mini UI: el rango normal de todo Chile (dato real), con el sueldo típico marcado. */
+function NormalRange({ low, typical, high }: { low: number | null; typical: number | null; high: number | null }) {
+  if (low == null || typical == null || high == null) return <MiniFrame>{null}</MiniFrame>
+  const span = high - low
+  const min = low - span * 0.45
+  const max = high + span * 0.45
+  const pos = (v: number) => `${((v - min) / (max - min)) * 100}%`
   return (
-    <MiniFrame label="Mediana por región">
-      <ul className="space-y-1.5 text-[12px]">
-        {rows.map((row) => (
-          <li key={row.name} className="flex justify-between gap-3">
-            <span className="truncate text-muted-foreground">{row.name}</span>
-            <span className="font-medium text-foreground tabular-nums">{formatCLPShort(row.p50)}</span>
-          </li>
-        ))}
-        <li className="flex items-center justify-between gap-3">
-          <span className="truncate text-muted-foreground">Ejemplo: cruce con pocas respuestas</span>
-          <span className="shrink-0 rounded-full bg-black/[0.06] px-2 py-0.5 text-[11px] text-muted-foreground">Oculto</span>
-        </li>
-      </ul>
+    <MiniFrame label="Todo Chile · sueldo líquido mensual">
+      <div className="relative mt-8 mb-7 h-2 rounded-full bg-black/[0.07]">
+        <span
+          className="absolute inset-y-0 rounded-full bg-black/[0.18]"
+          style={{ left: pos(low), width: `calc(${pos(high)} - ${pos(low)})` }}
+        />
+        <span className="absolute -top-1 h-4 w-1 -translate-x-1/2 rounded-full bg-[#181716]" style={{ left: pos(typical) }} />
+        <span className="absolute bottom-5 -translate-x-1/2 text-[11px] font-medium whitespace-nowrap text-foreground" style={{ left: pos(typical) }}>
+          Típico
+        </span>
+        <span className="absolute top-5 -translate-x-1/2 text-[11px] whitespace-nowrap text-muted-foreground tabular-nums" style={{ left: pos(low) }}>
+          {formatCLPShort(low)}
+        </span>
+        <span className="absolute top-5 -translate-x-1/2 text-[11px] whitespace-nowrap text-muted-foreground tabular-nums" style={{ left: pos(high) }}>
+          {formatCLPShort(high)}
+        </span>
+      </div>
     </MiniFrame>
   )
 }

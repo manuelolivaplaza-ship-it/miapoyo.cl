@@ -545,6 +545,23 @@ body:has([data-app-workspace]:not([style*="display: none"]):not([style*="display
   display: none;
 }
 
+/*
+  Heroes con difuminado: el fondo sube por detrás del menú fijo para que no quede una franja blanca
+  arriba. Un borde superior transparente del alto del menú, compensado con margen negativo, estira el
+  fondo sin mover el contenido. Usar solo en el primer bloque de la página.
+*/
+[data-hero-wash] {
+  margin-top: -3.5rem;
+  border-top: 3.5rem solid transparent;
+  background-origin: border-box;
+}
+@media (min-width: 48rem) {
+  [data-hero-wash] {
+    margin-top: -4.5rem;
+    border-top-width: 4.5rem;
+  }
+}
+
 /* Vistas que ocupan la pantalla desde arriba: el contenido no reserva el alto del menú. Mismo cuidado con las rutas ocultas. */
 #contenido:has(
     :is([data-assistant-workspace], [data-auth-page], [data-app-workspace], [data-fullbleed-hero]):not([style*="display: none"]):not(

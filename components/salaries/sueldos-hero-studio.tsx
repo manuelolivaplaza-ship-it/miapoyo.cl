@@ -150,13 +150,13 @@ export function SueldosHeroStudio({
     if (parsedTestSalary !== null) {
       deltaPct = Math.round(((parsedTestSalary - p50) / p50) * 100)
       if (activeStats.p25 !== null && parsedTestSalary < activeStats.p25) {
-        verdict = `Bajo el percentil 25 (${formatCLPShort(activeStats.p25)}) de este grupo ocupacional.`
+        verdict = `Está bajo lo normal: 3 de cada 4 personas ganan más de ${formatCLPShort(activeStats.p25)}.`
       } else if (parsedTestSalary < p50) {
-        verdict = `En la mitad central, bajo la mediana líquida de ${formatCLP(p50)}.`
+        verdict = `Está en el rango normal, un poco bajo el sueldo típico de ${formatCLP(p50)}.`
       } else if (activeStats.p75 !== null && parsedTestSalary <= activeStats.p75) {
-        verdict = `Sobre la mediana (${deltaPct >= 0 ? `+${deltaPct}%` : `${deltaPct}%`}), dentro del tramo medio-alto rumbo al P75.`
+        verdict = `Está en el rango normal y sobre el sueldo típico (${deltaPct >= 0 ? `+${deltaPct}%` : `${deltaPct}%`}).`
       } else {
-        verdict = `En el tramo alto del grupo (${deltaPct >= 0 ? `+${deltaPct}%` : `${deltaPct}%`} frente a la mediana).`
+        verdict = `Está sobre lo normal: menos de 1 de cada 4 personas gana más.`
       }
     }
 
@@ -180,29 +180,32 @@ export function SueldosHeroStudio({
   return (
     <section
       aria-labelledby="sueldos-titulo"
-      className="relative overflow-x-clip border-b bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,#F3F3F0_0%,#FFFFFF_75%)] pt-12 pb-12 sm:pt-18 sm:pb-16 lg:pt-22 lg:pb-20"
+      data-hero-wash
+      className="relative overflow-x-clip bg-[radial-gradient(ellipse_80%_60%_at_25%_0%,#EDEDEA_0%,#F4F4F3_75%)] pt-10 pb-12 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20"
     >
-      <div className="mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-12">
+      <div className="mx-auto w-full max-w-[76rem] px-4 sm:px-6 lg:px-8">
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
           {/* COLUMNA IZQUIERDA: AUTORIDAD EDITORIAL + BUSCADOR INSTANTÁNEO */}
           <div className="lg:pt-2">
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-black/[0.09] bg-background/90 px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs">
-              <span className="size-1.5 rounded-full bg-foreground" aria-hidden="true" />
-              <span>{seriesLabel} · Pesos líquidos de {monthLabel}</span>
-            </div>
+            <p className="text-[13px] leading-relaxed text-muted-foreground">
+              <span className="font-medium text-foreground">Sueldos</span>
+              <span aria-hidden="true" className="mx-2.5 inline-block h-3.5 w-px bg-black/15 align-[-2px]" />
+              Datos oficiales del INE · <span className="max-sm:hidden">{seriesLabel} · </span>pesos de {monthLabel}
+            </p>
 
             <h1
               id="sueldos-titulo"
-              className="display mt-5 text-[clamp(2.85rem,7.8vw,5.25rem)] leading-[0.95] tracking-[-0.025em] text-foreground"
+              className="display mt-4 text-[clamp(2.75rem,7.5vw,5rem)] leading-[0.95] tracking-[-0.025em] text-foreground"
             >
-              ¿Cuánto se gana realmente
+              ¿Cuánto se gana
               <span className="block">
-                en tu cargo <em className="italic">en Chile</em>?
+                en tu <em className="italic">trabajo</em>?
               </span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Sin encuestas anónimas ni rumores de redes sociales. Consulta la mediana líquida mensual, los tramos del percentil 10 al 90 y las diferencias regionales medidas por el INE.
+            <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-muted-foreground sm:text-[17px]">
+              <span className="text-foreground">Busca tu cargo y mira lo que gana de verdad la gente en Chile:</span> el sueldo típico, el rango
+              normal y cómo cambia según la región. Son cifras oficiales, no encuestas anónimas.
             </p>
 
             {/* Buscador instantáneo conectado al Termómetro y a las fichas */}
@@ -210,8 +213,8 @@ export function SueldosHeroStudio({
               <label htmlFor={searchInputId} className="sr-only">
                 Buscar sueldo por cargo o carrera
               </label>
-              <div className="relative flex items-center rounded-2xl border border-black/[0.14] bg-background shadow-[0_12px_30px_-18px_rgb(0_0_0/0.18)] transition-all focus-within:border-foreground focus-within:ring-2 focus-within:ring-foreground/10">
-                <SearchIcon className="ml-4 size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <div className="relative flex items-center rounded-full bg-white shadow-[0_1px_2px_rgb(16_24_40/0.06),0_12px_30px_-18px_rgb(0_0_0/0.18)] transition-shadow focus-within:shadow-[0_0_0_2px_rgb(24_23_22/0.85)]">
+                <SearchIcon className="ml-5 size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <input
                   id={searchInputId}
                   type="search"
@@ -220,15 +223,15 @@ export function SueldosHeroStudio({
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Busca un cargo o carrera (ej. Enfermería, Contador, Datos)…"
-                  className="h-13 w-full bg-transparent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground sm:text-[0.9375rem]"
+                  placeholder="Escribe tu cargo o carrera: contador, enfermería…"
+                  className="h-13 w-full bg-transparent px-3 text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery("")}
                     aria-label="Limpiar búsqueda"
-                    className="mr-3 rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    className="mr-2 inline-flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-[#f4f4f3] hover:text-foreground"
                   >
                     <XIcon className="size-4" aria-hidden="true" />
                   </button>
@@ -259,7 +262,7 @@ export function SueldosHeroStudio({
                               >
                                 <p className="truncate text-xs font-semibold text-foreground sm:text-sm">{c.name}</p>
                                 <p className="truncate text-[0.6875rem] text-muted-foreground">
-                                  {grp?.shortName} {med ? `· Mediana ${formatCLP(med)}` : ""}
+                                  {grp?.shortName} {med ? `· Sueldo típico ${formatCLP(med)}` : ""}
                                 </p>
                               </button>
                               <Link
@@ -302,19 +305,19 @@ export function SueldosHeroStudio({
 
             {/* Píldoras rápidas para cargar en el Termómetro en vivo */}
             <div className="mt-4 flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs text-muted-foreground">Cargar en el termómetro:</span>
+              <span className="mr-1 text-[13px] text-muted-foreground">Prueba con:</span>
               <button
                 type="button"
                 aria-pressed={selectedCargoSlug === null}
                 onClick={() => setSelectedCargoSlug(null)}
                 className={cn(
-                  "inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors",
+                  "inline-flex min-h-9 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors max-md:min-h-10",
                   selectedCargoSlug === null
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-black/[0.09] bg-background text-muted-foreground hover:border-foreground/35 hover:text-foreground",
+                    ? "bg-[#181716] text-white"
+                    : "bg-white text-foreground shadow-[0_1px_2px_rgb(16_24_40/0.05)] hover:bg-[#ebebea]",
                 )}
               >
-                Total Chile
+                Todo Chile
               </button>
               {featuredCargos.map((c) => {
                 const active = selectedCargoSlug === c.slug
@@ -325,10 +328,10 @@ export function SueldosHeroStudio({
                     aria-pressed={active}
                     onClick={() => setSelectedCargoSlug(c.slug)}
                     className={cn(
-                      "inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors",
+                      "inline-flex min-h-9 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors max-md:min-h-10",
                       active
-                        ? "border-foreground bg-foreground text-background"
-                        : "border-black/[0.09] bg-background text-muted-foreground hover:border-foreground/35 hover:text-foreground",
+                        ? "bg-[#181716] text-white"
+                    : "bg-white text-foreground shadow-[0_1px_2px_rgb(16_24_40/0.05)] hover:bg-[#ebebea]",
                     )}
                   >
                     {c.name.replace(" (TENS)", "")}
@@ -339,20 +342,20 @@ export function SueldosHeroStudio({
           </div>
 
           {/* COLUMNA DERECHA: TERMÓMETRO SALARIAL INTERACTIVO (INSTRUMENTO DE PRECISIÓN) */}
-          <div className="overflow-hidden rounded-[1.6rem] border border-neutral-800 bg-[#121210] text-white shadow-[0_28px_65px_-28px_rgb(0_0_0/0.6)]">
+          <div className="overflow-hidden rounded-[1.75rem] bg-[#181716] text-white shadow-[0_28px_65px_-28px_rgb(0_0_0/0.5)]">
             {/* Cabecera del instrumento con selector flotante de región */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12 px-5 py-4 sm:px-6">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-[0.6875rem] font-medium tracking-wide text-neutral-400 uppercase">
-                    Termómetro salarial · Dato del grupo INE ESI
+                    Sueldo líquido al mes
                   </p>
                   <DataLevelBadge level="grupo-ciuo1" dark />
                 </div>
                 <p className="mt-1 truncate text-sm font-semibold text-white sm:text-base">
                   {selectedCargo
-                    ? `${selectedCargo.name}${activeGroup ? ` (Grupo ${activeGroup.shortName})` : ""}`
-                    : "Total de personas ocupadas"}
+                    ? selectedCargo.name
+                    : "Todas las personas que trabajan"}
                 </p>
               </div>
 
@@ -408,20 +411,20 @@ export function SueldosHeroStudio({
                 <>
                   <dl className="grid grid-cols-2 gap-4">
                     <div>
-                      <dt className="text-xs text-neutral-400">Mediana líquida (P50)</dt>
+                      <dt className="text-xs text-neutral-400">Sueldo típico</dt>
                       <dd className="mt-1 text-[clamp(1.5rem,5vw,2.35rem)] leading-none font-semibold tracking-tight text-white tabular-nums">
                         {formatCLP(activeStats.p50)}
                       </dd>
-                      <dd className="mt-1 text-[0.6875rem] text-neutral-400">Divide al grupo en dos mitades</dd>
+                      <dd className="mt-1 text-[0.6875rem] text-neutral-400">La mitad gana menos y la otra mitad, más</dd>
                     </div>
                     <div className="border-l border-white/12 pl-4 sm:pl-5">
-                      <dt className="text-xs text-neutral-400">Promedio líquido</dt>
+                      <dt className="text-xs text-neutral-400">Promedio</dt>
                       <dd className="mt-1 text-[clamp(1.35rem,4.5vw,2rem)] leading-none font-medium tracking-tight text-neutral-200 tabular-nums">
                         {activeStats.media !== null ? formatCLP(activeStats.media) : "Sin muestra"}
                       </dd>
                       {activeStats.media !== null && activeStats.media > activeStats.p50 && (
                         <dd className="mt-1 text-[0.6875rem] text-neutral-400 tabular-nums">
-                          +{Math.round(((activeStats.media - activeStats.p50) / activeStats.p50) * 100)}% por sueldos altos
+                          Sube {Math.round(((activeStats.media - activeStats.p50) / activeStats.p50) * 100)}% por los sueldos más altos
                         </dd>
                       )}
                     </div>
@@ -429,10 +432,10 @@ export function SueldosHeroStudio({
 
                   {/* Simulador interactivo de posicionamiento salarial */}
                   {gaugeModel && (
-                    <div className="mt-5 rounded-2xl border border-white/12 bg-white/[0.04] p-4">
+                    <div className="mt-5 rounded-2xl bg-white/[0.06] p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <label htmlFor={salaryInputId} className="text-xs font-medium text-neutral-200">
-                          Compara un sueldo u oferta mensual:
+                          ¿Te ofrecen un sueldo? Compáralo:
                         </label>
                         <div className="flex flex-wrap gap-1">
                           {PRESET_AMOUNTS.map((amt) => (
@@ -464,12 +467,12 @@ export function SueldosHeroStudio({
                             value={testSalaryInput}
                             onChange={(e) => setTestSalaryInput(formatDigits(e.target.value))}
                             placeholder="Ej. 1.200.000"
-                            className="h-9.5 w-full rounded-xl border border-white/15 bg-neutral-950 pr-3 pl-7 text-sm font-semibold text-white tabular-nums outline-none focus:border-white"
+                            className="h-10 w-full rounded-xl border border-white/10 bg-black/30 pr-3 pl-7 text-sm font-medium text-white tabular-nums outline-none focus:border-white/60"
                           />
                         </div>
                         {gaugeModel.deltaPct !== null && (
                           <span className="shrink-0 rounded-lg bg-white/12 px-2.5 py-1.5 text-xs font-semibold text-white tabular-nums">
-                            {gaugeModel.deltaPct >= 0 ? `+${gaugeModel.deltaPct}%` : `${gaugeModel.deltaPct}%`} vs mediana
+                            {gaugeModel.deltaPct >= 0 ? `+${gaugeModel.deltaPct}%` : `${gaugeModel.deltaPct}%`} vs típico
                           </span>
                         )}
                       </div>
@@ -493,16 +496,16 @@ export function SueldosHeroStudio({
                           {/* Pin del sueldo ingresado por la persona */}
                           {gaugeModel.userPos !== null && (
                             <span
-                              className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#121210] bg-white shadow-[0_0_0_3px_rgb(255_255_255/0.28)] transition-[left] duration-200"
+                              className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#181716] bg-white shadow-[0_0_0_3px_rgb(255_255_255/0.28)] transition-[left] duration-200"
                               style={{ left: `${gaugeModel.userPos}%` }}
                             />
                           )}
                         </div>
 
                         <div className="mt-2 flex justify-between text-[0.6875rem] text-neutral-400 tabular-nums">
-                          <span>{activeStats.p25 != null ? `P25: ${formatCLPShort(activeStats.p25)}` : formatCLPShort(gaugeModel.minScale)}</span>
-                          <span className="font-medium text-neutral-200">Mediana: {formatCLPShort(activeStats.p50)}</span>
-                          <span>{activeStats.p75 != null ? `P75: ${formatCLPShort(activeStats.p75)}` : formatCLPShort(gaugeModel.maxScale)}</span>
+                          <span>{formatCLPShort(activeStats.p25 ?? gaugeModel.minScale)}</span>
+                          <span className="font-medium text-neutral-200">Típico {formatCLPShort(activeStats.p50)}</span>
+                          <span>{formatCLPShort(activeStats.p75 ?? gaugeModel.maxScale)}</span>
                         </div>
                       </div>
 
@@ -516,7 +519,7 @@ export function SueldosHeroStudio({
                 </>
               ) : (
                 <p className="py-6 text-sm text-neutral-300">
-                  Sin muestra suficiente para publicar este cruce según el estándar de calidad del INE.
+                  No hay suficientes respuestas para mostrar una cifra confiable en esta región.
                 </p>
               )}
             </div>
@@ -529,7 +532,7 @@ export function SueldosHeroStudio({
                     href={`/sueldos/${selectedCargo.slug}`}
                     className="inline-flex items-center gap-1 font-medium text-neutral-200 underline-offset-4 hover:text-white hover:underline"
                   >
-                    Abrir ficha de {selectedCargo.name}
+                    Ver ficha completa
                     <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
                   </Link>
                   {activeGroup && (
@@ -542,14 +545,14 @@ export function SueldosHeroStudio({
                   )}
                 </div>
               ) : (
-                <span className="text-neutral-400">Gran grupo CIUO · Datos oficiales INE</span>
+                <span className="text-neutral-400">Datos oficiales del INE</span>
               )}
 
               <Link
                 href="/empleos"
                 className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-950 transition-colors hover:bg-neutral-200"
               >
-                Explorar ofertas de empleo
+                Ver ofertas de empleo
                 <ArrowRightIcon className="size-3" aria-hidden="true" />
               </Link>
             </div>
