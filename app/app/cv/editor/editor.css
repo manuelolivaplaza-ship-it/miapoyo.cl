@@ -1,0 +1,7 @@
+/*
+ * Hoja completa del editor de CV: el mismo tema, base y componentes que la global más las clases de
+ * vendor/reactive-resume (que la global excluye). Debe ser un superconjunto de la global y no repetir
+ * solo parte de las utilidades: una hoja parcial cargada después pisaría las variantes responsivas.
+ * Aquí no se excluye nada, así que Tailwind escanea el proyecto entero.
+ */
+@import "../../../tailwind-core.css";

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import type { Resume } from "@/lib/resume/model"
-import type { PDFDocumentLoadingTask, RenderTask } from "unpdf/pdfjs"
+import type { PDFDocumentLoadingTask, RenderTask } from "pdfjs-dist"
 import { cn } from "@/lib/utils"
 
 export function ReactivePreview({
@@ -31,9 +31,11 @@ export function ReactivePreview({
 
     async function draw() {
       try {
-        const [{ renderReactivePdf }, { getDocument }] = await Promise.all([
-          import("@/lib/resume/export"), import("unpdf/pdfjs"),
+        const [{ renderReactivePdf }, { getDocument, GlobalWorkerOptions }] = await Promise.all([
+          import("@/lib/resume/export"), import("pdfjs-dist"),
         ])
+        // Mismo pdf.js y worker que el editor (vendor/reactive-resume/web/src/components/resume/pdf-canvas.tsx).
+        GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.mjs"
         if (cancelled) return
         const bytes = await (await renderReactivePdf(resume)).arrayBuffer()
         if (cancelled) return

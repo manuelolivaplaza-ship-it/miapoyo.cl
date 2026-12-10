@@ -248,7 +248,7 @@ export function OnboardingWizard({
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] pt-4 mt-2">
                 <Link
-                  href="/app/cv"
+                  href="/app/cv/editor?metodo=importar"
                   className="inline-flex min-h-10 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
                 >
                   Importar desde mi CV en su lugar

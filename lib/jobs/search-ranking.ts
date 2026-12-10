@@ -47,7 +47,9 @@ export function searchPublicOffers(
   )
 }
 
-const listEs = (items: string[]) => new Intl.ListFormat("es-CL", { type: "conjunction" }).format(items)
+// Un solo formateador: crearlo por oferta era lo más caro del radar.
+const listFormatEs = new Intl.ListFormat("es-CL", { type: "conjunction" })
+const listEs = (items: string[]) => listFormatEs.format(items)
 
 export function scoreJob(profile: SearchProfile, offer: CatalogOffer) {
   const unified = evaluateUnifiedMatch(profile, offer, { codeForTitle })

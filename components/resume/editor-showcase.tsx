@@ -436,13 +436,15 @@ export function ReactiveTemplatePreview({ template }: { template: Template }) {
 
   useEffect(() => {
     let cancelled = false
-    let loading: { promise: Promise<import("unpdf/pdfjs").PDFDocumentProxy>; destroy: () => Promise<void> } | undefined
+    let loading: { promise: Promise<import("pdfjs-dist").PDFDocumentProxy>; destroy: () => Promise<void> } | undefined
     async function render() {
       try {
-        const [{ createResumePdfBlob }, { getDocument }] = await Promise.all([
+        const [{ createResumePdfBlob }, { getDocument, GlobalWorkerOptions }] = await Promise.all([
           import("@rr-web/libs/resume/pdf-document"),
-          import("unpdf/pdfjs"),
+          import("pdfjs-dist"),
         ])
+        // Mismo pdf.js y worker que el editor (vendor/reactive-resume/web/src/components/resume/pdf-canvas.tsx).
+        GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.mjs"
         if (cancelled) return
         const data = {
           ...sampleResumeData,

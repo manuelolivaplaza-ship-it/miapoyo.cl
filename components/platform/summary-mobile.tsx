@@ -38,12 +38,13 @@ export function MobileSummaryHeader({
   const tracked = pipeline.reduce((sum, s) => sum + s.value, 0)
   return (
     <section aria-labelledby="resumen-movil" className="sm:hidden">
-      <h1 id="resumen-movil" className="display pr-14 text-[2.5rem] text-foreground">
-        {firstName ? `Hola, ${firstName}` : "Tu búsqueda"}
+      {/* Sin título grande: la primera fila ya dice qué se busca y dónde (y se edita con un toque). */}
+      <h1 id="resumen-movil" className="sr-only">
+        {firstName ? `Hola, ${firstName}. Resumen de tu búsqueda` : "Resumen de tu búsqueda"}
       </h1>
       <Link
         href="/app/empleos?vista=preferencias"
-        className="mt-1 inline-flex min-h-11 max-w-full items-center gap-2 text-sm text-muted-foreground"
+        className="inline-flex min-h-11 max-w-[calc(100%-3.5rem)] items-center gap-2 text-sm text-muted-foreground"
       >
         <span className="truncate">
           <span className="font-medium text-foreground">{roleLabel}</span> · {placeLabel}
@@ -127,15 +128,16 @@ export interface MobilePlanStep {
   done: boolean
 }
 
-/** El siguiente paso del plan, en tinta, con el avance de los cuatro pasos arriba. */
+/** El siguiente paso del plan en vidrio claro (como el resto de la plataforma), con el avance de los cuatro pasos arriba. */
 export function MobileNextStep({ steps }: { steps: MobilePlanStep[] }) {
   const current = steps.find((s) => !s.done)
   if (!current) return null
   const done = steps.filter((s) => s.done).length
   const later = steps.filter((s) => !s.done && s.id !== current.id)
   return (
-    <section aria-labelledby="siguiente-paso" className="rounded-[1.5rem] bg-[var(--app-ink)] p-5 text-white sm:hidden">
-      <p className="text-xs font-medium text-white/65">
+    <section aria-labelledby="siguiente-paso" className="glass glass-dense rounded-[1.5rem] bg-[radial-gradient(120%_90%_at_100%_0%,#fff0e3_0%,transparent_55%),radial-gradient(110%_90%_at_0%_100%,#e9edf2_0%,transparent_60%)] p-5 text-foreground sm:hidden"
+    >
+      <p className="text-xs font-medium text-muted-foreground">
         Tu plan · {done} de {steps.length} {done === 1 ? "listo" : "listos"}
       </p>
       <div className="mt-2 flex gap-1" aria-hidden="true">
@@ -144,7 +146,7 @@ export function MobileNextStep({ steps }: { steps: MobilePlanStep[] }) {
             key={s.id}
             className={cn(
               "h-1 flex-1 rounded-full",
-              s.done ? "bg-white" : s.id === current.id ? "bg-brand-bright" : "bg-white/20",
+              s.done ? "bg-foreground" : s.id === current.id ? "bg-foreground/45" : "bg-black/10",
             )}
           />
         ))}
@@ -152,16 +154,16 @@ export function MobileNextStep({ steps }: { steps: MobilePlanStep[] }) {
       <h2 id="siguiente-paso" className="display mt-4 text-[1.875rem] leading-[1.02]">
         {current.title}
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-white/70">{current.detail}</p>
+      <p className="mt-2 text-sm leading-relaxed text-foreground/70">{current.detail}</p>
       <Link
         href={current.href}
-        className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-5 text-sm font-semibold text-[var(--app-ink)] transition-transform active:scale-[0.97]"
+        className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-transform active:scale-[0.97]"
       >
         {current.cta}
         <ArrowRightIcon className="size-4" aria-hidden="true" />
       </Link>
       {later.length > 0 && (
-        <p className="mt-4 border-t border-white/10 pt-3 text-xs leading-relaxed text-white/55">
+        <p className="mt-4 border-t border-black/[0.07] pt-3 text-xs leading-relaxed text-muted-foreground">
           Después: {later.map((s) => s.title.charAt(0).toLowerCase() + s.title.slice(1)).join(" · ")}
         </p>
       )}

@@ -38,7 +38,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { useEffect, useId, useMemo, useState } from "react"
+import { useDeferredValue, useEffect, useId, useMemo, useState } from "react"
 import { EmptyState, ErrorState, LoadingRows } from "@/components/site/states"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -61,7 +61,7 @@ import {
   type LocalKanbanItem,
 } from "@/lib/jobs/personal-store"
 import {
-  computeRadar,
+  computeRadarCached,
   effectiveRadarPreferences,
   snapshotFromOffer,
   type CargoRefOption,
@@ -148,6 +148,8 @@ export function JobsWorkspace({
     setStageFilter(validInitialStage)
   }
   const [query, setQuery] = useState("")
+  // El filtro de texto recorre todo el radar: se aplica con prioridad baja para que escribir no se trabe.
+  const deferredQuery = useDeferredValue(query)
   const [quickFilter, setQuickFilter] = useState<QuickFilter>("todas")
   const [sort, setSort] = useState<"calce" | "recientes">("calce")
   const [activeOfferId, setActiveOfferId] = useState<string | null>(searchParams?.get("oferta") ?? null)
@@ -200,7 +202,7 @@ export function JobsWorkspace({
   const activeAppsCount = allApps.filter((a) => a.status !== "descartada").length
 
   const radarData = catalog
-    ? computeRadar({
+    ? computeRadarCached({
         radar: effectiveRadar,
         offers: catalog.offers,
         applications: platform.applications,
@@ -210,7 +212,7 @@ export function JobsWorkspace({
     : null
 
   const baseMatches = radarData
-    ? (filterJobs(radarData.allMatches, query) as RadarMatch[]).filter(
+    ? (filterJobs(radarData.allMatches, deferredQuery) as RadarMatch[]).filter(
         (m) => mergedAppsMap.get(m.offer.id)?.status !== "descartada",
       )
     : []
@@ -1226,7 +1228,7 @@ function RadarSettingsForm({
   // Simulación instantánea (0 tokens) del impacto de las preferencias actuales sobre el catálogo vivo
   const livePreview = useMemo(() => {
     if (!offers) return null
-    return computeRadar({
+    return computeRadarCached({
       radar: draftRadar,
       offers,
       applications,

@@ -5,11 +5,11 @@ import {
   CheckIcon,
   ChevronDownIcon,
   FileSearchIcon,
-  FileTextIcon,
   FileUpIcon,
   ListChecksIcon,
   Loader2Icon,
   PencilLineIcon,
+  PlusIcon,
   RefreshCwIcon,
   UserCheckIcon,
 } from "lucide-react"
@@ -19,7 +19,6 @@ import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { CvToolLoader } from "@/components/cv/cv-tool-loader"
 import type { CargoOption, RegionOption } from "@/components/cv/cv-tool"
 import { LoadingRows } from "@/components/site/states"
-import { Button } from "@/components/ui/button"
 import { completedLevelsCount } from "@/lib/account/levels"
 import { accountRequest, updateAccountProfile } from "@/lib/account/session"
 import { useProfile } from "@/lib/alerts/use-local"
@@ -182,445 +181,304 @@ export function CvHub({ cargos, regions }: { cargos: CargoOption[]; regions: Reg
   }
 
   const hasResume = Boolean(profile) && storeReady && resumeSummary.hasResume
+  const listReady = storeReady || !profile
 
-  // Bloque principal en tinta: la forma recomendada de empezar según lo que la persona ya tiene.
-  const hero = !profile ? (
-    <HeroCard
-      eyebrow={guestSaved ? "Borrador en este navegador" : "Sin cuenta, gratis"}
-      title={guestSaved ? "Sigue con tu currículum" : "Crea tu currículum y descárgalo en PDF o Word"}
-      detail="Tu borrador se cifra y se guarda en este navegador. Crea una cuenta cuando quieras tenerlo en cualquier dispositivo."
-      primary={
-        <Button asChild size="sm" className="min-h-11 rounded-full bg-brand px-5 text-[0.8125rem] font-semibold text-white hover:bg-brand/90">
-          <Link href="/app/cv/editor">
-            {guestSaved ? "Continuar editando" : "Abrir el editor"}
-            <ArrowRightIcon className="size-4" aria-hidden="true" />
-          </Link>
-        </Button>
-      }
-      secondary={
-        <Link href="/registro?seguir=%2Fapp%2Fcv" className="inline-flex min-h-11 items-center px-2 text-[0.8125rem] font-medium text-foreground underline underline-offset-4 hover:no-underline">
-          Crear cuenta gratis
-        </Link>
-      }
-    />
-  ) : !storeReady ? null : hasResume ? null : profileHasData ? (
-    <HeroCard
-      eyebrow={`Tu perfil ${levelsDone}/4 ya tiene datos`}
-      paperName={profile.name}
-      title="Arma tu CV con tu perfil en un clic"
-      detail={`Usamos tu contacto${profile.workHistory?.length ? `, ${profile.workHistory.length} ${profile.workHistory.length === 1 ? "experiencia" : "experiencias"}` : ""}${profile.educationHistory?.length ? ` y ${profile.educationHistory.length} ${profile.educationHistory.length === 1 ? "estudio" : "estudios"}` : ""} para llenar el borrador. Después eliges entre 14 plantillas.`}
-      primary={
-        <Button
-          type="button"
-          size="sm"
-          disabled={buildingFromProfile}
-          onClick={() => void handleBuildCvFromProfile()}
-          className="min-h-11 rounded-full bg-brand px-5 text-[0.8125rem] font-semibold text-white hover:bg-brand/90 disabled:opacity-100"
-        >
-          {buildingFromProfile && <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-          {buildingFromProfile ? "Armando borrador…" : "Armar mi CV"}
-        </Button>
-      }
-    />
-  ) : (
-    <HeroCard
-      eyebrow="Aún no tienes un CV guardado"
-      paperName={profile.name}
-      title="¿Ya tienes un currículum? Súbelo y lo mejoramos"
-      detail="Importa tu PDF o Word y lo separamos en secciones editables. Si no tienes uno, empieza con preguntas guiadas o desde cero."
-      primary={
-        <Button asChild size="sm" className="min-h-11 rounded-full bg-brand px-5 text-[0.8125rem] font-semibold text-white hover:bg-brand/90">
-          <Link href="/app/cv/editor?metodo=importar">
-            <FileUpIcon className="size-4" aria-hidden="true" />
-            Importar mi CV
-          </Link>
-        </Button>
-      }
-      secondary={
-        <Link href="/app/cv/editor?metodo=ia" className="inline-flex min-h-11 items-center px-2 text-[0.8125rem] font-medium text-foreground underline underline-offset-4 hover:no-underline">
-          No tengo uno
-        </Link>
-      }
-    />
-  )
+  const metaLine = [
+    updatedLabel ? `Actualizado ${updatedLabel}` : "Recién guardado",
+    resumeSummary.extractedYears !== null
+      ? `${resumeSummary.extractedYears} ${resumeSummary.extractedYears === 1 ? "año" : "años"} de experiencia`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ")
 
   return (
     <div className="flex flex-1 flex-col">
       <WorkspaceHeader
         section="Herramientas"
         title="Currículum"
-        subtitle="14 plantillas, descarga en PDF o Word, conectado con tu radar de empleos"
+        subtitle="Tus currículums, listos para editar y descargar en PDF o Word"
       />
 
       <div className="p-4 sm:p-6 lg:px-10 lg:pt-1 lg:pb-12">
-        {!profileReady ? (
-          <LoadingRows rows={3} label="Cargando tu currículum" />
+        {!profileReady || !listReady ? (
+          <LoadingRows rows={2} label="Cargando tus currículums" />
         ) : (
-          <>
-            <div className="space-y-10">
-              {profile && !storeReady && <LoadingRows rows={1} label="Consultando currículum guardado" />}
-
-              {hero}
-
-              {/* Tus currículums: lo que ya creaste, justo debajo de la tarjeta principal */}
-              {(storeReady || !profile) && (
-                <section aria-labelledby="mis-cv-titulo">
-                  <SectionTitle
-                    id="mis-cv-titulo"
-                    title="Tus currículums"
-                    detail={hasResume || guestSaved ? "Ábrelo para editarlo, cambiar la plantilla o descargarlo en PDF o Word." : undefined}
-                  />
-                  <div className="mt-4">
-                    {hasResume ? (
-                      <section
-                        aria-labelledby="estado-cv-titulo"
-                        className="card-pop overflow-hidden"
-                      >
-                        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
-                          <div className="flex min-w-0 items-start gap-4">
-                            {/* Miniatura de hoja: marca que hay un documento guardado */}
-                            <span
-                              aria-hidden="true"
-                              className="hidden h-20 w-15 shrink-0 flex-col gap-1.5 rounded-md border border-black/[0.1] bg-[#FAFAF9] p-2 sm:flex"
-                            >
-                              <span className="h-1.5 w-8 rounded-full bg-foreground" />
-                              <span className="h-1 w-full rounded-full bg-black/15" />
-                              <span className="h-1 w-full rounded-full bg-black/15" />
-                              <span className="h-1 w-3/4 rounded-full bg-black/15" />
-                              <span className="mt-1 h-1 w-full rounded-full bg-black/10" />
-                              <span className="h-1 w-2/3 rounded-full bg-black/10" />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
-                                <CheckIcon className="size-3.5" aria-hidden="true" />
-                                Guardado en tu cuenta
-                              </p>
-                              <h2 id="estado-cv-titulo" className="display mt-1 text-[1.625rem] leading-tight text-foreground">
-                                {profile?.name?.trim() || "Tu currículum"}
-                              </h2>
-                              <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                {[
-                                  updatedLabel ? `Actualizado ${updatedLabel}` : "Recién guardado",
-                                  resumeSummary.extractedYears !== null
-                                    ? `${resumeSummary.extractedYears} ${resumeSummary.extractedYears === 1 ? "año" : "años"} de experiencia`
-                                    : null,
-                                  `${resumeSummary.extractedSkills.length} ${resumeSummary.extractedSkills.length === 1 ? "habilidad" : "habilidades"}`,
-                                ]
-                                  .filter(Boolean)
-                                  .join(" · ")}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex shrink-0 flex-wrap gap-2">
-                            <Button asChild size="sm" className="min-h-10 rounded-lg px-4 text-xs">
-                              <Link href="/app/cv/editor">
-                                <FileTextIcon className="size-3.5" aria-hidden="true" />
-                                Abrir en el editor
-                              </Link>
-                            </Button>
-                            {profileHasData && (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={buildingFromProfile}
-                                onClick={() => void handleBuildCvFromProfile()}
-                                className="min-h-10 rounded-lg px-3.5 text-xs"
-                              >
-                                {buildingFromProfile ? "Armando borrador…" : "Actualizar con mi perfil"}
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-
-                        {resumeSummary.extractedSkills.length > 0 && (
-                          <div className="flex flex-col gap-3 border-t border-black/[0.07] bg-[#FAFAF9] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                            <ul className="flex flex-wrap gap-1.5" aria-label="Habilidades detectadas en tu currículum">
-                              {resumeSummary.extractedSkills.map((skill) => (
-                                <li key={skill} className="rounded-md border border-black/[0.08] bg-background px-2 py-0.5 text-xs">
-                                  {skill}
-                                </li>
-                              ))}
-                            </ul>
-                            {skillSync.added > 0 ? (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="min-h-10 shrink-0 rounded-lg bg-background text-xs"
-                                disabled={syncingSkills}
-                                onClick={() => void handleSyncRadarSkills()}
-                              >
-                                <RefreshCwIcon className={syncingSkills ? "size-3.5 animate-spin" : "size-3.5"} aria-hidden="true" />
-                                {syncingSkills ? "Sincronizando…" : `Sumar ${skillSync.added} al radar`}
-                              </Button>
+          <div className="space-y-8">
+            {/* Tus currículums: cada uno como una hoja que se abre en el editor, y al lado la forma de crear otro. */}
+            <section aria-labelledby="mis-cv-titulo">
+              <h2 id="mis-cv-titulo" className="text-base font-semibold tracking-tight text-foreground">
+                Tus currículums
+              </h2>
+              <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {hasResume && (
+                  <li className="flex">
+                    <CvCard
+                      name={profile?.name?.trim() || "Tu currículum"}
+                      status="Guardado en tu cuenta"
+                      meta={metaLine}
+                      skills={resumeSummary.extractedSkills}
+                      footer={
+                        profileHasData ? (
+                          <button
+                            type="button"
+                            disabled={buildingFromProfile}
+                            onClick={() => void handleBuildCvFromProfile()}
+                            className="relative z-10 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-black/[0.05] hover:text-foreground disabled:opacity-60"
+                          >
+                            {buildingFromProfile ? (
+                              <Loader2Icon className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                             ) : (
-                              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                                <CheckIcon className="size-3.5 text-foreground" aria-hidden="true" />
-                                Ya están en tu radar
-                              </span>
+                              <RefreshCwIcon className="size-3.5" aria-hidden="true" />
                             )}
-                          </div>
-                        )}
-                      </section>
-                    ) : guestSaved ? (
-                      <SavedDraftCard />
-                    ) : (
-                      <EmptyCvList />
-                    )}
-                  </div>
-                </section>
-              )}
-
-              {syncMessage && (
-                <p
-                  role={syncMessage.kind === "error" ? "alert" : "status"}
-                  className={
-                    syncMessage.kind === "error"
-                      ? "rounded-lg border border-destructive/40 px-3.5 py-2.5 text-xs text-destructive"
-                      : "rounded-lg border bg-[#FAFAFA] px-3.5 py-2.5 text-xs"
-                  }
-                >
-                  {syncMessage.text}
+                            {buildingFromProfile ? "Armando…" : "Rehacer con mi perfil"}
+                          </button>
+                        ) : null
+                      }
+                    />
+                  </li>
+                )}
+                {!hasResume && guestSaved && (
+                  <li className="flex">
+                    <CvCard
+                      name="Mi currículum"
+                      status="Borrador en este navegador"
+                      meta="Crea una cuenta para tenerlo en cualquier dispositivo."
+                      skills={[]}
+                    />
+                  </li>
+                )}
+                <li className="flex">
+                  <NewCvCard
+                    first={!hasResume && !guestSaved}
+                    fromProfile={
+                      profile && profileHasData && !hasResume
+                        ? {
+                            detail: `Tu perfil ${levelsDone}/4 ya tiene datos: lo llenamos por ti.`,
+                            busy: buildingFromProfile,
+                            onClick: () => void handleBuildCvFromProfile(),
+                          }
+                        : undefined
+                    }
+                  />
+                </li>
+              </ul>
+              {!profile && (
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                  Sin cuenta tu borrador se cifra y queda en este navegador.{" "}
+                  <Link href="/registro?seguir=%2Fapp%2Fcv" className="font-medium text-foreground underline underline-offset-4 hover:no-underline">
+                    Crear cuenta gratis
+                  </Link>
                 </p>
               )}
+            </section>
 
-              {(storeReady || !profile) && (
-                <section aria-labelledby="como-partir-titulo">
-                  <SectionTitle
-                    id="como-partir-titulo"
-                    title={hasResume || guestSaved ? "Crear otra versión" : "Otras formas de empezar"}
-                    detail="Todas abren el mismo editor con vista previa en vivo."
-                  />
-                  <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-                    {START_METHODS.map(({ id, href, title, description, icon: Icon }) => (
-                      <li key={id} className="flex">
-                        <StartCard href={href} title={title} description={description}>
-                          <Icon className="size-5" aria-hidden="true" />
-                        </StartCard>
-                      </li>
-                    ))}
-                    {profile && !profileHasData && (
-                      <li className="flex sm:col-span-3">
-                        <StartCard
-                          href="/app/perfil"
-                          title={`Desde tu perfil · ${levelsDone}/4`}
-                          description="Suma tu contacto e historial laboral y arma el CV en un clic."
-                        >
-                          <UserCheckIcon className="size-5" aria-hidden="true" />
-                        </StartCard>
-                      </li>
-                    )}
-                  </ul>
-                </section>
-              )}
-
-              {/* Revisar un archivo: herramienta secundaria, al final y plegada hasta que se pide */}
-              <section aria-labelledby="analizar-cv-titulo" className="card-pop overflow-hidden">
-                <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                  <div className="flex min-w-0 items-start gap-3.5">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-black/[0.05] text-foreground" aria-hidden="true">
-                      <FileSearchIcon className="size-[1.125rem]" />
-                    </span>
-                    <div className="min-w-0">
-                      <h2 id="analizar-cv-titulo" className="text-sm font-semibold text-foreground">
-                        Revisar un archivo antes de enviarlo
-                      </h2>
-                      <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-foreground">
-                        Sube un PDF o Word y revisamos que las secciones se lean bien, cómo están redactados tus logros y el sueldo oficial del grupo ocupacional según el INE.
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    aria-expanded={reviewOpen}
-                    aria-controls="analizar-cv-panel"
-                    onClick={() => setReviewOpen((open) => !open)}
-                    className="min-h-10 shrink-0 rounded-full px-4 text-xs"
-                  >
-                    {reviewOpen ? "Ocultar" : "Revisar un archivo"}
-                    <ChevronDownIcon
-                      className={reviewOpen ? "size-3.5 rotate-180 transition-transform" : "size-3.5 transition-transform"}
-                      aria-hidden="true"
-                    />
-                  </Button>
-                </div>
-                {reviewOpen && (
-                  <div id="analizar-cv-panel" className="border-t border-black/[0.07] p-5 sm:p-6">
-                    <div className="max-w-3xl">
-                      <CvToolLoader cargos={cargos} regions={regions} />
-                    </div>
-                  </div>
-                )}
+            {hasResume && skillSync.added > 0 && (
+              <section
+                aria-label="Habilidades de tu currículum"
+                className="flex flex-col gap-3 rounded-[1.5rem] bg-[#f5f5f3] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 lg:bg-white"
+              >
+                <p className="text-sm text-foreground">
+                  Tu CV tiene {skillSync.added} {skillSync.added === 1 ? "habilidad" : "habilidades"} que tu radar de empleos aún no usa.
+                </p>
+                <button
+                  type="button"
+                  disabled={syncingSkills}
+                  onClick={() => void handleSyncRadarSkills()}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity disabled:opacity-60"
+                >
+                  <RefreshCwIcon className={syncingSkills ? "size-4 animate-spin motion-reduce:animate-none" : "size-4"} aria-hidden="true" />
+                  {syncingSkills ? "Sumando…" : "Sumar al radar"}
+                </button>
               </section>
-            </div>
-          </>
+            )}
+
+            {syncMessage && (
+              <p
+                role={syncMessage.kind === "error" ? "alert" : "status"}
+                className={
+                  syncMessage.kind === "error"
+                    ? "rounded-2xl border border-destructive/40 px-4 py-3 text-xs text-destructive"
+                    : "rounded-2xl bg-[#f5f5f3] px-4 py-3 text-xs lg:bg-white"
+                }
+              >
+                {syncMessage.text}
+              </p>
+            )}
+
+            {/* Revisar un archivo: herramienta secundaria, al final y plegada hasta que se pide. */}
+            <section aria-labelledby="analizar-cv-titulo" className="overflow-hidden rounded-[1.5rem] bg-[#f5f5f3] lg:bg-white">
+              <button
+                type="button"
+                aria-expanded={reviewOpen}
+                aria-controls="analizar-cv-panel"
+                onClick={() => setReviewOpen((open) => !open)}
+                className="flex min-h-16 w-full items-center gap-3.5 p-4 text-left sm:p-5"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-background text-foreground lg:bg-black/[0.05]" aria-hidden="true">
+                  <FileSearchIcon className="size-[1.125rem]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span id="analizar-cv-titulo" className="block text-sm font-semibold text-foreground">
+                    Revisar un archivo antes de enviarlo
+                  </span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                    Sube un PDF o Word y te decimos qué mejorar, con el sueldo oficial de tu cargo.
+                  </span>
+                </span>
+                <ChevronDownIcon
+                  className={reviewOpen ? "size-4 shrink-0 rotate-180 transition-transform" : "size-4 shrink-0 transition-transform"}
+                  aria-hidden="true"
+                />
+              </button>
+              {reviewOpen && (
+                <div id="analizar-cv-panel" className="border-t border-black/[0.06] p-4 sm:p-6">
+                  <div className="max-w-3xl">
+                    <CvToolLoader cargos={cargos} regions={regions} />
+                  </div>
+                </div>
+              )}
+            </section>
+          </div>
         )}
       </div>
     </div>
   )
 }
 
-function SectionTitle({ id, title, detail }: { id: string; title: string; detail?: string }) {
-  return (
-    <div>
-      <h2 id={id} className="text-base font-semibold tracking-tight text-foreground">
-        {title}
-      </h2>
-      {detail && <p className="mt-0.5 text-xs text-muted-foreground">{detail}</p>}
-    </div>
-  )
-}
-
-/** Borrador de invitado guardado en este navegador. */
-function SavedDraftCard() {
-  return (
-    <div className="card-pop flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-      <div className="flex min-w-0 items-center gap-4">
-        <MiniSheet />
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground">Borrador en este navegador</p>
-          <p className="display mt-0.5 text-[1.375rem] leading-tight text-foreground">Mi currículum</p>
-          <p className="mt-1 text-xs text-muted-foreground">Crea una cuenta para tenerlo en cualquier dispositivo.</p>
-        </div>
-      </div>
-      <Button asChild size="sm" className="min-h-10 shrink-0 rounded-full px-4 text-xs">
-        <Link href="/app/cv/editor">
-          <FileTextIcon className="size-3.5" aria-hidden="true" />
-          Abrir en el editor
-        </Link>
-      </Button>
-    </div>
-  )
-}
-
-/** Sin currículums todavía: el lugar queda marcado para que se entienda dónde aparecerán. */
-function EmptyCvList() {
-  return (
-    <div className="flex items-center gap-4 rounded-[1.25rem] border border-dashed border-black/15 p-5 sm:p-6 lg:rounded-[1.75rem]">
-      <MiniSheet faded />
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-foreground">Aún no tienes currículums</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Los que crees aparecerán aquí, listos para editar o descargar en PDF o Word.
-        </p>
-      </div>
-    </div>
-  )
-}
-
-/** Miniatura de hoja de CV. */
-function MiniSheet({ faded = false }: { faded?: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={
-        faded
-          ? "flex h-16 w-12 shrink-0 flex-col gap-1.5 rounded-md border border-dashed border-black/20 p-2 opacity-60"
-          : "flex h-16 w-12 shrink-0 flex-col gap-1.5 rounded-md border border-black/[0.1] bg-[#FAFAF9] p-2"
-      }
-    >
-      <span className="h-1.5 w-6 rounded-full bg-foreground" />
-      <span className="h-1 w-full rounded-full bg-black/15" />
-      <span className="h-1 w-full rounded-full bg-black/15" />
-      <span className="h-1 w-3/4 rounded-full bg-black/15" />
-    </span>
-  )
-}
-
-function HeroCard({
-  eyebrow,
-  title,
-  detail,
-  primary,
-  secondary,
-  paperName,
+/** Un currículum guardado: la hoja asoma desde arriba y toda la tarjeta abre el editor. */
+function CvCard({
+  name,
+  status,
+  meta,
+  skills,
+  footer,
 }: {
-  eyebrow: string
-  title: string
-  detail: string
-  primary: ReactNode
-  secondary?: ReactNode
-  paperName?: string
+  name: string
+  status: string
+  meta: string
+  skills: string[]
+  footer?: ReactNode
 }) {
   return (
-    <section aria-label={title} className="relative overflow-hidden rounded-[1.5rem] border border-foreground bg-[radial-gradient(120%_90%_at_85%_0%,#ffffff_0%,#f3f3f1_60%,#ececea_100%)] lg:rounded-[1.75rem] lg:border-transparent lg:bg-[radial-gradient(120%_120%_at_90%_0%,#fff0e3_0%,#ffffff_45%,#ffffff_100%)] text-foreground">
-      <div className="relative z-10 p-5 sm:max-w-[60%] sm:p-7 sm:py-9">
-        <p className="text-xs font-medium text-brand">{eyebrow}</p>
-        <h2 className="display mt-2 text-[1.875rem] leading-[1.05] sm:text-[2.5rem]">{title}</h2>
-        <p className="mt-2.5 max-w-md text-[0.8125rem] leading-relaxed text-foreground/75">{detail}</p>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          {primary}
-          {secondary}
+    <article className="group relative flex w-full flex-col overflow-hidden rounded-[1.5rem] bg-[#f5f5f3] lg:bg-white lg:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-20px_rgb(0_0_0/0.25)]">
+      <div className="relative h-40 overflow-hidden bg-[radial-gradient(120%_100%_at_100%_0%,#fff0e3_0%,transparent_55%),radial-gradient(110%_100%_at_0%_100%,#e9edf2_0%,transparent_60%)]">
+        <CvPaper
+          name={name}
+          skills={skills}
+          className="absolute top-5 left-1/2 w-40 -translate-x-1/2 transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none"
+        />
+      </div>
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <p className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <CheckIcon className="size-3.5 text-foreground" aria-hidden="true" />
+          {status}
+        </p>
+        <h3 className="display mt-1 truncate text-[1.5rem] leading-tight text-foreground">
+          {/* Enlace estirado: toda la tarjeta abre el editor. */}
+          <Link href="/app/cv/editor" className="after:absolute after:inset-0 after:content-['']">
+            {name}
+          </Link>
+        </h3>
+        <p className="mt-1 text-xs text-muted-foreground tabular-nums">{meta}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-foreground px-5 text-sm font-semibold text-background">
+            <PencilLineIcon className="size-4" aria-hidden="true" />
+            Editar y descargar
+          </span>
+          {footer}
         </div>
       </div>
-      <CvPaperStack name={paperName} />
-    </section>
+    </article>
   )
 }
 
-/** Dos hojas de CV inclinadas a la derecha del bloque en tinta: muestran lo que se va a obtener. */
-function CvPaperStack({ name }: { name?: string }) {
-  const shownName = name?.trim() || "Tu nombre"
+/** Crear otro currículum: las formas de empezar en filas cortas, sin pasar por otra página. */
+function NewCvCard({
+  first,
+  fromProfile,
+}: {
+  first: boolean
+  fromProfile?: { detail: string; busy: boolean; onClick: () => void }
+}) {
+  return (
+    <div className="flex w-full flex-col rounded-[1.5rem] border border-dashed border-black/15 p-2 sm:p-2.5">
+      <div className="flex items-center gap-3 px-2.5 pt-2.5 pb-2">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-background" aria-hidden="true">
+          <PlusIcon className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-[0.9375rem] font-semibold text-foreground">{first ? "Crea tu currículum" : "Nuevo currículum"}</p>
+          <p className="text-xs text-muted-foreground">14 plantillas · PDF o Word</p>
+        </div>
+      </div>
+      <ul className="mt-1 space-y-0.5">
+        {fromProfile && (
+          <li>
+            <button
+              type="button"
+              disabled={fromProfile.busy}
+              onClick={fromProfile.onClick}
+              className="flex min-h-14 w-full items-center gap-3 rounded-[1.125rem] bg-[#f5f5f3] px-2.5 py-2 text-left transition-colors hover:bg-black/[0.06] disabled:opacity-60"
+            >
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-background" aria-hidden="true">
+                {fromProfile.busy ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" /> : <UserCheckIcon className="size-4" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-foreground">{fromProfile.busy ? "Armando tu borrador…" : "Con los datos de mi perfil"}</span>
+                <span className="block text-xs text-muted-foreground">{fromProfile.detail}</span>
+              </span>
+              <ArrowRightIcon className="size-4 shrink-0 text-foreground/50" aria-hidden="true" />
+            </button>
+          </li>
+        )}
+        {START_METHODS.map(({ id, href, title, description, icon: Icon }) => (
+          <li key={id}>
+            <Link
+              href={href}
+              className="flex min-h-14 items-center gap-3 rounded-[1.125rem] px-2.5 py-2 transition-colors hover:bg-black/[0.04] active:bg-black/[0.06]"
+            >
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-black/[0.05]" aria-hidden="true">
+                <Icon className="size-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-foreground">{title}</span>
+                <span className="block text-xs text-muted-foreground">{description}</span>
+              </span>
+              <ArrowRightIcon className="size-4 shrink-0 text-foreground/50" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Hoja de CV en miniatura con el nombre y, si hay, las primeras habilidades. */
+function CvPaper({ name, skills, className }: { name: string; skills: string[]; className?: string }) {
+  const chips = skills.length > 0 ? skills.slice(0, 3) : ["Excel", "Atención", "SAP"]
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none relative h-40 sm:absolute sm:inset-y-0 sm:right-0 sm:h-auto sm:w-[40%] lg:w-[34%]"
+      className={
+        "aspect-[1/1.32] rounded-xl border border-black/[0.08] bg-white p-4 text-foreground shadow-[0_24px_48px_-24px_rgb(0_0_0/0.35)] " +
+        (className ?? "")
+      }
     >
-      <div className="absolute top-3 left-1/2 w-52 -translate-x-1/2 rotate-[5deg] sm:top-8 sm:left-[18%] sm:w-[min(15rem,78%)] sm:translate-x-0">
-        <div className="absolute inset-0 translate-x-3 -translate-y-2 rotate-[-8deg] rounded-xl border border-foreground bg-white" />
-        <div className="relative aspect-[1/1.32] rounded-xl border border-foreground bg-white p-4 text-foreground shadow-[0_30px_60px_-28px_rgb(0_0_0/0.35)] sm:p-5">
-          <p className="display truncate text-[1.125rem] leading-none sm:text-[1.5rem]">{shownName}</p>
-          <div className="mt-2 h-1.5 w-2/3 rounded-full bg-black/15" />
-          <div className="mt-4 h-px bg-black/10" />
-          <p className="mt-3 text-[0.5rem] font-semibold tracking-wide text-black/50 sm:text-[0.5625rem]">EXPERIENCIA</p>
-          {[0.9, 0.75, 0.82].map((w, i) => (
-            <div key={i} className="mt-1.5 h-1 rounded-full bg-black/10" style={{ width: `${w * 100}%` }} />
-          ))}
-          <p className="mt-3 text-[0.5rem] font-semibold tracking-wide text-black/50 sm:text-[0.5625rem]">EDUCACIÓN</p>
-          {[0.7, 0.55].map((w, i) => (
-            <div key={i} className="mt-1.5 h-1 rounded-full bg-black/10" style={{ width: `${w * 100}%` }} />
-          ))}
-          <div className="mt-3 flex flex-wrap gap-1">
-            {["Excel", "Atención", "SAP"].map((t) => (
-              <span key={t} className="rounded bg-brand px-1.5 py-0.5 text-[0.5rem] font-medium text-white">
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
+      <p className="display truncate text-[1.0625rem] leading-none">{name}</p>
+      <div className="mt-2 h-1.5 w-2/3 rounded-full bg-black/15" />
+      <div className="mt-3 h-px bg-black/10" />
+      <p className="mt-2.5 text-[0.5rem] font-semibold tracking-wide text-black/50">EXPERIENCIA</p>
+      {[0.9, 0.75, 0.82].map((w, i) => (
+        <div key={i} className="mt-1.5 h-1 rounded-full bg-black/10" style={{ width: `${w * 100}%` }} />
+      ))}
+      <div className="mt-3 flex flex-wrap gap-1">
+        {chips.map((t) => (
+          <span key={t} className="max-w-full truncate rounded bg-foreground px-1.5 py-0.5 text-[0.5rem] font-medium text-background">
+            {t}
+          </span>
+        ))}
       </div>
     </div>
-  )
-}
-
-/** Una forma de empezar el CV: tarjeta propia con baldosa de color, título y flecha. */
-function StartCard({
-  href,
-  title,
-  description,
-  children,
-}: {
-  href: string
-  title: string
-  description: string
-  children: ReactNode
-}) {
-  return (
-    <Link
-      href={href}
-      className="card-pop group flex w-full items-center gap-4 p-4 sm:flex-col sm:items-start sm:gap-0 sm:p-5"
-    >
-      <span className="tile size-12">{children}</span>
-      <span className="min-w-0 flex-1 sm:mt-4">
-        <span className="block text-[0.9375rem] font-semibold text-foreground">{title}</span>
-        <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{description}</span>
-      </span>
-      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-foreground transition-colors group-hover:bg-foreground group-hover:text-background sm:mt-4">
-        <ArrowRightIcon className="size-4" aria-hidden="true" />
-      </span>
-    </Link>
   )
 }

@@ -2,6 +2,7 @@ import { HeaderAccount } from "./header-account"
 import { HeaderShell } from "./header-shell"
 import { Logo } from "./logo"
 import { MobileNav } from "./mobile-nav"
+import { MobileSearchButton } from "./mobile-tab-bar"
 import { NavLinks } from "./nav-links"
 
 export function SiteHeader() {
@@ -20,6 +21,7 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <HeaderAccount />
+          <MobileSearchButton />
           <MobileNav />
         </div>
       </div>

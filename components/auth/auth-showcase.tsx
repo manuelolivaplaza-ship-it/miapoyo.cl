@@ -5,7 +5,8 @@
 // que se inclina con el mouse y tarjetas flotantes del asistente, la revisión y las alertas.
 // Todo se ajusta a la altura de la pantalla para que la página no tenga scroll.
 import { BellRingingIcon, ChatCircleTextIcon, CheckIcon, FileTextIcon, ListChecksIcon } from "@phosphor-icons/react"
-import { animate, MotionConfig, motion, type MotionValue, useMotionValue, useTransform } from "motion/react"
+import { m, type MotionValue, useMotionValue, useTransform } from "motion/react"
+import { MotionRoot } from "@/components/home/motion-root"
 import Image from "next/image"
 import { useEffect } from "react"
 import { CometCard } from "@rr-web/components/animation/comet-card"
@@ -31,14 +32,14 @@ function FanCard({ card, open }: { card: (typeof fan)[number]; open: MotionValue
   const rotate = useTransform(() => card.rotate * open.get())
   const meta = templates[card.id]
   return (
-    <motion.div
+    <m.div
       className="absolute inset-y-0 left-1/2 aspect-[510/720] -translate-x-1/2"
       style={{ zIndex: card.z }}
       initial={{ opacity: 0, y: 70 }}
       animate={{ opacity: card.z === 20 ? 1 : 0.9, y: card.z === 20 ? 0 : 18 }}
       transition={{ type: "spring", stiffness: 110, damping: 16, delay: card.delay }}
     >
-      <motion.div style={{ x, rotate }} className="h-full will-change-transform">
+      <m.div style={{ x, rotate }} className="h-full will-change-transform">
         <Image
           src={meta.imageUrl}
           alt=""
@@ -48,21 +49,21 @@ function FanCard({ card, open }: { card: (typeof fan)[number]; open: MotionValue
           sizes="20rem"
           className="h-full w-auto rounded-md bg-white shadow-[0_40px_70px_-30px_rgb(0_0_0/0.9)] ring-1 ring-white/10"
         />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   )
 }
 
 function Chip({ className, delay, from, children }: { className: string; delay: number; from: "left" | "right"; children: React.ReactNode }) {
   return (
-    <motion.div
+    <m.div
       className={cn("absolute z-30 rounded-xl border border-white/10 bg-neutral-900/85 p-3 text-left shadow-[0_24px_50px_-20px_rgb(0_0_0/0.9)] backdrop-blur", className)}
       initial={{ opacity: 0, x: from === "left" ? -24 : 24 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ type: "spring", stiffness: 140, damping: 16, delay }}
     >
       {children}
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -88,19 +89,26 @@ export function AuthShowcase({ mode }: { mode: "login" | "register" }) {
   const { title, text } = copy[mode]
 
   useEffect(() => {
-    const controls = animate(open, 1, { type: "spring", stiffness: 70, damping: 14, delay: 0.5 })
-    return () => controls.stop()
+    let cancelled = false
+    let controls: { stop: () => void } | undefined
+    void import("motion/react").then(({ animate }) => {
+      if (!cancelled) controls = animate(open, 1, { type: "spring", stiffness: 70, damping: 14, delay: 0.5 })
+    })
+    return () => {
+      cancelled = true
+      controls?.stop()
+    }
   }, [open])
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionRoot>
       <aside
         aria-labelledby="auth-showcase-title"
         className="relative isolate hidden h-full min-h-0 flex-col overflow-hidden bg-neutral-950 text-neutral-100 lg:flex"
       >
         <Spotlight {...spotlight} />
 
-        <motion.div
+        <m.div
           className="relative z-10 px-12 pt-[clamp(2rem,7vh,4.5rem)] xl:px-16"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -108,7 +116,7 @@ export function AuthShowcase({ mode }: { mode: "login" | "register" }) {
         >
           <h2 id="auth-showcase-title" className="display max-w-xl text-[clamp(2.5rem,min(4.2vw,7vh),4.5rem)]">{title}</h2>
           <p className="mt-[clamp(0.75rem,1.8vh,1.25rem)] max-w-md text-[0.9375rem] leading-relaxed text-neutral-400">{text}</p>
-        </motion.div>
+        </m.div>
 
         {/* Abanico de plantillas: ocupa el alto que quede libre. */}
         <div aria-hidden="true" className="relative min-h-0 flex-1 px-12 py-[clamp(1.25rem,4vh,3rem)] xl:px-16">
@@ -142,7 +150,7 @@ export function AuthShowcase({ mode }: { mode: "login" | "register" }) {
                 </p>
                 <p className="mt-0.5 text-sm tabular-nums"><strong className="text-xl font-bold">100</strong><span className="text-neutral-500"> / 100</span></p>
                 <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/10">
-                  <motion.div className="h-full origin-left rounded-full bg-white" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.1, delay: 1.5, ease: "easeOut" }} />
+                  <m.div className="h-full origin-left rounded-full bg-white" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.1, delay: 1.5, ease: "easeOut" }} />
                 </div>
               </Chip>
             </div>
@@ -152,7 +160,7 @@ export function AuthShowcase({ mode }: { mode: "login" | "register" }) {
 
         <ul className="relative z-10 grid grid-cols-3 border-t border-white/15 bg-neutral-950/90">
           {benefits.map(({ icon: Icon, title: name, detail }, index) => (
-            <motion.li
+            <m.li
               key={name}
               className="flex items-start gap-3 px-5 py-[clamp(1rem,2.6vh,1.75rem)] not-last:border-r not-last:border-white/15 xl:px-8"
               initial={{ opacity: 0, y: 10 }}
@@ -166,10 +174,10 @@ export function AuthShowcase({ mode }: { mode: "login" | "register" }) {
                 <span className="block text-sm font-medium text-white">{name}</span>
                 <span className="block text-xs leading-relaxed text-neutral-300">{detail}</span>
               </span>
-            </motion.li>
+            </m.li>
           ))}
         </ul>
       </aside>
-    </MotionConfig>
+    </MotionRoot>
   )
 }

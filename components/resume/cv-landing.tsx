@@ -5,7 +5,8 @@ import {
   ChatTextIcon,
   CheckIcon,
 } from "@phosphor-icons/react"
-import { animate, MotionConfig, motion, type MotionValue, useMotionValue, useScroll, useTransform } from "motion/react"
+import { m, type MotionValue, useMotionValue, useScroll, useTransform } from "motion/react"
+import { MotionRoot } from "@/components/home/motion-root"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useRef } from "react"
@@ -49,14 +50,14 @@ function StackCard({
   const rotate = useTransform(() => card.rotate * open.get() * (1 + scroll.get() * 0.5))
   const meta = templates[card.id]
   return (
-    <motion.div
+    <m.div
       className={cn("absolute top-3 left-1/2", card.width)}
       style={{ zIndex: card.z, translateX: "-50%" }}
       initial={{ opacity: 0, y: 70 }}
       animate={{ opacity: 1, y: card.y }}
       transition={{ type: "spring", stiffness: 110, damping: 15, delay: card.delay }}
     >
-      <motion.div style={{ x, rotate }} className="will-change-transform">
+      <m.div style={{ x, rotate }} className="will-change-transform">
         <Image
           src={meta.imageUrl}
           alt={`Vista previa de la plantilla ${meta.name} con un CV de ejemplo`}
@@ -66,8 +67,8 @@ function StackCard({
           sizes="12rem"
           className="h-auto w-full rounded-md bg-white shadow-[0_28px_50px_-22px_rgb(0_0_0/0.55)] ring-1 ring-black/10"
         />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   )
 }
 
@@ -78,8 +79,15 @@ function HeroStack() {
   const score = scoreResume(showcaseResumeEdited).value
 
   useEffect(() => {
-    const controls = animate(open, 1, { type: "spring", stiffness: 70, damping: 14, delay: 0.35 })
-    return () => controls.stop()
+    let cancelled = false
+    let controls: { stop: () => void } | undefined
+    void import("motion/react").then(({ animate }) => {
+      if (!cancelled) controls = animate(open, 1, { type: "spring", stiffness: 70, damping: 14, delay: 0.35 })
+    })
+    return () => {
+      cancelled = true
+      controls?.stop()
+    }
   }, [open])
 
   return (
@@ -88,7 +96,7 @@ function HeroStack() {
         <StackCard key={card.id} card={card} open={open} scroll={scrollYProgress} />
       ))}
 
-      <motion.div
+      <m.div
         className="absolute top-34 -right-1 z-30 w-[11.5rem] rounded-xl border bg-background/95 p-2.5 text-left shadow-lg backdrop-blur-xs"
         initial={{ opacity: 0, x: 24 }}
         animate={{ opacity: 1, x: 0 }}
@@ -101,9 +109,9 @@ function HeroStack() {
           </span>
         </p>
         <p className="mt-1 line-clamp-2 text-[0.6875rem] leading-snug text-muted-foreground">{showcaseEdit.after}</p>
-      </motion.div>
+      </m.div>
 
-      <motion.div
+      <m.div
         className="absolute bottom-14 -left-1 z-30 w-[9.75rem] rounded-xl border bg-background/95 p-2.5 text-left shadow-lg backdrop-blur-xs"
         initial={{ opacity: 0, x: -24 }}
         animate={{ opacity: 1, x: 0 }}
@@ -114,7 +122,7 @@ function HeroStack() {
           <CountUp to={score} duration={0.9} delay={0.85} className="text-xl font-bold tracking-tight" aria-hidden="true" />
           <span className="text-muted-foreground"> / 100</span>
         </p>
-      </motion.div>
+      </m.div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 bg-linear-to-b from-transparent to-background" />
     </div>
@@ -133,7 +141,7 @@ export function CvHero() {
   })
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionRoot>
       <section
         aria-labelledby="curriculum-titulo"
         className="relative flex w-full flex-col items-center overflow-hidden border-b bg-[radial-gradient(ellipse_75%_50%_at_50%_0%,#F4F4F1_0%,#FFFFFF_75%)] pt-14 pb-14 sm:pt-20 sm:pb-20"
@@ -142,13 +150,13 @@ export function CvHero() {
 
         {/* Titular editorial arriba para impacto inmediato */}
         <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 text-center sm:px-6">
-          <motion.div
+          <m.div
             {...rise(0.04)}
             className="inline-flex items-center gap-2 rounded-full border border-black/[0.09] bg-background/90 px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs"
           >
             <span className="size-1.5 rounded-full bg-foreground" aria-hidden="true" />
             <span>Creador, analizador y 14 plantillas · 100% gratis sin registro</span>
-          </motion.div>
+          </m.div>
 
           <h1
             id="curriculum-titulo"
@@ -164,7 +172,7 @@ export function CvHero() {
             Ármalo desde cero, importa tu PDF actual o rellénalo en un clic desde tu perfil. Prueba plantillas en vivo, revísalo con sueldos oficiales del INE y descárgalo en PDF o Word.
           </p>
 
-          <motion.div
+          <m.div
             {...rise(0.32)}
             className="mt-7 flex w-full flex-col items-stretch justify-center gap-2.5 sm:w-auto sm:flex-row sm:items-center sm:gap-3.5"
           >
@@ -181,9 +189,9 @@ export function CvHero() {
             >
               Probar el taller interactivo
             </a>
-          </motion.div>
+          </m.div>
 
-          <motion.ul
+          <m.ul
             {...rise(0.4)}
             className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-muted-foreground"
           >
@@ -199,14 +207,14 @@ export function CvHero() {
               <CheckIcon className="size-3.5 text-foreground" weight="bold" aria-hidden="true" />
               RUT y teléfonos protegidos
             </li>
-          </motion.ul>
+          </m.ul>
         </div>
 
         {/* Celular: abanico animado de plantillas */}
         <HeroStack />
 
         {/* Tablet y escritorio: mesa de edición interactiva en vivo */}
-        <motion.div
+        <m.div
           className="relative z-10 mt-10 hidden w-full will-change-[transform,opacity] md:block lg:mt-12"
           initial={{ opacity: 0, y: 36 }}
           animate={{ opacity: 1, y: 0 }}
@@ -224,8 +232,8 @@ export function CvHero() {
           <p className="mt-3 text-center text-xs text-muted-foreground">
             Interactivo: cambia de perfil, plantilla o idioma en la barra superior del editor y prueba el asistente a la derecha.
           </p>
-        </motion.div>
+        </m.div>
       </section>
-    </MotionConfig>
+    </MotionRoot>
   )
 }

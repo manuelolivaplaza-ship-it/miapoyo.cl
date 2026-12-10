@@ -385,3 +385,36 @@ export function computeRadar(params: {
     skillGap: gap ?? null,
   }
 }
+
+export type RadarResult = ReturnType<typeof computeRadar>
+
+type RadarInputs = Omit<Parameters<typeof computeRadar>[0], "now">
+
+const RADAR_CACHE_SIZE = 4
+// La antigüedad de las ofertas se cuenta en días: basta con recalcular cada 10 minutos aunque nada cambie.
+const RADAR_TIME_BUCKET_MS = 10 * 60_000
+const radarCache: { inputs: RadarInputs; radarKey: string; bucket: number; result: RadarResult }[] = []
+
+/**
+ * computeRadar memoizado. El shell, el resumen y Empleos piden el mismo radar en cada render: con las mismas
+ * ofertas, postulaciones y referencias (misma identidad) y las mismas preferencias, devuelve el resultado ya
+ * calculado. Un catálogo o postulaciones nuevos son otros objetos y vuelven a calcular.
+ */
+export function computeRadarCached(params: RadarInputs): RadarResult {
+  const radarKey = JSON.stringify(params.radar)
+  const bucket = Math.floor(Date.now() / RADAR_TIME_BUCKET_MS)
+  const hit = radarCache.find(
+    (entry) =>
+      entry.bucket === bucket &&
+      entry.radarKey === radarKey &&
+      entry.inputs.offers === params.offers &&
+      entry.inputs.applications === params.applications &&
+      entry.inputs.cargos === params.cargos &&
+      entry.inputs.regions === params.regions,
+  )
+  if (hit) return hit.result
+  const result = computeRadar(params)
+  radarCache.unshift({ inputs: params, radarKey, bucket, result })
+  radarCache.length = Math.min(radarCache.length, RADAR_CACHE_SIZE)
+  return result
+}

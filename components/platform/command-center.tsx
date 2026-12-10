@@ -20,7 +20,7 @@ import { useProfile } from "@/lib/alerts/use-local"
 import { formatCLP } from "@/lib/format"
 import { useCatalog } from "@/lib/jobs/catalog-client"
 import {
-  computeRadar,
+  computeRadarCached,
   effectiveRadarPreferences,
   snapshotFromOffer,
   type CargoRefOption,
@@ -87,7 +87,7 @@ export function CommandCenter({
   const refP75 = regionalRef?.p50 ? (regionalRef.p75 ?? null) : (matchedCargo?.nationalP75 ?? null)
 
   const radarData = catalog
-    ? computeRadar({
+    ? computeRadarCached({
         radar: effectiveRadar,
         offers: catalog.offers,
         applications: platform.applications,
@@ -121,7 +121,7 @@ export function CommandCenter({
       detail: platform.resumeSummary.hasResume
         ? `${platform.resumeSummary.extractedSkills.length} habilidades sincronizadas con tu radar.`
         : "Importa tu PDF o Word, o parte desde una de las 14 plantillas.",
-      href: "/app/cv",
+      href: "/app/cv/editor",
       cta: platform.resumeSummary.hasResume ? "Abrir CV" : "Crear mi CV",
     },
     {

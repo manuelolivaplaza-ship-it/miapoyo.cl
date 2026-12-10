@@ -163,8 +163,13 @@ function ProfileEditor({
   const router = useRouter()
   const baseId = useId()
 
-  const initialTab = !profile.name || !profile.cargo ? "identidad" : "trayectoria"
-  const [tab, setTab] = useState<string>(initialTab)
+  // ?seccion=cuenta (menú «+» de la barra móvil) abre directo esa pestaña. El editor solo se dibuja
+  // en el navegador (necesita el perfil cargado), así que leer la URL aquí no descuadra la hidratación.
+  const [tab, setTab] = useState<string>(() => {
+    const section = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("seccion")
+    if (section === "cuenta" || section === "trayectoria" || section === "identidad") return section
+    return !profile.name || !profile.cargo ? "identidad" : "trayectoria"
+  })
 
   // Nivel 2 & 3
   const [name, setName] = useState(profile.name ?? "")

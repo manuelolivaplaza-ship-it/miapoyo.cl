@@ -1,4 +1,6 @@
 import { Suspense } from "react"
+import "./editor.css"
+import { EditorLoading } from "@/components/resume/editor-loading"
 import { ResumeBuilder } from "@/components/resume/resume-builder"
 import { buildMetadata } from "@/lib/seo"
 
@@ -11,7 +13,13 @@ export const metadata = buildMetadata({
 
 export default function AppCvEditorPage() {
   return (
-    <Suspense fallback={<div role="status" className="container-page py-12 text-sm text-muted-foreground">Cargando el editor…</div>}>
+    <Suspense
+      fallback={
+        <div className="flex h-svh flex-col overflow-hidden">
+          <EditorLoading withBar />
+        </div>
+      }
+    >
       <ResumeBuilder platformMode />
     </Suspense>
   )

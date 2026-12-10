@@ -2,9 +2,11 @@ import type { IconName } from "@reactive-resume/schema/icons";
 import type { CellComponentProps } from "react-window";
 import { t } from "@lingui/core/macro";
 import { ProhibitIcon } from "@phosphor-icons/react";
-import Fuse from "fuse.js";
-import { memo, useCallback, useMemo, useState } from "react";
+import type Fuse from "fuse.js";
+import type { PdfIconPaths } from "@reactive-resume/pdf/icons";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Grid } from "react-window";
+import { getLoadedPdfIcons, loadPdfIcons } from "@reactive-resume/pdf/icons";
 import { icons } from "@reactive-resume/schema/icons";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Input } from "@reactive-resume/ui/components/input";
@@ -45,12 +47,47 @@ const IconSearchInput = memo(_IconSearchInput);
 
 IconSearchInput.displayName = "IconSearchInput";
 
+// MiApoyo: la hoja de estilos de @phosphor-icons/web (clases "ph ph-*") no se carga en MiApoyo. Los íconos se
+// dibujan como SVG con los mismos trazados "regular" que usa el PDF (public/vendor/pdf-icons/regular.json).
+function useIconPaths() {
+	const [paths, setPaths] = useState<PdfIconPaths | null>(getLoadedPdfIcons);
+
+	useEffect(() => {
+		if (paths) return;
+
+		let cancelled = false;
+		loadPdfIcons().then(
+			(loaded) => {
+				if (!cancelled) setPaths(loaded);
+			},
+			() => {},
+		);
+
+		return () => {
+			cancelled = true;
+		};
+	}, [paths]);
+
+	return paths;
+}
+
+function PhosphorIcon({ name, paths, className }: { name: string; paths: PdfIconPaths | null; className?: string }) {
+	const d = name && paths && Object.hasOwn(paths, name) ? paths[name] : undefined;
+
+	return (
+		<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" className={cn("size-4 shrink-0", className)}>
+			{d ? <path d={d} /> : null}
+		</svg>
+	);
+}
+
 type IconCellComponentProps = CellComponentProps & {
 	icons: IconName[];
+	paths: PdfIconPaths | null;
 	onChange: (icon: IconName) => void;
 };
 
-function IconCellComponent({ columnIndex, rowIndex, style, icons, onChange }: IconCellComponentProps) {
+function IconCellComponent({ columnIndex, rowIndex, style, icons, paths, onChange }: IconCellComponentProps) {
 	const index = rowIndex * columnCount + columnIndex;
 	const icon = icons[index];
 
@@ -63,17 +100,39 @@ function IconCellComponent({ columnIndex, rowIndex, style, icons, onChange }: Ic
 			onClick={() => onChange(icon)}
 			className="flex size-full items-center justify-center hover:bg-accent"
 		>
-			{icon ? <i className={cn("ph text-base", `ph-${icon}`)} /> : <ProhibitIcon />}
+			{icon ? <PhosphorIcon name={icon} paths={paths} /> : <ProhibitIcon />}
 		</button>
 	);
 }
 
-function useIconSearch() {
-	const fuse = useMemo(() => new Fuse(icons, { threshold: 0.35 }), []);
+// MiApoyo: fuse.js se descarga recién con la primera búsqueda. Mientras llega, se filtra por coincidencia simple.
+function useIconSearch(query: string) {
+	const [fuse, setFuse] = useState<Fuse<IconName> | null>(null);
+	const hasQuery = query.trim() !== "";
+
+	useEffect(() => {
+		if (!hasQuery || fuse) return;
+
+		let cancelled = false;
+		import("fuse.js").then(
+			({ default: Fuse }) => {
+				if (!cancelled) setFuse(new Fuse(icons, { threshold: 0.35 }));
+			},
+			() => {},
+		);
+
+		return () => {
+			cancelled = true;
+		};
+	}, [hasQuery, fuse]);
 
 	const search = useCallback(
 		(query: string): IconName[] => {
 			if (!query.trim()) return Array.from(icons);
+			if (!fuse) {
+				const needle = query.trim().toLowerCase();
+				return icons.filter((icon) => icon !== "" && icon.includes(needle));
+			}
 			return fuse.search(query).map((result) => result.item);
 		},
 		[fuse],
@@ -89,9 +148,9 @@ type IconPickerProps = Omit<React.ComponentProps<typeof Button>, "value" | "onCh
 };
 
 export function IconPicker({ value, onChange, popoverProps, ...props }: IconPickerProps) {
-	const searchIcons = useIconSearch();
-
 	const [search, setSearch] = useState("");
+	const searchIcons = useIconSearch(search);
+	const iconPaths = useIconPaths();
 
 	const searchedIcons = useMemo(() => searchIcons(search), [search, searchIcons]);
 	const rowCount = useMemo(() => Math.ceil(searchedIcons.length / columnCount), [searchedIcons]);
@@ -101,7 +160,7 @@ export function IconPicker({ value, onChange, popoverProps, ...props }: IconPick
 			<PopoverTrigger
 				render={
 					<Button size="icon" variant="outline" {...props}>
-						<i className={cn("ph size-4 text-base", `ph-${value}`)} />
+						<PhosphorIcon name={value} paths={iconPaths} />
 					</Button>
 				}
 			/>
@@ -117,7 +176,7 @@ export function IconPicker({ value, onChange, popoverProps, ...props }: IconPick
 						columnCount={columnCount}
 						columnWidth={columnWidth}
 						cellComponent={IconCellComponent}
-						cellProps={{ icons: searchedIcons, onChange }}
+						cellProps={{ icons: searchedIcons, paths: iconPaths, onChange }}
 					/>
 				</div>
 			</PopoverContent>

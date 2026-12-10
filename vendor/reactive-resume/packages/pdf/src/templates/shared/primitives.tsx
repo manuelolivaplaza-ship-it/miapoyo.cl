@@ -1,8 +1,9 @@
 import type { Style } from "@react-pdf/types";
 import type { ComponentProps } from "react";
 import type { StyleInput } from "./styles";
-import { Link as PdfLink, Text as PdfText, View } from "@react-pdf/renderer";
-import { Icon as PhosphorIcon } from "phosphor-icons-react-pdf/dynamic";
+import type { Icon as PhosphorIcon } from "phosphor-icons-react-pdf/dynamic";
+import { Path, Link as PdfLink, Text as PdfText, Svg, View } from "@react-pdf/renderer";
+import { getPdfIconPath } from "../../icons";
 import { useTemplateIconSlot, useTemplateStyle } from "./context";
 import { composeStyles } from "./styles";
 
@@ -53,10 +54,25 @@ export const Bold = ({ style, ...props }: ComponentProps<typeof PdfText>) => {
 	return <PdfText style={composeStyles(textStyle, boldStyle, asStyleInput(style), safeTextStyle)} {...props} />;
 };
 
-export const Icon = ({ style, ...props }: ComponentProps<typeof PhosphorIcon>) => {
+// MiApoyo: reemplaza a Icon de phosphor-icons-react-pdf/dynamic con el mismo <Svg> que su peso "regular"
+// (viewBox 0 0 256 256, fill = color, width = height = size), pero con el trazado leído de icons.ts.
+type PdfIconProps = ComponentProps<typeof PhosphorIcon>;
+
+const PdfIcon = ({ name, weight: _weight, color = "currentColor", size = 16, ...props }: PdfIconProps) => {
+	const d = getPdfIconPath(name);
+	if (!d) return null;
+
+	return (
+		<Svg viewBox="0 0 256 256" fill={color} width={size} height={size} {...props}>
+			<Path d={d} />
+		</Svg>
+	);
+};
+
+export const Icon = ({ style, ...props }: PdfIconProps) => {
 	const { style: iconStyle, ...iconProps } = useTemplateIconSlot("icon");
 
 	if (iconProps.display === "none") return null;
 
-	return <PhosphorIcon {...iconProps} {...props} style={composeStyles(asStyleInput(iconStyle), asStyleInput(style))} />;
+	return <PdfIcon {...iconProps} {...props} style={composeStyles(asStyleInput(iconStyle), asStyleInput(style))} />;
 };

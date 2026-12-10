@@ -1,9 +1,9 @@
+import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import type { PreviewPageSize, ResolvedResumePreviewProps } from "./preview.shared";
-import { pdf } from "@react-pdf/renderer";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@reactive-resume/utils/style";
-import { useLocalizedResumeDocument } from "@rr-web/libs/resume/pdf-document";
+import { createResumePdfBlob } from "@rr-web/libs/resume/pdf-document";
 import { PdfCanvasDocument, PdfCanvasPage } from "./pdf-canvas";
 import { ResumePreviewLoader } from "./preview.shared";
 import { useResumeData } from "./use-resume";
@@ -17,7 +17,8 @@ type PreviewPdf = {
 	renderedPages: number[];
 };
 
-const UPDATE_DEBOUNCE_MS = 100;
+// MiApoyo: 600 ms (antes 100). Generar el PDF tarda segundos aunque sea en el worker; no vale la pena por tecla.
+const UPDATE_DEBOUNCE_MS = 600;
 const CROSSFADE_DURATION_MS = 180;
 
 const createPreviewPdf = (file: Blob, id: number, hasExistingPreview: boolean): PreviewPdf => ({
@@ -90,32 +91,61 @@ export function ResumePreviewClient({
 	showPageNumbers,
 }: ResolvedResumePreviewProps) {
 	const resumeData = useResumeData();
-	const resumeDocument = useLocalizedResumeDocument(resumeData);
 
 	const [previewLayers, setPreviewLayers] = useState<PreviewPdf[]>([]);
 
 	const pdfIdRef = useRef(0);
-	const requestIdRef = useRef(0);
 	const hasPreviewRef = useRef(false);
+	// MiApoyo: cola de un solo elemento. Mientras se genera un PDF no se lanza otro: solo se guarda el último
+	// pedido, y al terminar se genera ese (los intermedios se descartan).
+	const latestDataRef = useRef<ResumeData | null>(null);
+	const isRenderingRef = useRef(false);
+	const hasPendingRef = useRef(false);
+	const isMountedRef = useRef(true);
 
 	useEffect(() => {
-		if (!resumeDocument) return;
+		isMountedRef.current = true;
 
-		let cancelled = false;
-		const requestId = ++requestIdRef.current;
+		return () => {
+			isMountedRef.current = false;
+		};
+	}, []);
+
+	useEffect(() => {
+		if (!resumeData) return;
+
+		latestDataRef.current = resumeData;
 		const delay = hasPreviewRef.current ? UPDATE_DEBOUNCE_MS : 0;
 
 		const generatePdfPreview = async () => {
+			if (isRenderingRef.current) {
+				hasPendingRef.current = true;
+				return;
+			}
+
+			isRenderingRef.current = true;
+
 			try {
-				const blob = await pdf(resumeDocument).toBlob();
+				do {
+					hasPendingRef.current = false;
+					const data = latestDataRef.current;
+					if (!data) break;
 
-				if (cancelled || requestId !== requestIdRef.current) return;
+					try {
+						const blob = await createResumePdfBlob(data);
 
-				const nextPdf = createPreviewPdf(blob, pdfIdRef.current++, hasPreviewRef.current);
+						// Si ya hay un pedido más nuevo esperando, este PDF quedó viejo: no se muestra.
+						if (!isMountedRef.current || hasPendingRef.current) continue;
 
-				hasPreviewRef.current = true;
-				setPreviewLayers((current) => addPreviewLayer(current, nextPdf));
-			} catch {}
+						const nextPdf = createPreviewPdf(blob, pdfIdRef.current++, hasPreviewRef.current);
+
+						hasPreviewRef.current = true;
+						setPreviewLayers((current) => addPreviewLayer(current, nextPdf));
+					} catch {}
+				} while (hasPendingRef.current && isMountedRef.current);
+			} finally {
+				isRenderingRef.current = false;
+			}
 		};
 
 		const timeoutId = window.setTimeout(() => {
@@ -123,10 +153,9 @@ export function ResumePreviewClient({
 		}, delay);
 
 		return () => {
-			cancelled = true;
 			window.clearTimeout(timeoutId);
 		};
-	}, [resumeDocument]);
+	}, [resumeData]);
 
 	if (!resumeData) return null;
 

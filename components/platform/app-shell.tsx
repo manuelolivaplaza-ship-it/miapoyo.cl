@@ -8,23 +8,26 @@ import {
   LayoutDashboardIcon,
   MessagesSquareIcon,
   SettingsIcon,
+  SlidersHorizontalIcon,
   UserRoundIcon,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
+import { EditorLoading } from "@/components/resume/editor-loading"
+import { NavCapsule } from "@/components/site/nav-capsule"
 import { LoadingRows } from "@/components/site/states"
 import { Button } from "@/components/ui/button"
 import { completedLevelsCount } from "@/lib/account/levels"
 import { useProfile } from "@/lib/alerts/use-local"
 import { useCatalog } from "@/lib/jobs/catalog-client"
 import {
-  computeRadar,
+  computeRadarCached,
   effectiveRadarPreferences,
   type CargoRefOption,
   type RegionRefOption,
 } from "@/lib/jobs/radar"
-import { hydratePlatformForUser, usePlatformStore } from "@/lib/platform/client-store"
+import { hydratePlatformForUser, prefetchPlatformState, usePlatformStore } from "@/lib/platform/client-store"
 import { cn } from "@/lib/utils"
 import { ObjectiveSwitcher } from "./objective-switcher"
 import { PlatformRadarContext, type PlatformRadar } from "./radar-context"
@@ -35,6 +38,8 @@ interface NavEntry {
   shortLabel: string
   icon: typeof LayoutDashboardIcon
   exact?: boolean
+  /** Prefijo que marca el destino como activo cuando no coincide con href (p. ej. todo /app/cv). */
+  activePrefix?: string
 }
 
 /** Destinos principales. Perfil va al pie del riel (escritorio) y en la barra inferior (móvil). */
@@ -45,7 +50,8 @@ const NAV_ITEMS: NavEntry[] = [
   { href: "/app/asistente", label: "Asistente", shortLabel: "Asistente", icon: MessagesSquareIcon },
 ]
 const PROFILE_ITEM: NavEntry = { href: "/app/perfil", label: "Perfil y cuenta", shortLabel: "Perfil", icon: UserRoundIcon }
-const MOBILE_ITEMS = [...NAV_ITEMS, PROFILE_ITEM]
+// En móvil la cápsula lleva los cuatro destinos; perfil, ajustes y recursos van en el menú «+».
+const MOBILE_ITEMS = NAV_ITEMS
 
 /** Páginas públicas con las cifras oficiales; salen de la plataforma. */
 const RESOURCE_ITEMS = [
@@ -55,7 +61,8 @@ const RESOURCE_ITEMS = [
 
 function isItemActive(pathname: string, item: NavEntry) {
   if (item.exact) return pathname === item.href
-  return pathname === item.href || pathname.startsWith(`${item.href}/`)
+  const base = item.activePrefix ?? item.href
+  return pathname === base || pathname.startsWith(`${base}/`)
 }
 
 function isGuestAllowedPath(pathname: string) {
@@ -192,14 +199,25 @@ export function AppShell({
   regions: RegionRefOption[]
 }) {
   const pathname = usePathname() || "/app"
-  const activeMobileIndex = MOBILE_ITEMS.findIndex((item) => isItemActive(pathname, item))
-  const navCompact = useCompactOnScroll(pathname)
   const router = useRouter()
   const { ready, profile } = useProfile()
   const platform = usePlatformStore()
-  const { catalog } = useCatalog()
+  // El editor de CV no usa el radar: ahí no se descarga el catálogo de empleos (1,3 MB de JSON).
+  const { catalog } = useCatalog(pathname !== "/app/cv/editor")
 
   const guestAllowed = isGuestAllowedPath(pathname)
+
+  // El código del editor de CV pesa varios MB: se empieza a bajar apenas se abre la ruta, en paralelo con
+  // la sesión y el CV guardado, en vez de esperar a que lleguen para pedirlo.
+  useEffect(() => {
+    if (pathname === "/app/cv/editor") void import("@/components/resume/reactive-editor").catch(() => undefined)
+  }, [pathname])
+
+  // Mientras la sesión todavía se lee, el estado de la plataforma se pide en paralelo (ver prefetchPlatformState).
+  const sessionPendingAtMount = useRef(!ready)
+  useEffect(() => {
+    if (sessionPendingAtMount.current) prefetchPlatformState()
+  }, [])
 
   useEffect(() => {
     hydratePlatformForUser(profile?.id, profile?.email)
@@ -274,7 +292,7 @@ export function AppShell({
   )
   const radarSnapshot =
     ready && catalog
-      ? computeRadar({
+      ? computeRadarCached({
           radar: effectiveRadar,
           offers: catalog.offers,
           applications: platform.applications,
@@ -305,7 +323,7 @@ export function AppShell({
     return (
       <div data-app-workspace className="flex min-h-dvh flex-col bg-background">
         {guestBanner}
-        {content}
+        {ready ? content : <div className="flex h-svh flex-col overflow-hidden"><EditorLoading withBar /></div>}
       </div>
     )
   }
@@ -483,100 +501,60 @@ export function AppShell({
         </div>
       )}
 
-      {/* Navegación inferior en móvil y tablet: cápsula flotante de vidrio; la pastilla de tinta se desliza al destino activo.
+      {/* Navegación inferior en móvil y tablet: cápsula flotante de vidrio (compartida con la web pública).
           En el chat no aparece: el campo de texto ocupa ese espacio y se vuelve con la flecha de la barra superior. */}
       {!inAssistant && (
-        <nav
-          aria-label="Navegación móvil de tu plataforma"
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden"
-        >
-          <ul
-            className={cn(
-              "glass glass-dense pointer-events-auto relative grid grid-cols-5 rounded-full transition-[width,padding] duration-[220ms] ease-[cubic-bezier(0.2,0.9,0.25,1)] motion-reduce:transition-none",
-              // Ancho real (no max-width): la animación se ve desde el primer cuadro en cualquier pantalla.
-              navCompact ? "w-[15.5rem] p-0.5" : "w-[min(28rem,100%)] p-1",
-            )}
-            style={{ boxShadow: "inset 0 1px 0 var(--glass-highlight), 0 18px 40px -14px rgb(0 0 0 / 0.35), 0 2px 6px -2px rgb(0 0 0 / 0.12)" }}
-            data-compact={navCompact ? "" : undefined}
-          >
-            {activeMobileIndex >= 0 && (
-              <li
-                aria-hidden="true"
-                className={cn(
-                  "pointer-events-none absolute rounded-full bg-foreground shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
-                  navCompact ? "inset-y-0.5 left-0.5 w-[calc((100%-0.25rem)/5)]" : "inset-y-1 left-1 w-[calc((100%-0.5rem)/5)]",
-                )}
-                style={{ transform: `translateX(${activeMobileIndex * 100}%)` }}
-              />
-            )}
-            {MOBILE_ITEMS.map((item) => {
-              const active = isItemActive(pathname, item)
-              const Icon = item.icon
-              return (
-                <li key={item.href} className="relative">
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex flex-col items-center justify-center rounded-full px-1 text-[0.6875rem] transition-[color,min-height,gap] duration-[220ms] ease-[cubic-bezier(0.2,0.9,0.25,1)] motion-reduce:transition-none",
-                      navCompact ? "min-h-10 gap-0" : "min-h-11 gap-0.5",
-                      active ? "font-semibold text-background" : "text-foreground/70 hover:text-foreground",
-                    )}
-                  >
-                    <Icon className="size-[1.125rem]" aria-hidden="true" />
-                    <span
-                      className={cn(
-                        "max-w-full truncate leading-none transition-[max-height,opacity] ease-[cubic-bezier(0.2,0.9,0.25,1)] motion-reduce:transition-none",
-                        navCompact ? "max-h-0 opacity-0 duration-[120ms]" : "max-h-4 opacity-100 duration-[220ms]",
-                      )}
-                    >
-                      {item.shortLabel}
-                    </span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </nav>
+        <NavCapsule
+          label="Navegación móvil de tu plataforma"
+          pathname={pathname}
+          className="lg:hidden"
+          menu={{
+            label: "Más opciones",
+            groups: [
+              {
+                title: "Tu cuenta",
+                items: [
+                  {
+                    href: profile ? "/app/perfil" : `/registro${guestAuthQuery}`,
+                    label: profile ? "Editar perfil" : "Crear cuenta gratis",
+                    description: profile ? "Nombre, contacto y trayectoria" : "Guarda tu avance en cualquier dispositivo",
+                    icon: UserRoundIcon,
+                  },
+                  {
+                    href: "/app/empleos?vista=preferencias",
+                    label: "Preferencias de búsqueda",
+                    description: "Cargo, región, sueldo y modalidad",
+                    icon: SlidersHorizontalIcon,
+                  },
+                  ...(profile
+                    ? [
+                        {
+                          href: "/app/perfil?seccion=cuenta",
+                          label: "Ajustes de la cuenta",
+                          description: "Acceso, descarga de datos y sesión",
+                          icon: SettingsIcon,
+                        },
+                      ]
+                    : []),
+                ],
+              },
+              {
+                title: "Datos y guías",
+                items: [
+                  { href: "/sueldos", label: "Sueldos INE", description: "Cifras oficiales por cargo y región", icon: ChartColumnIcon },
+                  { href: "/guias", label: "Guías laborales", description: "Currículum, entrevistas y derechos", icon: BookOpenIcon },
+                ],
+              },
+            ],
+          }}
+          items={MOBILE_ITEMS.map((item) => ({
+            href: item.href,
+            label: item.shortLabel,
+            icon: item.icon,
+            active: isItemActive(pathname, item),
+          }))}
+        />
       )}
     </div>
   )
-}
-
-/**
- * Cápsula de navegación móvil: se achica (solo iconos) al bajar y vuelve a su tamaño al subir,
- * al llegar arriba o al cambiar de página. Escucha el scroll de la página y de cualquier panel interno.
- */
-function useCompactOnScroll(pathname: string) {
-  const [compact, setCompact] = useState(false)
-  const [lastPath, setLastPath] = useState(pathname)
-  if (pathname !== lastPath) {
-    setLastPath(pathname)
-    setCompact(false)
-  }
-
-  useEffect(() => {
-    // Por cada elemento que se desplaza: última posición y recorrido acumulado en la dirección actual.
-    // Se achica tras bajar 12 px seguidos y vuelve tras subir 12 px, a cualquier velocidad de scroll.
-    const state = new WeakMap<EventTarget, { y: number; run: number }>()
-    function onScroll(event: Event) {
-      const target = event.target === document ? window : event.target
-      if (!target) return
-      const el = target === window ? null : (target as HTMLElement)
-      // Los carruseles horizontales no cuentan.
-      if (el && el.scrollHeight <= el.clientHeight) return
-      const y = el ? el.scrollTop : window.scrollY
-      const prev = state.get(target) ?? { y, run: 0 }
-      const delta = y - prev.y
-      const run = delta === 0 ? prev.run : Math.sign(delta) === Math.sign(prev.run) ? prev.run + delta : delta
-      state.set(target, { y, run })
-      if (y < 48) setCompact(false)
-      else if (run > 12) setCompact(true)
-      else if (run < -12) setCompact(false)
-    }
-    window.addEventListener("scroll", onScroll, { capture: true, passive: true })
-    return () => window.removeEventListener("scroll", onScroll, { capture: true })
-  }, [])
-
-  return compact
 }

@@ -24,6 +24,7 @@ import { hasProfileCvContent, profileToResume, resumeToProfilePatch } from "@/li
 import { fromReactiveResume, reactiveTemplate, toReactiveResume } from "@/lib/resume/rr-bridge"
 import { clearGuestCv, hasGuestCv, loadGuestCv, type StoredCv } from "@/lib/resume/storage"
 import { mobileEditorFrame, mobilePlatformFrame } from "./mobile-frame"
+import { EditorLoading } from "./editor-loading"
 import { ResumeStart } from "./resume-start"
 
 const DRAFT_KEY = "miapoyo:cv-borrador"
@@ -31,9 +32,7 @@ const DRAFT_KEY = "miapoyo:cv-borrador"
 // El editor carga React PDF y pdf.js: solo en el navegador y cuando hace falta.
 const ReactiveEditor = dynamic(() => import("./reactive-editor").then((module) => module.ReactiveEditor), {
   ssr: false,
-  loading: () => (
-    <div role="status" className="grid min-h-[60dvh] place-items-center text-sm text-muted-foreground">Cargando el editor…</div>
-  ),
+  loading: () => <EditorLoading />,
 })
 
 function readMethod(value: string | null): Method {
@@ -177,7 +176,10 @@ function BuilderWorkspace({
       })
 
     return () => {
+      // Si el efecto se desmonta con la petición en curso (doble montaje de StrictMode o un perfil nuevo),
+      // la siguiente ejecución vuelve a pedir el CV: si no, el editor quedaba esperando para siempre.
       active = false
+      cloudFetchStarted.current = false
     }
   }, [cloudFetched, profile, profileReady, shouldFetchCloud, template])
 
@@ -204,6 +206,7 @@ function BuilderWorkspace({
       })
     return () => {
       active = false
+      guestFetchStarted.current = false
     }
   }, [guestFetched, profile, profileReady, shouldLoadGuest])
 
@@ -284,10 +287,13 @@ function BuilderWorkspace({
   }
 
   if (!readyToRenderEditor) {
-    return (
-      <div role="status" className="grid min-h-[60dvh] place-items-center text-sm text-muted-foreground">
-        Cargando tu currículum…
+    // En la plataforma se reserva la barra superior para que la espera se vea igual de principio a fin.
+    return inPlatform ? (
+      <div className="flex h-svh flex-col overflow-hidden">
+        <EditorLoading withBar />
       </div>
+    ) : (
+      <EditorLoading />
     )
   }
 
@@ -425,7 +431,7 @@ function PlatformEditorBar({ backHref, jobId, method }: { backHref: string; jobI
 
   return (
     <header className="flex min-h-12 shrink-0 flex-wrap items-center max-md:flex-nowrap justify-between gap-2 border-b bg-background px-3 py-1.5 sm:px-4">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 max-md:flex-nowrap">
         <Link
           href={backHref}
           prefetch={false}
@@ -470,7 +476,8 @@ function PlatformEditorBar({ backHref, jobId, method }: { backHref: string; jobI
             onClick={() => void handleSaveToAccount()}
           >
             <CloudUploadIcon className="size-4" aria-hidden="true" />
-            <span>{saving ? "Guardando…" : "Guardar en mi cuenta"}</span>
+            <span className="max-md:hidden">{saving ? "Guardando…" : "Guardar en mi cuenta"}</span>
+            <span className="md:hidden">{saving ? "Guardando…" : "Guardar"}</span>
           </Button>
         ) : (
           <Button asChild size="sm" variant="outline" className="h-11 rounded-full px-4">

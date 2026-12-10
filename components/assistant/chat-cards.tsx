@@ -281,7 +281,7 @@ export function OfferAnalysisCard({
           <PenLineIcon className="size-4" aria-hidden="true" />
           Escribir carta
         </button>
-        <Link href="/app/cv" className={secondaryButton}>
+        <Link href="/app/cv/editor" className={secondaryButton}>
           <FileTextIcon className="size-4" aria-hidden="true" />
           Adaptar mi CV
         </Link>

@@ -99,6 +99,27 @@ function migrateLegacyJobs(email: string | undefined): Record<string, Applicatio
   return out
 }
 
+// El estado de la plataforma se pide junto con la sesión (sin esperar a /api/cuenta). La respuesta trae su
+// dueño y solo se usa si coincide con la cuenta que luego confirma la sesión; si no, se vuelve a pedir.
+const EARLY_STATE_TTL_MS = 15_000
+let earlyState: { at: number; promise: Promise<PlatformBootstrap | null> } | null = null
+
+export function prefetchPlatformState() {
+  if (earlyState && Date.now() - earlyState.at < EARLY_STATE_TTL_MS) return
+  earlyState = {
+    at: Date.now(),
+    promise: fetch("/api/app/estado", { cache: "no-store" })
+      .then((response) => (response.ok ? (response.json() as Promise<PlatformBootstrap>) : null))
+      .catch(() => null),
+  }
+}
+
+function takeEarlyPlatformState() {
+  const early = earlyState && Date.now() - earlyState.at < EARLY_STATE_TTL_MS ? earlyState.promise : null
+  earlyState = null
+  return early
+}
+
 export function hydratePlatformForUser(userId: string | null | undefined, email?: string) {
   if (!userId) {
     if (state.ownerId !== null || state.ready) {
@@ -124,7 +145,12 @@ export function hydratePlatformForUser(userId: string | null | undefined, email?
   inflightOwner = userId
   emit()
 
-  void accountRequest<PlatformBootstrap>("/api/app/estado")
+  const early = takeEarlyPlatformState()
+  const request = early
+    ? early.then((body) => (body?.ownerId === userId ? body : accountRequest<PlatformBootstrap>("/api/app/estado")))
+    : accountRequest<PlatformBootstrap>("/api/app/estado")
+
+  void request
     .then((remote) => {
       if (state.ownerId !== userId) return
       const merged = { ...initialApps, ...remote.applications }

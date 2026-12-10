@@ -110,6 +110,8 @@ export interface SyncedResumeSummary {
 }
 
 export interface PlatformBootstrap {
+  /** Cuenta dueña de estos datos: permite usar una respuesta pedida antes de conocer la sesión. */
+  ownerId?: string
   applications: Record<string, ApplicationRecord>
   resumeSummary: SyncedResumeSummary
   persistedInCloud: boolean

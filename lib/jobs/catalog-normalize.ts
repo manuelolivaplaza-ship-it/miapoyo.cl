@@ -226,10 +226,21 @@ export function sourceLink(raw: string, hosts: readonly string[]) {
   return url && hosts.includes(url.hostname.toLowerCase()) ? raw : undefined
 }
 
+const dayFormats = new Map<string, Intl.DateTimeFormat>()
+
+function dayFormat(timeZone: string) {
+  let format = dayFormats.get(timeZone)
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" })
+    dayFormats.set(timeZone, format)
+  }
+  return format
+}
+
 export function publishDay(raw: string, timeZone = "America/Santiago") {
   const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw + "T12:00:00Z" : raw.replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/, "$1T$2Z"))
   if (!Number.isFinite(date.getTime())) return undefined
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" })
+  const parts = Object.fromEntries(dayFormat(timeZone)
     .formatToParts(date).map(({ type, value }) => [type, value]))
   return [parts.year, parts.month, parts.day].join("-")
 }

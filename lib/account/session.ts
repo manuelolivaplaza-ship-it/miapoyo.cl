@@ -1,4 +1,5 @@
-import { profileSchema, type LocalProfile } from "@/lib/alerts/types"
+import type { LocalProfile } from "@/lib/alerts/types"
+import { parseProfile } from "./parse-profile"
 
 const SESSION_CHANGE = "miapoyo:account-change"
 const listeners = new Set<() => void>()
@@ -18,13 +19,18 @@ export function setAccount(next: LocalProfile | null, broadcast = false) {
   }
 }
 
+// Si el servidor devuelve lo mismo, se conserva el objeto: así un refresco al volver a la pestaña no reinicia efectos que dependen del perfil.
+function keepIfSame(next: LocalProfile | null) {
+  return next && profile && JSON.stringify(next) === JSON.stringify(profile) ? profile : next
+}
+
 function refresh() {
   if (pending) return
   const currentVersion = version
   pending = fetch("/api/cuenta", { cache: "no-store" }).then(async (response) => {
     if (response.ok) {
       const body = await response.json()
-      if (version === currentVersion) setAccount(profileSchema.safeParse(body.profile).data ?? null)
+      if (version === currentVersion) setAccount(keepIfSame(parseProfile(body.profile)))
     }
   }).catch(() => undefined).finally(() => {
     pending = undefined

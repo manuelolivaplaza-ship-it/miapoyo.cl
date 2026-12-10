@@ -11,18 +11,20 @@ export async function GET(request: Request) {
   const auth = await authenticatedAccount(request)
   if (auth.error) return auth.error
 
-  const appsQuery = await auth.supabase
-    .from("miapoyo_applications")
-    .select("offer_id, status, offer_snapshot, notes, pitch, applied_at, follow_up_at, updated_at")
-    .eq("user_id", auth.user.id)
-    .order("updated_at", { ascending: false })
-    .limit(400)
-
-  const resumeQuery = await auth.supabase
-    .from("miapoyo_resumes")
-    .select("extracted_skills, extracted_years, updated_at")
-    .eq("user_id", auth.user.id)
-    .maybeSingle()
+  // Las dos consultas son independientes: van en paralelo.
+  const [appsQuery, resumeQuery] = await Promise.all([
+    auth.supabase
+      .from("miapoyo_applications")
+      .select("offer_id, status, offer_snapshot, notes, pitch, applied_at, follow_up_at, updated_at")
+      .eq("user_id", auth.user.id)
+      .order("updated_at", { ascending: false })
+      .limit(400),
+    auth.supabase
+      .from("miapoyo_resumes")
+      .select("extracted_skills, extracted_years, updated_at")
+      .eq("user_id", auth.user.id)
+      .maybeSingle(),
+  ])
 
   const persistedInCloud = !appsQuery.error
   const applications: Record<string, ApplicationRecord> = {}
@@ -45,6 +47,7 @@ export async function GET(request: Request) {
   const devResume = auth.devUser?.resume ?? null
 
   const body: PlatformBootstrap = {
+    ownerId: auth.user.id,
     applications,
     resumeSummary: devResume
       ? {

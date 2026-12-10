@@ -2,7 +2,7 @@
 
 import { BellIcon } from "lucide-react"
 import Link from "next/link"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { useProfile } from "@/lib/alerts/use-local"
@@ -73,10 +73,26 @@ interface CloudNotice {
   foundAt: string
 }
 
+// La campana vive en el encabezado de todas las páginas: el catálogo se pide cuando el navegador queda
+// libre, sin competir con la carga de la página que la persona abrió.
+function useIdleReady() {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(() => setReady(true), { timeout: 4000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const timer = window.setTimeout(() => setReady(true), 2000)
+    return () => window.clearTimeout(timer)
+  }, [])
+  return ready
+}
+
 export function JobBell({ owner }: { owner: string }) {
   const state = useStoredJobs(owner)
   const active = Boolean(state?.profile.alerts && state.profile.roles.length)
-  const { catalog } = useCatalog(active)
+  const idle = useIdleReady()
+  const { catalog } = useCatalog(active && idle)
   useEffect(() => {
     if (!active || !catalog || !catalog.offers.length) return
     updateStoredJobs(owner, (previous) => previous ? discoverJobs(previous, catalog.offers, new Date()) : null)

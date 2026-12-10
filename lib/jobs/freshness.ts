@@ -13,13 +13,16 @@ export function getCatalogMaxRunAgeHours(): number {
   return Math.min(720, Math.floor(raw))
 }
 
+// Un solo formateador: crearlo en cada llamada costaba milisegundos por oferta en el radar.
+const santiagoDayFormat = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Santiago",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+})
+
 function santiagoTodayIso(now: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Santiago",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now)
+  return santiagoDayFormat.format(now)
 }
 
 export function daysBetweenIsoDates(olderIso: string, newerIso: string): number | null {

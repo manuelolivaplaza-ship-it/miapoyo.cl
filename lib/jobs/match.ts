@@ -72,14 +72,26 @@ export interface UnifiedMatchResult {
   differences: string[]
 }
 
+// El radar normaliza los mismos t\u00edtulos y habilidades miles de veces por c\u00e1lculo: se memoiza el
+// resultado (funci\u00f3n pura) en un mapa acotado que se vac\u00eda al llenarse.
+const NORMALIZED_CACHE_LIMIT = 20_000
+const normalizedCache = new Map<string, string>()
+
 export function normalizeText(s: string): string {
-  return s
+  const cached = normalizedCache.get(s)
+  if (cached !== undefined) return cached
+  const normalized = s
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9+#. ]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
+  if (s.length <= 400) {
+    if (normalizedCache.size >= NORMALIZED_CACHE_LIMIT) normalizedCache.clear()
+    normalizedCache.set(s, normalized)
+  }
+  return normalized
 }
 
 const SYNONYM_TO_CANONICAL = new Map<string, string>()
@@ -154,7 +166,9 @@ export function allowedOfferLocation(
   return !profile.comuna || normalizeText(offer.comuna ?? "") === normalizeText(profile.comuna)
 }
 
-const listEs = (items: string[]) => new Intl.ListFormat("es-CL", { type: "conjunction" }).format(items)
+// Un solo formateador: crearlo por oferta era lo más caro del radar.
+const listFormatEs = new Intl.ListFormat("es-CL", { type: "conjunction" })
+const listEs = (items: string[]) => listFormatEs.format(items)
 
 /**
  * Motor unificado de calce usando pesos de data/config/calce.json y sinónimos de data/config/habilidades-sinonimos.json.

@@ -4,15 +4,18 @@ import { useEffect, useState } from "react"
 import type { SearchCatalog } from "./catalog-model"
 
 let inFlight: Promise<SearchCatalog> | null = null
-let snapshot: { value: SearchCatalog; until: number } | null = null
+let snapshot: { value: SearchCatalog; text: string; until: number } | null = null
 
 export function requestCatalog() {
   if (snapshot && snapshot.until > Date.now()) return Promise.resolve(snapshot.value)
   if (inFlight) return inFlight
   inFlight = fetch("/api/empleos/catalogo", { cache: "no-store" }).then(async (response) => {
     if (!response.ok) throw new Error("catalogo")
-    const value = (await response.json()) as SearchCatalog
-    snapshot = { value, until: Date.now() + 60_000 }
+    const text = await response.text()
+    // Si el catálogo no cambió se conserva el mismo objeto: así el radar memoizado no se recalcula
+    // en cada sondeo y React no vuelve a pintar las listas.
+    const value = snapshot && snapshot.text === text ? snapshot.value : (JSON.parse(text) as SearchCatalog)
+    snapshot = { value, text, until: Date.now() + 60_000 }
     return value
   }).finally(() => { inFlight = null })
   return inFlight

@@ -9,7 +9,8 @@ import {
   CurrencyCircleDollarIcon,
   FileTextIcon,
 } from "@phosphor-icons/react"
-import { AnimatePresence, MotionConfig, motion } from "motion/react"
+import { AnimatePresence, m } from "motion/react"
+import { MotionRoot } from "@/components/home/motion-root"
 import Image from "next/image"
 import Link from "next/link"
 import { useId, useMemo, useRef, useState } from "react"
@@ -128,7 +129,7 @@ function SueldosStage({
         <div className="mt-5">
           <div className="relative h-2.5 rounded-full bg-white/10">
             {activeRegion.p25 !== null && activeRegion.p75 !== null && (
-              <motion.div
+              <m.div
                 className="absolute inset-y-0 rounded-full bg-white/30"
                 animate={{
                   left: `${(activeRegion.p25 / maxBound) * 100}%`,
@@ -137,7 +138,7 @@ function SueldosStage({
                 transition={{ type: "spring", stiffness: 140, damping: 22 }}
               />
             )}
-            <motion.div
+            <m.div
               className="absolute -top-1 h-4.5 w-1 -translate-x-1/2 rounded-full bg-white"
               animate={{ left: `${(activeRegion.p50 / maxBound) * 100}%` }}
               transition={{ type: "spring", stiffness: 140, damping: 22 }}
@@ -219,7 +220,7 @@ function CurriculumStage() {
       {/* Hoja real de plantilla */}
       <div className="relative mx-auto aspect-[210/297] w-full max-w-[14.5rem] overflow-hidden rounded-lg bg-white shadow-[0_24px_50px_-16px_rgb(0_0_0/0.75)] ring-1 ring-white/15">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={current.id}
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -235,7 +236,7 @@ function CurriculumStage() {
               sizes="15rem"
               className="size-full object-cover object-top"
             />
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
 
@@ -504,7 +505,7 @@ function AsistenteStage({ primaryCargo }: { primaryCargo?: ShowcaseCargo }) {
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div
+        <m.div
           key={current.id}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -536,7 +537,7 @@ function AsistenteStage({ primaryCargo }: { primaryCargo?: ShowcaseCargo }) {
               </Link>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       </AnimatePresence>
 
       <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-4">
@@ -683,7 +684,7 @@ export function ToolsShowcase({
   }
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionRoot layout>
       <div>
         {/* Riel superior de 4 capítulos sin scroll horizontal */}
         <div
@@ -726,7 +727,7 @@ export function ToolsShowcase({
                   <span className="mt-0.5 hidden text-xs text-muted-foreground sm:block">{chapter.caption}</span>
                 </div>
                 {selected && (
-                  <motion.span
+                  <m.span
                     layoutId={`${id}-indicator`}
                     className="absolute inset-x-0 bottom-0 h-0.5 bg-foreground"
                     transition={{ type: "spring", stiffness: 320, damping: 30 }}
@@ -745,7 +746,7 @@ export function ToolsShowcase({
           className="mt-8 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:items-stretch lg:gap-10"
         >
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div
+            <m.div
               key={`copy-${current.id}`}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -791,7 +792,7 @@ export function ToolsShowcase({
                   </Link>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           </AnimatePresence>
 
           {/* Mesa de trabajo interactiva en contraste obsidiana */}
@@ -803,7 +804,7 @@ export function ToolsShowcase({
 
             <div className="flex flex-1 flex-col p-5 sm:p-7">
               <AnimatePresence mode="wait" initial={false}>
-                <motion.div
+                <m.div
                   key={`stage-${current.id}`}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -819,12 +820,12 @@ export function ToolsShowcase({
                     <EmpleosStage featuredCargos={featuredCargos} regions={regions} />
                   )}
                   {current.id === "asistente" && <AsistenteStage primaryCargo={featuredCargos[0]} />}
-                </motion.div>
+                </m.div>
               </AnimatePresence>
             </div>
           </div>
         </div>
       </div>
-    </MotionConfig>
+    </MotionRoot>
   )
 }

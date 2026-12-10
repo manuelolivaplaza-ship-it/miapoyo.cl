@@ -1,13 +1,14 @@
 "use client"
 
-import { BriefcaseIcon, FileTextIcon, SearchIcon, SparklesIcon, WalletIcon } from "lucide-react"
-import Link from "next/link"
+import { BriefcaseIcon, FileTextIcon, HouseIcon, SearchIcon, SparklesIcon, WalletIcon } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
+import { NavCapsule } from "./nav-capsule"
 
-// Barra de navegación inferior solo para teléfonos (< md). En tablet y escritorio
-// sigue la barra de búsqueda flotante y la navegación del header.
+// Navegación inferior de la web pública en teléfonos (< md): la misma cápsula de vidrio de la plataforma.
+// En tablet y escritorio sigue la barra de búsqueda flotante y la navegación del header.
+// La búsqueda se abre con el botón de lupa del header (MobileSearchButton).
 
 export const OPEN_SEARCH_EVENT = "miapoyo:open-search"
 
@@ -19,12 +20,12 @@ export interface OpenSearchDetail {
 const HIDDEN_ON = ["/cv/crear", "/crear-curriculum", "/embed", "/recuperar-clave", "/nueva-clave"]
 
 const tabs = [
+  { href: "/", label: "Inicio", icon: HouseIcon, exact: true },
   { href: "/empleos", label: "Empleos", icon: BriefcaseIcon },
   { href: "/sueldos", label: "Sueldos", icon: WalletIcon },
-  { href: null, label: "Buscar", icon: SearchIcon },
-  { href: "/curriculum", label: "Currículum", icon: FileTextIcon },
+  { href: "/curriculum", label: "CV", icon: FileTextIcon },
   { href: "/asistente", label: "Asistente", icon: SparklesIcon },
-] as const
+]
 
 function isEditable(target: EventTarget | null) {
   return (
@@ -35,7 +36,6 @@ function isEditable(target: EventTarget | null) {
 
 export function MobileTabBar() {
   const pathname = usePathname()
-  const router = useRouter()
   // Con el teclado abierto la barra estorba: se oculta mientras se escribe.
   const [typing, setTyping] = useState(false)
 
@@ -52,59 +52,43 @@ export function MobileTabBar() {
 
   if (HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null
 
+  return (
+    <>
+      {/* Reserva el alto de la cápsula para que no tape el final de la página. */}
+      <div aria-hidden="true" className="h-[calc(4.5rem+env(safe-area-inset-bottom))] md:hidden" />
+      <NavCapsule
+        label="Navegación rápida"
+        pathname={pathname}
+        className={cn("transition-transform duration-200 md:hidden", typing && "translate-y-[150%]")}
+        items={tabs.map((tab) => ({
+          href: tab.href,
+          label: tab.label,
+          icon: tab.icon,
+          active: tab.exact ? pathname === tab.href : pathname === tab.href || pathname.startsWith(`${tab.href}/`),
+        }))}
+      />
+    </>
+  )
+}
+
+/** Lupa del header en teléfonos: abre la barra de búsqueda; donde no existe, busca en Empleos. */
+export function MobileSearchButton() {
+  const router = useRouter()
+
   function openSearch() {
     const detail: OpenSearchDetail = { handled: false }
     window.dispatchEvent(new CustomEvent<OpenSearchDetail>(OPEN_SEARCH_EVENT, { detail }))
-    // Donde la barra de búsqueda no existe (p. ej. /sueldos), se busca en Empleos.
     if (!detail.handled) router.push("/empleos#buscar")
   }
 
   return (
-    <>
-      {/* Reserva el alto de la barra para que no tape el final de la página. */}
-      <div aria-hidden="true" className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:hidden" />
-      <nav
-        aria-label="Navegación rápida"
-        className={cn(
-          "fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.08] bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md transition-transform duration-200 md:hidden",
-          typing && "translate-y-full",
-        )}
-      >
-        <ul className="mx-auto grid h-[3.75rem] max-w-md grid-cols-5">
-          {tabs.map(({ href, label, icon: Icon }) => {
-            if (!href) {
-              return (
-                <li key={label} className="flex items-center justify-center">
-                  <button
-                    type="button"
-                    onClick={openSearch}
-                    aria-label="Buscar empleos"
-                    className="flex size-12 items-center justify-center rounded-full bg-foreground text-background shadow-[0_6px_16px_-6px_rgb(0_0_0/0.45)] transition-transform active:scale-95"
-                  >
-                    <Icon className="size-5" aria-hidden="true" />
-                  </button>
-                </li>
-              )
-            }
-            const active = pathname === href || pathname.startsWith(`${href}/`)
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex h-full flex-col items-center justify-center gap-1 text-xs text-muted-foreground transition-colors active:bg-muted",
-                    active && "font-medium text-foreground",
-                  )}
-                >
-                  <Icon className={cn("size-5", active && "stroke-[2.25]")} aria-hidden="true" />
-                  {label}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </nav>
-    </>
+    <button
+      type="button"
+      onClick={openSearch}
+      aria-label="Buscar empleos"
+      className="glass pointer-events-auto inline-flex size-11 items-center justify-center rounded-full md:hidden"
+    >
+      <SearchIcon className="size-[1.125rem]" aria-hidden="true" />
+    </button>
   )
 }
