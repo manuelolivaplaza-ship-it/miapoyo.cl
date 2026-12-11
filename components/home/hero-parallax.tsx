@@ -159,7 +159,7 @@ export function HeroParallaxLayers() {
         style={{
           top: 0,
           width: "calc(30 * var(--u))",
-          height: "calc(50 * var(--u))",
+          height: "calc(55 * var(--u))",
         }}
       >
         <div className="hero-papers-cascade-a absolute inset-x-0 top-0 will-change-transform">
@@ -182,26 +182,6 @@ export function HeroParallaxLayers() {
         </div>
       </div>
 
-      {/* ===================== Z-2: MONTAÑA TRASERA MONUMENTAL ===================== */}
-      <div
-        aria-hidden="true"
-        className="absolute left-1/2 z-[2] -translate-x-1/2"
-        style={{
-          top: "calc(12 * var(--u))",
-          width: "calc(98 * var(--u))",
-        }}
-      >
-        <img
-          src="/media/hero-v2-pile-back.webp"
-          alt=""
-          width={1920}
-          height={1080}
-          fetchPriority="high"
-          decoding="sync"
-          className="block h-auto w-full"
-        />
-      </div>
-
       {/* ===================== Z-3 (ACTO 1): ESCRITORIO DE ROBLE SATURADO QUE DESCIENDE ===================== */}
       <div
         aria-hidden="true"
@@ -220,6 +200,8 @@ export function HeroParallaxLayers() {
             alt=""
             width={960}
             height={729}
+            fetchPriority="high"
+            decoding="sync"
             className="block h-auto w-full"
           />
         </div>
