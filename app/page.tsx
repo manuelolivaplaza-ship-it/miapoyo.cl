@@ -7,6 +7,7 @@ import { HomeHero } from "@/components/home/home-landing"
 import { MobileCollapse } from "@/components/home/mobile-collapse"
 import { HomeDirectoryGroup, RadarHomeShowcase } from "@/components/home/radar-home-showcase"
 import { SalarySearch } from "@/components/home/salary-search"
+import { Section2ScrollReveal } from "@/components/home/section-parallax-props"
 import type { ShowcaseCargo } from "@/components/home/tools-showcase"
 import {
   CvFaq,
@@ -118,15 +119,15 @@ export default function HomePage() {
         <section
           id="herramientas"
           aria-labelledby="herramientas-titulo"
-          className="p-4 py-10 sm:py-14 md:p-8 xl:py-20"
+          className="p-4 pt-6 pb-10 sm:pt-8 sm:pb-14 md:p-8 md:pt-10 xl:pt-12 xl:pb-20"
         >
-          <Reveal>
+          <Section2ScrollReveal>
             <RadarHomeShowcase
               featuredCargos={featuredCargos}
               cargosCount={cargos.length}
               regionsCount={regions.length}
             />
-          </Reveal>
+          </Section2ScrollReveal>
         </section>
 
         {/* ACTO 2: CURRÍCULUM CONECTADO Y 14 PLANTILLAS */}

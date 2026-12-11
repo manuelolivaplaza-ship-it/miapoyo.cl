@@ -15,7 +15,7 @@ export function SiteHeader() {
         Saltar al contenido
       </a>
       <div className="container-page flex h-14 items-center gap-3 md:h-[4.5rem]">
-        <Logo className="glass pointer-events-auto rounded-full px-4 max-md:px-0 max-md:[--glass-bg:transparent] max-md:[--glass-border:transparent] max-md:[--glass-highlight:transparent] max-md:[--glass-shadow:0_0_#0000] max-md:before:hidden" />
+        <Logo className="glass pointer-events-auto rounded-full px-3.5 md:px-4" />
         <nav aria-label="Principal" className="glass pointer-events-auto mx-auto hidden rounded-full p-1 lg:block">
           <NavLinks />
         </nav>

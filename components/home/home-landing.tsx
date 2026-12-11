@@ -1,48 +1,64 @@
 "use client"
 
-// Portada editorial de MiApoyo: video de fondo a pantalla completa (escritorio 16:9 y celular 9:16)
-// que se reproduce una vez y queda en el último cuadro, con titular en Instrument Serif y buscador central.
-import { type ReactNode } from "react"
-import { HeroBackgroundVideo } from "@/components/home/hero-video"
+/**
+ * Portada teatral de 2 actos de MiApoyo:
+ * - Acto 1: estudio oscuro + montaña monumental de papeles con titular blanco sobre la escena.
+ * - Acto 2: transición física hacia la sala luminosa con óvalo al cielo y cuña blanca hacia #herramientas.
+ * - Buscador central flotante (sticky) que acompaña ambos actos y se suelta al entrar a la segunda sección.
+ */
+import { type CSSProperties, type ReactNode } from "react"
+import { HeroParallaxLayers } from "@/components/home/hero-parallax"
 
 export function HomeHero({ search }: { search: ReactNode }) {
+  const stageStyle = {
+    "--u": "clamp(13.2px, 1vw, 19.2px)",
+    height: "calc(118 * var(--u))",
+  } as CSSProperties
+
   return (
     <section
       data-fullbleed-hero
+      data-dark-hero
       data-cta-anchor
       aria-labelledby="hero-titulo"
-      className="relative isolate flex min-h-[100dvh] flex-col overflow-x-clip bg-[#EAEAE8]"
+      style={stageStyle}
+      className="relative isolate w-full overflow-x-clip bg-[#22201C]"
     >
-      <HeroBackgroundVideo />
+      <HeroParallaxLayers />
 
-      {/* Velo editorial claro: asegura contraste AA/AAA arriba y deja ver el montículo de papeles abajo */}
+      {/* Titular del Acto 1: ubicado más arriba para dejar despejado el escritorio debajo */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(246_246_244/0.84)_0%,rgb(246_246_244/0.74)_34%,rgb(246_246_244/0.30)_58%,rgb(246_246_244/0.02)_78%,rgb(255_255_255/0.9)_96%,rgb(255_255_255/1)_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 hidden bg-[radial-gradient(ellipse_58%_38%_at_50%_30%,rgb(248_248_246/0.58)_0%,transparent_76%)] md:block"
-      />
-
-      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-4 pt-[clamp(7rem,17svh,9.5rem)] pb-[clamp(6rem,19svh,11rem)] text-center sm:px-6 md:pt-[clamp(8rem,19svh,12rem)]">
+        className="pointer-events-none absolute inset-x-0 z-20 mx-auto flex max-w-5xl flex-col items-center px-4 text-center sm:px-6"
+        style={{ top: "max(5.25rem, calc(11.5 * var(--u)))" }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-8 -inset-y-10 -z-10"
+          style={{
+            background:
+              "radial-gradient(closest-side, rgb(18 17 15 / 0.54) 0%, rgb(18 17 15 / 0.24) 58%, transparent 100%)",
+          }}
+        />
         <h1
           id="hero-titulo"
-          className="display max-w-4xl text-[clamp(2.5rem,8.5vw,5.75rem)] leading-[1.02] tracking-[-0.025em] text-[#111111] max-[360px]:text-[2.125rem]"
+          className="display max-w-4xl text-[clamp(2.65rem,7.8vw,6.25rem)] leading-[0.98] tracking-[-0.028em] text-[#FAF9F6] [text-shadow:0_6px_34px_rgb(0_0_0/0.62),0_2px_10px_rgb(0_0_0/0.5)] max-[360px]:text-[2.25rem]"
         >
-          Buscar pega es difícil.
+          Buscar trabajo es difícil.
           <span className="block">
             Hacerlo sin datos, <em className="italic">peor</em>.
           </span>
         </h1>
 
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#262626] max-[360px]:text-sm sm:mt-6 sm:text-lg">
-          Consulta sueldos oficiales por cargo y región, arma tu currículum con 14 plantillas, crea alertas de empleo y resuelve dudas con el asistente laboral. Gratis.
+        <p className="mt-4 max-w-2xl text-sm font-medium leading-relaxed text-[#F5F4F0] [text-shadow:0_2px_16px_rgb(0_0_0/0.78)] sm:mt-5 sm:text-lg">
+          Consulta sueldos oficiales por cargo y región, arma tu currículum con 14 plantillas y activa alertas gratis.
         </p>
+      </div>
 
+      {/* Buscador flotante (sticky): acompaña todo el recorrido Acto 1 -> Acto 2 y libera al llegar a la Sección 2 */}
+      <div className="pointer-events-none relative z-30 flex h-full flex-col justify-end px-4 pb-8 sm:px-6 md:pb-12">
         <div
           id="buscar"
-          className="mt-9 w-full max-w-2xl scroll-mt-28 text-left motion-safe:animate-[reveal-up_450ms_ease-out_100ms_both] md:mt-11"
+          className="pointer-events-auto sticky bottom-[5.25rem] mx-auto w-full max-w-2xl scroll-mt-28 text-left drop-shadow-[0_20px_42px_rgb(0_0_0/0.42)] md:bottom-8"
         >
           {search}
         </div>

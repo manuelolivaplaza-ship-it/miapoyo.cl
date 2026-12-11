@@ -697,3 +697,36 @@ select[data-slot="native-select"]::picker-icon {
     font-size: 0.75rem;
   }
 }
+
+/* Loops continuos en GPU para el hero de 2 actos (pausados automáticamente con prefers-reduced-motion). */
+@keyframes hero-papers-cascade {
+  from {
+    transform: translate3d(0, -100%, 0);
+  }
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@keyframes hero-clouds-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.hero-papers-cascade-a {
+  animation: hero-papers-cascade 36s linear infinite;
+  animation-delay: -9s;
+}
+
+.hero-papers-cascade-b {
+  animation: hero-papers-cascade 36s linear infinite;
+  animation-delay: -27s;
+}
+
+.hero-clouds-drift {
+  animation: hero-clouds-drift 150s linear infinite;
+}
