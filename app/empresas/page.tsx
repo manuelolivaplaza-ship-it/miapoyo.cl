@@ -123,10 +123,10 @@ async function CompaniesDirectoryContent() {
 
         <div className="flex flex-wrap gap-3 pt-2">
           <Link
-            href="/empresas/publicar"
+            href="/empresas/registro"
             className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#121210] px-5 text-xs font-medium text-white hover:bg-[#121210]/85"
           >
-            <span>Publicar empleo gratis</span>
+            <span>Registrar empresa gratis</span>
             <ArrowRightIcon className="size-3.5" aria-hidden="true" />
           </Link>
           <Link
@@ -139,7 +139,7 @@ async function CompaniesDirectoryContent() {
             href="/empresas/panel"
             className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-5 text-xs font-medium text-foreground hover:border-black/25"
           >
-            <span>Panel de empresas</span>
+            <span>Entrar al panel</span>
           </Link>
         </div>
       </header>

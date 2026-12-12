@@ -32,6 +32,8 @@ const HIDDEN_ON = [
   "/recuperar-clave",
   "/nueva-clave",
   "/embed",
+  "/empresas/panel",
+  "/empresas/registro",
 ]
 
 function isEditableOutside(target: EventTarget | null, dockEl: HTMLElement | null): boolean {

@@ -237,6 +237,8 @@ export async function POST(request: Request) {
     date_posted: today,
     valid_through: validThrough,
     url: applyUrl.href,
+    // El formulario público pide el enlace de postulación de la empresa: se postula allí.
+    apply_mode: "external",
     terms_url: "https://miapoyo.cl/terminos#empleadores",
     source_name: "Publicación directa MiApoyo",
     aggregates: true,

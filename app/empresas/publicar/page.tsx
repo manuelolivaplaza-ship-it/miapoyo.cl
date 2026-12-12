@@ -134,12 +134,12 @@ export default function EmpresasPublicarPage() {
 
         <div className="flex flex-wrap gap-3 pt-2">
           <Link
-            href="/empleos/publicar"
-            data-track="employer_publish_click"
+            href="/empresas/registro"
+            data-track="employer_signup_click"
             data-section="empresas-publicar-hero"
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#121210] px-6 text-sm font-medium text-white hover:bg-[#121210]/85"
           >
-            <span>Publicar un aviso ahora</span>
+            <span>Crear cuenta de empresa gratis</span>
             <ArrowRightIcon className="size-4" aria-hidden="true" />
           </Link>
           <Link
@@ -152,10 +152,18 @@ export default function EmpresasPublicarPage() {
             <span>Conectar mi ATS</span>
           </Link>
           <Link
-            href="/empresas/panel"
+            href="/empleos/publicar"
+            data-track="employer_publish_click"
+            data-section="empresas-publicar-hero"
             className="inline-flex min-h-11 items-center rounded-full border border-black/[0.09] px-5 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
-            Ir al panel de empresas
+            Publicar sin cuenta
+          </Link>
+          <Link
+            href="/empresas/panel"
+            className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            Ya tengo cuenta
           </Link>
         </div>
       </header>

@@ -9,12 +9,14 @@ import {
 } from "@/lib/jobs/ats-connections"
 import { contracts, modalities, schedules } from "@/lib/jobs/catalog-model"
 import { plainText, slugifyCompany } from "@/lib/jobs/catalog-normalize"
-import { extractEmailDomain } from "@/lib/jobs/scam-filter"
+import { extractEmailDomain, isCorporateEmailDomain } from "@/lib/jobs/scam-filter"
 import { listEmployerAuditLogs } from "@/lib/empresas/audit"
-import { rolePermissions } from "@/lib/empresas/roles"
-import { resolveEmployerContext } from "@/lib/empresas/store"
+import { canRole, rolePermissions, type EmployerPermission } from "@/lib/empresas/roles"
+import { getEmployerConfigLimits, resolveEmployerContext, type ResolvedEmployerContext } from "@/lib/empresas/store"
 
-function supabaseAdminConfig() {
+type Db = { url: string; key: string }
+
+function supabaseAdminConfig(): Db | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
   return url && key ? { url: url.replace(/\/+$/, ""), key } : null
@@ -26,43 +28,109 @@ async function getSession(): Promise<EmployerSessionPayload | null> {
   return verifyEmployerSessionToken(raw)
 }
 
+/*
+  Quien entra sin ser integrante de una empresa registrada (accedió con un aviso verificado o un ATS
+  de su dominio) conserva el acceso de siempre a sus avisos y postulaciones, sin equipo ni talento.
+*/
+const LEGACY_PERMISSIONS: EmployerPermission[] = [
+  "view_stats",
+  "manage_offers",
+  "view_applications",
+  "update_applications",
+  "manage_company",
+]
+
+interface Access {
+  session: EmployerSessionPayload
+  ctx: ResolvedEmployerContext
+  /** Dominio del correo solo si es corporativo: un dominio gratuito (gmail, hotmail…) no da acceso a nada. */
+  domain: string | null
+  employerId: string | null
+  permissions: EmployerPermission[]
+}
+
+async function resolveAccess(session: EmployerSessionPayload): Promise<Access> {
+  const ctx = await resolveEmployerContext(session)
+  const rawDomain = extractEmailDomain(session.email)
+  const domain = rawDomain && isCorporateEmailDomain(rawDomain) ? rawDomain : null
+  const role = ctx.activeMember?.role ?? null
+  const suspended = ctx.activeEmployer?.status === "suspended"
+  const permissions = suspended ? [] : role ? rolePermissions(role) : LEGACY_PERMISSIONS
+  return { session, ctx, domain, employerId: ctx.activeEmployer?.id ?? null, permissions }
+}
+
+function can(access: Access, permission: EmployerPermission) {
+  if (access.ctx.activeMember) return canRole(access.ctx.activeMember.role, permission) && access.permissions.includes(permission)
+  return access.permissions.includes(permission)
+}
+
+function quoteList(values: string[]) {
+  return values.map((v) => `"${v.replaceAll('"', "")}"`).join(",")
+}
+
 interface OfferRow {
   id: string
   title: string
   company: string
   comuna: string | null
+  region_slug: string | null
   modality: string | null
   schedule: string | null
   contract: string | null
   salary: { min?: number; max?: number; currency?: string; period?: string; basis?: string } | null
+  show_salary: boolean | null
+  apply_mode: string | null
+  url: string | null
   description: string
+  skills: string[] | null
   availability: string
+  workflow_status: string | null
   moderation_status: string | null
+  moderation_reason: string | null
   date_posted: string
   valid_through: string | null
+  renewal_count: number | null
+  employer_id: string | null
   employer_email_domain: string | null
 }
 
-async function fetchEmployerOffers(
-  db: { url: string; key: string },
-  session: EmployerSessionPayload,
-): Promise<OfferRow[]> {
-  const domain = extractEmailDomain(session.email)
-  if (!domain) return []
+const OFFER_FIELDS =
+  "id,title,company,comuna,region_slug,modality,schedule,contract,salary,show_salary,apply_mode,url,description,skills,availability,workflow_status,moderation_status,moderation_reason,date_posted,valid_through,renewal_count,employer_id,employer_email_domain"
 
-  const headers = {
-    apikey: db.key,
-    Authorization: `Bearer ${db.key}`,
-    Accept: "application/json",
-  }
+/** Avisos de la empresa activa (por empresa registrada) y, si el correo es corporativo, los publicados con ese dominio. */
+async function fetchEmployerOffers(db: Db, access: Access): Promise<OfferRow[]> {
+  const scopes: string[] = []
+  if (access.employerId) scopes.push(`employer_id.eq.${access.employerId}`)
+  if (access.domain) scopes.push(`employer_email_domain.eq."${access.domain}"`)
+  if (scopes.length === 0) return []
 
+  const headers = { apikey: db.key, Authorization: `Bearer ${db.key}`, Accept: "application/json" }
   const res = await fetch(
-    `${db.url}/rest/v1/miapoyo_curated_offers?employer_email_domain=eq.${encodeURIComponent(domain)}&select=id,title,company,comuna,modality,schedule,contract,salary,description,availability,moderation_status,date_posted,valid_through,employer_email_domain&order=date_posted.desc&limit=100`,
+    `${db.url}/rest/v1/miapoyo_curated_offers?or=${encodeURIComponent(`(${scopes.join(",")})`)}&select=${OFFER_FIELDS}&order=date_posted.desc&limit=200`,
     { headers, cache: "no-store", signal: AbortSignal.timeout(5000) },
   )
   if (!res.ok) return []
   const rows = (await res.json()) as OfferRow[]
   return Array.isArray(rows) ? rows : []
+}
+
+function companySlugs(access: Access, offers: OfferRow[]) {
+  const slugs = new Set<string>()
+  if (access.ctx.activeEmployer?.slug) slugs.add(access.ctx.activeEmployer.slug)
+  if (access.session.companySlug) slugs.add(access.session.companySlug)
+  for (const offer of offers) {
+    const slug = slugifyCompany(offer.company)
+    if (slug) slugs.add(slug)
+  }
+  return [...slugs].slice(0, 12)
+}
+
+/** Postulaciones de la empresa: por ficha (slug) o porque llegaron a uno de sus avisos. */
+function applicationsScope(slugs: string[], offerIds: string[]) {
+  const parts: string[] = []
+  if (slugs.length > 0) parts.push(`company_slug.in.(${quoteList(slugs)})`)
+  if (offerIds.length > 0) parts.push(`offer_id.in.(${quoteList(offerIds.slice(0, 150))})`)
+  return parts.length > 0 ? `or=${encodeURIComponent(`(${parts.join(",")})`)}` : null
 }
 
 export async function GET() {
@@ -83,25 +151,27 @@ export async function GET() {
   }
 
   try {
-    const ctx = await resolveEmployerContext(session)
+    const access = await resolveAccess(session)
+    const { ctx } = access
     const activeEmployer = ctx.activeEmployer
     const myRole = ctx.activeMember?.role ?? null
-    const offers = await fetchEmployerOffers(db, session)
+    const offers = await fetchEmployerOffers(db, access)
     const offerIds = offers.map((o) => o.id)
-    const resolvedSlug =
-      activeEmployer?.slug || session.companySlug || (offers[0] ? slugifyCompany(offers[0].company) : null)
+    const slugs = companySlugs(access, offers)
+    const resolvedSlug = slugs[0] ?? null
     const resolvedName = activeEmployer?.name ?? offers[0]?.company ?? resolvedSlug ?? "Tu empresa"
+    const appScope = can(access, "view_applications") ? applicationsScope(slugs, offerIds) : null
 
     const [metricsRes, appsRes, atsRes, noteRes, feedsRes, batchesRes, auditLogs] = await Promise.allSettled([
       offerIds.length > 0
         ? fetch(
-            `${db.url}/rest/v1/miapoyo_offer_metrics?offer_id=in.(${offerIds.map((id) => `"${id}"`).join(",")})&select=offer_id,views,apply_clicks,impressions,saves`,
+            `${db.url}/rest/v1/miapoyo_offer_metrics?offer_id=in.(${encodeURIComponent(quoteList(offerIds))})&select=offer_id,views,apply_clicks,impressions,saves`,
             { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
           )
         : Promise.resolve(null),
-      resolvedSlug
+      appScope
         ? fetch(
-            `${db.url}/rest/v1/miapoyo_direct_applications?company_slug=eq.${encodeURIComponent(resolvedSlug)}&select=id,offer_id,company_slug,company_name,applicant_name,applicant_email,applicant_phone,cover_message,cv_payload,match_score,status,first_status_change_at,created_at&order=created_at.desc&limit=250`,
+            `${db.url}/rest/v1/miapoyo_direct_applications?${appScope}&select=id,offer_id,company_slug,company_name,applicant_name,applicant_email,applicant_phone,cover_message,cv_payload,match_score,status,first_status_change_at,created_at&order=created_at.desc&limit=300`,
             { headers, cache: "no-store", signal: AbortSignal.timeout(5000) },
           )
         : Promise.resolve(null),
@@ -187,6 +257,7 @@ export async function GET() {
     }
 
     const resolvedAuditLogs = auditLogs.status === "fulfilled" ? auditLogs.value : []
+    const limits = getEmployerConfigLimits()
 
     return privateJson({
       ok: true,
@@ -194,7 +265,12 @@ export async function GET() {
       activeEmployer,
       companies: ctx.companies,
       myRole,
-      permissions: myRole ? rolePermissions(myRole) : [],
+      permissions: access.permissions,
+      limits: {
+        offerTtlDays: limits.offerTtlDays,
+        maxRenewals: limits.maxRenewals,
+        unverifiedMaxOffers: limits.unverifiedMaxOffers,
+      },
       offers: enrichedOffers,
       applications,
       atsConnections,
@@ -240,6 +316,15 @@ const actionSchema = z.discriminatedUnion("action", [
   }),
 ])
 
+const ACTION_PERMISSION: Record<z.infer<typeof actionSchema>["action"], EmployerPermission | null> = {
+  close_offer: "manage_offers",
+  renew_offer: "manage_offers",
+  edit_offer: "manage_offers",
+  update_application_status: "update_applications",
+  revoke_ats: null,
+  save_company_note: "manage_company",
+}
+
 async function handleAction(request: Request) {
   if (!acceptsMutation(request)) {
     return privateJson({ message: "Solicitud no permitida." }, 403)
@@ -261,7 +346,12 @@ async function handleAction(request: Request) {
   }
 
   const data = parsed.data
-  const domain = extractEmailDomain(session.email)
+  const access = await resolveAccess(session)
+  const needed = ACTION_PERMISSION[data.action]
+  if (needed && !can(access, needed)) {
+    return privateJson({ message: "Tu rol en la empresa no permite realizar esta acción." }, 403)
+  }
+
   const headers = {
     apikey: db.key,
     Authorization: `Bearer ${db.key}`,
@@ -269,31 +359,33 @@ async function handleAction(request: Request) {
     Prefer: "return=minimal",
   }
 
+  // Toda acción sobre un aviso exige que el aviso pertenezca a la empresa o al dominio corporativo de la sesión.
+  async function ownedOffer(offerId: string) {
+    const offers = await fetchEmployerOffers(db!, access)
+    return offers.find((o) => o.id === offerId) ?? null
+  }
+
+  async function patchOffer(offerId: string, body: Record<string, unknown>) {
+    return fetch(`${db!.url}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(offerId)}`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify(body),
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    })
+  }
+
   if (data.action === "close_offer") {
-    if (!domain) return privateJson({ message: "Dominio corporativo no válido." }, 403)
-    const res = await fetch(
-      `${db.url}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(data.offerId)}&employer_email_domain=eq.${encodeURIComponent(domain)}`,
-      {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({ availability: "closed" }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(5000),
-      },
-    )
+    const offer = await ownedOffer(data.offerId)
+    if (!offer) return privateJson({ message: "Aviso no encontrado para tu empresa." }, 404)
+    const res = await patchOffer(offer.id, { availability: "closed" })
     if (!res.ok) return privateJson({ message: "No pudimos cerrar el aviso." }, 502)
-    return privateJson({ ok: true, message: "Aviso marcado como cerrado." })
+    return privateJson({ ok: true, message: "Aviso cerrado. Ya no recibe postulaciones." })
   }
 
   if (data.action === "renew_offer") {
-    if (!domain) return privateJson({ message: "Dominio corporativo no válido." }, 403)
-    const findRes = await fetch(
-      `${db.url}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(data.offerId)}&employer_email_domain=eq.${encodeURIComponent(domain)}&select=date_posted,moderation_status&limit=1`,
-      { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
-    )
-    const rows = findRes.ok ? ((await findRes.json()) as { date_posted: string; moderation_status: string | null }[]) : []
-    const offer = rows[0]
-    if (!offer) return privateJson({ message: "Aviso no encontrado." }, 404)
+    const offer = await ownedOffer(data.offerId)
+    if (!offer) return privateJson({ message: "Aviso no encontrado para tu empresa." }, 404)
 
     const postedMs = Date.parse(offer.date_posted)
     const maxValidMs = (Number.isFinite(postedMs) ? postedMs : Date.now()) + 60 * 86_400_000
@@ -305,22 +397,14 @@ async function handleAction(request: Request) {
     const patchBody: Record<string, unknown> = { valid_through: newValidThrough }
     if (offer.moderation_status === "approved") patchBody.availability = "active"
 
-    const res = await fetch(
-      `${db.url}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(data.offerId)}&employer_email_domain=eq.${encodeURIComponent(domain)}`,
-      {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify(patchBody),
-        cache: "no-store",
-        signal: AbortSignal.timeout(5000),
-      },
-    )
+    const res = await patchOffer(offer.id, patchBody)
     if (!res.ok) return privateJson({ message: "No pudimos renovar el aviso." }, 502)
-    return privateJson({ ok: true, valid_through: newValidThrough, message: `Vigencia extendida hasta ${newValidThrough}.` })
+    return privateJson({ ok: true, valid_through: newValidThrough, message: `Vigencia extendida hasta el ${newValidThrough}.` })
   }
 
   if (data.action === "edit_offer") {
-    if (!domain) return privateJson({ message: "Dominio corporativo no válido." }, 403)
+    const offer = await ownedOffer(data.offerId)
+    if (!offer) return privateJson({ message: "Aviso no encontrado para tu empresa." }, 404)
     if (data.salaryMin && data.salaryMax && data.salaryMin > data.salaryMax) {
       return privateJson({ message: "El sueldo mínimo no puede superar al máximo." }, 400)
     }
@@ -335,45 +419,40 @@ async function handleAction(request: Request) {
           }
         : null
 
-    const res = await fetch(
-      `${db.url}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(data.offerId)}&employer_email_domain=eq.${encodeURIComponent(domain)}`,
-      {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({
-          title: plainText(data.title).slice(0, 180),
-          description: plainText(data.description).slice(0, 5000),
-          comuna: data.comuna ? plainText(data.comuna).slice(0, 140) : null,
-          modality: data.modality,
-          schedule: data.schedule,
-          contract: data.contract,
-          salary,
-          moderation_status: "pending_review",
-          availability: "pending",
-        }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(5000),
-      },
-    )
+    const res = await patchOffer(offer.id, {
+      title: plainText(data.title).slice(0, 180),
+      description: plainText(data.description).slice(0, 5000),
+      comuna: data.comuna ? plainText(data.comuna).slice(0, 140) : null,
+      modality: data.modality,
+      schedule: data.schedule,
+      contract: data.contract,
+      salary,
+      moderation_status: "pending_review",
+      availability: "pending",
+    })
     if (!res.ok) return privateJson({ message: "No pudimos actualizar el aviso." }, 502)
     return privateJson({
       ok: true,
-      message: "Aviso actualizado. Pasó nuevamente a revisión de moderación (pending_review).",
+      message: "Aviso actualizado. Vuelve a revisión antes de mostrarse otra vez.",
     })
   }
 
   if (data.action === "update_application_status") {
-    const offers = await fetchEmployerOffers(db, session)
-    const slug = session.companySlug || (offers[0] ? slugifyCompany(offers[0].company) : null)
-    if (!slug) return privateJson({ message: "No se pudo verificar la empresa de la sesión." }, 403)
+    const offers = await fetchEmployerOffers(db, access)
+    const slugs = new Set(companySlugs(access, offers))
+    const offerIds = new Set(offers.map((o) => o.id))
 
     const findRes = await fetch(
-      `${db.url}/rest/v1/miapoyo_direct_applications?id=eq.${encodeURIComponent(data.applicationId)}&company_slug=eq.${encodeURIComponent(slug)}&select=id,first_status_change_at&limit=1`,
+      `${db.url}/rest/v1/miapoyo_direct_applications?id=eq.${encodeURIComponent(data.applicationId)}&select=id,offer_id,company_slug,first_status_change_at&limit=1`,
       { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
     )
-    const rows = findRes.ok ? ((await findRes.json()) as { id: string; first_status_change_at: string | null }[]) : []
+    const rows = findRes.ok
+      ? ((await findRes.json()) as { id: string; offer_id: string; company_slug: string; first_status_change_at: string | null }[])
+      : []
     const appRow = rows[0]
-    if (!appRow) return privateJson({ message: "Postulación no encontrada." }, 404)
+    if (!appRow || !(slugs.has(appRow.company_slug) || offerIds.has(appRow.offer_id))) {
+      return privateJson({ message: "Postulación no encontrada." }, 404)
+    }
 
     const nowIso = new Date().toISOString()
     const patchBody: Record<string, unknown> = {
@@ -384,16 +463,13 @@ async function handleAction(request: Request) {
       patchBody.first_status_change_at = nowIso
     }
 
-    const res = await fetch(
-      `${db.url}/rest/v1/miapoyo_direct_applications?id=eq.${encodeURIComponent(data.applicationId)}&company_slug=eq.${encodeURIComponent(slug)}`,
-      {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify(patchBody),
-        cache: "no-store",
-        signal: AbortSignal.timeout(5000),
-      },
-    )
+    const res = await fetch(`${db.url}/rest/v1/miapoyo_direct_applications?id=eq.${encodeURIComponent(appRow.id)}`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify(patchBody),
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    })
     if (!res.ok) return privateJson({ message: "No pudimos actualizar el estado de la postulación." }, 502)
     return privateJson({ ok: true, message: "Estado actualizado." })
   }
@@ -405,9 +481,9 @@ async function handleAction(request: Request) {
   }
 
   if (data.action === "save_company_note") {
-    const offers = await fetchEmployerOffers(db, session)
-    const slug = session.companySlug || (offers[0] ? slugifyCompany(offers[0].company) : null)
-    const companyName = data.companyName || offers[0]?.company || slug
+    const offers = await fetchEmployerOffers(db, access)
+    const slug = companySlugs(access, offers)[0] ?? null
+    const companyName = access.ctx.activeEmployer?.name || data.companyName || offers[0]?.company || slug
     if (!slug || !companyName) {
       return privateJson({ message: "No se pudo determinar la empresa para guardar el comentario." }, 400)
     }
@@ -430,7 +506,7 @@ async function handleAction(request: Request) {
     })
 
     if (!res.ok) return privateJson({ message: "No pudimos guardar el comentario de la empresa." }, 502)
-    return privateJson({ ok: true, message: "Comentario público de la empresa guardado." })
+    return privateJson({ ok: true, message: "Presentación pública de la empresa guardada." })
   }
 
   return privateJson({ message: "Acción no soportada." }, 400)

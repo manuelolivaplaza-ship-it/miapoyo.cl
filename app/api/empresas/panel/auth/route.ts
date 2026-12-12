@@ -9,7 +9,7 @@ import {
   signEmployerSessionToken,
 } from "@/lib/jobs/ats-connections"
 import { slugifyCompany } from "@/lib/jobs/catalog-normalize"
-import { extractEmailDomain } from "@/lib/jobs/scam-filter"
+import { extractEmailDomain, isCorporateEmailDomain } from "@/lib/jobs/scam-filter"
 import { siteConfig } from "@/lib/site"
 
 const requestLinkSchema = z.object({
@@ -37,6 +37,25 @@ async function resolveVerifiedEmployer(
   }
 
   try {
+    // 1. Integrante activo de una empresa registrada (dueño o invitado del equipo).
+    const memberRes = await fetch(
+      `${db.url}/rest/v1/miapoyo_employer_members?email=eq.${encodeURIComponent(email)}&status=eq.active&select=employer_id&limit=1`,
+      { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
+    )
+    if (memberRes.ok) {
+      const memberRows = (await memberRes.json()) as { employer_id: string }[]
+      const employerId = Array.isArray(memberRows) ? memberRows[0]?.employer_id : undefined
+      if (employerId) {
+        const empRes = await fetch(
+          `${db.url}/rest/v1/miapoyo_employers?id=eq.${encodeURIComponent(employerId)}&status=neq.suspended&select=slug&limit=1`,
+          { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
+        )
+        const empRows = empRes.ok ? ((await empRes.json()) as { slug: string }[]) : []
+        if (Array.isArray(empRows) && empRows[0]?.slug) return { found: true, companySlug: empRows[0].slug }
+      }
+    }
+
+    // 2. Conexión ATS verificada con ese correo.
     const atsRes = await fetch(
       `${db.url}/rest/v1/miapoyo_ats_connections?contact_email=eq.${encodeURIComponent(email)}&status=in.(active,pending_verification)&verified_at=not.is.null&select=company_slug&limit=1`,
       { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
@@ -48,8 +67,9 @@ async function resolveVerifiedEmployer(
       }
     }
 
+    // 3. Aviso verificado del mismo dominio, solo si el dominio es corporativo (un gmail no identifica a una empresa).
     const domain = extractEmailDomain(email)
-    if (domain) {
+    if (domain && isCorporateEmailDomain(domain)) {
       const offersRes = await fetch(
         `${db.url}/rest/v1/miapoyo_curated_offers?employer_email_domain=eq.${encodeURIComponent(domain)}&verified_at=not.is.null&select=company&limit=1`,
         { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
@@ -178,7 +198,8 @@ export async function POST(request: Request) {
     return privateJson(
       {
         message:
-          "No encontramos avisos verificados ni conexiones ATS activas asociadas a ese correo corporativo.",
+          "No encontramos una empresa asociada a ese correo. Si es tu primera vez, registra tu empresa: toma un minuto.",
+        code: "not_found",
       },
       404,
     )

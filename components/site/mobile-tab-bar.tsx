@@ -17,7 +17,7 @@ export interface OpenSearchDetail {
 }
 
 // Páginas con su propia barra inferior o editor a pantalla completa.
-const HIDDEN_ON = ["/cv/crear", "/crear-curriculum", "/embed", "/recuperar-clave", "/nueva-clave"]
+const HIDDEN_ON = ["/cv/crear", "/crear-curriculum", "/embed", "/recuperar-clave", "/nueva-clave", "/empresas/panel", "/empresas/registro"]
 
 /** Glifo vectorial limpio "AI" con el mismo trazo y proporción que los íconos Lucide de la barra. */
 function AiTextIcon({ className, "aria-hidden": ariaHidden }: { className?: string; "aria-hidden"?: boolean | "true" }) {

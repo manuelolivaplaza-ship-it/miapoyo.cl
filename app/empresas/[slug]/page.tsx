@@ -220,7 +220,7 @@ async function CompanyProfileContent({ params }: Props) {
         {!isVerified && (
           <div className="pt-1">
             <Link
-              href={`/empresas/panel?reclamar=${encodeURIComponent(slug)}`}
+              href={`/empresas/registro?reclamar=${encodeURIComponent(slug)}`}
               className="inline-flex min-h-9 items-center rounded-full border border-black/[0.14] bg-[#FAFAFA] px-4 text-xs font-medium text-foreground hover:border-black/25"
             >
               ¿Trabajas aquí en selección? Reclama esta ficha

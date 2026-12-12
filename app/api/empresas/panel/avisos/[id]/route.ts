@@ -124,13 +124,34 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       await notifyGoogleIndexing(`${siteConfig.url}/empleos/aviso/${id}`, "URL_DELETED").catch(() => undefined)
     }
   } else if (action === "publish") {
-    if (check.employer.status !== "verified" && check.employer.status !== "trusted") {
-      return privateJson({ message: "Tu empresa debe estar verificada para activar directamente." }, 403)
-    }
-    updatePayload = {
-      workflow_status: offer.moderation_status === "approved" ? "published" : "pending_review",
-      availability: offer.moderation_status === "approved" ? "active" : "closed",
-    }
+    // Empresa verificada con aviso aprobado: vuelve a estar visible. En otro caso, el aviso pasa a revisión.
+    // Un borrador de una empresa verificada pasa el mismo filtro anti-estafa que un aviso nuevo.
+    const trustedEmployer = check.employer.status === "verified" || check.employer.status === "trusted"
+    const draftPassesFilter =
+      trustedEmployer &&
+      offer.workflow_status === "draft" &&
+      (() => {
+        const v = validateDirectOfferPayload({
+          title: offer.title,
+          company: check.employer.name,
+          description: offer.description,
+          comuna: offer.comuna,
+          regionSlug: offer.region_slug,
+          modality: offer.modality,
+          schedule: offer.schedule,
+          contract: offer.contract,
+          employerRut: check.employer.rut,
+          emailDomain: check.employer.primary_domain,
+          website: check.employer.website,
+        })
+        return v.ok && v.data.scamDecision === "approve"
+      })()
+    const canGoLive = trustedEmployer && (offer.moderation_status === "approved" || draftPassesFilter)
+    updatePayload = canGoLive && draftPassesFilter
+      ? { workflow_status: "published", moderation_status: "approved", availability: "active" }
+      : canGoLive
+      ? { workflow_status: "published", availability: "active" }
+      : { workflow_status: "pending_review", moderation_status: "pending_review", availability: "closed" }
   } else if (action === "renew") {
     const currentCount = offer.renewal_count ?? 0
     if (currentCount >= limits.maxRenewals) {
@@ -183,6 +204,19 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       cargo_slug: d.cargoSlug,
       ciuo_code: d.ciuoCode,
       dedup_fingerprint: d.dedupFingerprint,
+    }
+    // Un cambio de una empresa sin verificar, o con señales de riesgo, vuelve a revisión antes de mostrarse.
+    const trustedEmployer =
+      check.employer.status === "verified" || check.employer.status === "trusted" || check.employer.trust_tier === "trusted"
+    const wasLive = offer.availability === "active" || offer.workflow_status === "published"
+    if (wasLive && (!trustedEmployer || d.scamDecision !== "approve")) {
+      updatePayload = {
+        ...updatePayload,
+        workflow_status: "pending_review",
+        moderation_status: "pending_review",
+        availability: "closed",
+        moderation_reason: d.scamReasons.length > 0 ? d.scamReasons.join(" | ") : null,
+      }
     }
   }
 

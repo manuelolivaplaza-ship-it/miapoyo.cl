@@ -358,7 +358,7 @@ export async function requestTalentContact(params: {
   ).catch(() => null)
   const prof = profRes && profRes.ok ? ((await profRes.json()) as Array<{ email?: string; name?: string }>)[0] : null
   if (prof?.email) {
-    const bodyText = `Hola ${prof.name || ""},\n\nLa empresa verificada ${params.employer.name} revisó tu perfil anónimo para el cargo "${offer.title}" y te envió una solicitud de contacto.\n\nTú decides si aceptas compartir tus datos o rechazarla desde ${siteConfig.url}/cuenta/perfil.`
+    const bodyText = `Hola ${prof.name || ""},\n\nLa empresa verificada ${params.employer.name} revisó tu perfil anónimo para el cargo "${offer.title}" y te envió una solicitud de contacto.\n\nTú decides si aceptas compartir tus datos o rechazarla desde ${siteConfig.url}/app/perfil.`
     await sendTransactionalEmail({
       to: prof.email,
       subject: `${params.employer.name} te invitó a conocer un cargo en MiApoyo`,

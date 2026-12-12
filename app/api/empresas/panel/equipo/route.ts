@@ -1,4 +1,5 @@
 import crypto from "node:crypto"
+import { cookies } from "next/headers"
 import { z } from "zod"
 import { acceptsMutation, privateJson } from "@/lib/account/server"
 import { clientIp } from "@/lib/ai/rate-limit"
@@ -11,6 +12,7 @@ import {
   requireEmployerPermission,
   resolveEmployerContext,
 } from "@/lib/empresas/store"
+import { EMPLOYER_SESSION_COOKIE, signEmployerSessionToken } from "@/lib/jobs/ats-connections"
 import { extractEmailDomain } from "@/lib/jobs/scam-filter"
 import { siteConfig } from "@/lib/site"
 
@@ -106,7 +108,14 @@ export async function POST(request: Request) {
       targetId: inv.email,
       ip,
     })
-    return privateJson({ ok: true, message: "Invitación aceptada. Ya puedes ingresar al panel con tu correo." })
+    // El enlace llegó al correo invitado: abrirlo prueba que es suyo, así que entra directo al panel de esa empresa.
+    const jar = await cookies()
+    jar.set(
+      EMPLOYER_SESSION_COOKIE,
+      signEmployerSessionToken({ email: inv.email.toLowerCase(), companySlug: null, employerId: inv.employer_id }),
+      { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 7 * 86_400 },
+    )
+    return privateJson({ ok: true, email: inv.email.toLowerCase(), message: "Invitación aceptada. Ya eres parte del equipo." })
   }
 
   const session = await getEmployerSession()

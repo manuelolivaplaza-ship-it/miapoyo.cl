@@ -51,7 +51,7 @@ export function ConfirmDraftClient({ token, initial }: { token: string; initial:
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
-            href="/empresas/panel"
+            href="/empresas/registro"
             className="inline-flex min-h-10 items-center rounded-full bg-[#121210] px-5 text-xs font-medium text-white"
           >
             Crear cuenta de empresa (opcional)
