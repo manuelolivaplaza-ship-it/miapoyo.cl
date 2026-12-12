@@ -78,13 +78,31 @@ export const TOOLS: OpenAiTool[] = [
   {
     type: "function",
     function: {
-      name: "abrir_herramienta",
+      name: "buscar_empleos",
       description:
-        "Muestra en el chat un formulario interactivo de MiApoyo. «aviso»: analizar un aviso de empleo contra el perfil. «sueldo»: comparar una oferta de sueldo con el INE. «carta»: escribir una carta de presentación. «entrevista»: simular una entrevista. Úsala cuando la persona quiera hacer una de esas cosas y aún no te dio los datos.",
+        "Busca ofertas de empleo abiertas en el catálogo de MiApoyo (Chile) y las muestra como tarjetas en el chat. Úsala cuando la persona quiera encontrar trabajo, ver ofertas o avisos de un cargo, o pregunte si hay vacantes. Nunca inventes ofertas: muestra solo las que devuelve.",
       parameters: {
         type: "object",
         properties: {
-          herramienta: { type: "string", enum: ["aviso", "sueldo", "carta", "entrevista"] },
+          consulta: { type: "string", description: "Cargo o palabras clave, por ejemplo «analista de datos» o «vendedor retail»." },
+          region: { type: "string", description: "Nombre de la región. Omítelo para todo Chile." },
+          modalidad: { type: "string", enum: ["presencial", "hibrido", "remoto"], description: "Omítelo si no la pidió." },
+          sin_experiencia: { type: "boolean", description: "true si busca su primer empleo o no tiene experiencia." },
+        },
+        required: ["consulta"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "abrir_herramienta",
+      description:
+        "Muestra en el chat un formulario interactivo de MiApoyo. «aviso»: analizar un aviso de empleo contra el perfil. «sueldo»: comparar una oferta de sueldo con el INE. «carta»: escribir una carta de presentación. «entrevista»: simular una entrevista. «empleos»: buscar ofertas con filtros. Úsala cuando la persona quiera hacer una de esas cosas y aún no te dio los datos.",
+      parameters: {
+        type: "object",
+        properties: {
+          herramienta: { type: "string", enum: ["aviso", "sueldo", "carta", "entrevista", "empleos"] },
         },
         required: ["herramienta"],
       },

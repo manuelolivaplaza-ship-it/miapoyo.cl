@@ -1,7 +1,8 @@
 "use client"
 
 import {
-  ArrowRightIcon, BanknoteIcon, FileSearchIcon, LoaderCircleIcon, MessagesSquareIcon, PenLineIcon, XIcon,
+  ArrowRightIcon, BanknoteIcon, FileSearchIcon, LoaderCircleIcon, MessagesSquareIcon, MicIcon, PenLineIcon, SearchIcon,
+  SparklesIcon, TimerIcon, XIcon,
   type LucideIcon,
 } from "lucide-react"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
@@ -32,6 +33,11 @@ export const TOOL_META: Record<ToolId, { label: string; detail: string; icon: Lu
     detail: "Una pregunta a la vez, con nota de 1 a 7 al final",
     icon: MessagesSquareIcon,
   },
+  empleos: {
+    label: "Buscar empleos",
+    detail: "Ofertas abiertas en Chile según cargo, región y modalidad",
+    icon: SearchIcon,
+  },
 }
 
 export interface Option {
@@ -46,16 +52,35 @@ export interface ToolPrefill {
   cargo?: string
   region?: string
   monto?: number
+  consulta?: string
+  modalidad?: JobModality | ""
+  sinExperiencia?: boolean
 }
 
-export type InterviewFocus = "mixta" | "conductual" | "tecnica"
-export type InterviewLength = 5 | 8
+export type InterviewFocus = "mixta" | "conductual" | "tecnica" | "rrhh" | "dificil"
+export type InterviewLength = 3 | 5 | 8
+export type InterviewLevel = "inicial" | "intermedio" | "senior"
+export type JobModality = "presencial" | "hibrido" | "remoto"
+
+export interface InterviewSetup {
+  focus: InterviewFocus
+  length: InterviewLength
+  level: InterviewLevel
+}
+
+export interface JobSearchRequest {
+  consulta: string
+  region: string
+  modalidad: JobModality | ""
+  sinExperiencia: boolean
+}
 
 export interface ToolHandlers {
   onAviso: (texto: string, label: string) => void
   onSueldo: (payload: { cargo: string; region: string; monto: number }) => void
   onCarta: (prompt: string, display: string) => void
-  onEntrevista: (cargo: string, focus: InterviewFocus, length: InterviewLength) => void
+  onEntrevista: (cargo: string, setup: InterviewSetup) => void
+  onEmpleos: (request: JobSearchRequest) => void
 }
 
 const field =
@@ -393,6 +418,14 @@ function CartaForm({ prefill, busy, onCarta }: { prefill?: ToolPrefill; busy: bo
   )
 }
 
+const FOCUS_OPTIONS: { value: InterviewFocus; label: string; hint: string }[] = [
+  { value: "mixta", label: "Mixta", hint: "Presentación, conducta y conocimientos" },
+  { value: "rrhh", label: "Primera entrevista", hint: "Lo típico de RR. HH.: motivación, pretensiones, disponibilidad" },
+  { value: "conductual", label: "Conductual", hint: "Situaciones reales, respondidas con el método STAR" },
+  { value: "tecnica", label: "Técnica", hint: "Conocimientos y casos propios del cargo" },
+  { value: "dificil", label: "Preguntas difíciles", hint: "Debilidades, brechas en el CV, por qué te fuiste" },
+]
+
 function EntrevistaForm({
   cargos,
   defaults,
@@ -410,14 +443,16 @@ function EntrevistaForm({
   const [cargo, setCargo] = useState(defaults.cargo ?? "")
   const [focus, setFocus] = useState<InterviewFocus>("mixta")
   const [length, setLength] = useState<InterviewLength>(5)
+  const [level, setLevel] = useState<InterviewLevel>("intermedio")
+  const minutes = length * 3
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        if (cargo) onEntrevista(cargo, focus, length)
+        if (cargo) onEntrevista(cargo, { focus, length, level })
       }}
-      className="space-y-4"
+      className="space-y-5"
     >
       {context && (
         <p className="rounded-xl bg-[#f4f4f3] px-3.5 py-2.5 text-[0.8125rem] text-foreground">
@@ -439,29 +474,184 @@ function EntrevistaForm({
           ))}
         </NativeSelect>
       </div>
+      <fieldset>
+        <legend className="mb-2 text-[0.8125rem] font-medium text-foreground">Tipo de entrevista</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {FOCUS_OPTIONS.map((o) => {
+            const checked = focus === o.value
+            return (
+              <label
+                key={o.value}
+                className={cn(
+                  "flex cursor-pointer items-start gap-2.5 rounded-2xl px-3.5 py-3 transition-[box-shadow,background-color]",
+                  checked
+                    ? "bg-[#f7f2fe] shadow-[inset_0_0_0_1.5px_#7a22d4]"
+                    : "shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)] hover:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.22)]",
+                )}
+              >
+                <input
+                  type="radio"
+                  name={`${id}-focus`}
+                  value={o.value}
+                  checked={checked}
+                  onChange={() => setFocus(o.value)}
+                  className="mt-0.5 size-4 shrink-0 accent-[#7a22d4]"
+                />
+                <span className="min-w-0">
+                  <span className="block text-[0.8125rem] font-semibold text-foreground">{o.label}</span>
+                  <span className="block text-xs leading-snug text-muted-foreground">{o.hint}</span>
+                </span>
+              </label>
+            )
+          })}
+        </div>
+      </fieldset>
       <div className="flex flex-wrap gap-x-6 gap-y-3">
         <Segmented
-          label="Tipo de preguntas"
-          value={focus}
-          onChange={setFocus}
+          label="Nivel del cargo"
+          value={level}
+          onChange={setLevel}
           options={[
-            { value: "mixta", label: "Mixtas" },
-            { value: "conductual", label: "Conductuales" },
-            { value: "tecnica", label: "Técnicas" },
+            { value: "inicial", label: "Inicial" },
+            { value: "intermedio", label: "Intermedio" },
+            { value: "senior", label: "Senior" },
           ]}
         />
         <Segmented
-          label="Largo"
+          label="Preguntas"
           value={length}
           onChange={setLength}
           options={[
-            { value: 5, label: "5 preguntas" },
-            { value: 8, label: "8 preguntas" },
+            { value: 3, label: "3" },
+            { value: 5, label: "5" },
+            { value: 8, label: "8" },
           ]}
         />
       </div>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+        <li className="inline-flex items-center gap-1.5">
+          <TimerIcon className="size-3.5" aria-hidden="true" />
+          Unos {minutes} minutos
+        </li>
+        <li className="inline-flex items-center gap-1.5">
+          <SparklesIcon className="size-3.5" aria-hidden="true" />
+          Retroalimentación tras cada respuesta y nota final
+        </li>
+        <li className="inline-flex items-center gap-1.5">
+          <MicIcon className="size-3.5" aria-hidden="true" />
+          Puedes responder hablando
+        </li>
+      </ul>
       <SubmitButton disabled={!cargo} busy={busy}>
         Empezar entrevista
+      </SubmitButton>
+    </form>
+  )
+}
+
+const QUICK_SEARCHES = ["Analista de datos", "Vendedor", "Administrativo", "Técnico en enfermería", "Atención al cliente", "Bodega"]
+
+function EmpleosForm({
+  prefill,
+  regions,
+  defaults,
+  busy,
+  onEmpleos,
+}: {
+  prefill?: ToolPrefill
+  regions: Option[]
+  defaults: { cargoName?: string; region?: string }
+  busy: boolean
+  onEmpleos: ToolHandlers["onEmpleos"]
+}) {
+  const id = useId()
+  const [consulta, setConsulta] = useState(prefill?.consulta ?? defaults.cargoName ?? "")
+  const [region, setRegion] = useState(prefill?.region ?? defaults.region ?? "nacional")
+  const [modalidad, setModalidad] = useState<JobModality | "">(prefill?.modalidad ?? "")
+  const [sinExperiencia, setSinExperiencia] = useState(prefill?.sinExperiencia ?? false)
+  const valid = consulta.trim().length >= 2 || region !== "nacional" || modalidad !== "" || sinExperiencia
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (valid) onEmpleos({ consulta: consulta.trim(), region, modalidad, sinExperiencia })
+      }}
+      className="space-y-4"
+    >
+      <div>
+        <Label htmlFor={`${id}-consulta`} className="mb-1.5 text-[0.8125rem]">
+          Cargo o palabras clave
+        </Label>
+        <div className="relative">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input
+            id={`${id}-consulta`}
+            value={consulta}
+            maxLength={120}
+            onChange={(e) => setConsulta(e.target.value)}
+            placeholder="Por ejemplo: analista contable, Excel"
+            enterKeyHint="search"
+            autoComplete="off"
+            className={cn(field, "h-12 pl-10")}
+            autoFocus
+          />
+        </div>
+        <ul aria-label="Búsquedas frecuentes" className="no-scrollbar -mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1">
+          {QUICK_SEARCHES.map((q) => (
+            <li key={q} className="shrink-0">
+              <button
+                type="button"
+                onClick={() => setConsulta(q)}
+                aria-pressed={consulta === q}
+                className={cn(
+                  "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                  consulta === q ? "bg-foreground text-white" : "bg-[#f4f4f3] text-foreground/80 hover:bg-[#ebebea] hover:text-foreground",
+                )}
+              >
+                {q}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <div>
+          <Label htmlFor={`${id}-region`} className="mb-1.5 text-[0.8125rem]">
+            Región
+          </Label>
+          <NativeSelect id={`${id}-region`} value={region} onChange={(e) => setRegion(e.target.value)} className={cn("w-full", selectField)}>
+            <NativeSelectOption value="nacional">Todo Chile</NativeSelectOption>
+            {regions.map((r) => (
+              <NativeSelectOption key={r.slug} value={r.slug}>
+                {r.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
+        <Segmented
+          label="Modalidad"
+          value={modalidad}
+          onChange={setModalidad}
+          options={[
+            { value: "", label: "Todas" },
+            { value: "presencial", label: "Presencial" },
+            { value: "hibrido", label: "Híbrida" },
+            { value: "remoto", label: "Remota" },
+          ]}
+        />
+      </div>
+      <label className="flex cursor-pointer items-center gap-2.5 text-[0.8125rem] text-foreground">
+        <input
+          type="checkbox"
+          checked={sinExperiencia}
+          onChange={(e) => setSinExperiencia(e.target.checked)}
+          className="size-4 accent-[var(--app-ink,#0e1d1b)]"
+        />
+        Solo ofertas sin experiencia o de primer empleo
+      </label>
+      <SubmitButton disabled={!valid} busy={busy}>
+        Buscar ofertas
       </SubmitButton>
     </form>
   )
@@ -484,7 +674,7 @@ export function ToolPanel({
   prefill?: ToolPrefill
   cargos: Option[]
   regions: Option[]
-  defaults: { cargo?: string; region?: string }
+  defaults: { cargo?: string; cargoName?: string; region?: string }
   savedOffers: OfferSnapshot[]
   interviewContext?: string
   busy: boolean
@@ -530,6 +720,15 @@ export function ToolPanel({
           context={interviewContext}
           busy={busy}
           onEntrevista={handlers.onEntrevista}
+        />
+      )}
+      {tool === "empleos" && (
+        <EmpleosForm
+          prefill={prefill}
+          regions={regions}
+          defaults={{ cargoName: defaults.cargoName, region: defaults.region }}
+          busy={busy}
+          onEmpleos={handlers.onEmpleos}
         />
       )}
     </section>

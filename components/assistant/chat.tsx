@@ -20,7 +20,10 @@ import { accountRequest } from "@/lib/account/session"
 import type { LocalProfile } from "@/lib/alerts/types"
 import { useProfile } from "@/lib/alerts/use-local"
 import { track } from "@/lib/analytics"
-import { chatCardSchema, TOOL_IDS, type BestOfferItem, type ChatCard, type OfferAnalysis, type SalaryCheck, type ToolId } from "@/lib/assistant/cards"
+import {
+  chatCardSchema, jobSearchMarkdown, TOOL_IDS, type BestOfferItem, type ChatCard, type JobResult, type OfferAnalysis, type SalaryCheck,
+  type ToolId,
+} from "@/lib/assistant/cards"
 import { SAVED_MESSAGE_LIMIT, type ChatMessage, type SavedChat } from "@/lib/assistant/history"
 import { formatCLP } from "@/lib/format"
 import { clearGuestChats, exportAllGuestChats, type GuestChat } from "@/lib/guest/chats"
@@ -33,14 +36,38 @@ import { bestOffersSummary, pickBestOffers } from "./best-offers"
 import { STARTER_META, type StarterId } from "./tool-style"
 import { usePlatformRadar } from "@/components/platform/radar-context"
 import { ChatHistory } from "./chat-history"
+import { InterviewDock, InterviewReportCard, MicButton, questionFrom, useCanDictate, useDictation } from "./interview"
+import { JobSearchCard } from "./job-search-card"
 import { AssistantMessage, UserMessage } from "./chat-message"
 import {
-  ToolPanel, type InterviewFocus, type InterviewLength, type Option, type ToolHandlers, type ToolPrefill,
+  ToolPanel, type InterviewSetup, type JobSearchRequest, type Option, type ToolHandlers, type ToolPrefill,
 } from "./chat-tool-panel"
 import { ChatWelcome, WelcomeStarters, WelcomeToolCards } from "./chat-welcome"
 
 /** Orden de las herramientas en el menú del campo de texto. */
-const MENU_TOOLS: ToolId[] = ["entrevista", "aviso", "sueldo", "carta"]
+const MENU_TOOLS: ToolId[] = ["empleos", "entrevista", "aviso", "sueldo", "carta"]
+
+const DEFAULT_SETUP: InterviewSetup = { focus: "mixta", length: 5, level: "intermedio" }
+
+const FOCUS_PROMPT: Record<InterviewSetup["focus"], string> = {
+  mixta: "Mezcla presentación, preguntas conductuales y de conocimientos del cargo.",
+  rrhh: "Es una primera entrevista con recursos humanos: motivación, trayectoria, pretensiones de renta y disponibilidad.",
+  conductual: "Haz preguntas conductuales sobre situaciones reales y evalúa si respondo con el método STAR.",
+  tecnica: "Haz preguntas técnicas y casos prácticos propios del cargo.",
+  dificil: "Haz preguntas difíciles: debilidades, brechas en mi currículum, por qué dejé mi último trabajo y presión.",
+}
+
+const LEVEL_PROMPT: Record<InterviewSetup["level"], string> = {
+  inicial: "nivel inicial o junior",
+  intermedio: "nivel intermedio",
+  senior: "nivel senior",
+}
+
+/** Hora actual: solo se llama desde eventos (al empezar la entrevista), no al dibujar. */
+const timestamp = () => Date.now()
+
+/** Entrevista en curso: dónde empezó en el hilo, cuántas preguntas se acordaron y si ya se evaluó. */
+type InterviewSession = { startIndex: number; setup: InterviewSetup | null; startedAt: number | null; finished: boolean }
 
 const RegisterDialog = dynamic(() => import("@/components/auth/register-dialog"), { ssr: false })
 
@@ -53,7 +80,14 @@ type ReasoningLevel = "low" | "medium"
 type SavedVersion = { id: string; revision: number; count: number }
 type ChatProps = { cargos: InterviewCargo[]; regions?: Option[]; children: ReactNode; embeddedInApp?: boolean }
 type OfferContext = { title: string; company?: string; skills: string[] }
-type SendOpts = { interview?: InterviewCargo; display?: string; base?: ChatMessage[]; keepInput?: boolean; offer?: OfferContext }
+type SendOpts = {
+  interview?: InterviewCargo
+  setup?: InterviewSetup
+  display?: string
+  base?: ChatMessage[]
+  keepInput?: boolean
+  offer?: OfferContext
+}
 type SueldoPayload = Parameters<ToolHandlers["onSueldo"]>[0]
 /** Lo que la persona quiso hacer antes de tener cuenta: se ejecuta al ingresar. */
 type Pending =
@@ -125,6 +159,13 @@ function ChatWorkspace({
   const [saved, setSaved] = useState<SavedVersion | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [interviewCargo, setInterviewCargo] = useState<InterviewCargo | null>(null)
+  const [interviewSession, setInterviewSession] = useState<InterviewSession | null>(null)
+  const lastSetupRef = useRef<InterviewSetup>(DEFAULT_SETUP)
+  const canDictate = useCanDictate()
+  const dictation = useDictation((text) => {
+    if (!text) return
+    setInput((draft) => (draft + (draft && !/\s$/.test(draft) ? " " : "") + text).slice(0, chatMessageMaxChars))
+  })
   const [toolState, setToolState] = useState<{ tool: ToolId; prefill?: ToolPrefill } | null | undefined>(undefined)
   const [offerOverride, setOfferOverride] = useState<OfferContext | null>(null)
   const [reasoning, setReasoning] = useState<ReasoningLevel>("low")
@@ -197,7 +238,10 @@ function ChatWorkspace({
   function showSavedChat(chat: SavedChat) {
     setMessages(chat.messages)
     setSaved(chat.revision === null ? null : { id: chat.id, revision: chat.revision, count: chat.messages.length })
-    setInterviewCargo(cargos.find(({ slug }) => slug === chat.cargo) ?? null)
+    const savedCargo = cargos.find(({ slug }) => slug === chat.cargo) ?? null
+    const evaluated = chat.messages.some((m) => m.card?.kind === "evaluacion")
+    setInterviewCargo(evaluated ? null : savedCargo)
+    setInterviewSession(savedCargo && !evaluated ? { startIndex: 0, setup: null, startedAt: null, finished: false } : null)
     setToolState(null)
     setError(null)
     setSaveError(null)
@@ -377,8 +421,12 @@ function ChatWorkspace({
     track("chat_message", { count: sentCount.current })
     followBottom.current = true
     setMessages([...history, { id: answerId, role: "assistant", content: "" }])
-    if (opts.interview) setInterviewCargo(opts.interview)
-    else if (!opts.keepInput) setInput("")
+    const previousSession = interviewSession
+    if (opts.interview) {
+      setInterviewCargo(opts.interview)
+      setInterviewSession({ startIndex: base.length, setup: opts.setup ?? null, startedAt: timestamp(), finished: false })
+    } else if (!opts.keepInput) setInput("")
+    if (dictation.listening) dictation.stop()
     setToolState(null)
     setError(null)
     setBusy(true)
@@ -396,6 +444,7 @@ function ChatWorkspace({
       setMessages(messages)
       if (opts.interview) {
         setInterviewCargo(interviewCargo)
+        setInterviewSession(previousSession)
         setToolState({ tool: "entrevista", prefill: { cargo: opts.interview.slug } })
       } else if (!opts.keepInput) {
         setInput((draft) => draft || content)
@@ -487,12 +536,13 @@ function ChatWorkspace({
 
   /** Herramientas que responden con una tarjeta: el aviso analizado o la oferta comparada. */
   async function runCardTool(options: {
-    tool: "aviso" | "sueldo"
+    tool: "aviso" | "sueldo" | "empleos" | "entrevista"
     body: unknown
     userContent: string
     shown: string
     thinkingLabel: string
     restore: () => void
+    onSuccess?: () => void
   }) {
     if (requestRef.current) return
     const controller = new AbortController()
@@ -535,7 +585,8 @@ function ChatWorkspace({
         { id: answerId, role: "assistant", content: json.content.slice(0, 12_000), card: card.data },
       ]
       setMessages(finalThread)
-      if (saved) await persist(finalThread, interviewCargo, saved, controller)
+      options.onSuccess?.()
+      if (saved) await persist(finalThread, options.tool === "entrevista" ? null : interviewCargo, saved, controller)
     } catch {
       if (isCurrent()) undo("No pude conectar. Revisa tu conexión e inténtalo de nuevo.")
     } finally {
@@ -570,6 +621,56 @@ function ChatWorkspace({
       shown: `¿Es buena una oferta de ${formatCLP(payload.monto)}? · ${cargoName}`,
       thinkingLabel: "Comparando con el rango del INE…",
       restore: () => setToolState({ tool: "sueldo", prefill: payload }),
+    })
+  }
+
+  /** Busca ofertas del catálogo: no usa IA ni pide cuenta. */
+  function runEmpleos(request: JobSearchRequest) {
+    const regionLabel =
+      request.region === "nacional" ? null : regions.find((r) => r.slug === request.region)?.name ?? request.region
+    const modalityLabel = { presencial: "presencial", hibrido: "híbrida", remoto: "remota", "": null }[request.modalidad]
+    const what = request.consulta ? ` de ${request.consulta}` : ""
+    const detail = [regionLabel ?? "todo Chile", modalityLabel, request.sinExperiencia ? "sin experiencia" : null].filter(Boolean).join(", ")
+    void runCardTool({
+      tool: "empleos",
+      body: {
+        consulta: request.consulta,
+        region: request.region === "nacional" ? null : request.region,
+        modalidad: request.modalidad || null,
+        sinExperiencia: request.sinExperiencia,
+      },
+      userContent: `Busca ofertas de empleo abiertas${what} (${detail}).`,
+      shown: `Buscar empleos${what} · ${detail}`,
+      thinkingLabel: "Revisando las ofertas abiertas…",
+      restore: () =>
+        setToolState({
+          tool: "empleos",
+          prefill: { consulta: request.consulta, region: request.region, modalidad: request.modalidad, sinExperiencia: request.sinExperiencia },
+        }),
+    })
+  }
+
+  /** Cierra la práctica con una evaluación de 1 a 7 por respuesta. */
+  function finishInterview() {
+    if (!interviewCargo || !interviewSession || requestRef.current) return
+    const cargo = interviewCargo
+    const transcript = messages
+      .slice(interviewSession.startIndex)
+      .filter((m) => m.content.trim() && !m.card)
+      .map(({ role, content }) => ({ role, content: content.slice(0, 12_000) }))
+      .slice(-40)
+    track("interview_sim_finish", { cargo: cargo.slug })
+    void runCardTool({
+      tool: "entrevista",
+      body: { cargo: cargo.slug, messages: transcript },
+      userContent: `Terminé la práctica de entrevista para ${cargo.name}. Evalúa mis respuestas.`,
+      shown: "Terminar y evaluar",
+      thinkingLabel: "Revisando tus respuestas y poniendo nota…",
+      restore: () => {},
+      onSuccess: () => {
+        setInterviewCargo(null)
+        setInterviewSession(null)
+      },
     })
   }
 
@@ -621,8 +722,10 @@ function ChatWorkspace({
     setMessages([])
     setInput("")
     setInterviewCargo(null)
+    setInterviewSession(null)
     setToolState(null)
     setOfferOverride(null)
+    if (dictation.listening) dictation.stop()
     setError(null)
     setBusy(false)
     setStreamingId(null)
@@ -643,20 +746,20 @@ function ChatWorkspace({
     inputRef.current?.focus({ preventScroll: true })
   }
 
-  function startInterview(slug: string, focus: InterviewFocus = "mixta", length: InterviewLength = 5, offer?: OfferContext) {
+  function startInterview(slug: string, setup: InterviewSetup = DEFAULT_SETUP, offer?: OfferContext) {
     const cargo = cargos.find((c) => c.slug === slug)
     if (!cargo) return
+    lastSetupRef.current = setup
     const company = (offer ?? offerContext)?.company?.trim()
-    const focusText =
-      focus === "conductual"
-        ? " Enfócate en preguntas conductuales sobre situaciones reales (método STAR)."
-        : focus === "tecnica"
-          ? " Enfócate en preguntas técnicas del cargo."
-          : ""
-    const prompt = `Quiero practicar una entrevista de trabajo para el cargo de ${cargo.name}${company ? ` en ${company}` : ""}.${focusText} Serán ${length} preguntas, una a la vez. Al terminar, ponle nota de 1 a 7 a cada respuesta y dime tres cosas a reforzar. Hazme la primera pregunta.`
-    void send(prompt, {
+    const prompt = [
+      `Quiero practicar una entrevista de trabajo para el cargo de ${cargo.name}${company ? ` en ${company}` : ""}, ${LEVEL_PROMPT[setup.level]}.`,
+      FOCUS_PROMPT[setup.focus],
+      `Serán ${setup.length} preguntas, una a la vez. Después de cada respuesta dame una retroalimentación breve y sigue. Hazme la primera pregunta.`,
+    ].join(" ")
+    void send(prompt.slice(0, chatMessageMaxChars), {
       interview: cargo,
-      display: `Entrevista · ${cargo.name}${company ? ` (${company})` : ""} · ${length} preguntas`,
+      setup,
+      display: `Entrevista · ${cargo.name}${company ? ` (${company})` : ""} · ${setup.length} preguntas`,
       offer,
     })
   }
@@ -669,7 +772,7 @@ function ChatWorkspace({
     }
     setOfferOverride(offer)
     const slug = data.sueldo?.cargoSlug
-    if (slug && cargos.some((c) => c.slug === slug)) startInterview(slug, "mixta", 5, offer)
+    if (slug && cargos.some((c) => c.slug === slug)) startInterview(slug, DEFAULT_SETUP, offer)
     else openTool("entrevista")
   }
 
@@ -684,7 +787,8 @@ function ChatWorkspace({
     onAviso: runAviso,
     onSueldo: runSueldo,
     onCarta: (prompt, display) => void send(prompt, { display, keepInput: true }),
-    onEntrevista: (slug, focus, length) => startInterview(slug, focus, length),
+    onEntrevista: (slug, setup) => startInterview(slug, setup),
+    onEmpleos: runEmpleos,
   }
 
   /** «Mis mejores ofertas»: elige del radar ya calculado, sin llamar al modelo, y deja la tarjeta en el chat. */
@@ -737,7 +841,14 @@ function ChatWorkspace({
   function practiceBestOffer(item: BestOfferItem) {
     const offer = offerFromBest(item)
     setOfferOverride(offer)
-    if (item.cargoSlug && cargos.some((c) => c.slug === item.cargoSlug)) startInterview(item.cargoSlug, "mixta", 5, offer)
+    if (item.cargoSlug && cargos.some((c) => c.slug === item.cargoSlug)) startInterview(item.cargoSlug, DEFAULT_SETUP, offer)
+    else openTool("entrevista")
+  }
+
+  function practiceJob(item: JobResult) {
+    const offer: OfferContext = { title: item.titulo, company: item.empresa, skills: item.habilidades.slice(0, 16) }
+    setOfferOverride(offer)
+    if (item.cargoSlug && cargos.some((c) => c.slug === item.cargoSlug)) startInterview(item.cargoSlug, DEFAULT_SETUP, offer)
     else openTool("entrevista")
   }
 
@@ -773,8 +884,40 @@ function ChatWorkspace({
         />
       )
     }
+    if (card.kind === "empleos") {
+      return (
+        <JobSearchCard
+          data={card.data}
+          busy={busy}
+          canInterview={(item) => Boolean(item.cargoSlug && cargos.some((c) => c.slug === item.cargoSlug))}
+          onInterview={practiceJob}
+          onLetter={(item) => openTool("carta", { puesto: item.titulo, empresa: item.empresa })}
+          onRefine={() => openTool("empleos", { consulta: card.data.consulta, sinExperiencia: card.data.sinExperiencia })}
+        />
+      )
+    }
+    if (card.kind === "evaluacion") {
+      const retryCargo = cargos.find((c) => c.name === card.data.cargo)
+      return (
+        <InterviewReportCard
+          data={card.data}
+          busy={busy}
+          onRetry={() => (retryCargo ? startInterview(retryCargo.slug, lastSetupRef.current) : openTool("entrevista"))}
+          onAnother={() => openTool("entrevista", retryCargo ? { cargo: retryCargo.slug } : undefined)}
+        />
+      )
+    }
     return <ToolLauncherCard tool={card.tool} disabled={busy || (isLast && activeTool?.tool === card.tool)} onOpen={() => openTool(card.tool)} />
   }
+
+  const interviewStats = (() => {
+    if (!interviewSession) return { asked: 0, answered: 0, lastQuestion: "" }
+    const thread = messages.slice(interviewSession.startIndex)
+    const questions = thread.filter((m) => m.role === "assistant" && m.content.trim() && !m.card)
+    const answered = Math.max(0, thread.filter((m) => m.role === "user").length - 1)
+    const last = questions.at(-1)
+    return { asked: questions.length, answered, lastQuestion: last && last.id !== streamingId ? questionFrom(last.content) : "" }
+  })()
 
   const empty = messages.length === 0
   const floatingComposer = embeddedInApp && !(empty && !activeTool)
@@ -817,7 +960,7 @@ function ChatWorkspace({
       prefill={activeTool.prefill}
       cargos={cargos}
       regions={regions}
-      defaults={{ cargo: preferredCargo?.slug, region: profile?.region }}
+      defaults={{ cargo: preferredCargo?.slug, cargoName: preferredCargo?.name, region: profile?.region }}
       savedOffers={savedOffers}
       interviewContext={offerContext ? `${offerContext.title}${offerContext.company ? ` · ${offerContext.company}` : ""}` : undefined}
       busy={busy}
@@ -1118,6 +1261,8 @@ function ChatWorkspace({
             ) : (
               <ChatWelcome
                 onTool={startStarter}
+                onPrompt={(text) => void send(text)}
+                cargoName={preferredCargo?.name}
                 withOffers={platformRadar !== null}
                 embeddedInApp={embeddedInApp}
                 signedIn={signedIn}
@@ -1142,7 +1287,13 @@ function ChatWorkspace({
                       canRegenerate={!busy}
                       onRegenerate={!msg.card || msg.card.kind === "herramienta" ? regenerate : undefined}
                       card={renderCard(msg, isLast)}
-                      cardReplacesText={msg.card?.kind === "aviso" || msg.card?.kind === "sueldo" || msg.card?.kind === "ofertas"}
+                      cardReplacesText={
+                        msg.card?.kind === "aviso" ||
+                        msg.card?.kind === "sueldo" ||
+                        msg.card?.kind === "ofertas" ||
+                        msg.card?.kind === "evaluacion" ||
+                        (msg.card?.kind === "empleos" && msg.content === jobSearchMarkdown(msg.card.data))
+                      }
                       thinkingLabel={thinking?.id === msg.id ? thinking.label : undefined}
                     />
                   )
@@ -1179,6 +1330,16 @@ function ChatWorkspace({
             </button>
           )}
 
+          {dictation.error && !error && (
+            <p role="alert" className="mb-2 flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm text-foreground shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)]">
+              <CircleAlertIcon className="size-4 shrink-0 text-foreground/60" aria-hidden="true" />
+              <span className="min-w-0 flex-1">{dictation.error}</span>
+              <button type="button" onClick={dictation.clearError} aria-label="Cerrar aviso" className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-black/[0.05]">
+                <XIcon className="size-4" aria-hidden="true" />
+              </button>
+            </p>
+          )}
+
           {(error || saveError) && (
             <div
               role="alert"
@@ -1210,6 +1371,27 @@ function ChatWorkspace({
                 <XIcon className="size-4" aria-hidden="true" />
               </button>
             </div>
+          )}
+
+          {interviewCargo && interviewSession && (
+            <InterviewDock
+              cargo={interviewCargo.name}
+              total={interviewSession.setup?.length ?? null}
+              asked={interviewStats.asked}
+              answered={interviewStats.answered}
+              startedAt={interviewSession.startedAt}
+              lastQuestion={interviewStats.lastQuestion}
+              busy={busy}
+              finished={interviewSession.finished}
+              onFinish={finishInterview}
+            />
+          )}
+
+          {dictation.listening && (
+            <p aria-live="polite" className="mb-2 flex items-center gap-2 rounded-2xl bg-[#fff1f3] px-4 py-2.5 text-[0.8125rem] text-[#b4233a]">
+              <span className="size-2 shrink-0 animate-pulse rounded-full bg-[#d12a43] motion-reduce:animate-none" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate">{dictation.interim ? `«${dictation.interim}»` : "Te escucho… habla con calma."}</span>
+            </p>
           )}
 
           {!signedIn && (
@@ -1249,7 +1431,7 @@ function ChatWorkspace({
               rows={1}
               maxLength={chatMessageMaxChars}
               enterKeyHint="send"
-              placeholder={interviewCargo ? "Escribe tu respuesta…" : "Pregunta lo que quieras"}
+              placeholder={interviewCargo ? (canDictate ? "Escribe o dicta tu respuesta…" : "Escribe tu respuesta…") : "Pregunta lo que quieras"}
               className="field-sizing-content block max-h-[min(12rem,35dvh)] min-h-[3.25rem] w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-base leading-6 outline-none placeholder:text-muted-foreground focus-visible:outline-none sm:px-5"
             />
             <div className="flex items-center gap-1.5 px-2.5 pb-2.5 sm:px-3">
@@ -1330,6 +1512,13 @@ function ChatWorkspace({
                     {input.length}/{chatMessageMaxChars}
                   </span>
                 )}
+                {canDictate && !streamingId && (
+                  <MicButton
+                    listening={dictation.listening}
+                    disabled={busy && !dictation.listening}
+                    onToggle={() => (dictation.listening ? dictation.stop() : dictation.start())}
+                  />
+                )}
                 {streamingId ? (
                   <button
                     type="button"
@@ -1385,12 +1574,14 @@ function ChatWorkspace({
             {embeddedInApp ? (
               <WelcomeToolCards
                 onTool={startStarter}
+                onPrompt={(text) => void send(text)}
+                cargoName={preferredCargo?.name}
                 withOffers={platformRadar !== null}
                 onHelp={() => helpRef.current?.showModal()}
                 className="mx-auto max-w-3xl"
               />
             ) : (
-              <WelcomeStarters onTool={openTool} className="mx-auto max-w-3xl" />
+              <WelcomeStarters onTool={openTool} onPrompt={(text) => void send(text)} className="mx-auto max-w-3xl" />
             )}
           </div>
         )}

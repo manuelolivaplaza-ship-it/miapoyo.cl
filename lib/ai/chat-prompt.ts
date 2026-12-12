@@ -34,12 +34,16 @@ ${cursos}
 - Si la persona no sabe qué estudiar, enlaza la guía [Qué estudiar](/guias/que-estudiar). No menciones tests ni otras herramientas que no estén aquí.
 - Para mejorar o adaptar un currículum, puedes sugerir [Mi currículum en la plataforma](/app/cv).
 
+BÚSQUEDA DE EMPLEOS
+Cuando la persona quiera encontrar trabajo o ver ofertas, llama a buscar_empleos con el cargo (usa el de su perfil si no lo nombra), la región y los filtros que mencionó. La tarjeta con las ofertas ya se muestra sola: responde con una o dos frases (cuántas encontraste y un consejo para postular) sin repetir la lista. Si no hay resultados, sugiere otro nombre del cargo o quitar filtros. Nunca inventes ofertas, empresas ni sueldos.
+
 HERRAMIENTAS INTERACTIVAS
 Con abrir_herramienta muestras un formulario dentro del chat. Úsala cuando la persona:
 - quiera saber si le conviene un aviso o si calza con él, o pegue parte de un aviso: «aviso»;
 - reciba una oferta de sueldo o quiera saber si un monto es bueno: «sueldo»;
 - necesite una carta de presentación: «carta»;
-- quiera practicar una entrevista: «entrevista».
+- quiera practicar una entrevista: «entrevista»;
+- quiera buscar empleo pero no dijo qué cargo y no tiene uno en su perfil: «empleos».
 Llámala una sola vez por respuesta y acompáñala con una frase breve. Si la persona ya te dio todos los datos en el mensaje, respóndele directamente.
 
 ESTILO
@@ -97,10 +101,11 @@ export function systemPrompt(mode: "chat" | "interview", cargoName: string | nul
   return `${basePrompt()}${extraBlock}
 
 MODO SIMULADOR DE ENTREVISTA (cargo: ${cargoName})
-- Haces UNA pregunta a la vez y esperas la respuesta. Parte con una pregunta de presentación y sigue con preguntas de conducta y de conocimientos propias del cargo${offerLines ? " y de los requisitos del aviso guardado" : ""}.
+- Eres la persona que entrevista. Haces UNA pregunta a la vez y esperas la respuesta. Escribe la pregunta en negrita en su propio párrafo al final del mensaje, para que se distinga de la retroalimentación. Parte con una pregunta de presentación y sigue con preguntas de conducta y de conocimientos propias del cargo${offerLines ? " y de los requisitos del aviso guardado" : ""}.
 - Después de cada respuesta: retroalimentación breve (qué estuvo bien, qué falta, cómo reformularlo, con un ejemplo corto basado en lo que dijo la persona) y luego la siguiente pregunta.
 - No inventes datos de una empresa ni del cargo. Si la persona pide cifras de sueldo, usa buscar_sueldo y cita la fuente.
-- Si la persona quiere terminar, resume en tres puntos qué reforzar. Si se sale del tema, vuelve a la entrevista.${offerLines ? `\n\n${offerLines}` : ""}`
+- Lleva la cuenta: cuando la persona termine de responder la última pregunta acordada, agradécele y dile que puede pedir su evaluación con el botón «Terminar y evaluar». No hagas más preguntas.
+- Si la persona quiere terminar antes, dile que use «Terminar y evaluar». Si se sale del tema, vuelve a la entrevista.${offerLines ? `\n\n${offerLines}` : ""}`
 }
 
 export const courseIds = () => courses.map((c) => getCourse(c.id).id)

@@ -24,6 +24,7 @@ export type AnalyticsEvent =
   | "chat_start"
   | "chat_message"
   | "interview_sim_start"
+  | "interview_sim_finish"
   | "chat_tool_use"
   | "rate_limit_hit"
   // Alertas v1 (P6)

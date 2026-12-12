@@ -27,9 +27,10 @@ export const STARTER_META: Record<StarterId, StarterMeta> = {
   aviso: { ...TOOL_META.aviso, title: "Analizar un aviso", tint: "#e6f4fe", ink: "#0b7fd1" },
   sueldo: { ...TOOL_META.sueldo, title: "¿Es buena mi oferta?", tint: "#e3f8f1", ink: "#0c8f68" },
   carta: { ...TOOL_META.carta, title: "Carta de presentación", tint: "#fef1e1", ink: "#c46a00" },
+  empleos: { ...TOOL_META.empleos, title: "Buscar empleos", tint: "#e8edff", ink: "#3346d3" },
 }
 
 /** Tarjetas de inicio: con radar disponible, «Mis mejores ofertas» va primero. */
 export function welcomeStarters(withOffers: boolean): StarterId[] {
-  return withOffers ? ["ofertas", "entrevista", "aviso", "sueldo"] : ["entrevista", "aviso", "sueldo", "carta"]
+  return withOffers ? ["ofertas", "empleos", "entrevista", "aviso"] : ["empleos", "entrevista", "aviso", "sueldo"]
 }

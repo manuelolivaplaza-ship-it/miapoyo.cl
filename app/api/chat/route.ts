@@ -4,6 +4,7 @@ import { acceptsMutation, authenticatedAccount, fetchAccountProfile, privateJson
 import { isGuestAiAvailable, requireGuestAiReady, reserveAiBudget, settleAiBudget } from "@/lib/ai/budget"
 import { systemPrompt } from "@/lib/ai/chat-prompt"
 import { runTool, TOOLS } from "@/lib/ai/chat-tools"
+import { CHAT_MODALITIES, searchJobsForChat } from "@/lib/assistant/job-search"
 import { toolIdSchema } from "@/lib/assistant/cards"
 import { type ChatTurn, isProviderBusy, logAiError, streamChat } from "@/lib/ai/client"
 import { AI_UNAVAILABLE_MESSAGE, aiConfigured, ia } from "@/lib/ai/config"
@@ -286,6 +287,29 @@ export async function POST(request: Request) {
                       ? { mostrado: true, mensaje: "La persona ya ve el formulario. Invítala en una frase a completarlo; no repitas sus campos." }
                       : { error: "Herramienta desconocida" },
                   ),
+                }
+              } else if (call.function.name === "buscar_empleos") {
+                // Las ofertas salen del catálogo real; el modelo solo recibe un resumen para comentarlas.
+                const a = (args ?? {}) as { consulta?: unknown; region?: unknown; modalidad?: unknown; sin_experiencia?: unknown }
+                try {
+                  const data = await searchJobsForChat({
+                    consulta: typeof a.consulta === "string" ? a.consulta : "",
+                    region: typeof a.region === "string" ? a.region : null,
+                    modalidad: CHAT_MODALITIES.find((m) => m === a.modalidad) ?? null,
+                    sinExperiencia: a.sin_experiencia === true,
+                  })
+                  send({ t: "card", card: { kind: "empleos", data } })
+                  result = {
+                    content: JSON.stringify({
+                      mostrado: true,
+                      total: data.total,
+                      filtros: { region: data.region ?? "Chile", modalidad: data.modalidad, sin_experiencia: data.sinExperiencia },
+                      ofertas: data.items.map((o) => ({ titulo: o.titulo, empresa: o.empresa, lugar: o.lugar, sueldo: o.sueldo })),
+                      mensaje: "La persona ya ve estas ofertas como tarjetas. Coméntalas en una o dos frases; no repitas la lista.",
+                    }),
+                  }
+                } catch {
+                  result = { content: JSON.stringify({ error: "No pude revisar las ofertas ahora. Díselo y sugiere ir a /empleos." }) }
                 }
               } else {
                 result = runTool(call.function.name, args)
