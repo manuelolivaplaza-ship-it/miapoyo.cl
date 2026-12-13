@@ -28,6 +28,7 @@ const optoutRequestSchema = z.object({
   contactEmail: z.string().trim().email("Ingresa un correo electrónico válido.").max(180),
   method: z.enum(["email", "dns", "file"]).default("email"),
   hideName: z.boolean().default(false),
+  scope: z.enum(["all", "logo"]).default("all"),
 })
 
 function supabaseAdminConfig() {
@@ -58,13 +59,14 @@ async function sendOptoutVerificationEmail(input: {
   email: string
   domain: string
   verifyUrl: string
+  scope: "all" | "logo"
 }): Promise<{ sent: boolean; previewUrl?: string }> {
   const apiKey = process.env.RESEND_API_KEY?.trim()
   const from = process.env.RESEND_FROM_EMAIL?.trim() || "MiApoyo <noreply@miapoyo.cl>"
 
   if (!apiKey) {
     if (process.env.NODE_ENV !== "production") {
-      console.info(`[miapoyo][optout] Enlace de verificación para ${input.email} (${input.domain}): ${input.verifyUrl}`)
+      console.info(`[miapoyo][optout] Enlace de verificación para ${input.email} (${input.domain}, ${input.scope}): ${input.verifyUrl}`)
       return { sent: false, previewUrl: input.verifyUrl }
     }
     return { sent: false }
@@ -72,6 +74,16 @@ async function sendOptoutVerificationEmail(input: {
 
   const safeDomain = escapeHtml(input.domain)
   const safeUrl = escapeHtml(input.verifyUrl)
+  const isLogoOnly = input.scope === "logo"
+  const subject = isLogoOnly
+    ? `Confirma el retiro del logo de ${input.domain} en MiApoyo.cl`
+    : `Confirma el retiro de avisos para ${input.domain} en MiApoyo.cl`
+  const heading = isLogoOnly
+    ? "Confirma el retiro del logo en MiApoyo.cl"
+    : "Confirma el retiro de avisos en MiApoyo.cl"
+  const bodyCopy = isLogoOnly
+    ? `Recibimos una solicitud para retirar el logo asociado al dominio <strong>${safeDomain}</strong> manteniendo sus avisos publicados con monograma. Mientras confirmas este enlace, el logo ya quedó oculto de forma preventiva durante 7 días.`
+    : `Recibimos una solicitud para retirar los avisos de empleo asociados al dominio <strong>${safeDomain}</strong>. Mientras confirmas este enlace, tus avisos ya quedaron ocultos de forma preventiva durante 7 días.`
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -83,13 +95,12 @@ async function sendOptoutVerificationEmail(input: {
       body: JSON.stringify({
         from,
         to: [input.email],
-        subject: `Confirma el retiro de avisos para ${input.domain} en MiApoyo.cl`,
+        subject,
         html: `
           <div style="font-family: system-ui, -apple-system, sans-serif; color: #121210; max-width: 560px; margin: 0 auto; padding: 24px;">
-            <h1 style="font-size: 20px; margin: 0 0 12px;">Confirma el retiro de avisos en MiApoyo.cl</h1>
+            <h1 style="font-size: 20px; margin: 0 0 12px;">${heading}</h1>
             <p style="font-size: 14px; line-height: 1.6; color: #3f3f46; margin: 0 0 16px;">
-              Recibimos una solicitud para retirar los avisos de empleo asociados al dominio <strong>${safeDomain}</strong>.
-              Mientras confirmas este enlace, tus avisos ya quedaron ocultos de forma preventiva durante 7 días.
+              ${bodyCopy}
             </p>
             <p style="margin: 0 0 24px;">
               <a href="${safeUrl}" style="display: inline-block; background: #121210; color: #ffffff; text-decoration: none; padding: 12px 22px; border-radius: 9999px; font-size: 14px; font-weight: 600;">
@@ -102,9 +113,11 @@ async function sendOptoutVerificationEmail(input: {
           </div>
         `.trim(),
         text: [
-          `Confirma el retiro de avisos en MiApoyo.cl`,
+          heading,
           ``,
-          `Recibimos una solicitud para retirar los avisos asociados a ${input.domain}.`,
+          isLogoOnly
+            ? `Recibimos una solicitud para retirar el logo de ${input.domain} (manteniendo los avisos).`
+            : `Recibimos una solicitud para retirar los avisos asociados a ${input.domain}.`,
           `Para confirmar el retiro permanente, abre este enlace (válido por 7 días):`,
           input.verifyUrl,
         ].join("\n"),
@@ -115,6 +128,55 @@ async function sendOptoutVerificationEmail(input: {
     return { sent: res.ok }
   } catch {
     return { sent: false }
+  }
+}
+
+async function markLogoExcluded(config: { url: string; key: string }, domain: string) {
+  const nowIso = new Date().toISOString()
+  const headers = {
+    apikey: config.key,
+    Authorization: `Bearer ${config.key}`,
+    "Content-Type": "application/json",
+  }
+
+  try {
+    const patchLogos = new URL(`${config.url}/rest/v1/miapoyo_company_logos`)
+    patchLogos.searchParams.set("domain", `eq.${domain}`)
+    await fetch(patchLogos, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify({
+        excluded: true,
+        excluded_at: nowIso,
+        logo_url_96: null,
+        logo_url_192: null,
+        source: "monogram",
+        updated_at: nowIso,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    })
+  } catch {
+    // tabla puede no existir aún si la migración no se ha aplicado
+  }
+
+  try {
+    const patchEmp = new URL(`${config.url}/rest/v1/miapoyo_employers`)
+    patchEmp.searchParams.set("primary_domain", `eq.${domain}`)
+    await fetch(patchEmp, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify({
+        logo_url: null,
+        logo_url_192: null,
+        logo_updated_at: null,
+        updated_at: nowIso,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    })
+  } catch {
+    // columnas opcionales
   }
 }
 
@@ -172,7 +234,7 @@ export async function POST(request: Request) {
     return Response.json({ error: firstError }, { status: 400 })
   }
 
-  const { domain, contactEmail, method, hideName } = parsed.data
+  const { domain, contactEmail, method, hideName, scope } = parsed.data
 
   if (method === "email") {
     const emailDomain = extractEmailDomain(contactEmail)
@@ -188,6 +250,29 @@ export async function POST(request: Request) {
     }
   }
 
+  // No degradar un opt-out total ya confirmado a retiro solo de logo
+  try {
+    const existingRes = await fetch(
+      `${config.url}/rest/v1/miapoyo_source_optouts?domain=eq.${encodeURIComponent(domain)}&select=status,scope&limit=1`,
+      {
+        headers: { apikey: config.key, Authorization: `Bearer ${config.key}`, Accept: "application/json" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(3000),
+      },
+    )
+    if (existingRes.ok) {
+      const existingRows = (await existingRes.json()) as Array<{ status?: string; scope?: string }>
+      if (existingRows[0]?.status === "confirmed" && existingRows[0]?.scope === "all" && scope === "logo") {
+        return Response.json(
+          { error: `El dominio ${domain} ya tiene un retiro total confirmado.` },
+          { status: 409 },
+        )
+      }
+    }
+  } catch {
+    // continuar si aún no existe columna scope
+  }
+
   const rawToken = crypto.randomBytes(32).toString("hex")
   const tokenHash = sha256Hex(rawToken)
   const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString()
@@ -195,7 +280,18 @@ export async function POST(request: Request) {
   const upsertUrl = new URL(`${config.url}/rest/v1/miapoyo_source_optouts`)
   upsertUrl.searchParams.set("on_conflict", "domain")
 
-  const upsertRes = await fetch(upsertUrl, {
+  const basePayload = {
+    domain,
+    contact_email: contactEmail.toLowerCase(),
+    verification_method: method,
+    token_hash: tokenHash,
+    expires_at: expiresAt,
+    verified_at: null,
+    hide_name: scope === "logo" ? false : hideName,
+    status: "pending",
+  }
+
+  let upsertRes = await fetch(upsertUrl, {
     method: "POST",
     headers: {
       apikey: config.key,
@@ -203,19 +299,25 @@ export async function POST(request: Request) {
       "Content-Type": "application/json",
       Prefer: "resolution=merge-duplicates,return=representation",
     },
-    body: JSON.stringify({
-      domain,
-      contact_email: contactEmail.toLowerCase(),
-      verification_method: method,
-      token_hash: tokenHash,
-      expires_at: expiresAt,
-      verified_at: null,
-      hide_name: hideName,
-      status: "pending",
-    }),
+    body: JSON.stringify({ ...basePayload, scope }),
     cache: "no-store",
     signal: AbortSignal.timeout(5000),
   })
+
+  if (!upsertRes.ok && scope === "all") {
+    upsertRes = await fetch(upsertUrl, {
+      method: "POST",
+      headers: {
+        apikey: config.key,
+        Authorization: `Bearer ${config.key}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=representation",
+      },
+      body: JSON.stringify(basePayload),
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    })
+  }
 
   if (!upsertRes.ok) {
     return Response.json({ error: "No pudimos registrar la solicitud en este momento." }, { status: 500 })
@@ -225,11 +327,12 @@ export async function POST(request: Request) {
 
   if (method === "email") {
     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim()?.replace(/\/+$/, "") || siteConfig.url
-    const verifyUrl = `${baseUrl}/empresas/retirar?token=${rawToken}&domain=${encodeURIComponent(domain)}`
+    const verifyUrl = `${baseUrl}/empresas/retirar?token=${rawToken}&domain=${encodeURIComponent(domain)}&alcance=${scope}`
     const emailResult = await sendOptoutVerificationEmail({
       email: contactEmail,
       domain,
       verifyUrl,
+      scope,
     })
 
     return Response.json({
@@ -237,6 +340,7 @@ export async function POST(request: Request) {
       status: "pending",
       method: "email",
       domain,
+      scope,
       emailSent: emailResult.sent,
       ...(emailResult.previewUrl ? { previewUrl: emailResult.previewUrl } : {}),
     })
@@ -248,6 +352,7 @@ export async function POST(request: Request) {
       status: "pending",
       method: "dns",
       domain,
+      scope,
       txtHost: `_miapoyo.${domain}`,
       txtValue: `miapoyo-optout=${rawToken}`,
       token: rawToken,
@@ -259,6 +364,7 @@ export async function POST(request: Request) {
     status: "pending",
     method: "file",
     domain,
+    scope,
     fileUrl: `https://${domain}/.well-known/miapoyo-optout.txt`,
     fileContent: rawToken,
     token: rawToken,
@@ -282,20 +388,27 @@ export async function GET(request: Request) {
   }
 
   const domain = parsedDomain.data
-  const selectUrl = new URL(`${config.url}/rest/v1/miapoyo_source_optouts`)
-  selectUrl.searchParams.set("domain", `eq.${domain}`)
-  selectUrl.searchParams.set("select", "domain,status,token_hash,expires_at,verification_method")
-  selectUrl.searchParams.set("limit", "1")
+  const fetchRow = async (withScope: boolean) => {
+    const selectUrl = new URL(`${config.url}/rest/v1/miapoyo_source_optouts`)
+    selectUrl.searchParams.set("domain", `eq.${domain}`)
+    selectUrl.searchParams.set(
+      "select",
+      withScope ? "domain,status,token_hash,expires_at,verification_method,scope" : "domain,status,token_hash,expires_at,verification_method",
+    )
+    selectUrl.searchParams.set("limit", "1")
+    return fetch(selectUrl, {
+      headers: {
+        apikey: config.key,
+        Authorization: `Bearer ${config.key}`,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    })
+  }
 
-  const selectRes = await fetch(selectUrl, {
-    headers: {
-      apikey: config.key,
-      Authorization: `Bearer ${config.key}`,
-      Accept: "application/json",
-    },
-    cache: "no-store",
-    signal: AbortSignal.timeout(4000),
-  })
+  let selectRes = await fetchRow(true)
+  if (!selectRes.ok) selectRes = await fetchRow(false)
 
   if (!selectRes.ok) {
     return Response.json({ error: "No pudimos consultar la solicitud." }, { status: 500 })
@@ -307,14 +420,16 @@ export async function GET(request: Request) {
     token_hash: string | null
     expires_at: string | null
     verification_method: string
+    scope?: string
   }>
   const row = rows[0]
   if (!row) {
     return Response.json({ error: "No encontramos una solicitud para este dominio." }, { status: 404 })
   }
+  const scope: "all" | "logo" = row.scope === "logo" ? "logo" : "all"
 
   if (row.status === "confirmed") {
-    return Response.json({ ok: true, status: "confirmed", domain, alreadyConfirmed: true })
+    return Response.json({ ok: true, status: "confirmed", domain, scope, alreadyConfirmed: true })
   }
 
   if (!row.token_hash || !row.expires_at || Date.parse(row.expires_at) <= Date.now()) {
@@ -392,8 +507,11 @@ export async function GET(request: Request) {
     return Response.json({ error: "No pudimos confirmar el retiro en la base de datos." }, { status: 500 })
   }
 
-  await markSourceRetired(config, domain)
+  if (scope === "all") {
+    await markSourceRetired(config, domain)
+  }
+  await markLogoExcluded(config, domain)
   invalidateCatalog()
 
-  return Response.json({ ok: true, status: "confirmed", domain })
+  return Response.json({ ok: true, status: "confirmed", domain, scope })
 }

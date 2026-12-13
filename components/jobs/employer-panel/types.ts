@@ -10,6 +10,9 @@ export interface EmployerCompanySummary {
   status: "pending_review" | "verified" | "trusted" | "suspended"
   trust_tier: "new" | "trusted"
   talent_paused_until: string | null
+  logo_url?: string | null
+  logo_url_192?: string | null
+  logo_updated_at?: string | null
 }
 
 export interface EmployerTeamMember {

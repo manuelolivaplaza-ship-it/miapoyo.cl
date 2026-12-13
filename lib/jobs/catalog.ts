@@ -9,6 +9,7 @@ import { catalogConnectors, isProhibitedDomain, type CatalogConnector } from "./
 import type { CatalogOffer, SearchCatalog } from "./catalog-model"
 import { getCatalogMaxAgeDays, getCatalogMaxRunAgeHours, isOfferVisibleByPresence } from "./freshness"
 import { applyScamFilterToOffer } from "./scam-filter"
+import { clearCompanyLogoCache, resolveCompanyLogoDirectory, resolveCompanyLogoForOffer } from "./company-logos"
 
 const freshness = 15 * 60_000
 const unavailableDelay = 5 * 60_000
@@ -27,6 +28,7 @@ export function clearCatalogCache() {
   cache.clear()
   loading.clear()
   exclusionCache = null
+  clearCompanyLogoCache()
 }
 
 function normalizeHost(raw: string): string {
@@ -81,27 +83,35 @@ async function loadExclusionRules(): Promise<ExclusionRules> {
 
   if (supabaseUrl && serviceKey) {
     try {
-      const endpoint = new URL(`${supabaseUrl.replace(/\/+$/, "")}/rest/v1/miapoyo_source_optouts`)
-      endpoint.searchParams.set("select", "domain,status,expires_at")
-      endpoint.searchParams.set("status", "in.(pending,confirmed)")
-      endpoint.searchParams.set("limit", "1000")
-      const response = await fetch(endpoint, {
-        cache: "no-store",
-        redirect: "error",
-        signal: AbortSignal.timeout(3500),
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-          Accept: "application/json",
-        },
-      })
+      const fetchOptouts = async (withScope: boolean) => {
+        const endpoint = new URL(`${supabaseUrl.replace(/\/+$/, "")}/rest/v1/miapoyo_source_optouts`)
+        endpoint.searchParams.set("select", withScope ? "domain,status,expires_at,scope" : "domain,status,expires_at")
+        endpoint.searchParams.set("status", "in.(pending,confirmed)")
+        endpoint.searchParams.set("limit", "1000")
+        return fetch(endpoint, {
+          cache: "no-store",
+          redirect: "error",
+          signal: AbortSignal.timeout(3500),
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            Accept: "application/json",
+          },
+        })
+      }
+
+      let response = await fetchOptouts(true)
+      if (!response.ok) {
+        response = await fetchOptouts(false)
+      }
       if (response.ok && response.headers.get("content-type")?.includes("json")) {
         const rows: unknown = await response.json()
         if (Array.isArray(rows)) {
           for (const item of rows) {
             if (!item || typeof item !== "object") continue
-            const row = item as { domain?: unknown; status?: unknown; expires_at?: unknown }
+            const row = item as { domain?: unknown; status?: unknown; expires_at?: unknown; scope?: unknown }
             if (typeof row.domain !== "string" || !row.domain.trim()) continue
+            if (row.scope === "logo") continue
             if (row.status === "pending" && typeof row.expires_at === "string") {
               const exp = Date.parse(row.expires_at)
               if (Number.isFinite(exp) && exp <= now) continue
@@ -204,9 +214,10 @@ export async function getSearchCatalog(options?: { includeInternational?: boolea
   const sixtyDaysAgo = publishDay(sixtyDaysAgoDate.toISOString()) ?? sixtyDaysAgoDate.toISOString().slice(0, 10)
 
   const connectors = catalogConnectors(options)
-  const [results, rules] = await Promise.all([
+  const [results, rules, logoDirectory] = await Promise.all([
     Promise.all(connectors.map(fromConnector)),
     loadExclusionRules(),
+    resolveCompanyLogoDirectory(),
   ])
 
   const current: CatalogOffer[] = []
@@ -249,6 +260,14 @@ export async function getSearchCatalog(options?: { includeInternational?: boolea
 
   const offers = deduplicate(current)
     .sort((a, b) => b.datePosted.localeCompare(a.datePosted) || a.id.localeCompare(b.id))
+    .map((offer) => {
+      const logo = resolveCompanyLogoForOffer(offer, logoDirectory)
+      return {
+        ...offer,
+        companyLogoUrl: logo?.url96,
+        companyLogoUrl192: logo?.url192,
+      }
+    })
 
   return {
     offers,
@@ -270,10 +289,20 @@ export async function getOfferByIdIncludingClosed(id: string): Promise<CatalogOf
   const active = await getOfferById(id)
   if (active) return active
 
-  const results = await Promise.all(catalogConnectors().map(fromConnector))
+  const [results, logoDirectory] = await Promise.all([
+    Promise.all(catalogConnectors().map(fromConnector)),
+    resolveCompanyLogoDirectory(),
+  ])
   for (const { offers } of results) {
     const found = offers.find((o) => o.id === id)
-    if (found) return found
+    if (found) {
+      const logo = resolveCompanyLogoForOffer(found, logoDirectory)
+      return {
+        ...found,
+        companyLogoUrl: logo?.url96,
+        companyLogoUrl192: logo?.url192,
+      }
+    }
   }
   return null
 }

@@ -472,6 +472,8 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
       alsoPublishedOn: offer.alsoPublishedOn,
       scamFlags: offer.scamFlags,
       employerSlug: offer.employerSlug,
+      companyLogoUrl: offer.companyLogoUrl,
+      companyLogoUrl192: offer.companyLogoUrl192,
     }))
 
   const usedCargoSlugs = new Set<string>()

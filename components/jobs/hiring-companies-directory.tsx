@@ -2,6 +2,7 @@
 
 import { ArrowUpRightIcon } from "lucide-react"
 import { useMemo, useState } from "react"
+import { CompanyLogo } from "@/components/jobs/company-logo"
 import { track } from "@/lib/analytics"
 import type { HiringCompanyEntry } from "@/lib/jobs/hiring-directory"
 import { cn } from "@/lib/utils"
@@ -84,12 +85,20 @@ export function HiringCompaniesDirectory({ companies, compact = false }: HiringC
             key={company.slug}
             className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-black/[0.09] bg-background p-5"
           >
-            <div className="space-y-1.5">
-              <h3 className="text-base font-semibold leading-snug text-foreground">{company.nombre}</h3>
-              <p className="text-xs capitalize text-muted-foreground">
-                Sector: {company.sector || "general"}
-                {company.region ? ` · ${company.region}` : ""}
-              </p>
+            <div className="flex items-start gap-3">
+              <CompanyLogo
+                name={company.nombre}
+                logoUrl={company.logoUrl}
+                logoUrl192={company.logoUrl192}
+                size="md"
+              />
+              <div className="min-w-0 space-y-1">
+                <h3 className="text-base font-semibold leading-snug text-foreground">{company.nombre}</h3>
+                <p className="text-xs capitalize text-muted-foreground">
+                  Sector: {company.sector || "general"}
+                  {company.region ? ` · ${company.region}` : ""}
+                </p>
+              </div>
             </div>
 
             <div className="flex items-center justify-between border-t border-black/[0.06] pt-3">

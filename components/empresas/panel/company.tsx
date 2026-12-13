@@ -1,7 +1,8 @@
 "use client"
 
-import { BadgeCheckIcon, ExternalLinkIcon, GlobeIcon, HourglassIcon, MailCheckIcon, ShieldAlertIcon } from "lucide-react"
-import { useState } from "react"
+import { BadgeCheckIcon, ExternalLinkIcon, GlobeIcon, HourglassIcon, ImagePlusIcon, MailCheckIcon, ShieldAlertIcon, Trash2Icon } from "lucide-react"
+import { useRef, useState } from "react"
+import { CompanyLogo } from "@/components/jobs/company-logo"
 import { cn } from "@/lib/utils"
 import { EMPLOYER_STATUS_META, type PanelData } from "./model"
 import { BTN_PRIMARY, BTN_SOFT, Card, CardTitle, CompanyMark, TEXTAREA, TonePill } from "./ui"
@@ -10,8 +11,11 @@ import type { PanelActions } from "./workspace"
 export function CompanyView({ data, actions }: { data: PanelData; actions: PanelActions }) {
   const [note, setNote] = useState(data.companyNote)
   const [busy, setBusy] = useState(false)
+  const [logoBusy, setLogoBusy] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const employer = data.activeEmployer
   const canEdit = actions.can("manage_company")
+  const isVerified = employer?.status === "verified" || employer?.status === "trusted"
   const status = employer ? EMPLOYER_STATUS_META[employer.status] : null
   const dirty = note.trim() !== data.companyNote.trim()
 
@@ -20,7 +24,7 @@ export function CompanyView({ data, actions }: { data: PanelData; actions: Panel
       <div className="space-y-5">
         <Card className="p-6 sm:p-7">
           <div className="flex flex-wrap items-start gap-4">
-            <CompanyMark name={data.companyName} className="size-14 rounded-2xl text-base" />
+            <CompanyMark name={data.companyName} logoUrl={employer?.logo_url} logoUrl192={employer?.logo_url_192} className="size-14 rounded-2xl text-base" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-medium tracking-[-0.01em] text-foreground">{data.companyName}</h2>
@@ -59,6 +63,72 @@ export function CompanyView({ data, actions }: { data: PanelData; actions: Panel
               </dd>
             </div>
           </dl>
+        </Card>
+
+        <Card className="p-6 sm:p-7">
+          <CardTitle
+            title="Logo de la empresa"
+            hint="Se muestra en tus avisos, en tu ficha pública y en el directorio. Formatos PNG, JPG, WebP o SVG (máx. 2 MB)."
+          />
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            <CompanyLogo
+              name={data.companyName}
+              logoUrl={employer?.logo_url}
+              logoUrl192={employer?.logo_url_192}
+              size="lg"
+            />
+            <div className="min-w-0 flex-1 space-y-2">
+              {isVerified && canEdit ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    className="sr-only"
+                    aria-label="Seleccionar archivo de logo"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0]
+                      e.target.value = ""
+                      if (!file) return
+                      setLogoBusy(true)
+                      await actions.uploadLogo(file)
+                      setLogoBusy(false)
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={logoBusy}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={BTN_SOFT}
+                  >
+                    <ImagePlusIcon className="size-4" aria-hidden="true" />
+                    {logoBusy ? "Subiendo…" : employer?.logo_url ? "Cambiar logo" : "Subir logo"}
+                  </button>
+                  {employer?.logo_url && (
+                    <button
+                      type="button"
+                      disabled={logoBusy}
+                      onClick={async () => {
+                        setLogoBusy(true)
+                        await actions.removeLogo()
+                        setLogoBusy(false)
+                      }}
+                      className={cn(BTN_SOFT, "text-[#b4233a]")}
+                    >
+                      <Trash2Icon className="size-4" aria-hidden="true" />
+                      Quitar logo
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {!isVerified
+                    ? "Disponible cuando la verificación de tu empresa esté aprobada."
+                    : "Tu rol no tiene permiso para modificar el logo de la empresa."}
+                </p>
+              )}
+            </div>
+          </div>
         </Card>
 
         <Card className="p-6 sm:p-7">

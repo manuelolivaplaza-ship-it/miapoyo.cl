@@ -18,6 +18,7 @@ const suites = [
   "scripts/test/v8.ts",
   "scripts/test/v8c.ts",
   "scripts/test/empresas.ts",
+  "scripts/test/logos.ts",
   "scripts/test/v9.ts",
 ]
 

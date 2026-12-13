@@ -10,6 +10,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
+import { CompanyLogo } from "@/components/jobs/company-logo"
 import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import { JsonLd } from "@/components/site/json-ld"
 import { LoadingRows } from "@/components/site/states"
@@ -17,6 +18,8 @@ import indexacion from "@/data/config/indexacion.json"
 import { regionName } from "@/lib/data/official"
 import { publishedJobAggregates } from "@/lib/jobs/aggregate-server"
 import { getOffersByCompanySlug, getSearchCatalog } from "@/lib/jobs/catalog"
+import { toAbsoluteLogoUrl } from "@/lib/jobs/company-logo"
+import { resolveCompanyLogoBySlug } from "@/lib/jobs/company-logos"
 import type { CatalogOffer } from "@/lib/jobs/catalog-model"
 import { salaryLabel } from "@/lib/jobs/catalog-normalize"
 import { EXCLUDED_COMPANY_SLUGS, isEligibleCompanyProfileOffer } from "@/lib/jobs/company-eligibility"
@@ -132,10 +135,11 @@ async function CompanyProfileContent({ params }: Props) {
   const companyName = offers[0].company || slug
   const activeOffers = offers
   const isPublico = offers.some((o) => (o as CatalogOffer & { nivel?: string }).nivel === "publico")
-  const [meta, metrics, catalog] = await Promise.all([
+  const [meta, metrics, catalog, resolvedLogo] = await Promise.all([
     fetchCompanyMeta(companyName),
     computeCompanyMetrics(slug, companyName, offers),
     getSearchCatalog({ includeInternational: false }),
+    resolveCompanyLogoBySlug(slug),
   ])
   const chileOffers = catalog.offers.filter(
     (o) => o.availability !== "closed" && !o.isInternationalRemote && o.source.id !== "jobicy",
@@ -157,11 +161,16 @@ async function CompanyProfileContent({ params }: Props) {
   const sameAs: string[] = []
   if (meta.website) sameAs.push(meta.website)
 
+  const absoluteLogoUrl = resolvedLogo
+    ? toAbsoluteLogoUrl(resolvedLogo.url192 || resolvedLogo.url96, siteConfig.url)
+    : null
+
   const organizationLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: companyName,
     url: `${siteConfig.url}/empresas/${slug}`,
+    ...(absoluteLogoUrl ? { logo: absoluteLogoUrl } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
   }
 
@@ -191,9 +200,18 @@ async function CompanyProfileContent({ params }: Props) {
           )}
         </div>
 
-        <h1 className="display text-[clamp(2rem,4.5vw,3rem)] leading-[1.02] tracking-[-0.02em] text-foreground">
-          {companyName}
-        </h1>
+        <div className="flex items-center gap-4">
+          <CompanyLogo
+            name={companyName}
+            logoUrl={resolvedLogo?.url96}
+            logoUrl192={resolvedLogo?.url192}
+            size="lg"
+            eager
+          />
+          <h1 className="display text-[clamp(2rem,4.5vw,3rem)] leading-[1.02] tracking-[-0.02em] text-foreground">
+            {companyName}
+          </h1>
+        </div>
 
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
           {meta.industry && <span>Rubro: {meta.industry}</span>}

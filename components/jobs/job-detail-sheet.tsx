@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useRef } from "react"
+import { CompanyLogo } from "@/components/jobs/company-logo"
 import type { JobCardOffer, JobSalaryReference } from "@/components/jobs/empleos-hub-studio"
 import { formatRelativeTimeEs } from "@/components/jobs/job-card-v5"
 import { track } from "@/lib/analytics"
@@ -84,10 +85,17 @@ function DetailBody({
   return (
     <div className="grid gap-5">
       <div className="grid gap-2">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">
-            {offer.company.trim() || `Fuente: ${offer.source.name}`}
-          </span>
+        <div className="flex items-center gap-3">
+          <CompanyLogo
+            name={offer.company.trim() || offer.source.name}
+            logoUrl={offer.companyLogoUrl}
+            logoUrl192={offer.companyLogoUrl192}
+            size="md"
+          />
+          <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">
+              {offer.company.trim() || `Fuente: ${offer.source.name}`}
+            </span>
           {offer.verifiedEmployer && (
             <span className="inline-flex items-center gap-1 rounded-full border border-black/[0.12] bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground">
               <ShieldCheckIcon className="size-3" aria-hidden="true" />
@@ -122,6 +130,7 @@ function DetailBody({
               Fuente: Remote OK
             </a>
           )}
+          </div>
         </div>
 
         <h2 className="display text-2xl leading-tight text-foreground">{offer.title}</h2>

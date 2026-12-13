@@ -4,12 +4,14 @@ import { useEffect, useState } from "react"
 import { CheckCircle2Icon, Loader2Icon, ShieldCheckIcon } from "lucide-react"
 
 type VerificationMethod = "email" | "dns" | "file"
+type OptoutScope = "all" | "logo"
 
 interface PendingResponse {
   ok: true
   status: "pending"
   method: VerificationMethod
   domain: string
+  scope?: OptoutScope
   emailSent?: boolean
   previewUrl?: string
   txtHost?: string
@@ -22,13 +24,16 @@ interface PendingResponse {
 export function OptoutForm({
   initialToken,
   initialDomain,
+  initialScope,
 }: {
   initialToken?: string
   initialDomain?: string
+  initialScope?: OptoutScope
 }) {
   const [domain, setDomain] = useState(initialDomain ?? "")
   const [contactEmail, setContactEmail] = useState("")
   const [method, setMethod] = useState<VerificationMethod>("email")
+  const [scope, setScope] = useState<OptoutScope>(initialScope ?? "all")
   const [hideName, setHideName] = useState(false)
 
   const [submitting, setSubmitting] = useState(false)
@@ -36,6 +41,7 @@ export function OptoutForm({
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState<PendingResponse | null>(null)
   const [confirmedDomain, setConfirmedDomain] = useState<string | null>(null)
+  const [confirmedScope, setConfirmedScope] = useState<OptoutScope>(initialScope ?? "all")
 
   useEffect(() => {
     if (!initialToken || !initialDomain) return
@@ -45,10 +51,16 @@ export function OptoutForm({
       { cache: "no-store" },
     )
       .then(async (res) => {
-        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; domain?: string; error?: string }
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean
+          domain?: string
+          scope?: OptoutScope
+          error?: string
+        }
         if (cancelled) return
         if (res.ok && data.ok) {
           setConfirmedDomain(data.domain ?? initialDomain)
+          if (data.scope) setConfirmedScope(data.scope)
         } else {
           setError(data.error ?? "No pudimos confirmar el enlace de retiro.")
         }
@@ -74,7 +86,7 @@ export function OptoutForm({
       const res = await fetch("/api/empresas/retirar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ domain, contactEmail, method, hideName }),
+        body: JSON.stringify({ domain, contactEmail, method, hideName: scope === "all" ? hideName : false, scope }),
       })
       const data = (await res.json().catch(() => ({}))) as PendingResponse & { error?: string }
       if (!res.ok) {
@@ -98,12 +110,19 @@ export function OptoutForm({
         `/api/empresas/retirar?action=${action}&domain=${encodeURIComponent(pending.domain)}&token=${encodeURIComponent(pending.token)}`,
         { cache: "no-store" },
       )
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; domain?: string; error?: string }
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean
+        domain?: string
+        scope?: OptoutScope
+        error?: string
+      }
       if (!res.ok || !data.ok) {
         setError(data.error ?? "Aún no pudimos verificar el dominio.")
         return
       }
       setConfirmedDomain(data.domain ?? pending.domain)
+      if (data.scope) setConfirmedScope(data.scope)
+      else if (pending.scope) setConfirmedScope(pending.scope)
       setPending(null)
     } catch {
       setError("Error de red al verificar el dominio.")
@@ -113,15 +132,27 @@ export function OptoutForm({
   }
 
   if (confirmedDomain) {
+    const logoOnly = confirmedScope === "logo"
     return (
       <div className="rounded-2xl border border-black/[0.12] bg-[#FAFAFA] p-6 sm:p-8" role="status">
         <div className="flex items-start gap-3">
           <CheckCircle2Icon className="mt-0.5 size-6 shrink-0 text-foreground" aria-hidden="true" />
           <div className="space-y-2">
-            <h2 className="text-xl font-semibold text-foreground">Retiro permanente confirmado</h2>
+            <h2 className="text-xl font-semibold text-foreground">
+              {logoOnly ? "Retiro de logo confirmado" : "Retiro permanente confirmado"}
+            </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Todos los avisos asociados a <strong className="text-foreground">{confirmedDomain}</strong> fueron
-              retirados del catálogo de MiApoyo.cl y el dominio quedó excluido de futuras consultas.
+              {logoOnly ? (
+                <>
+                  El logo asociado a <strong className="text-foreground">{confirmedDomain}</strong> fue retirado y quedó
+                  excluido de futuras descargas. Los avisos de tu empresa siguen publicados con monograma.
+                </>
+              ) : (
+                <>
+                  Todos los avisos asociados a <strong className="text-foreground">{confirmedDomain}</strong> fueron
+                  retirados del catálogo de MiApoyo.cl y el dominio quedó excluido de futuras consultas.
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -182,6 +213,48 @@ export function OptoutForm({
         </div>
 
         <fieldset className="space-y-2.5">
+          <legend className="text-sm font-medium text-foreground">¿Qué deseas retirar?</legend>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {(
+              [
+                {
+                  id: "all",
+                  label: "Todos los avisos y el logo",
+                  desc: "Retira vacantes y logo del dominio.",
+                },
+                {
+                  id: "logo",
+                  label: "Solo el logo de la empresa",
+                  desc: "Mantiene los avisos con monograma.",
+                },
+              ] as const
+            ).map((opt) => (
+              <label
+                key={opt.id}
+                className={`flex min-h-11 cursor-pointer flex-col rounded-xl border p-3.5 text-sm transition-colors ${
+                  scope === opt.id
+                    ? "border-black/40 bg-[#FAFAFA]"
+                    : "border-black/[0.12] bg-background hover:border-black/[0.3]"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="scope"
+                    value={opt.id}
+                    checked={scope === opt.id}
+                    onChange={() => setScope(opt.id)}
+                    className="size-4 accent-[#121210]"
+                  />
+                  <span className="font-medium text-foreground">{opt.label}</span>
+                </div>
+                <span className="mt-1 pl-6 text-xs text-muted-foreground">{opt.desc}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-2.5">
           <legend className="text-sm font-medium text-foreground">Método de verificación</legend>
           <div className="grid gap-2.5 sm:grid-cols-3">
             {(
@@ -216,15 +289,17 @@ export function OptoutForm({
           </div>
         </fieldset>
 
-        <label className="flex min-h-11 cursor-pointer items-start gap-2.5 pt-1 text-sm text-foreground">
-          <input
-            type="checkbox"
-            checked={hideName}
-            onChange={(e) => setHideName(e.target.checked)}
-            className="mt-0.5 size-4 accent-[#121210]"
-          />
-          <span>Ocultar el nombre de nuestra empresa en el registro público de fuentes (/fuentes).</span>
-        </label>
+        {scope === "all" && (
+          <label className="flex min-h-11 cursor-pointer items-start gap-2.5 pt-1 text-sm text-foreground">
+            <input
+              type="checkbox"
+              checked={hideName}
+              onChange={(e) => setHideName(e.target.checked)}
+              className="mt-0.5 size-4 accent-[#121210]"
+            />
+            <span>Ocultar el nombre de nuestra empresa en el registro público de fuentes (/fuentes).</span>
+          </label>
+        )}
 
         {error && (
           <div role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
@@ -238,7 +313,11 @@ export function OptoutForm({
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#121210] px-6 text-sm font-medium text-white transition-colors hover:bg-[#121210]/85 disabled:opacity-60"
         >
           {submitting && <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />}
-          {submitting ? "Procesando solicitud..." : "Ocultar avisos y enviar verificación"}
+          {submitting
+            ? "Procesando solicitud..."
+            : scope === "logo"
+              ? "Ocultar logo y enviar verificación"
+              : "Ocultar avisos y enviar verificación"}
         </button>
       </form>
 
@@ -248,11 +327,24 @@ export function OptoutForm({
             <ShieldCheckIcon className="mt-0.5 size-6 shrink-0 text-foreground" aria-hidden="true" />
             <div className="space-y-1.5">
               <h2 className="text-lg font-semibold text-foreground">
-                Avisos ocultos de inmediato para {pending.domain}
+                {pending.scope === "logo"
+                  ? `Logo oculto de inmediato para ${pending.domain}`
+                  : `Avisos ocultos de inmediato para ${pending.domain}`}
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Ocultamos preventivamente todos los avisos de <strong className="text-foreground">{pending.domain}</strong>{" "}
-                durante 7 días. Completa la verificación para hacer el retiro permanente.
+                {pending.scope === "logo" ? (
+                  <>
+                    Ocultamos preventivamente el logo de <strong className="text-foreground">{pending.domain}</strong>{" "}
+                    durante 7 días manteniendo tus avisos con monograma. Completa la verificación para hacer el retiro
+                    permanente.
+                  </>
+                ) : (
+                  <>
+                    Ocultamos preventivamente todos los avisos de{" "}
+                    <strong className="text-foreground">{pending.domain}</strong> durante 7 días. Completa la
+                    verificación para hacer el retiro permanente.
+                  </>
+                )}
               </p>
             </div>
           </div>

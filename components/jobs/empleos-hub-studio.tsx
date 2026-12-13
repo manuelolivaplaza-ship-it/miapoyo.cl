@@ -104,6 +104,8 @@ export interface JobCardOffer {
   alsoPublishedOn?: { id: string; name: string; url: string }[]
   scamFlags?: ScamFlag[]
   employerSlug?: string
+  companyLogoUrl?: string
+  companyLogoUrl192?: string
 }
 
 export interface JobSalaryReference {

@@ -1,7 +1,6 @@
 import {
   AlertTriangleIcon,
   ArrowLeftIcon,
-  Building2Icon,
   CalculatorIcon,
   CalendarIcon,
   ExternalLinkIcon,
@@ -12,6 +11,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
+import { CompanyLogo } from "@/components/jobs/company-logo"
 import { DirectApplyModal } from "@/components/jobs/direct-apply-modal"
 import { OtherPortalsBlock } from "@/components/jobs/other-portals-block"
 import { JsonLd } from "@/components/site/json-ld"
@@ -226,14 +226,26 @@ async function OfferDetailContent({ params }: Props) {
             {offer.company?.trim() && offer.employerSlug ? (
               <Link
                 href={`/empresas/${offer.employerSlug}`}
-                className="inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4 hover:no-underline"
+                className="inline-flex items-center gap-2 font-medium text-foreground underline underline-offset-4 hover:no-underline"
               >
-                <Building2Icon className="size-4" aria-hidden="true" />
+                <CompanyLogo
+                  name={offer.company}
+                  logoUrl={offer.companyLogoUrl}
+                  logoUrl192={offer.companyLogoUrl192}
+                  size="sm"
+                  eager
+                />
                 <span>{offer.company}</span>
               </Link>
             ) : (
-              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                <Building2Icon className="size-4" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 font-medium text-foreground">
+                <CompanyLogo
+                  name={offer.company?.trim() || offer.source.name}
+                  logoUrl={offer.companyLogoUrl}
+                  logoUrl192={offer.companyLogoUrl192}
+                  size="sm"
+                  eager
+                />
                 <span>{offer.company?.trim() ? offer.company : `Fuente: ${offer.source.name}`}</span>
               </span>
             )}

@@ -2,6 +2,7 @@ import { ArrowRightIcon, Building2Icon, ShieldCheckIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
+import { CompanyLogo } from "@/components/jobs/company-logo"
 import { HiringCompaniesDirectory } from "@/components/jobs/hiring-companies-directory"
 import { LoadingRows } from "@/components/site/states"
 import indexacion from "@/data/config/indexacion.json"
@@ -21,6 +22,8 @@ interface DirectoryCompany {
   verified: boolean
   sources: string[]
   indexable: boolean
+  logoUrl?: string
+  logoUrl192?: string
 }
 
 async function buildCompanyDirectory(): Promise<{
@@ -36,6 +39,8 @@ async function buildCompanyDirectory(): Promise<{
       offers: typeof catalog.offers
       verified: boolean
       sources: Set<string>
+      logoUrl?: string
+      logoUrl192?: string
     }
   >()
 
@@ -50,9 +55,15 @@ async function buildCompanyDirectory(): Promise<{
       offers: [],
       verified: false,
       sources: new Set<string>(),
+      logoUrl: offer.companyLogoUrl,
+      logoUrl192: offer.companyLogoUrl192,
     }
     entry.offers.push(offer)
     if (offer.verifiedEmployer) entry.verified = true
+    if (!entry.logoUrl && offer.companyLogoUrl) {
+      entry.logoUrl = offer.companyLogoUrl
+      entry.logoUrl192 = offer.companyLogoUrl192
+    }
     entry.sources.add(offer.source.name)
     groups.set(slug, entry)
   }
@@ -72,6 +83,8 @@ async function buildCompanyDirectory(): Promise<{
       verified: group.verified,
       sources: Array.from(group.sources),
       indexable: isIndexable,
+      logoUrl: group.logoUrl,
+      logoUrl192: group.logoUrl192,
     })
   }
 
@@ -169,7 +182,17 @@ async function CompaniesDirectoryContent() {
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-base font-semibold leading-snug text-foreground">{company.name}</h2>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <CompanyLogo
+                          name={company.name}
+                          logoUrl={company.logoUrl}
+                          logoUrl192={company.logoUrl192}
+                          size="md"
+                        />
+                        <h2 className="min-w-0 truncate text-base font-semibold leading-snug text-foreground">
+                          {company.name}
+                        </h2>
+                      </div>
                       {company.verified && (
                         <span
                           title="Empresa verificada"

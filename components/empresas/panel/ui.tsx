@@ -2,6 +2,8 @@
 
 import { XIcon } from "lucide-react"
 import { useEffect, useId, useRef, type ReactNode } from "react"
+import { CompanyLogo } from "@/components/jobs/company-logo"
+import { companyAvatarPalette } from "@/lib/jobs/company-logo"
 import { cn } from "@/lib/utils"
 import { initials, STAGE_META, type OfferStage } from "./model"
 
@@ -68,7 +70,20 @@ export function StagePill({ stage, className }: { stage: OfferStage; className?:
   )
 }
 
-export function CompanyMark({ name, className }: { name: string; className?: string }) {
+export function CompanyMark({
+  name,
+  logoUrl,
+  logoUrl192,
+  className,
+}: {
+  name: string
+  logoUrl?: string | null
+  logoUrl192?: string | null
+  className?: string
+}) {
+  if (logoUrl || logoUrl192) {
+    return <CompanyLogo name={name} logoUrl={logoUrl} logoUrl192={logoUrl192} size="md" className={cn("rounded-[0.85rem]", className)} />
+  }
   return (
     <span
       aria-hidden="true"
@@ -82,18 +97,13 @@ export function CompanyMark({ name, className }: { name: string; className?: str
   )
 }
 
-const AVATAR_COLORS = ["#e6f4fe", "#fff0e3", "#f3e8ff", "#e3f8f0", "#ffe8ee", "#eef0f3"]
-const AVATAR_INK = ["#0c6aa8", "#a4560a", "#6d28d9", "#0b7a57", "#b4233a", "#3f4650"]
-
 export function PersonAvatar({ name, className }: { name: string; className?: string }) {
-  let h = 0
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  const i = h % AVATAR_COLORS.length
+  const palette = companyAvatarPalette(name)
   return (
     <span
       aria-hidden="true"
       className={cn("grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold", className)}
-      style={{ backgroundColor: AVATAR_COLORS[i], color: AVATAR_INK[i] }}
+      style={{ backgroundColor: palette.bg, color: palette.ink }}
     >
       {initials(name)}
     </span>

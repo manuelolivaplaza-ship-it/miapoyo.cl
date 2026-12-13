@@ -71,6 +71,8 @@ export interface PanelActions {
   setApplicationStatus: (app: PanelApplication, status: ApplicationStatus) => Promise<boolean>
   saveNote: (comment: string) => Promise<boolean>
   revokeAts: (id: string) => Promise<boolean>
+  uploadLogo: (file: File) => Promise<boolean>
+  removeLogo: () => Promise<boolean>
 }
 
 type ToastTone = "success" | "error" | "info"
@@ -496,6 +498,50 @@ export function EmployerWorkspace({ initialSession, magicToken, inviteToken, dem
         await load()
         return true
       },
+
+      async uploadLogo(file) {
+        if (demo) {
+          demoSaved("Logo actualizado.")
+          return true
+        }
+        try {
+          const fd = new FormData()
+          fd.append("file", file)
+          const res = await fetch("/api/empresas/panel/logo", { method: "POST", body: fd })
+          const json = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string }
+          if (!res.ok || !json.ok) {
+            notify(json.message ?? "No pudimos subir el logo.", "error")
+            return false
+          }
+          notify(json.message ?? "Logo actualizado.", "success")
+          await load()
+          return true
+        } catch {
+          notify("Sin conexión al subir el logo.", "error")
+          return false
+        }
+      },
+
+      async removeLogo() {
+        if (demo) {
+          demoSaved("Logo retirado.")
+          return true
+        }
+        try {
+          const res = await fetch("/api/empresas/panel/logo", { method: "DELETE" })
+          const json = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string }
+          if (!res.ok || !json.ok) {
+            notify(json.message ?? "No pudimos retirar el logo.", "error")
+            return false
+          }
+          notify(json.message ?? "Logo retirado.", "success")
+          await load()
+          return true
+        } catch {
+          notify("Sin conexión al retirar el logo.", "error")
+          return false
+        }
+      },
     }
   }, [demo, can, go, notify, load, patchLocal, data?.activeEmployer?.status, data?.companyName])
 
@@ -615,7 +661,7 @@ export function EmployerWorkspace({ initialSession, magicToken, inviteToken, dem
   const companyCard = (
     <div className="relative rounded-2xl bg-white p-3 shadow-[0_1px_2px_rgb(16_24_40/0.05)]">
       <div className="flex items-center gap-3">
-        <CompanyMark name={data.companyName} />
+        <CompanyMark name={data.companyName} logoUrl={employer?.logo_url} logoUrl192={employer?.logo_url_192} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-foreground">{data.companyName}</p>
           <p className="truncate text-xs text-muted-foreground">{status ? status.label : "Acceso por dominio"}</p>
@@ -675,7 +721,7 @@ export function EmployerWorkspace({ initialSession, magicToken, inviteToken, dem
       <div className="min-w-0 flex-1">
         {/* Barra superior (celular) */}
         <div className="sticky top-0 z-20 flex items-center gap-3 bg-[var(--app-frame)]/85 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur-md lg:hidden">
-          <CompanyMark name={data.companyName} className="size-9 text-xs" />
+          <CompanyMark name={data.companyName} logoUrl={employer?.logo_url} logoUrl192={employer?.logo_url_192} className="size-9 text-xs" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-foreground">{data.companyName}</p>
             <p className="truncate text-xs text-muted-foreground">{status ? status.label : "Panel de empresa"}</p>

@@ -791,8 +791,9 @@ export function parseGetOnBoardPayload(payload: { data?: Array<Record<string, un
     const title = String(attrs.title ?? "").trim()
     if (!id || !title || !publicUrl) continue
 
-    const companyData = (attrs.company as { data?: { attributes?: { name?: string; logo?: string } } } | undefined)
-      ?.data?.attributes
+    const companyData = (
+      attrs.company as { data?: { attributes?: { name?: string; logo?: string; web?: string } } } | undefined
+    )?.data?.attributes
     const rawCompanyName = String(companyData?.name ?? "").trim()
     const companyName = /^get on board$/i.test(rawCompanyName) ? "" : rawCompanyName
 
@@ -851,6 +852,7 @@ export function parseGetOnBoardPayload(payload: { data?: Array<Record<string, un
       title,
       company: companyName,
       companyLogoUrl: typeof companyData?.logo === "string" ? companyData.logo : undefined,
+      companyWebsite: typeof companyData?.web === "string" ? companyData.web : undefined,
       locationText,
       countryCode: "CL",
       isRemote: modalityHint === "remoto" || isRemote,
@@ -991,6 +993,7 @@ async function fetchJobicy(source: SeedSource): Promise<AdapterFetchResult> {
       salary,
       rawDescription: String(item.jobDescription ?? item.jobExcerpt ?? ""),
       applyUrl,
+      companyLogoUrl: typeof item.companyLogo === "string" ? item.companyLogo : undefined,
       datePosted: isoDateOnly(item.pubDate),
       language: "en",
     })
@@ -1242,6 +1245,7 @@ export function parseHimalayasPayload(
       salary,
       rawDescription,
       applyUrl,
+      companyLogoUrl: typeof item.companyLogo === "string" ? item.companyLogo : undefined,
       sourceListingUrl: guid,
       datePosted: isoDateOnly(item.pubDate),
       validThrough: expirySec ? isoDateOnly(expirySec) : undefined,

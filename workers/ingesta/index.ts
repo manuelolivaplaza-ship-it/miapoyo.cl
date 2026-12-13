@@ -15,12 +15,14 @@ import { encajeInputsFromJobs, runEncajeEnrichment } from "./encaje"
 import { detectJobLanguage, detectSecondaryChileGeo, isProhibitedAggregator, normalizeChileLocation } from "./location"
 import { buildExcerpt, computeContentHash, scrubPii, stripHtml } from "./pii"
 import { getOrSetFirstSeenDate, pruneFirstSeenDates, saveSitemapCache } from "./sitemap-cache"
+import { syncCompanyLogos, type CompanyLogoInput } from "./logos"
 import type {
   IngestedJob,
   IngestionRunResult,
   LocationQualityMetrics,
   RawAdapterJob,
   SeedSource,
+  SnapshotCompanyLogo,
   SnapshotOfferCard,
   SnapshotPayload,
   SourceEstado,
@@ -73,8 +75,12 @@ function loadSeedSources(): SeedSource[] {
   return getDefaultSeedSources({ includePublicApis: true })
 }
 
-async function loadOptoutDomains(supabase: SupabaseClient | null): Promise<Set<string>> {
-  const excluded = new Set<string>()
+async function loadOptoutDomains(supabase: SupabaseClient | null): Promise<{
+  excludedAll: Set<string>
+  excludedLogos: Set<string>
+}> {
+  const excludedAll = new Set<string>()
+  const excludedLogos = new Set<string>()
   const removedPath = resolve(process.cwd(), "data/config/removed-urls.json")
   if (existsSync(removedPath)) {
     try {
@@ -83,7 +89,9 @@ async function loadOptoutDomains(supabase: SupabaseClient | null): Promise<Set<s
         for (const item of parsed) {
           const val = typeof item === "string" ? item : (item as { domain?: string })?.domain
           if (typeof val === "string" && val.trim() && !val.includes("://")) {
-            excluded.add(val.trim().toLowerCase().replace(/^www\./, ""))
+            const norm = val.trim().toLowerCase().replace(/^www\./, "")
+            excludedAll.add(norm)
+            excludedLogos.add(norm)
           }
         }
       }
@@ -93,19 +101,37 @@ async function loadOptoutDomains(supabase: SupabaseClient | null): Promise<Set<s
   }
   if (supabase) {
     try {
-      const { data } = await supabase
+      let data: Array<{ domain?: string; scope?: string }> | null = null
+      const resWithScope = await supabase
         .from("miapoyo_source_optouts")
-        .select("domain")
+        .select("domain, scope")
         .in("status", ["pending", "confirmed"])
         .limit(1000)
-      for (const row of (data ?? []) as Array<{ domain?: string }>) {
-        if (row.domain) excluded.add(row.domain.trim().toLowerCase().replace(/^www\./, ""))
+
+      if (resWithScope.error) {
+        const resFallback = await supabase
+          .from("miapoyo_source_optouts")
+          .select("domain")
+          .in("status", ["pending", "confirmed"])
+          .limit(1000)
+        data = (resFallback.data ?? []) as Array<{ domain?: string; scope?: string }>
+      } else {
+        data = (resWithScope.data ?? []) as Array<{ domain?: string; scope?: string }>
+      }
+
+      for (const row of data) {
+        if (!row.domain) continue
+        const norm = row.domain.trim().toLowerCase().replace(/^www\./, "")
+        excludedLogos.add(norm)
+        if (row.scope !== "logo") {
+          excludedAll.add(norm)
+        }
       }
     } catch {
       // Ignorar si falla lectura de optouts
     }
   }
-  return excluded
+  return { excludedAll, excludedLogos }
 }
 
 function isDomainExcluded(domainOrUrl: string, excludedDomains: Set<string>): boolean {
@@ -369,6 +395,7 @@ function normalizeAndFilterJob(
     company,
     companySlug,
     companyLogoUrl: raw.companyLogoUrl,
+    companyWebsite: raw.companyWebsite,
     regionSlug: loc.regionSlug,
     comuna: loc.comuna,
     comunaSlug: loc.comunaSlug,
@@ -508,6 +535,12 @@ function normalizeSnapshotForSemanticCompare(payload: SnapshotPayload): unknown 
         chileActiveCount: s.chileActiveCount,
       }))
       .sort((a, b) => a.id.localeCompare(b.id)),
+    companyLogos: Object.fromEntries(
+      Object.entries(payload.companyLogos ?? {})
+        .map(([k, v]) => [k, { url96: v.url96, url192: v.url192, source: v.source }])
+        .sort((a, b) => (a[0] as string).localeCompare(b[0] as string)),
+    ),
+    excludedLogoDomains: [...(payload.excludedLogoDomains ?? [])].sort(),
   }
 }
 
@@ -530,6 +563,8 @@ function buildCompactSnapshot(
   sources: SeedSource[],
   nowIso: string,
   locationMetrics?: LocationQualityMetrics,
+  companyLogos?: Record<string, SnapshotCompanyLogo>,
+  excludedLogoDomains?: string[],
 ): { payload: SnapshotPayload; json: string; gzipBytes: number } {
   const sourceById = new Map(sources.map((s) => [s.id, s]))
   const activeCountBySource = new Map<string, number>()
@@ -568,6 +603,8 @@ function buildCompactSnapshot(
     totalOffers: cards.length,
     offers: cards,
     sources: sourceList,
+    ...(companyLogos && Object.keys(companyLogos).length > 0 ? { companyLogos } : {}),
+    ...(excludedLogoDomains && excludedLogoDomains.length > 0 ? { excludedLogoDomains } : {}),
     ...(locationMetrics ? { locationMetrics } : {}),
   }
   let json = JSON.stringify(payload)
@@ -598,6 +635,7 @@ async function persistToSupabase(
   summaries: SourceRunSummary[],
   jobs: IngestedJob[],
   now: Date,
+  companyLogos: Record<string, SnapshotCompanyLogo> = {},
 ): Promise<void> {
   const nowIso = now.toISOString()
 
@@ -653,7 +691,7 @@ async function persistToSupabase(
       title: j.title,
       company: j.company,
       company_slug: j.companySlug,
-      company_logo_url: j.companyLogoUrl ?? null,
+      company_logo_url: companyLogos[j.companySlug]?.url96 ?? null,
       region_slug: j.regionSlug ?? null,
       comuna: j.comuna ?? null,
       comuna_slug: j.comunaSlug ?? null,
@@ -803,10 +841,12 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
   const supabase = dryRun ? null : getSupabaseAdmin()
 
   const seedSources = loadSeedSources()
-  const [allSources, optoutDomains] = await Promise.all([
+  const [allSources, optoutResult] = await Promise.all([
     mergeDbSources(seedSources, supabase),
     loadOptoutDomains(supabase),
   ])
+  const optoutDomains = optoutResult.excludedAll
+  const optoutLogoDomains = optoutResult.excludedLogos
 
   const activeQueue: SeedSource[] = []
   const summaries: SourceRunSummary[] = []
@@ -1005,7 +1045,49 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
   let revalidated = false
 
   if (!dryRun) {
-    const { payload, json, gzipBytes } = buildCompactSnapshot(deduped, summaries, allSources, nowIso, locationMetrics)
+    let companyLogos: Record<string, SnapshotCompanyLogo> = {}
+    let excludedLogoDomains: string[] = [...optoutLogoDomains]
+    if (process.env.INGESTA_SKIP_LOGOS !== "1") {
+      try {
+        const sourceById = new Map(allSources.map((s) => [s.id, s]))
+        const logoInputs: CompanyLogoInput[] = deduped
+          .filter((j) => Boolean(j.companySlug && j.companySlug !== "get-on-board"))
+          .map((j) => {
+            const src = sourceById.get(j.sourceId)
+            return {
+              companySlug: j.companySlug,
+              companyName: j.company,
+              sourceId: j.sourceId,
+              ats: src?.ats ?? j.sourceId.split("-")[0] ?? "crawler",
+              sourceEndpoint: src?.endpoint,
+              sourceDomain: src?.dominioEmpresa,
+              applyUrl: j.applyUrl,
+              apiLogoUrl: j.companyLogoUrl,
+              companyWebsite: j.companyWebsite,
+              isConsultora: j.isConsultora,
+            }
+          })
+        const logoResult = await syncCompanyLogos(logoInputs, {
+          supabase,
+          excludedDomains: optoutLogoDomains,
+          localPublic: !supabase,
+        })
+        companyLogos = logoResult.companyLogos
+        excludedLogoDomains = logoResult.excludedLogoDomains
+      } catch (err) {
+        console.warn(`[ingesta:logos] Error sincronizando logos: ${err instanceof Error ? err.message : String(err)}`)
+      }
+    }
+
+    const { payload, json, gzipBytes } = buildCompactSnapshot(
+      deduped,
+      summaries,
+      allSources,
+      nowIso,
+      locationMetrics,
+      companyLogos,
+      excludedLogoDomains,
+    )
     snapshotChanged = hasSnapshotSemanticChanges(prevRaw, payload)
     if (snapshotChanged) {
       const dir = dirname(snapshotPath)
@@ -1019,7 +1101,7 @@ export async function runIngestion(opts: { dryRun?: boolean } = {}): Promise<Ing
     saveSitemapCache()
 
     if (supabase) {
-      await persistToSupabase(supabase, allSources, summaries, deduped, now)
+      await persistToSupabase(supabase, allSources, summaries, deduped, now, companyLogos)
     }
 
     // Puntaje de encaje: campos estructurados de las ofertas nuevas o cambiadas (no altera la ingesta).

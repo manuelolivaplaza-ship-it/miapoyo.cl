@@ -2,7 +2,9 @@ import "server-only"
 
 import fs from "node:fs/promises"
 import path from "node:path"
+import { connection } from "next/server"
 import empresasContratandoJson from "@/data/config/empresas-contratando.json"
+import { resolveCompanyLogoDirectory } from "./company-logos"
 
 export interface HiringCompanyEntry {
   slug: string
@@ -15,6 +17,8 @@ export interface HiringCompanyEntry {
   verificado_en: string
   estado: "visible" | "oculto" | "retirado"
   fallos_consecutivos?: number
+  logoUrl?: string
+  logoUrl192?: string
 }
 
 function normalizeHost(raw: string): string {
@@ -47,25 +51,29 @@ async function loadExcludedHosts(): Promise<Set<string>> {
 
   if (supabaseUrl && serviceKey) {
     try {
-      const endpoint = new URL(`${supabaseUrl.replace(/\/+$/, "")}/rest/v1/miapoyo_source_optouts`)
-      endpoint.searchParams.set("select", "domain,status,expires_at")
-      endpoint.searchParams.set("status", "in.(pending,confirmed)")
-      endpoint.searchParams.set("limit", "1000")
-      const res = await fetch(endpoint, {
-        cache: "no-store",
-        redirect: "error",
-        signal: AbortSignal.timeout(3000),
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-          Accept: "application/json",
-        },
-      })
+      const fetchOptouts = async (withScope: boolean) => {
+        const endpoint = new URL(`${supabaseUrl.replace(/\/+$/, "")}/rest/v1/miapoyo_source_optouts`)
+        endpoint.searchParams.set("select", withScope ? "domain,status,expires_at,scope" : "domain,status,expires_at")
+        endpoint.searchParams.set("status", "in.(pending,confirmed)")
+        endpoint.searchParams.set("limit", "1000")
+        return fetch(endpoint, {
+          cache: "no-store",
+          redirect: "error",
+          signal: AbortSignal.timeout(3000),
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            Accept: "application/json",
+          },
+        })
+      }
+      let res = await fetchOptouts(true)
+      if (!res.ok) res = await fetchOptouts(false)
       if (res.ok) {
-        const rows = (await res.json()) as Array<{ domain?: string; status?: string; expires_at?: string }>
+        const rows = (await res.json()) as Array<{ domain?: string; status?: string; expires_at?: string; scope?: string }>
         const now = Date.now()
         for (const r of rows) {
-          if (!r.domain) continue
+          if (!r.domain || r.scope === "logo") continue
           if (r.status === "pending" && r.expires_at) {
             const exp = Date.parse(r.expires_at)
             if (Number.isFinite(exp) && exp <= now) continue
@@ -95,7 +103,8 @@ function matchesExcludedHost(url: string, excluded: Set<string>): boolean {
 }
 
 export async function getVisibleHiringCompanies(): Promise<HiringCompanyEntry[]> {
-  const excluded = await loadExcludedHosts()
+  await connection()
+  const [excluded, logoDir] = await Promise.all([loadExcludedHosts(), resolveCompanyLogoDirectory()])
   const list = Array.isArray(empresasContratandoJson) ? (empresasContratandoJson as HiringCompanyEntry[]) : []
   return list
     .filter((entry) => {
@@ -104,9 +113,18 @@ export async function getVisibleHiringCompanies(): Promise<HiringCompanyEntry[]>
       if (matchesExcludedHost(entry.origen_enlace, excluded)) return false
       return true
     })
-    .map((entry) => ({
-      ...entry,
-      url_vacantes: /trabajando\.c/i.test(entry.url_vacantes || "") ? "" : entry.url_vacantes,
-    }))
+    .map((entry) => {
+      const domainExcluded =
+        matchesExcludedHost(entry.url_vacantes, logoDir.excludedDomains) ||
+        matchesExcludedHost(entry.origen_enlace, logoDir.excludedDomains)
+      const logo =
+        !domainExcluded && !logoDir.excludedSlugs.has(entry.slug) ? logoDir.logosBySlug.get(entry.slug) : undefined
+      return {
+        ...entry,
+        url_vacantes: /trabajando\.c/i.test(entry.url_vacantes || "") ? "" : entry.url_vacantes,
+        logoUrl: logo?.url96,
+        logoUrl192: logo?.url192,
+      }
+    })
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es-CL"))
 }

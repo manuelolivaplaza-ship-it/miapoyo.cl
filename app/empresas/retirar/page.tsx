@@ -19,16 +19,17 @@ export const metadata = buildMetadata({
 async function OptoutFormLoader({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string; domain?: string }>
+  searchParams: Promise<{ token?: string; domain?: string; alcance?: string }>
 }) {
   const params = await searchParams
-  return <OptoutForm initialToken={params.token} initialDomain={params.domain} />
+  const initialScope = params.alcance === "logo" ? "logo" : "all"
+  return <OptoutForm initialToken={params.token} initialDomain={params.domain} initialScope={initialScope} />
 }
 
 export default function RetirarEmpresaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string; domain?: string }>
+  searchParams: Promise<{ token?: string; domain?: string; alcance?: string }>
 }) {
   const webPageJsonLd = {
     "@context": "https://schema.org",

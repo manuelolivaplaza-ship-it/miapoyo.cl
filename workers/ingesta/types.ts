@@ -111,6 +111,7 @@ export interface IngestedJob {
   company: string
   companySlug: string
   companyLogoUrl?: string
+  companyWebsite?: string
   regionSlug?: string
   comuna?: string
   comunaSlug?: string
@@ -171,6 +172,7 @@ export interface RawAdapterJob {
   language?: string
   requiresEnglish?: boolean
   companyLogoUrl?: string
+  companyWebsite?: string
   skillsHint?: string[]
   isInternationalRemote?: boolean
 }
@@ -286,6 +288,15 @@ export interface SnapshotOfferCard {
   lastVerifiedAt?: string
 }
 
+export type CompanyLogoSource = "panel" | "ats-api" | "ats-career-page" | "official-site"
+
+export interface SnapshotCompanyLogo {
+  url96: string
+  url192: string
+  source: CompanyLogoSource
+  updatedAt?: string
+}
+
 export interface SnapshotPayload {
   version: 1
   generatedAt: string
@@ -298,6 +309,8 @@ export interface SnapshotPayload {
     chileActiveCount: number
     lastRunAt: string
   }[]
+  companyLogos?: Record<string, SnapshotCompanyLogo>
+  excludedLogoDomains?: string[]
   locationMetrics?: LocationQualityMetrics
 }
 

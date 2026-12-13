@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { CompanyLogo } from "@/components/jobs/company-logo"
 import { OtherPortalsBlock } from "@/components/jobs/other-portals-block"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
@@ -135,7 +136,7 @@ export function FacetPageView({
   const salaryMax = hasSalaryRange ? Math.max(...clpMonthly.map((s) => s.max)) : null
 
   // Top empresas contratando
-  const companyCounts = new Map<string, { name: string; slug?: string; count: number }>()
+  const companyCounts = new Map<string, { name: string; slug?: string; logoUrl?: string; logoUrl192?: string; count: number }>()
   for (const offer of offers) {
     if (!offer.company) continue
     const key = offer.company.trim().toLowerCase()
@@ -143,6 +144,8 @@ export function FacetPageView({
     companyCounts.set(key, {
       name: prev?.name ?? offer.company.trim(),
       slug: prev?.slug ?? offer.employerSlug,
+      logoUrl: prev?.logoUrl ?? offer.companyLogoUrl,
+      logoUrl192: prev?.logoUrl192 ?? offer.companyLogoUrl192,
       count: (prev?.count ?? 0) + 1,
     })
   }
@@ -288,17 +291,25 @@ export function FacetPageView({
                 <h2 className="text-base font-semibold text-foreground">Empresas que están contratando</h2>
                 <ul className="mt-3 space-y-2">
                   {topCompanies.map((comp) => (
-                    <li key={comp.name} className="flex items-center justify-between text-sm">
-                      {comp.slug ? (
-                        <Link
-                          href={`/empresas/${comp.slug}`}
-                          className="inline-flex min-h-7 items-center text-foreground underline underline-offset-4 hover:no-underline"
-                        >
-                          {comp.name}
-                        </Link>
-                      ) : (
-                        <span className="inline-flex min-h-7 items-center text-foreground">{comp.name}</span>
-                      )}
+                    <li key={comp.name} className="flex items-center justify-between gap-2 text-sm">
+                      <span className="inline-flex min-w-0 items-center gap-2">
+                        <CompanyLogo
+                          name={comp.name}
+                          logoUrl={comp.logoUrl}
+                          logoUrl192={comp.logoUrl192}
+                          size="sm"
+                        />
+                        {comp.slug ? (
+                          <Link
+                            href={`/empresas/${comp.slug}`}
+                            className="inline-flex min-h-7 items-center truncate text-foreground underline underline-offset-4 hover:no-underline"
+                          >
+                            {comp.name}
+                          </Link>
+                        ) : (
+                          <span className="inline-flex min-h-7 items-center truncate text-foreground">{comp.name}</span>
+                        )}
+                      </span>
                       <span className="text-xs text-muted-foreground tabular-nums">
                         {formatNumber(comp.count)} {comp.count === 1 ? "aviso" : "avisos"}
                       </span>
@@ -330,23 +341,32 @@ export function FacetPageView({
                 const regionText = offer.regionSlug ? regionName(offer.regionSlug) : undefined
                 return (
                   <li key={offer.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="space-y-1">
-                      <Link
-                        href={`/empleos/aviso/${encodeURIComponent(offer.id)}`}
-                        className="inline-flex min-h-7 items-center text-base font-medium text-foreground underline-offset-4 hover:underline"
-                      >
-                        {offer.title}
-                      </Link>
-                      <p className="text-sm text-muted-foreground">
-                        {[
-                          offer.company?.trim() || `Fuente: ${offer.source.name}`,
-                          offer.comuna || regionText,
-                          offer.modality ? modalityLabels[offer.modality] : undefined,
-                          salaryText,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
+                    <div className="flex items-start gap-3">
+                      <CompanyLogo
+                        name={offer.company?.trim() || offer.source.name}
+                        logoUrl={offer.companyLogoUrl}
+                        logoUrl192={offer.companyLogoUrl192}
+                        size="sm"
+                        className="mt-0.5"
+                      />
+                      <div className="min-w-0 space-y-1">
+                        <Link
+                          href={`/empleos/aviso/${encodeURIComponent(offer.id)}`}
+                          className="inline-flex min-h-7 items-center text-base font-medium text-foreground underline-offset-4 hover:underline"
+                        >
+                          {offer.title}
+                        </Link>
+                        <p className="text-sm text-muted-foreground">
+                          {[
+                            offer.company?.trim() || `Fuente: ${offer.source.name}`,
+                            offer.comuna || regionText,
+                            offer.modality ? modalityLabels[offer.modality] : undefined,
+                            salaryText,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                      </div>
                     </div>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
                       <span>Publicado: {offer.datePosted}</span>

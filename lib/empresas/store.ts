@@ -27,6 +27,9 @@ export interface EmployerRecord {
   claimed_at: string | null
   suspended_at: string | null
   talent_paused_until: string | null
+  logo_url?: string | null
+  logo_url_192?: string | null
+  logo_updated_at?: string | null
 }
 
 export interface EmployerMemberRecord {
@@ -90,10 +93,18 @@ export async function resolveEmployerContext(
     }
 
     const empIds = [...new Set(members.map((m) => m.employer_id))]
-    const empRes = await fetch(
-      `${db.url}/rest/v1/miapoyo_employers?id=in.(${empIds.map((id) => `"${id}"`).join(",")})&select=id,name,slug,rut,rut_valid,website,primary_domain,status,trust_tier,approved_offers_count,claimed_at,suspended_at,talent_paused_until`,
+    const baseCols =
+      "id,name,slug,rut,rut_valid,website,primary_domain,status,trust_tier,approved_offers_count,claimed_at,suspended_at,talent_paused_until"
+    let empRes = await fetch(
+      `${db.url}/rest/v1/miapoyo_employers?id=in.(${empIds.map((id) => `"${id}"`).join(",")})&select=${baseCols},logo_url,logo_url_192,logo_updated_at`,
       { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
     )
+    if (!empRes.ok) {
+      empRes = await fetch(
+        `${db.url}/rest/v1/miapoyo_employers?id=in.(${empIds.map((id) => `"${id}"`).join(",")})&select=${baseCols}`,
+        { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
+      )
+    }
     const employers = empRes.ok ? ((await empRes.json()) as EmployerRecord[]) : []
     const empById = new Map(employers.map((e) => [e.id, e]))
 

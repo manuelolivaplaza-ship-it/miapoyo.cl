@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound, permanentRedirect } from "next/navigation"
 import { Suspense } from "react"
+import { CompanyLogo } from "@/components/jobs/company-logo"
 import { OtherPortalsBlock } from "@/components/jobs/other-portals-block"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
@@ -170,18 +171,27 @@ async function ComunaOffersContent({ params }: Props) {
                 const salaryText = salaryLabel(offer.salary)
                 return (
                   <li key={offer.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="space-y-1">
-                      <Link
-                        href={`/empleos/aviso/${encodeURIComponent(offer.id)}`}
-                        className="inline-flex min-h-7 items-center text-base font-medium underline-offset-4 hover:underline"
-                      >
-                        {offer.title}
-                      </Link>
-                      <p className="text-sm text-muted-foreground">
-                        {offer.company || "Empresa reservada"}
-                        {offer.modality ? ` · ${modalityLabels[offer.modality]}` : ""}
-                        {salaryText ? ` · ${salaryText}` : ""}
-                      </p>
+                    <div className="flex items-start gap-3">
+                      <CompanyLogo
+                        name={offer.company?.trim() || offer.source.name}
+                        logoUrl={offer.companyLogoUrl}
+                        logoUrl192={offer.companyLogoUrl192}
+                        size="sm"
+                        className="mt-0.5"
+                      />
+                      <div className="min-w-0 space-y-1">
+                        <Link
+                          href={`/empleos/aviso/${encodeURIComponent(offer.id)}`}
+                          className="inline-flex min-h-7 items-center text-base font-medium underline-offset-4 hover:underline"
+                        >
+                          {offer.title}
+                        </Link>
+                        <p className="text-sm text-muted-foreground">
+                          {offer.company || "Empresa reservada"}
+                          {offer.modality ? ` · ${modalityLabels[offer.modality]}` : ""}
+                          {salaryText ? ` · ${salaryText}` : ""}
+                        </p>
+                      </div>
                     </div>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
                       <span>Publicado: {offer.datePosted}</span>

@@ -4,7 +4,6 @@ import {
   AlertTriangleIcon,
   ArrowUpRightIcon,
   BookmarkIcon,
-  Building2Icon,
   CheckCircle2Icon,
   ClockIcon,
   EyeOffIcon,
@@ -13,6 +12,7 @@ import {
   SparklesIcon,
 } from "lucide-react"
 import Link from "next/link"
+import { CompanyLogo } from "@/components/jobs/company-logo"
 import { track } from "@/lib/analytics"
 import type { FitEntry } from "@/lib/encaje/types"
 import { formatCLP } from "@/lib/format"
@@ -37,14 +37,6 @@ export function formatRelativeTimeEs(isoOrDate: string, nowMs: number): string {
   if (Math.abs(diffDays) < 30) return rtf.format(diffDays, "day")
   const diffMonths = Math.round(diffDays / 30)
   return rtf.format(diffMonths, "month")
-}
-
-function companyMonogram(company: string): string {
-  const clean = company.trim()
-  if (!clean) return "EM"
-  const parts = clean.split(/\s+/).filter(Boolean)
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase()
 }
 
 export interface JobCardV5Props {
@@ -123,13 +115,12 @@ export function JobCardV5({
       )}
     >
       <div className="flex items-start gap-3.5 max-md:gap-3">
-        {/* Monograma de empresa (sin imágenes externas ni stock) */}
-        <div
-          aria-hidden="true"
-          className="flex size-11 shrink-0 max-md:size-10 items-center justify-center rounded-xl border border-black/[0.1] bg-muted/50 text-xs font-semibold tracking-tight text-foreground"
-        >
-          {consultora ? <Building2Icon className="size-4 text-muted-foreground" /> : companyMonogram(offer.company)}
-        </div>
+        <CompanyLogo
+          name={offer.company.trim() || offer.source.name}
+          logoUrl={offer.companyLogoUrl}
+          logoUrl192={offer.companyLogoUrl192}
+          size="card"
+        />
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">

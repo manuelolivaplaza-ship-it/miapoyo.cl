@@ -4,12 +4,33 @@ const isDev = process.env.NODE_ENV === "development"
 const isProd = process.env.NODE_ENV === "production"
 const indexingOn = process.env.MIAPOYO_INDEXING === "on"
 const indexNowKey = process.env.INDEXNOW_KEY
+const supabaseHost = (() => {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  if (raw) {
+    try {
+      return new URL(raw).hostname.toLowerCase()
+    } catch {
+      // fallback al host del proyecto
+    }
+  }
+  return "mubmuglserjblaezekva.supabase.co"
+})()
 
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   devIndicators: false,
+  images: {
+    formats: ["image/webp"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: supabaseHost,
+        pathname: "/storage/v1/object/public/company-logos/**",
+      },
+    ],
+  },
   experimental: {
     memoryBasedWorkersCount: true,
   },
