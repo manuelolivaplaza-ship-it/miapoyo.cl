@@ -3,6 +3,7 @@
 import { ArrowRightIcon, Building2Icon, FileSpreadsheetIcon, PartyPopperIcon, ShieldAlertIcon } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
+import { track } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
 import { EMPTY_DRAFT, type OfferDraft, type PanelData } from "./model"
 import { JobPreview, OfferFields, QualityCard, type RegionOption } from "./offer-form"
@@ -96,6 +97,7 @@ export function ComposerView({ data, actions, regions }: { data: PanelData; acti
       setError(res.message)
       return
     }
+    track("employer_publish_submit", { section: "empresas-panel" })
     setDone({ message: res.message, live: Boolean(res.live), draft: status === "draft" })
     window.scrollTo({ top: 0, behavior: "smooth" })
   }

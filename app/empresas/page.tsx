@@ -10,6 +10,9 @@ import { getSearchCatalog } from "@/lib/jobs/catalog"
 import { isEligibleCompanyProfileOffer, resolveCompanyProfileSlug } from "@/lib/jobs/company-eligibility"
 import { getVisibleHiringCompanies } from "@/lib/jobs/hiring-directory"
 import { buildMetadata } from "@/lib/seo"
+import { humanFacetLinkLabel } from "@/lib/seo/facet-labels"
+import { loadHysteresisMap } from "@/lib/seo/hysteresis-store"
+import { isFacetIndexableSync } from "@/lib/seo/indexing"
 import { empleosFacetas } from "@/lib/sitemaps/segments/empleos-facetas"
 import { REMOTE_ONLY_AGGREGATOR_IDS } from "@/lib/structured-data/empleos"
 
@@ -31,7 +34,7 @@ async function buildCompanyDirectory(): Promise<{
   indexableCount: number
   indexableFacets: { path: string; lastmod: string }[]
 }> {
-  const catalog = await getSearchCatalog()
+  const [catalog, hysteresisMap] = await Promise.all([getSearchCatalog(), loadHysteresisMap()])
   const groups = new Map<
     string,
     {
@@ -68,14 +71,18 @@ async function buildCompanyDirectory(): Promise<{
     groups.set(slug, entry)
   }
 
-  const minActive = indexacion.minCompanyActiveOffers ?? 3
   const list: DirectoryCompany[] = []
 
   for (const [slug, group] of groups.entries()) {
     const hasVerifiedDirect =
       group.verified &&
       group.offers.some((o) => o.source.id === "publicacion-directa" || o.source.id === "miapoyo")
-    const isIndexable = hasVerifiedDirect || group.offers.length >= minActive
+    const prev = hysteresisMap.get(`/empresas/${slug}`)
+    const isIndexable = isFacetIndexableSync("company", group.offers.length, {
+      forceIndex: hasVerifiedDirect && group.offers.length >= 1,
+      previouslyIndexed: prev?.currently_indexed,
+      lastMetThresholdAt: prev?.last_above_threshold_at,
+    })
     list.push({
       slug,
       name: group.name,
@@ -93,7 +100,7 @@ async function buildCompanyDirectory(): Promise<{
   const chileOffers = catalog.offers.filter(
     (o) => o.availability !== "closed" && !o.isInternationalRemote && !REMOTE_ONLY_AGGREGATOR_IDS.has(o.source.id),
   )
-  const indexableFacets = empleosFacetas(chileOffers)
+  const indexableFacets = empleosFacetas(chileOffers, hysteresisMap)
 
   return { companies: list, indexableCount, indexableFacets }
 }
@@ -270,7 +277,7 @@ async function CompaniesDirectoryContent() {
                 href={f.path}
                 className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25"
               >
-                {f.path.replace(/^\/empleos\//, "").replace(/\//g, " · ")}
+                {humanFacetLinkLabel(f.path)}
               </Link>
             ))}
           </div>

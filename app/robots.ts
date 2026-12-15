@@ -14,8 +14,6 @@ const PRIVATE = [
   "/cv/crear/editor",
   "/empleos/mis-ofertas",
   "/empleos/avisos",
-  "/empleos/publicar",
-  "/empleos/verificar",
   "/curriculum/resultado",
   "/asistente/conversacion",
   "/recuperar-clave",

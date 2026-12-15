@@ -666,6 +666,7 @@ export function ToolPanel({
   defaults,
   savedOffers,
   interviewContext,
+  headingAs = "h2",
   busy,
   onClose,
   handlers,
@@ -677,6 +678,7 @@ export function ToolPanel({
   defaults: { cargo?: string; cargoName?: string; region?: string }
   savedOffers: OfferSnapshot[]
   interviewContext?: string
+  headingAs?: "h1" | "h2"
   busy: boolean
   onClose: () => void
   handlers: ToolHandlers
@@ -684,6 +686,7 @@ export function ToolPanel({
   const meta = TOOL_META[tool]
   const Icon = meta.icon
   const titleId = useId()
+  const Heading = headingAs
   return (
     <section
       aria-labelledby={titleId}
@@ -694,9 +697,9 @@ export function ToolPanel({
           <Icon className="size-[1.125rem]" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id={titleId} className="text-base font-semibold tracking-tight text-foreground">
+          <Heading id={titleId} className="text-base font-semibold tracking-tight text-foreground">
             {meta.label}
-          </h2>
+          </Heading>
           <p className="text-[0.8125rem] leading-snug text-muted-foreground">{meta.detail}</p>
         </div>
         <button

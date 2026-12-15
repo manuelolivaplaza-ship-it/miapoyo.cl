@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import {
   FacetPageView,
@@ -10,8 +11,9 @@ import { getSearchCatalog } from "@/lib/jobs/catalog"
 import type { CatalogOffer } from "@/lib/jobs/catalog-model"
 import { slugifyCompany } from "@/lib/jobs/catalog-normalize"
 import { buildMetadata } from "@/lib/seo"
+import { comunaNameBySlug, isKnownComunaSlug } from "@/lib/seo/facet-labels"
 import { evaluateAndPersistFacetHysteresis } from "@/lib/seo/hysteresis-store"
-import { INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
+import { computeEmployerConcentration, deindexThresholdForFacet, INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
 
 type Props = { params: Promise<{ comuna: string }> }
 
@@ -30,11 +32,14 @@ export async function generateMetadata({ params }: Props) {
   const catalog = await getSearchCatalog()
   const matching = filterComunaOffers(catalog.offers, comunaSlug)
   const count = matching.length
-  const comunaLabel = matching[0]?.comuna ?? formatComunaLabel(comunaSlug)
+  const comunaLabel = comunaNameBySlug(comunaSlug) ?? matching[0]?.comuna ?? formatComunaLabel(comunaSlug)
+  const { topShare } = computeEmployerConcentration(matching)
   const indexable = await evaluateAndPersistFacetHysteresis({
     path: `/empleos/comuna/${encodeURIComponent(comunaSlug)}`,
     activeCount: count,
     threshold: INDEXING_THRESHOLDS.minOffersComunaFacet,
+    deindexThreshold: deindexThresholdForFacet("comuna"),
+    topEmployerShare: topShare,
   })
 
   const title =
@@ -61,12 +66,16 @@ async function ComunaFacetContent({ params }: Props) {
   const comunaSlug = slugifyCompany(rawComuna) ?? rawComuna.toLowerCase()
   const catalog = await getSearchCatalog()
   const matching = filterComunaOffers(catalog.offers, comunaSlug)
-  const comunaLabel = matching[0]?.comuna ?? formatComunaLabel(comunaSlug)
+  if (!isKnownComunaSlug(comunaSlug) && matching.length === 0) notFound()
+  const comunaLabel = comunaNameBySlug(comunaSlug) ?? matching[0]?.comuna ?? formatComunaLabel(comunaSlug)
   const path = `/empleos/comuna/${encodeURIComponent(comunaSlug)}`
+  const { topShare } = computeEmployerConcentration(matching)
   const indexable = await evaluateAndPersistFacetHysteresis({
     path,
     activeCount: matching.length,
     threshold: INDEXING_THRESHOLDS.minOffersComunaFacet,
+    deindexThreshold: deindexThresholdForFacet("comuna"),
+    topEmployerShare: topShare,
   })
 
   return (
@@ -110,7 +119,13 @@ async function ComunaFacetContent({ params }: Props) {
 
 export default function ComunaFacetPage({ params }: Props) {
   return (
-    <Suspense fallback={<LoadingRows rows={6} label="Cargando empleos por comuna" />}>
+    <Suspense
+      fallback={
+        <div className="min-h-[100svh]">
+          <LoadingRows rows={6} label="Cargando empleos por comuna" />
+        </div>
+      }
+    >
       <ComunaFacetContent params={params} />
     </Suspense>
   )

@@ -45,6 +45,8 @@ export type AnalyticsEvent =
   // Cuenta
   | "sign_up"
   // Empresas
+  | "employer_publish_view"
+  | "employer_signup_click"
   | "employer_publish_click"
   | "employer_publish_submit"
   | "employer_ats_connect_click"
@@ -73,6 +75,7 @@ export type PageType =
   | "herramienta"
   | "alertas"
   | "empleos"
+  | "empresas"
   | "indice"
   | "institucional"
 
@@ -110,6 +113,8 @@ export function pageTypeFor(pathname: string): PageType {
       return "alertas"
     case "empleos":
       return "empleos"
+    case "empresas":
+      return "empresas"
     case "indice":
       return "indice"
     default:

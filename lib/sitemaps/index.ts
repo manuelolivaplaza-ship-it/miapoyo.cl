@@ -10,7 +10,8 @@ import { empresasGuias } from "./segments/empresas-guias"
 import { guias } from "./segments/guias"
 import { habilidades } from "./segments/habilidades"
 import { herramientas } from "./segments/herramientas"
-import { hubs } from "./segments/hubs"
+import { hubs, hubsFromOffers } from "./segments/hubs"
+import { loadHysteresisMap } from "@/lib/seo/hysteresis-store"
 import { indice } from "./segments/indice"
 import { paginas } from "./segments/paginas"
 import { sueldosCargos } from "./segments/sueldos-cargos"
@@ -51,9 +52,12 @@ export async function buildSitemapIndexXmlFromOffers(offers: CatalogOffer[]) {
     (o) => o.availability !== "closed" && o.source.id !== "jobicy" && !o.isInternationalRemote,
   )
 
+  const hysteresisMap = await loadHysteresisMap()
+
   const dynamicResolvers: Record<string, () => Promise<SitemapUrl[]> | SitemapUrl[]> = {
-    "empleos-facetas": () => empleosFacetas(chileOffers),
-    empresas: () => empresasFromOffers(chileOffers),
+    hubs: () => hubsFromOffers(chileOffers, hysteresisMap),
+    "empleos-facetas": () => empleosFacetas(chileOffers, hysteresisMap),
+    empresas: () => empresasFromOffers(chileOffers, hysteresisMap),
   }
 
   const resolved = await Promise.all(

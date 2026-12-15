@@ -11,6 +11,7 @@ import type { CatalogOffer } from "@/lib/jobs/catalog-model"
 import { salaryLabel, slugifyCompany } from "@/lib/jobs/catalog-normalize"
 import { modalityLabels } from "@/lib/jobs/types"
 import { breadcrumbSchema, faqSchema } from "@/lib/schema"
+import { comunaNameBySlug } from "@/lib/seo/facet-labels"
 import { siteConfig } from "@/lib/site"
 import { isPublicoOrGetonboard } from "@/lib/structured-data/empleos"
 import type { FaqItem } from "@/types"
@@ -117,7 +118,8 @@ export function FacetPageView({
     const slug = slugifyCompany(offer.comuna)
     if (!slug) continue
     const prev = comunaCounts.get(slug)
-    comunaCounts.set(slug, { name: offer.comuna, slug, count: (prev?.count ?? 0) + 1 })
+    const displayName = comunaNameBySlug(slug) ?? offer.comuna
+    comunaCounts.set(slug, { name: displayName, slug, count: (prev?.count ?? 0) + 1 })
   }
   const topComunas = [...comunaCounts.values()].sort((a, b) => b.count - a.count).slice(0, 6)
 

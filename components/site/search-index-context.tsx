@@ -17,12 +17,19 @@ const EMPTY_INDEX: SearchIndexValue = {
 
 const SearchIndexContext = createContext<SearchIndexValue>(EMPTY_INDEX)
 
+export interface SearchIndexProviderProps {
+  cargos?: SearchCargo[]
+  careers?: SearchCareer[]
+  regions?: SearchRegion[]
+  children: ReactNode
+}
+
 export function SearchIndexProvider({
-  cargos,
-  careers,
-  regions,
+  cargos = [],
+  careers = [],
+  regions = [],
   children,
-}: SearchIndexValue & { children: ReactNode }) {
+}: SearchIndexProviderProps) {
   return (
     <SearchIndexContext.Provider value={{ cargos, careers, regions }}>
       {children}

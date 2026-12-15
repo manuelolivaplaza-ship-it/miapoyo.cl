@@ -38,7 +38,7 @@ async function run() {
     "app/empleos/page.tsx",
     "app/empleos/verificar/page.tsx",
     "app/empleos/confirmar-borrador/page.tsx",
-    "components/jobs/employer-panel.tsx",
+    "components/empresas/panel/workspace.tsx",
   ]
   for (const rel of filesToCheck) {
     const raw = fs.readFileSync(path.join(process.cwd(), rel), "utf8")

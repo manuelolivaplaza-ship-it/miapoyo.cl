@@ -69,6 +69,7 @@ function AssistantLoading() {
   return (
     <div className="flex h-dvh flex-col justify-center p-4 sm:p-6">
       <div className="mx-auto w-full max-w-3xl">
+        <h1 className="sr-only">¿En qué te puedo ayudar?</h1>
         <LoadingRows rows={3} label="Cargando asistente" />
       </div>
     </div>

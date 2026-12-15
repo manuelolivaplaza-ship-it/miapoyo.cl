@@ -111,6 +111,7 @@ export default async function CargoPage({ params }: PageProps<"/sueldos/[cargo]"
   if (!national) notFound()
 
   const profile = getCargoProfile(cargo.slug)
+  const indexable = cargoIndexable(cargo.slug)
   const hasRegionalSubpages = cargoRegionalIndexable(cargo.slug)
   const name = lowerFirst(cargo.name)
   const month = pricesMonthLabel(national.estimate.pricesMonth)
@@ -163,12 +164,16 @@ export default async function CargoPage({ params }: PageProps<"/sueldos/[cargo]"
     <>
       <JsonLd
         data={[
-          occupationLd({
-            cargo,
-            estimate: national.estimate,
-            path: `/sueldos/${cargo.slug}`,
-            dateModified: updated,
-          }),
+          ...(indexable
+            ? [
+                occupationLd({
+                  cargo,
+                  estimate: national.estimate,
+                  path: `/sueldos/${cargo.slug}`,
+                  dateModified: updated,
+                }),
+              ]
+            : []),
           sueldoBreadcrumbLd([
             { name: "Sueldos", path: "/sueldos" },
             { name: cargo.name, path: `/sueldos/${cargo.slug}` },

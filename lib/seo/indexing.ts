@@ -24,6 +24,7 @@ export interface IndexingThresholds {
   deindexBelowRegion: number
   deindexBelowCompany: number
   hysteresisDays: number
+  maxEmployerShare: number
 }
 
 export const INDEXING_THRESHOLDS: IndexingThresholds = {
@@ -36,6 +37,7 @@ export const INDEXING_THRESHOLDS: IndexingThresholds = {
   deindexBelowRegion: (indexacionConfig as { deindexBelowRegion?: number }).deindexBelowRegion ?? 12,
   deindexBelowCompany: (indexacionConfig as { deindexBelowCompany?: number }).deindexBelowCompany ?? 2,
   hysteresisDays: indexacionConfig.hysteresisDays ?? 14,
+  maxEmployerShare: (indexacionConfig as { maxEmployerShare?: number }).maxEmployerShare ?? 0.8,
 }
 
 export type FacetKind = "region" | "cargo" | "cargo_region" | "comuna" | "company"
@@ -68,6 +70,56 @@ export function deindexThresholdForFacet(kind: FacetKind): number {
   }
 }
 
+export interface EmployerConcentration {
+  total: number
+  topEmployer: string | null
+  topCount: number
+  topShare: number
+  exceedsMaxShare: boolean
+}
+
+function normalizeEmployerKey(offer: { company?: string; employerSlug?: string }): string {
+  const slug = offer.employerSlug?.trim().toLowerCase()
+  if (slug) return slug
+  const company = offer.company?.trim().toLowerCase()
+  if (!company) return ""
+  return company
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+}
+
+/** Calcula la concentración del empleador principal en un conjunto de avisos. */
+export function computeEmployerConcentration(
+  offers: { company?: string; employerSlug?: string }[],
+  maxEmployerShare = INDEXING_THRESHOLDS.maxEmployerShare,
+): EmployerConcentration {
+  const counts = new Map<string, number>()
+  for (const offer of offers) {
+    const key = normalizeEmployerKey(offer)
+    if (!key) continue
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  const total = offers.length
+  let topEmployer: string | null = null
+  let topCount = 0
+  for (const [key, count] of counts) {
+    if (count > topCount) {
+      topCount = count
+      topEmployer = key
+    }
+  }
+  const topShare = total > 0 ? topCount / total : 0
+  return {
+    total,
+    topEmployer,
+    topCount,
+    topShare,
+    exceedsMaxShare: total > 0 && topShare > maxEmployerShare,
+  }
+}
+
 export interface HysteresisInput {
   activeCount: number
   threshold: number
@@ -83,6 +135,10 @@ export interface HysteresisInput {
   hysteresisDays?: number
   /** Permite forzar indexación (por ejemplo, empresa verificada). */
   forceIndex?: boolean
+  /** Proporción (0..1) del empleador con más avisos en la faceta. */
+  topEmployerShare?: number
+  /** Máximo permitido antes de pasar a noindex (por defecto `INDEXING_THRESHOLDS.maxEmployerShare`). */
+  maxEmployerShare?: number
 }
 
 export interface HysteresisResult {
@@ -90,7 +146,7 @@ export interface HysteresisResult {
   inHysteresis: boolean
   meetsThreshold: boolean
   daysSinceThreshold: number | null
-  reason: "forced" | "meets_threshold" | "hysteresis_grace" | "below_threshold"
+  reason: "forced" | "meets_threshold" | "hysteresis_grace" | "below_threshold" | "employer_concentration"
 }
 
 /**
@@ -109,6 +165,17 @@ export function evaluateHysteresisIndexing(input: HysteresisInput): HysteresisRe
       meetsThreshold: input.activeCount >= input.threshold,
       daysSinceThreshold: 0,
       reason: "forced",
+    }
+  }
+
+  const maxShare = input.maxEmployerShare ?? INDEXING_THRESHOLDS.maxEmployerShare
+  if (input.topEmployerShare !== undefined && input.topEmployerShare > maxShare) {
+    return {
+      indexable: false,
+      inHysteresis: false,
+      meetsThreshold: false,
+      daysSinceThreshold: null,
+      reason: "employer_concentration",
     }
   }
 
@@ -183,6 +250,8 @@ export function isFacetIndexableSync(
     deindexThreshold?: number
     hysteresisDays?: number
     now?: Date
+    topEmployerShare?: number
+    maxEmployerShare?: number
   },
 ): boolean {
   return evaluateHysteresisIndexing({
@@ -194,5 +263,7 @@ export function isFacetIndexableSync(
     hysteresisDays: opts?.hysteresisDays,
     forceIndex: opts?.forceIndex,
     now: opts?.now,
+    topEmployerShare: opts?.topEmployerShare,
+    maxEmployerShare: opts?.maxEmployerShare,
   }).indexable
 }

@@ -12,8 +12,9 @@ import { salaryLabel } from "@/lib/jobs/catalog-normalize"
 import { modalityLabels } from "@/lib/jobs/types"
 import { breadcrumbSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
+import { fullRegionName } from "@/lib/seo/facet-labels"
 import { evaluateAndPersistFacetHysteresis } from "@/lib/seo/hysteresis-store"
-import { INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
+import { computeEmployerConcentration, deindexThresholdForFacet, INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
 import { siteConfig } from "@/lib/site"
 
 type Props = { params: Promise<{ region: string }> }
@@ -53,24 +54,28 @@ export async function generateMetadata({ params }: Props) {
   const catalog = await getSearchCatalog()
   const matching = filterRegionOffers(catalog.offers, selected)
   const count = matching.length
+  const regionLabel = fullRegionName(selected)
+  const { topShare } = computeEmployerConcentration(matching)
   const indexable = await evaluateAndPersistFacetHysteresis({
     path: `/empleos/region/${selected}`,
     activeCount: count,
     threshold: INDEXING_THRESHOLDS.minOffersRegionFacet,
+    deindexThreshold: deindexThresholdForFacet("region"),
+    topEmployerShare: topShare,
   })
 
   const title =
     count > 0
       ? fitFacetTitle([
-          `${count} empleos en ${location.name}`,
-          `${count} ofertas en ${location.name}`,
-          `Empleos en ${location.name}`,
+          `${count} empleos en ${regionLabel}`,
+          `${count} ofertas en ${regionLabel}`,
+          `Empleos en ${regionLabel}`,
         ])
-      : fitFacetTitle([`Empleos en ${location.name}`])
+      : fitFacetTitle([`Empleos en ${regionLabel}`])
 
   return buildMetadata({
     title,
-    description: `Explora ${count > 0 ? `${count} ofertas laborales vigentes` : "ofertas laborales"} en ${location.name}, sueldos de referencia y cargos más buscados.`,
+    description: `Explora ${count > 0 ? `${count} ofertas laborales vigentes` : "ofertas laborales"} en ${regionLabel}, sueldos de referencia y cargos más buscados.`,
     path: `/empleos/region/${selected}`,
     noindex: !indexable,
     ogKicker: "Empleos por región",
@@ -88,12 +93,13 @@ async function RegionOffersContent({ params }: Props) {
   const matching = filterRegionOffers(catalog.offers, selected)
   const listed = matching.slice(0, 20)
   const path = `/empleos/region/${selected}`
+  const regionLabel = fullRegionName(selected)
 
   const collectionLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: `Empleos en ${location.name}`,
-    description: `Ofertas laborales vigentes en ${location.name}, Chile.`,
+    name: `Empleos en ${regionLabel}`,
+    description: `Ofertas laborales vigentes en ${regionLabel}, Chile.`,
     url: `${siteConfig.url}${path}`,
     inLanguage: "es-CL",
     mainEntity: {
@@ -119,13 +125,13 @@ async function RegionOffersContent({ params }: Props) {
           breadcrumbSchema([
             { name: "Inicio", path: "/" },
             { name: "Empleos", path: "/empleos" },
-            { name: location.name, path },
+            { name: regionLabel, path },
           ]),
         ]}
       />
       <PageHeader
-        title={matching.length > 0 ? `${matching.length} empleos en ${location.name}` : `Empleos en ${location.name}`}
-        description={`Ofertas vigentes en fuentes autorizadas para trabajar en ${location.name}, Chile.`}
+        title={matching.length > 0 ? `${matching.length} empleos en ${regionLabel}` : `Empleos en ${regionLabel}`}
+        description={`Ofertas vigentes en fuentes autorizadas para trabajar en ${regionLabel}, Chile.`}
         crumbs={[
           { href: "/", label: "Inicio" },
           { href: "/empleos", label: "Empleos" },
@@ -187,13 +193,13 @@ async function RegionOffersContent({ params }: Props) {
         ) : (
           <section className="max-w-2xl rounded-2xl border p-6">
             <p className="text-sm leading-relaxed text-muted-foreground">
-              En este momento no hay avisos suficientes en fuentes autorizadas para {location.name}. Esta página se
+              En este momento no hay avisos suficientes en fuentes autorizadas para {regionLabel}. Esta página se
               indexa cuando la región supera el mínimo de {INDEXING_THRESHOLDS.minOffersRegionFacet} ofertas activas.
             </p>
             <p className="mt-3 text-sm text-muted-foreground">
               Mientras tanto, puedes revisar los{" "}
               <Link href={`/sueldos/region/${selected}`} className="font-medium text-foreground underline underline-offset-4">
-                sueldos oficiales en {location.name}
+                sueldos oficiales en {regionLabel}
               </Link>{" "}
               o buscar en{" "}
               <Link href="/empleos" className="font-medium text-foreground underline underline-offset-4">
@@ -206,7 +212,7 @@ async function RegionOffersContent({ params }: Props) {
 
         <section aria-labelledby="cargos-region" className="space-y-3 border-t pt-8">
           <h2 id="cargos-region" className="text-lg font-semibold">
-            Explorar cargos en {location.name}
+            Explorar cargos en {regionLabel}
           </h2>
           <ul className="flex flex-wrap gap-2.5">
             {topCargos.map((c) => (
@@ -224,11 +230,11 @@ async function RegionOffersContent({ params }: Props) {
 
         <section aria-labelledby="recursos-relacionados" className="space-y-4 border-t pt-8">
           <h2 id="recursos-relacionados" className="text-lg font-semibold">
-            Recursos para postular en {location.name}
+            Recursos para postular en {regionLabel}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Link href={`/sueldos/region/${selected}`} className="rounded-xl border p-4 hover:bg-muted/40">
-              <p className="text-sm font-semibold">Sueldos en {location.name}</p>
+              <p className="text-sm font-semibold">Sueldos en {regionLabel}</p>
               <p className="mt-1 text-xs text-muted-foreground">Cifras oficiales INE por grupo ocupacional.</p>
             </Link>
             <Link href="/sueldos" className="rounded-xl border p-4 hover:bg-muted/40">
@@ -286,7 +292,7 @@ async function RegionOffersContent({ params }: Props) {
           </Link>
           .
         </p>
-        <OtherPortalsBlock ciudad={location.name} regionSlug={selected} pagina={path} />
+        <OtherPortalsBlock ciudad={regionLabel} regionSlug={selected} pagina={path} />
       </div>
     </>
   )
@@ -296,9 +302,11 @@ export default function RegionOffersPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <p className="container-page py-8 text-sm text-muted-foreground" role="status">
-          Cargando ofertas de la región…
-        </p>
+        <div className="min-h-[100svh]">
+          <p className="container-page py-8 text-sm text-muted-foreground" role="status">
+            Cargando ofertas de la región…
+          </p>
+        </div>
       }
     >
       <RegionOffersContent params={params} />

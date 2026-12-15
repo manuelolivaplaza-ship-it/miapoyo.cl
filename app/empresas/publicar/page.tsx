@@ -1,6 +1,7 @@
 import { ArrowRightIcon, CheckCircle2Icon, Link2Icon, ShieldCheckIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
+import { PublishViewTracker } from "@/components/empresas/publish-view-tracker"
 import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import { JsonLd } from "@/components/site/json-ld"
 import { buildMiApoyoComparisonRow } from "@/lib/empresas/competitors"
@@ -114,6 +115,7 @@ export default function EmpresasPublicarPage() {
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+      <PublishViewTracker />
       <JsonLd data={faqLd} />
       <JsonLd data={breadcrumbLd} />
 

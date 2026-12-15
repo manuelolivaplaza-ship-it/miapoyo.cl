@@ -22,7 +22,6 @@ import { JobCardV5, formatRelativeTimeEs } from "@/components/jobs/job-card-v5"
 import { JobFilters, type FilterCounts, type JobFilterState } from "@/components/jobs/job-filters"
 import { JobSearchBar } from "@/components/jobs/job-search-bar"
 import { OtherPortalsBlock } from "@/components/jobs/other-portals-block"
-import comunasJson from "@/data/official/comunas.json"
 import { track } from "@/lib/analytics"
 import type { FitEntry } from "@/lib/encaje/types"
 import type { HiringCompanyEntry } from "@/lib/jobs/hiring-directory"
@@ -35,7 +34,17 @@ import type {
   ScamFlag,
   SearchProfile,
 } from "@/lib/jobs/catalog-model"
-import { emptySearchProfile } from "@/lib/jobs/catalog-model"
+const EMPTY_SEARCH_PROFILE: SearchProfile = {
+  roles: [],
+  region: "",
+  comuna: "",
+  locationMode: "ambas",
+  schedule: "",
+  minSalary: null,
+  years: null,
+  skills: [],
+  alerts: true,
+}
 import { upsertLocalKanbanItem } from "@/lib/jobs/personal-store"
 import {
   analyzeSearchQuery,
@@ -172,6 +181,7 @@ interface EmpleosHubStudioProps {
   totalChileCount?: number
   totalInternacionalCount?: number
   activeCompanyPortalsCount?: number
+  serverNowMs?: number
 }
 
 const SAVED_SEARCHES_KEY = "miapoyo:busquedas-guardadas:v1"
@@ -276,6 +286,7 @@ export function EmpleosHubStudio({
   totalChileCount,
   totalInternacionalCount,
   activeCompanyPortalsCount,
+  serverNowMs,
 }: EmpleosHubStudioProps) {
   const platform = usePlatformStore()
   const searchInputRef = useRef<HTMLInputElement | null>(null)
@@ -327,12 +338,28 @@ export function EmpleosHubStudio({
   const [reportDetails, setReportDetails] = useState("")
   const [reportMessage, setReportMessage] = useState<string | null>(null)
   const [directApplyBanner, setDirectApplyBanner] = useState<string | null>(null)
-  const [nowMs, setNowMs] = useState(0)
+  const [nowMs, setNowMs] = useState(serverNowMs ?? 0)
+  const [comunasData, setComunasData] = useState<{
+    comunas: { slug: string; nombre: string; regionSlug: string; cercanas?: string[] }[]
+  } | null>(null)
+
+  useEffect(() => {
+    if (comunasData || (!region && !comuna && !mobileFiltersOpen)) return
+    let active = true
+    import("@/data/official/comunas.json")
+      .then((mod) => {
+        if (active) setComunasData(mod.default)
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [comunasData, region, comuna, mobileFiltersOpen])
 
   useEffect(() => {
     let active = true
     const frame = requestAnimationFrame(() => {
-      setNowMs(Date.now())
+      if (!serverNowMs) setNowMs(Date.now())
       setTracker(readLocalTracker())
       setGuestCv(loadGuestCvProfile())
       setSavedSearches(readJsonArray<SavedSearchEntry>(SAVED_SEARCHES_KEY, 10))
@@ -364,7 +391,7 @@ export function EmpleosHubStudio({
       window.clearTimeout(fetchTimer)
       cancelAnimationFrame(frame)
     }
-  }, [offers.length])
+  }, [offers.length, serverNowMs])
 
   const regionNames = useMemo(() => new Map(regions.map((r) => [r.slug, r.name])), [regions])
   const dismissedSet = useMemo(() => new Set(dismissedIds), [dismissedIds])
@@ -403,14 +430,14 @@ export function EmpleosHubStudio({
 
   const availableComunas = useMemo(() => {
     const set = new Set<string>()
-    for (const c of comunasJson.comunas) {
+    for (const c of comunasData?.comunas ?? []) {
       if (!region || c.regionSlug === region) set.add(c.nombre)
     }
     for (const o of chileOffers) {
       if (o.comuna && (!region || o.regionSlug === region)) set.add(o.comuna)
     }
     return [...set].sort((a, b) => a.localeCompare(b, "es-CL"))
-  }, [chileOffers, region])
+  }, [chileOffers, comunasData, region])
 
   const resolveSalaryReference = useCallback(
     (offer: JobCardOffer): JobSalaryReference | null => {
@@ -437,7 +464,7 @@ export function EmpleosHubStudio({
     const years = platform.resumeSummary.extractedYears ?? guestCv?.years ?? null
     const roles = guestCv?.roles ?? []
     if (skills.length === 0 && roles.length === 0 && years === null) return null
-    return { ...emptySearchProfile(), roles, skills, years, region }
+    return { ...EMPTY_SEARCH_PROFILE, roles, skills, years, region }
   }, [platform.resumeSummary, guestCv, region])
 
   // Perfil local para el puntaje de encaje (invitados: CV del navegador; cuentas: el servidor usa su perfil).
@@ -957,13 +984,13 @@ export function EmpleosHubStudio({
 
   // Comunas cercanas para el estado vacío paso 2.
   const nearbyComunas = useMemo(() => {
-    if (!comuna.trim()) return []
+    if (!comuna.trim() || !comunasData) return []
     const norm = normalizeSearchText(comuna)
-    const entry = comunasJson.comunas.find((c) => normalizeSearchText(c.nombre) === norm)
+    const entry = comunasData.comunas.find((c) => normalizeSearchText(c.nombre) === norm)
     if (!entry || !entry.cercanas?.length) return []
-    const slugToName = new Map(comunasJson.comunas.map((c) => [c.slug, c.nombre]))
+    const slugToName = new Map(comunasData.comunas.map((c) => [c.slug, c.nombre]))
     return entry.cercanas.map((slug) => slugToName.get(slug)).filter((n): n is string => Boolean(n))
-  }, [comuna])
+  }, [comuna, comunasData])
 
   const locationLabel = comuna || (region ? regionNames.get(region) ?? region : "")
 
@@ -987,7 +1014,7 @@ export function EmpleosHubStudio({
       {/* Encabezado de estado del catálogo y controles principales */}
       <div className="flex flex-col gap-3 border-b border-black/[0.08] pb-4 max-md:gap-2.5 max-md:pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="grid gap-1">
-          <p className="text-sm font-medium text-foreground max-md:text-xs max-md:text-muted-foreground">
+          <p className="text-sm font-medium text-foreground tabular-nums max-md:min-h-8 max-md:text-xs max-md:leading-4 max-md:text-muted-foreground">
             {displayedHeaderCount.toLocaleString("es-CL")} avisos en{" "}
             {tab === "chile" ? "Chile" : "modalidad remota internacional"} · actualizado{" "}
             {latestUpdateLabel} · de {displayedSourceCount} fuentes

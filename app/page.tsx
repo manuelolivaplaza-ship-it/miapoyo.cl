@@ -1,11 +1,12 @@
 import { ArrowRightIcon, ArrowUpRightIcon, MessagesSquareIcon } from "lucide-react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
+import { preload } from "react-dom"
 import { ChileStrip } from "@/components/home/chile-strip"
 import { GroupRanges } from "@/components/home/group-ranges"
-import { CvTemplatesMobile } from "@/components/home/cv-templates-mobile"
 import { HomeHero } from "@/components/home/home-landing"
 import { MobileCollapse } from "@/components/home/mobile-collapse"
-import { HomeDirectoryGroup, RadarHomeShowcase } from "@/components/home/radar-home-showcase"
+import { HomeDirectoryGroup } from "@/components/home/radar-home-showcase"
 import { SalarySearch } from "@/components/home/salary-search"
 import { Section2ScrollReveal } from "@/components/home/section-parallax-props"
 import type { ShowcaseCargo } from "@/components/home/tools-showcase"
@@ -13,10 +14,22 @@ import {
   CvFaq,
   CvFrame,
   CvStats,
-  CvTemplates,
   Reveal,
   sectionTitle,
 } from "@/components/site/editorial-frame"
+
+const RadarHomeShowcase = dynamic(
+  () => import("@/components/home/radar-home-showcase").then((m) => m.RadarHomeShowcase),
+  { ssr: true },
+)
+const CvTemplates = dynamic(
+  () => import("@/components/site/editorial-frame").then((m) => m.CvTemplates),
+  { ssr: true },
+)
+const CvTemplatesMobile = dynamic(
+  () => import("@/components/home/cv-templates-mobile").then((m) => m.CvTemplatesMobile),
+  { ssr: true },
+)
 import { CourseLink } from "@/components/site/course-link"
 import { JsonLd } from "@/components/site/json-ld"
 import { SourceNote } from "@/components/site/source-note"
@@ -48,6 +61,7 @@ const linkClass =
 const cleanName = (name: string) => name.replace(" (TENS)", "")
 
 export default function HomePage() {
+  preload("/media/hero-v2-papers-falling.webp", { as: "image", fetchPriority: "high" })
   const national = salaryCells("total")
   const nationalUnemployment = unemploymentFor("nacional")
 

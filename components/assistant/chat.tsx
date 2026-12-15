@@ -963,6 +963,7 @@ function ChatWorkspace({
       defaults={{ cargo: preferredCargo?.slug, cargoName: preferredCargo?.name, region: profile?.region }}
       savedOffers={savedOffers}
       interviewContext={offerContext ? `${offerContext.title}${offerContext.company ? ` · ${offerContext.company}` : ""}` : undefined}
+      headingAs={empty && !embeddedInApp ? "h1" : "h2"}
       busy={busy}
       onClose={() => {
         setToolState(null)
@@ -1092,7 +1093,7 @@ function ChatWorkspace({
             <ArrowLeftIcon className="size-5" aria-hidden="true" />
           </Link>
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <h1
+            <p
               className={cn(
                 "truncate text-[1.0625rem] font-semibold tracking-tight text-foreground",
                 embeddedInApp && "lg:text-sm",
@@ -1100,7 +1101,7 @@ function ChatWorkspace({
               )}
             >
               {embeddedInApp ? "Asistente" : "Asistente laboral"}
-            </h1>
+            </p>
             {interviewCargo && (
               <span className="inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 text-xs font-medium text-foreground">
                 <MessagesSquareIcon className="size-3.5 shrink-0" aria-hidden="true" />

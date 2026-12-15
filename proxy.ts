@@ -1,5 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server"
 import removed from "@/data/config/removed-urls.json"
+import {
+  companyProfileExists,
+  EMPLEOS_STATIC_SEGMENTS,
+  EMPRESAS_STATIC_SEGMENTS,
+  isValidCargoSlug,
+  isValidComunaSlug,
+  isValidRegionSlug,
+  offerExistsOrInGrace,
+} from "@/lib/jobs/proxy-existence"
 
 const REMOVED = new Set(removed as string[])
 
@@ -47,7 +56,7 @@ function isGuestAllowedAppPath(pathname: string) {
   )
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
   const host = (request.headers.get("host") || request.nextUrl.hostname || "").split(":")[0].toLowerCase()
 
@@ -87,6 +96,66 @@ export function proxy(request: NextRequest) {
     res.headers.set("X-Robots-Tag", "noindex, follow")
     return res
   }
+
+  const segments = pathname.split("/").filter(Boolean)
+  const notFoundRewrite = () => withPreviewHeaders(NextResponse.rewrite(new URL("/__not-found__", request.url)), isPreview)
+
+  if (segments[0] === "empleos" && segments.length >= 2) {
+    const seg1 = segments[1]
+    if (seg1 === "region") {
+      if (segments[2] && !isValidRegionSlug(segments[2])) {
+        return notFoundRewrite()
+      }
+    } else if (seg1 === "comuna") {
+      if (segments[2]) {
+        let comunaSlug = segments[2]
+        try {
+          comunaSlug = decodeURIComponent(comunaSlug)
+        } catch {
+          // mantener slug original si no es URI válida
+        }
+        if (!(await isValidComunaSlug(comunaSlug))) {
+          return notFoundRewrite()
+        }
+      }
+    } else if (seg1 === "aviso") {
+      if (segments[2]) {
+        let offerId = segments[2]
+        try {
+          offerId = decodeURIComponent(offerId)
+        } catch {
+          // mantener ID original si no es URI válida
+        }
+        if (!(await offerExistsOrInGrace(offerId))) {
+          return notFoundRewrite()
+        }
+      }
+    } else if (!EMPLEOS_STATIC_SEGMENTS.has(seg1)) {
+      if (!isValidCargoSlug(seg1)) {
+        return notFoundRewrite()
+      }
+      if (segments[2] && !isValidRegionSlug(segments[2])) {
+        return notFoundRewrite()
+      }
+      if (segments[3]) {
+        let comunaSlug = segments[3]
+        try {
+          comunaSlug = decodeURIComponent(comunaSlug)
+        } catch {
+          // mantener slug original si no es URI válida
+        }
+        if (!(await isValidComunaSlug(comunaSlug))) {
+          return notFoundRewrite()
+        }
+      }
+    }
+  } else if (segments[0] === "empresas" && segments.length === 2) {
+    const slug = segments[1]
+    if (!EMPRESAS_STATIC_SEGMENTS.has(slug) && !(await companyProfileExists(slug))) {
+      return notFoundRewrite()
+    }
+  }
+
   if (!REMOVED.has(pathname)) return withPreviewHeaders(NextResponse.next(), isPreview)
   return new NextResponse(
     `<!doctype html><html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Esta página ya no existe · MiApoyo</title></head><body style="font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem"><h1>Esta página ya no existe</h1><p>La retiramos a propósito. Puedes seguir por aquí:</p><ul><li><a href="/">Inicio</a></li><li><a href="/sueldos">Sueldos por cargo</a></li><li><a href="/guias">Guías</a></li><li><a href="/indice">Índice MiApoyo</a></li></ul></body></html>`,

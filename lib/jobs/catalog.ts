@@ -205,8 +205,9 @@ function fromConnector(connector: CatalogConnector) {
   return request
 }
 
-export async function getSearchCatalog(options?: { includeInternational?: boolean }): Promise<SearchCatalog> {
-  await connection()
+export async function loadSearchCatalogWithoutConnection(options?: {
+  includeInternational?: boolean
+}): Promise<SearchCatalog> {
   const now = new Date()
   const maxAgeDays = getCatalogMaxAgeDays()
   const maxRunAgeHours = getCatalogMaxRunAgeHours()
@@ -274,6 +275,11 @@ export async function getSearchCatalog(options?: { includeInternational?: boolea
     sources: connectors.map(({ source }, index) => ({ id: source.id, name: source.name, terms: source.terms, state: results[index].ok ? "ok" : "error" })),
     checkedAt: now.toISOString(),
   }
+}
+
+export async function getSearchCatalog(options?: { includeInternational?: boolean }): Promise<SearchCatalog> {
+  await connection()
+  return loadSearchCatalogWithoutConnection(options)
 }
 
 export async function getOfferById(id: string): Promise<CatalogOffer | null> {

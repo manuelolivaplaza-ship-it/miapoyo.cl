@@ -11,5 +11,6 @@
   "minOffersCargoRegionFacet": 10,
   "minOffersComunaFacet": 10,
   "minCompanyActiveOffers": 3,
-  "minCompaniesForHub": 10
+  "minCompaniesForHub": 10,
+  "maxEmployerShare": 0.8
 }

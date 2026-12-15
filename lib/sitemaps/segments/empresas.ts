@@ -1,6 +1,7 @@
-import indexacion from "@/data/config/indexacion.json"
 import type { CatalogOffer } from "@/lib/jobs/catalog-model"
 import { isEligibleCompanyProfileOffer, resolveCompanyProfileSlug } from "@/lib/jobs/company-eligibility"
+import { isFacetIndexableSync } from "@/lib/seo/indexing"
+import { loadHysteresisMap, type HysteresisRecord } from "@/lib/seo/hysteresis-store"
 import type { SitemapUrl } from "../types"
 
 export function empresas(): SitemapUrl[] {
@@ -9,9 +10,12 @@ export function empresas(): SitemapUrl[] {
 
 /**
  * «sitemap-empresas.xml»: perfiles públicos de empresas elegibles con >= 3 avisos visibles
- * o empresas verificadas con >= 1 aviso directo vigente (v9 §4.3).
+ * (con histéresis) o empresas verificadas con >= 1 aviso directo vigente (v9 §4.3).
  */
-export async function empresasFromOffers(offers: CatalogOffer[] = []): Promise<SitemapUrl[]> {
+export async function empresasFromOffers(
+  offers: CatalogOffer[] = [],
+  hysteresisMap?: Map<string, HysteresisRecord>,
+): Promise<SitemapUrl[]> {
   if (offers.length === 0) return []
 
   const groups = new Map<
@@ -50,18 +54,27 @@ export async function empresasFromOffers(offers: CatalogOffer[] = []): Promise<S
     }
   }
 
-  const minActive = indexacion.minCompanyActiveOffers ?? 3
   const urls: SitemapUrl[] = []
 
   for (const [slug, group] of groups) {
-    if (group.verifiedDirect && group.offers.length >= 1) {
-      urls.push({ path: `/empresas/${slug}`, lastmod: group.lastmod })
-      continue
-    }
-    if (group.offers.length >= minActive) {
-      urls.push({ path: `/empresas/${slug}`, lastmod: group.lastmod })
+    const path = `/empresas/${slug}`
+    const prev = hysteresisMap?.get(path)
+    if (
+      isFacetIndexableSync("company", group.offers.length, {
+        forceIndex: group.verifiedDirect && group.offers.length >= 1,
+        previouslyIndexed: prev?.currently_indexed,
+        lastMetThresholdAt: prev?.last_above_threshold_at,
+      })
+    ) {
+      urls.push({ path, lastmod: group.lastmod })
     }
   }
 
   return urls
+}
+
+export async function empresasFromOffersWithHysteresis(offers: CatalogOffer[] = []): Promise<SitemapUrl[]> {
+  if (offers.length === 0) return []
+  const hysteresisMap = await loadHysteresisMap()
+  return empresasFromOffers(offers, hysteresisMap)
 }

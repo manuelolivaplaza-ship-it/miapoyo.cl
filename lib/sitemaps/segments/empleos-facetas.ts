@@ -4,20 +4,34 @@ import { isFacetIndexableSync } from "@/lib/seo/indexing"
 import { loadHysteresisMap, type HysteresisRecord } from "@/lib/seo/hysteresis-store"
 import type { SitemapUrl } from "../types"
 
-type FacetCounter = { count: number; lastmod: string }
+type FacetCounter = { count: number; lastmod: string; employers: Map<string, number> }
 
-function bump(map: Map<string, FacetCounter>, key: string, datePosted: string) {
+function bump(map: Map<string, FacetCounter>, key: string, datePosted: string, employerKey: string) {
   const prev = map.get(key)
   const lastmod = prev && prev.lastmod > datePosted ? prev.lastmod : datePosted
-  map.set(key, { count: (prev?.count ?? 0) + 1, lastmod })
+  const employers = prev?.employers ?? new Map<string, number>()
+  if (employerKey) {
+    employers.set(employerKey, (employers.get(employerKey) ?? 0) + 1)
+  }
+  map.set(key, { count: (prev?.count ?? 0) + 1, lastmod, employers })
 }
 
-function meetsThreshold(count: number, path: string, hysteresisMap?: Map<string, HysteresisRecord>): boolean {
-  if (count === 0) return false
+function topShare(info: FacetCounter): number {
+  if (info.count <= 0) return 0
+  let maxCount = 0
+  for (const c of info.employers.values()) {
+    if (c > maxCount) maxCount = c
+  }
+  return maxCount / info.count
+}
+
+function meetsThreshold(info: FacetCounter, path: string, hysteresisMap?: Map<string, HysteresisRecord>): boolean {
+  if (info.count === 0) return false
   const prev = hysteresisMap?.get(path)
-  return isFacetIndexableSync("cargo", count, {
+  return isFacetIndexableSync("comuna", info.count, {
     previouslyIndexed: prev?.currently_indexed,
     lastMetThresholdAt: prev?.last_above_threshold_at,
+    topEmployerShare: topShare(info),
   })
 }
 
@@ -44,35 +58,41 @@ export function empleosFacetas(
     if (offer.availability === "closed") continue
     if (offer.source.id === "jobicy" || offer.isInternationalRemote) continue
 
+    const employerKey =
+      offer.employerSlug ||
+      (offer.company ? slugifyCompany(offer.company) : undefined) ||
+      offer.company?.trim().toLowerCase() ||
+      ""
+
     if (offer.noExperience || offer.firstJob || offer.minYears === 0 || offer.seniority === "inicial") {
-      bump(staticFacets, "/empleos/sin-experiencia", offer.datePosted)
+      bump(staticFacets, "/empleos/sin-experiencia", offer.datePosted, employerKey)
     }
     if (offer.schedule === "parcial") {
-      bump(staticFacets, "/empleos/part-time", offer.datePosted)
+      bump(staticFacets, "/empleos/part-time", offer.datePosted, employerKey)
     }
     if (offer.schedule === "practica" || offer.contract === "practica") {
-      bump(staticFacets, "/empleos/practica-profesional", offer.datePosted)
+      bump(staticFacets, "/empleos/practica-profesional", offer.datePosted, employerKey)
     }
     if (offer.modality === "remoto") {
-      bump(staticFacets, "/empleos/remoto", offer.datePosted)
+      bump(staticFacets, "/empleos/remoto", offer.datePosted, employerKey)
     }
     if (offer.comuna) {
       const comunaSlug = slugifyCompany(offer.comuna)
       if (comunaSlug) {
-        bump(byComuna, comunaSlug, offer.datePosted)
+        bump(byComuna, comunaSlug, offer.datePosted, employerKey)
       }
     }
     if (offer.regionSlug) {
-      bump(byRegion, offer.regionSlug, offer.datePosted)
+      bump(byRegion, offer.regionSlug, offer.datePosted, employerKey)
     }
     if (offer.cargoSlug) {
-      bump(byCargo, offer.cargoSlug, offer.datePosted)
+      bump(byCargo, offer.cargoSlug, offer.datePosted, employerKey)
     }
     if (offer.cargoSlug && offer.regionSlug) {
-      bump(byCargoRegion, `${offer.cargoSlug}/${offer.regionSlug}`, offer.datePosted)
+      bump(byCargoRegion, `${offer.cargoSlug}/${offer.regionSlug}`, offer.datePosted, employerKey)
       const comunaSlug = offer.comuna ? slugifyCompany(offer.comuna) : undefined
       if (comunaSlug) {
-        bump(byCargoRegionComuna, `${offer.cargoSlug}/${offer.regionSlug}/${comunaSlug}`, offer.datePosted)
+        bump(byCargoRegionComuna, `${offer.cargoSlug}/${offer.regionSlug}/${comunaSlug}`, offer.datePosted, employerKey)
       }
     }
   }
@@ -93,6 +113,7 @@ export function empleosFacetas(
       isFacetIndexableSync("region", info.count, {
         previouslyIndexed: prev?.currently_indexed,
         lastMetThresholdAt: prev?.last_above_threshold_at,
+        topEmployerShare: topShare(info),
       })
     ) {
       pushUnique(path, info.lastmod)
@@ -106,6 +127,7 @@ export function empleosFacetas(
       isFacetIndexableSync("cargo", info.count, {
         previouslyIndexed: prev?.currently_indexed,
         lastMetThresholdAt: prev?.last_above_threshold_at,
+        topEmployerShare: topShare(info),
       })
     ) {
       pushUnique(path, info.lastmod)
@@ -119,6 +141,7 @@ export function empleosFacetas(
       isFacetIndexableSync("cargo_region", info.count, {
         previouslyIndexed: prev?.currently_indexed,
         lastMetThresholdAt: prev?.last_above_threshold_at,
+        topEmployerShare: topShare(info),
       })
     ) {
       pushUnique(path, info.lastmod)
@@ -132,6 +155,7 @@ export function empleosFacetas(
       isFacetIndexableSync("comuna", info.count, {
         previouslyIndexed: prev?.currently_indexed,
         lastMetThresholdAt: prev?.last_above_threshold_at,
+        topEmployerShare: topShare(info),
       })
     ) {
       pushUnique(path, info.lastmod)
@@ -144,6 +168,7 @@ export function empleosFacetas(
       isFacetIndexableSync("region", info.count, {
         previouslyIndexed: prev?.currently_indexed,
         lastMetThresholdAt: prev?.last_above_threshold_at,
+        topEmployerShare: topShare(info),
       })
     ) {
       pushUnique(path, info.lastmod)
@@ -151,7 +176,7 @@ export function empleosFacetas(
   }
   for (const [comunaSlug, info] of byComuna) {
     const path = `/empleos/comuna/${encodeURIComponent(comunaSlug)}`
-    if (meetsThreshold(info.count, path, hysteresisMap)) {
+    if (meetsThreshold(info, path, hysteresisMap)) {
       pushUnique(path, info.lastmod)
     }
   }

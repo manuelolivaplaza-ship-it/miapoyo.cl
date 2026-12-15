@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   devIndicators: false,
+  htmlLimitedBots: /Googlebot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|PerplexityBot|Google-Extended|Bingbot|BingPreview|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i,
   images: {
     formats: ["image/webp"],
     remotePatterns: [
@@ -33,6 +34,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     memoryBasedWorkersCount: true,
+    optimizePackageImports: ["lucide-react", "motion", "motion/react", "radix-ui", "@phosphor-icons/react", "cmdk", "@base-ui/react"],
   },
   turbopack: {
     rules: {

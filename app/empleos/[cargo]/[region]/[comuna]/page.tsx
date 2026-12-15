@@ -12,8 +12,9 @@ import { salaryLabel, slugifyCompany } from "@/lib/jobs/catalog-normalize"
 import { modalityLabels } from "@/lib/jobs/types"
 import { breadcrumbSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
+import { comunaNameBySlug, fullRegionName } from "@/lib/seo/facet-labels"
 import { evaluateAndPersistFacetHysteresis } from "@/lib/seo/hysteresis-store"
-import { INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
+import { computeEmployerConcentration, deindexThresholdForFacet, INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
 import { siteConfig } from "@/lib/site"
 
 type Props = { params: Promise<{ cargo: string; region: string; comuna: string }> }
@@ -70,11 +71,15 @@ export async function generateMetadata({ params }: Props) {
   const catalog = await getSearchCatalog()
   const matching = filterComunaOffers(catalog.offers, cargo, selected, comuna)
   const count = matching.length
-  const comunaLabel = matching[0]?.comuna ?? formatComunaFallback(comuna)
+  const regionLabel = fullRegionName(selected)
+  const comunaLabel = comunaNameBySlug(comuna) ?? matching[0]?.comuna ?? formatComunaFallback(comuna)
+  const { topShare } = computeEmployerConcentration(matching)
   const indexable = await evaluateAndPersistFacetHysteresis({
     path: `/empleos/${cargo}/${selected}/${comuna}`,
     activeCount: count,
     threshold: INDEXING_THRESHOLDS.minOffersComunaFacet,
+    deindexThreshold: deindexThresholdForFacet("comuna"),
+    topEmployerShare: topShare,
   })
 
   const title =
@@ -91,7 +96,7 @@ export async function generateMetadata({ params }: Props) {
 
   return buildMetadata({
     title,
-    description: `Consulta ${count > 0 ? `${count} ofertas laborales vigentes` : "ofertas laborales"} de ${occupation.name} en ${comunaLabel}, ${location.name}.`,
+    description: `Consulta ${count > 0 ? `${count} ofertas laborales vigentes` : "ofertas laborales"} de ${occupation.name} en ${comunaLabel}, ${regionLabel}.`,
     path: `/empleos/${cargo}/${selected}/${comuna}`,
     noindex: !indexable,
     ogKicker: "Empleos por comuna",
@@ -109,14 +114,15 @@ async function ComunaOffersContent({ params }: Props) {
   const catalog = await getSearchCatalog()
   const matching = filterComunaOffers(catalog.offers, cargo, selected, comuna)
   const listed = matching.slice(0, 20)
-  const comunaLabel = matching[0]?.comuna ?? formatComunaFallback(comuna)
+  const regionLabel = fullRegionName(selected)
+  const comunaLabel = comunaNameBySlug(comuna) ?? matching[0]?.comuna ?? formatComunaFallback(comuna)
   const path = `/empleos/${cargo}/${selected}/${comuna}`
 
   const collectionLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: `Empleos de ${occupation.name} en ${comunaLabel}`,
-    description: `Ofertas laborales vigentes de ${occupation.name} en ${comunaLabel}, ${location.name}.`,
+    description: `Ofertas laborales vigentes de ${occupation.name} en ${comunaLabel}, ${regionLabel}.`,
     url: `${siteConfig.url}${path}`,
     inLanguage: "es-CL",
     mainEntity: {
@@ -140,7 +146,7 @@ async function ComunaOffersContent({ params }: Props) {
             { name: "Inicio", path: "/" },
             { name: "Empleos", path: "/empleos" },
             { name: occupation.name, path: `/empleos/${cargo}` },
-            { name: location.name, path: `/empleos/${cargo}/${selected}` },
+            { name: regionLabel, path: `/empleos/${cargo}/${selected}` },
             { name: comunaLabel, path },
           ]),
         ]}
@@ -151,12 +157,12 @@ async function ComunaOffersContent({ params }: Props) {
             ? `${matching.length} ofertas de ${occupation.name} en ${comunaLabel}`
             : `Ofertas de ${occupation.name} en ${comunaLabel}`
         }
-        description={`Avisos vigentes en fuentes autorizadas para ${comunaLabel}, ${location.name}.`}
+        description={`Avisos vigentes en fuentes autorizadas para ${comunaLabel}, ${regionLabel}.`}
         crumbs={[
           { href: "/", label: "Inicio" },
           { href: "/empleos", label: "Empleos" },
           { href: `/empleos/${cargo}`, label: occupation.name },
-          { href: `/empleos/${cargo}/${selected}`, label: location.name },
+          { href: `/empleos/${cargo}/${selected}`, label: regionLabel },
         ]}
       />
 
@@ -214,7 +220,7 @@ async function ComunaOffersContent({ params }: Props) {
                 href={`/empleos/${cargo}/${selected}`}
                 className="font-medium text-foreground underline underline-offset-4"
               >
-                toda la región ({location.name})
+                toda la región ({regionLabel})
               </Link>{" "}
               o explora el{" "}
               <Link href="/empleos" className="font-medium text-foreground underline underline-offset-4">
@@ -239,11 +245,11 @@ async function ComunaOffersContent({ params }: Props) {
               <p className="mt-1 text-xs text-muted-foreground">Comparativa nacional y regional.</p>
             </Link>
             <Link href={`/empleos/${cargo}/${selected}`} className="rounded-xl border p-4 hover:bg-muted/40">
-              <p className="text-sm font-semibold">{occupation.name} en {location.name}</p>
+              <p className="text-sm font-semibold">{occupation.name} en {regionLabel}</p>
               <p className="mt-1 text-xs text-muted-foreground">Todas las comunas de la región.</p>
             </Link>
             <Link href={`/empleos/region/${selected}`} className="rounded-xl border p-4 hover:bg-muted/40">
-              <p className="text-sm font-semibold">Empleos en {location.name}</p>
+              <p className="text-sm font-semibold">Empleos en {regionLabel}</p>
               <p className="mt-1 text-xs text-muted-foreground">Otros cargos en la región.</p>
             </Link>
             <Link href="/herramientas/calculadora-sueldo-liquido" className="rounded-xl border p-4 hover:bg-muted/40">
@@ -291,9 +297,11 @@ export default function ComunaOffersPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <p className="container-page py-8 text-sm text-muted-foreground" role="status">
-          Cargando ofertas de la comuna…
-        </p>
+        <div className="min-h-[100svh]">
+          <p className="container-page py-8 text-sm text-muted-foreground" role="status">
+            Cargando ofertas de la comuna…
+          </p>
+        </div>
       }
     >
       <ComunaOffersContent params={params} />

@@ -106,7 +106,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       noindex: true,
     })
   }
-  const { isClosed } = closureState(offer)
+  const { isClosed, expiredBeyondGrace } = closureState(offer)
+  if (expiredBeyondGrace) {
+    return {
+      title: "Página no encontrada",
+      robots: { index: false, follow: false },
+    }
+  }
   const isDirectPanel = offer.source.id === "publicacion-directa" || offer.source.id === "miapoyo"
   const regionLabel = offer.regionSlug ? regionName(offer.regionSlug) : undefined
   const indexable = Boolean(

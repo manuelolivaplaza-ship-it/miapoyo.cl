@@ -4,6 +4,7 @@ import { ArrowRightIcon, CheckCircle2Icon, ShieldAlertIcon } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useId, useRef, useState } from "react"
 import { getTurnstileToken, turnstileSiteKey } from "@/lib/ai/turnstile-client"
+import { track } from "@/lib/analytics"
 import {
   catalogScheduleLabels,
   contractLabels,
@@ -134,6 +135,7 @@ export function EmployerPublishForm({ regions }: Props) {
         setError(data.message ?? "No pudimos enviar el aviso. Revisa los campos e intenta de nuevo.")
         return
       }
+      track("employer_publish_submit", { section: "empleos-publicar" })
       setPreviewUrl(data.previewUrl ?? "")
       setSuccessMsg(
         data.message ??

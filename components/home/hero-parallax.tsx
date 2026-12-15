@@ -168,6 +168,8 @@ export function HeroParallaxLayers() {
             alt=""
             width={720}
             height={1130}
+            fetchPriority="high"
+            decoding="sync"
             className="block h-auto w-full"
           />
         </div>
@@ -177,6 +179,7 @@ export function HeroParallaxLayers() {
             alt=""
             width={720}
             height={1130}
+            decoding="async"
             className="block h-auto w-full -scale-x-100"
           />
         </div>
@@ -200,8 +203,7 @@ export function HeroParallaxLayers() {
             alt=""
             width={960}
             height={729}
-            fetchPriority="high"
-            decoding="sync"
+            decoding="async"
             className="block h-auto w-full"
           />
         </div>
@@ -243,6 +245,9 @@ export function HeroParallaxLayers() {
             alt=""
             width={1920}
             height={1080}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
             className="block h-full w-1/2 object-cover object-bottom"
           />
           <img
@@ -250,6 +255,9 @@ export function HeroParallaxLayers() {
             alt=""
             width={1920}
             height={1080}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
             className="block h-full w-1/2 -scale-x-100 object-cover object-bottom"
           />
         </div>
@@ -277,6 +285,9 @@ export function HeroParallaxLayers() {
           alt=""
           width={1920}
           height={1080}
+          loading="lazy"
+          decoding="async"
+          fetchPriority="low"
           className="block h-auto w-full"
         />
       </div>
@@ -291,6 +302,8 @@ export function HeroParallaxLayers() {
           alt=""
           width={1920}
           height={1080}
+          decoding="async"
+          fetchPriority="low"
           className="block h-auto w-full"
         />
       </div>
@@ -334,6 +347,9 @@ export function HeroParallaxLayers() {
             alt=""
             width={960}
             height={729}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
             className="block h-auto w-full"
           />
         </div>
@@ -351,13 +367,19 @@ export function HeroParallaxLayers() {
           ...NEAR_MASK_STYLE,
         }}
       >
-        <img
-          src="/media/hero-v2-near-left.webp"
-          alt=""
-          width={1920}
-          height={1080}
-          className="block h-auto w-full"
-        />
+        <picture>
+          <source media="(min-width: 768px)" srcSet="/media/hero-v2-near-left.webp" />
+          <img
+            src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+            alt=""
+            width={1920}
+            height={1080}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
+            className="block h-auto w-full"
+          />
+        </picture>
       </div>
       <div
         ref={nearRightRef}
@@ -370,13 +392,19 @@ export function HeroParallaxLayers() {
           ...NEAR_MASK_STYLE,
         }}
       >
-        <img
-          src="/media/hero-v2-near-right.webp"
-          alt=""
-          width={1920}
-          height={1080}
-          className="block h-auto w-full"
-        />
+        <picture>
+          <source media="(min-width: 768px)" srcSet="/media/hero-v2-near-right.webp" />
+          <img
+            src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+            alt=""
+            width={1920}
+            height={1080}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
+            className="block h-auto w-full"
+          />
+        </picture>
       </div>
 
       {/* ===================== Z-9: CUÑA CURVA BLANCA HACIA LA SEGUNDA SECCIÓN ===================== */}

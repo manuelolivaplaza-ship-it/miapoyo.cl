@@ -6,7 +6,11 @@
       "analista de datos",
       "data analyst",
       "analista BI",
-      "analista de inteligencia de negocios"
+      "analista de inteligencia de negocios",
+      "ingeniero de datos",
+      "científico de datos",
+      "cientifico de datos",
+      "analista de analítica"
     ],
     "ciuo": {
       "code": "2511",
@@ -146,7 +150,9 @@
     "synonyms": [
       "analista financiero",
       "analista financiera",
-      "analista de finanzas"
+      "analista de finanzas",
+      "analista de tesorería",
+      "analista de planificación financiera"
     ],
     "ciuo": {
       "code": "2413",
@@ -176,7 +182,10 @@
     "name": "Analista de control de gestión",
     "synonyms": [
       "control de gestión",
-      "analista de gestión"
+      "analista de gestión",
+      "control de gestion",
+      "analista de control de gestion",
+      "encargado de control de gestión"
     ],
     "ciuo": {
       "code": "2421",
@@ -208,7 +217,10 @@
     "synonyms": [
       "analista contable",
       "contador",
-      "contadora"
+      "contadora",
+      "contador general",
+      "contador auditor",
+      "encargado contable"
     ],
     "ciuo": {
       "code": "2411",
@@ -265,7 +277,9 @@
     "synonyms": [
       "administrativo",
       "administrativa",
-      "administrativo contable"
+      "administrativo contable",
+      "analista administrativo",
+      "coordinador administrativo"
     ],
     "ciuo": {
       "code": "4110",
@@ -417,7 +431,13 @@
     "synonyms": [
       "analista de RRHH",
       "analista de personas",
-      "analista de selección"
+      "analista de selección",
+      "analista de recursos humanos",
+      "especialista de selección",
+      "reclutador",
+      "reclutadora",
+      "analista de talento",
+      "generalista de rrhh"
     ],
     "ciuo": {
       "code": "2423",
@@ -526,7 +546,10 @@
     "synonyms": [
       "ejecutivo comercial",
       "ejecutiva comercial",
-      "ejecutivo de cuentas"
+      "ejecutivo de cuentas",
+      "ejecutiva de cuentas",
+      "desarrollo de negocios",
+      "representante comercial"
     ],
     "ciuo": {
       "code": "3322",
@@ -554,7 +577,9 @@
     "name": "Ejecutivo/a de ventas",
     "synonyms": [
       "ejecutivo de ventas",
-      "ejecutiva de ventas"
+      "ejecutiva de ventas",
+      "ejecutivo venta",
+      "ejecutiva venta"
     ],
     "ciuo": {
       "code": "3322",
@@ -581,7 +606,10 @@
     "synonyms": [
       "jefe de ventas",
       "jefa de ventas",
-      "gerente comercial"
+      "gerente comercial",
+      "subgerente comercial",
+      "jefe comercial",
+      "jefa comercial"
     ],
     "ciuo": {
       "code": "1221",
@@ -610,7 +638,10 @@
     "synonyms": [
       "vendedor",
       "vendedora",
-      "asistente de ventas"
+      "asistente de ventas",
+      "promotor",
+      "promotora",
+      "ejecutivo de tienda"
     ],
     "ciuo": {
       "code": "5223",
@@ -682,7 +713,10 @@
     "synonyms": [
       "ejecutivo de atención al cliente",
       "ejecutiva de servicio al cliente",
-      "ejecutivo call center"
+      "ejecutivo call center",
+      "atención al cliente",
+      "servicio al cliente",
+      "ejecutivo de servicio al cliente"
     ],
     "ciuo": {
       "code": "4222",
@@ -705,7 +739,11 @@
     "name": "Supervisor/a de operaciones",
     "synonyms": [
       "supervisor de operaciones",
-      "supervisora de operaciones"
+      "supervisora de operaciones",
+      "jefe de operaciones",
+      "jefa de operaciones",
+      "coordinador de operaciones",
+      "analista de operaciones"
     ],
     "ciuo": {
       "code": "3122",
@@ -933,9 +971,16 @@
     "name": "Desarrollador/a de software",
     "synonyms": [
       "desarrollador de software",
+      "desarrolladora de software",
       "programador",
+      "programadora",
       "software developer",
-      "desarrollador web"
+      "desarrollador web",
+      "desarrollador full stack",
+      "desarrollador backend",
+      "desarrollador frontend",
+      "ingeniero de software",
+      "ingeniera de software"
     ],
     "ciuo": {
       "code": "2512",
@@ -965,7 +1010,9 @@
       "soporte informático",
       "soporte TI",
       "mesa de ayuda TI",
-      "técnico en soporte"
+      "técnico en soporte",
+      "mesa de ayuda",
+      "soporte técnico"
     ],
     "ciuo": {
       "code": "3512",
@@ -1073,5 +1120,128 @@
     "pilot": true,
     "mappingConfidence": "alta",
     "mappingNote": "Atención domiciliaria: 5322."
+  },
+  {
+    "slug": "especialista-de-marketing",
+    "name": "Especialista en marketing",
+    "synonyms": [
+      "especialista en marketing",
+      "analista de marketing",
+      "marketing digital",
+      "coordinador de marketing",
+      "jefe de marketing",
+      "community manager",
+      "especialista en growth"
+    ],
+    "ciuo": {
+      "code": "2431",
+      "name": "Profesionales de la publicidad y la comercialización",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [
+      "ingenieria-comercial"
+    ],
+    "courses": [
+      "excel",
+      "analisis-de-datos"
+    ],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
+  },
+  {
+    "slug": "jefe-de-proyectos",
+    "name": "Jefe/a de proyectos",
+    "synonyms": [
+      "jefe de proyectos",
+      "jefa de proyectos",
+      "jefe de proyecto",
+      "jefa de proyecto",
+      "líder de proyecto",
+      "product owner",
+      "jefe de producto"
+    ],
+    "ciuo": {
+      "code": "2421",
+      "name": "Especialistas y asesores de gestión",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [
+      "ingenieria-civil-industrial",
+      "ingenieria-comercial"
+    ],
+    "courses": [
+      "excel",
+      "power-bi"
+    ],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Proyectos TI: 2511 o 1330."
+  },
+  {
+    "slug": "tecnico-de-mantenimiento",
+    "name": "Técnico/a de mantenimiento",
+    "synonyms": [
+      "técnico de mantenimiento",
+      "técnico de mantención",
+      "técnico mecánico",
+      "mecánico industrial",
+      "técnico electromecánico",
+      "técnico eléctrico",
+      "técnico de servicio"
+    ],
+    "ciuo": {
+      "code": "7233",
+      "name": "Mecánicos y reparadores de máquinas agrícolas e industriales",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "7",
+      "name": "Artesanos y operarios de oficios",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "media",
+    "mappingNote": "Mantenimiento eléctrico: 7412."
+  },
+  {
+    "slug": "disenador-ux-ui",
+    "name": "Diseñador/a UX/UI",
+    "synonyms": [
+      "diseñador ux",
+      "diseñadora ux",
+      "diseñador ui",
+      "diseñador ux ui",
+      "diseñador de producto",
+      "diseñador gráfico",
+      "diseñadora gráfica"
+    ],
+    "ciuo": {
+      "code": "2166",
+      "name": "Diseñadores gráficos y multimedia",
+      "level": 4
+    },
+    "dataGroup": {
+      "code": "2",
+      "name": "Profesionales, científicos e intelectuales",
+      "level": 1
+    },
+    "relatedCareers": [],
+    "courses": [],
+    "pilot": true,
+    "mappingConfidence": "alta",
+    "mappingNote": null
   }
 ]

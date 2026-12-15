@@ -1,22 +1,93 @@
 "use client"
 
 import { SearchIcon } from "lucide-react"
+import dynamic from "next/dynamic"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useId, useRef, useState } from "react"
 import { SearchDockLocation } from "@/components/site/search-dock-location"
-import {
-  SuggestionPanel,
-  completionFor,
-  forgetSearch,
-  readRecentSearches,
-  rememberSearch,
-  useSearchSuggestions,
-  type Suggestion,
-} from "@/components/site/search-dock-suggestions"
+import type { Suggestion } from "@/components/site/search-dock-suggestions"
 import { useSearchIndex } from "@/components/site/search-index-context"
 import { OPEN_SEARCH_EVENT, type OpenSearchDetail } from "@/components/site/mobile-tab-bar"
 import { track } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
+
+const SuggestionPanel = dynamic(
+  () => import("@/components/site/search-dock-suggestions").then((m) => m.SuggestionPanel),
+  { ssr: false },
+)
+
+const RECENT_KEY = "miapoyo:busquedas-recientes:v1"
+const RECENT_MAX = 5
+const suggestionCache = new Map<string, Suggestion[]>()
+
+function readRecentSearches(): string[] {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(RECENT_KEY) ?? "[]")
+    return Array.isArray(raw) ? raw.filter((v): v is string => typeof v === "string").slice(0, RECENT_MAX) : []
+  } catch {
+    return []
+  }
+}
+
+function rememberSearch(term: string) {
+  const clean = term.trim()
+  if (clean.length < 2) return
+  try {
+    const next = [clean, ...readRecentSearches().filter((v) => v.toLowerCase() !== clean.toLowerCase())].slice(0, RECENT_MAX)
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(next))
+  } catch {
+    /* Almacenamiento opcional. */
+  }
+}
+
+function forgetSearch(term: string) {
+  try {
+    const next = readRecentSearches().filter((v) => v !== term)
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(next))
+  } catch {
+    /* Almacenamiento opcional. */
+  }
+}
+
+function foldForCompletion(text: string) {
+  return Array.from(text, (ch) => ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()).join("")
+}
+
+function completionFor(typed: string, label: string): string {
+  if (!typed.trim() || label.length <= typed.length) return ""
+  return foldForCompletion(label.slice(0, typed.length)) === foldForCompletion(typed) ? label.slice(typed.length) : ""
+}
+
+function useSearchSuggestions(query: string, enabled: boolean) {
+  const key = query.trim().toLowerCase()
+  const [result, setResult] = useState<{ key: string; items: Suggestion[] } | null>(null)
+
+  useEffect(() => {
+    if (!enabled) return
+    const hit = suggestionCache.get(key)
+    if (hit) {
+      const frame = requestAnimationFrame(() => setResult({ key, items: hit }))
+      return () => cancelAnimationFrame(frame)
+    }
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => {
+      fetch(`/api/empleos/sugerencias?q=${encodeURIComponent(key)}`, { signal: controller.signal })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((body: { suggestions?: Suggestion[] } | null) => {
+          const items = Array.isArray(body?.suggestions) ? body.suggestions : []
+          suggestionCache.set(key, items)
+          setResult({ key, items })
+        })
+        .catch(() => undefined)
+    }, key ? 110 : 0)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [key, enabled])
+
+  return { items: result?.items ?? [], fresh: result?.key === key }
+}
 
 // Páginas con su propio campo abajo o donde la barra estorba.
 const HIDDEN_ON = [

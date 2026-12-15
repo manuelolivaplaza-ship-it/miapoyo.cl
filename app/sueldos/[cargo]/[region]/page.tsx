@@ -19,6 +19,7 @@ import { buildMetadata } from "@/lib/seo"
 import {
   adjacentRegions,
   cargoDataLevel,
+  cargoIndexable,
   cargoRegionalIndexable,
   dataYear,
   fitTitle,
@@ -123,17 +124,23 @@ export default async function CargoRegionPage({ params }: PageProps<"/sueldos/[c
     },
   ]
 
+  const indexable = cargoIndexable(cargo.slug) && cargoRegionalIndexable(cargo.slug)
+
   return (
     <>
       <JsonLd
         data={[
-          occupationLd({
-            cargo,
-            estimate: cells.estimate,
-            regionName: region.name,
-            path: `/sueldos/${slug}/${regionSlug}`,
-            dateModified: updated,
-          }),
+          ...(indexable
+            ? [
+                occupationLd({
+                  cargo,
+                  estimate: cells.estimate,
+                  regionName: region.name,
+                  path: `/sueldos/${slug}/${regionSlug}`,
+                  dateModified: updated,
+                }),
+              ]
+            : []),
           sueldoBreadcrumbLd([
             { name: "Sueldos", path: "/sueldos" },
             { name: cargo.name, path: `/sueldos/${slug}` },

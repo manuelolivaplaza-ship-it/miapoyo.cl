@@ -10,13 +10,15 @@ import { getDefaultSeedSources, SEED_VERIFIED_AT } from "@/lib/jobs/seed-sources
 import fuentesCandidatasV8cJson from "@/data/config/fuentes-candidatas-v8c.json"
 import { publishedJobAggregates } from "@/lib/jobs/aggregate-server"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
+import { resolveCompanyProfileSlug } from "@/lib/jobs/company-eligibility"
 import { getSource, longDate, rollingQuarterLabel, sources } from "@/lib/data/official"
 import type { Source } from "@/lib/data/schema"
 import { offerSources } from "@/lib/jobs/sources"
 import { breadcrumbSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
-import { empleosFacetas } from "@/lib/sitemaps/segments/empleos-facetas"
-import { empresasFromOffers } from "@/lib/sitemaps/segments/empresas"
+import { humanFacetLinkLabel } from "@/lib/seo/facet-labels"
+import { empleosFacetasWithHysteresis } from "@/lib/sitemaps/segments/empleos-facetas"
+import { empresasFromOffersWithHysteresis } from "@/lib/sitemaps/segments/empresas"
 
 export const metadata = buildMetadata({
   title: "Fuentes y licencias de los datos",
@@ -172,6 +174,7 @@ async function loadPublicJobRegistrySummary() {
   let publishedTotal = 0
   let indexableFacets: { path: string; lastmod: string }[] = []
   let indexableEmpresas: { path: string; lastmod: string }[] = []
+  const companyNames = new Map<string, string>()
   try {
     const liveCatalog = await getSearchCatalog({ includeInternational: false })
     publishedTotal = liveCatalog.offers.length
@@ -181,8 +184,15 @@ async function loadPublicJobRegistrySummary() {
     const chileOffers = liveCatalog.offers.filter(
       (o) => o.availability !== "closed" && !o.isInternationalRemote && o.source.id !== "jobicy",
     )
-    indexableFacets = empleosFacetas(chileOffers)
-    indexableEmpresas = await empresasFromOffers(chileOffers)
+    for (const offer of chileOffers) {
+      const slug = resolveCompanyProfileSlug(offer)
+      const name = offer.company?.trim()
+      if (slug && name && !companyNames.has(slug)) {
+        companyNames.set(slug, name)
+      }
+    }
+    indexableFacets = await empleosFacetasWithHysteresis(chileOffers)
+    indexableEmpresas = await empresasFromOffersWithHysteresis(chileOffers)
     const aggs = await publishedJobAggregates()
     const aggLinks = aggs.flatMap((agg) => [
       { path: `/empleos/${agg.cargoSlug}`, lastmod: agg.through },
@@ -245,6 +255,7 @@ async function loadPublicJobRegistrySummary() {
     locationMetrics,
     indexableFacets,
     indexableEmpresas,
+    companyNames,
     lastRunDate,
   }
 }
@@ -370,7 +381,7 @@ async function JobSourcesRegistrySection() {
                 href={f.path}
                 className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25"
               >
-                {f.path.replace(/^\/empleos\//, "").replace(/\//g, " · ")}
+                {humanFacetLinkLabel(f.path, summary.companyNames)}
               </Link>
             ))}
             {summary.indexableEmpresas.map((e) => (
@@ -379,7 +390,7 @@ async function JobSourcesRegistrySection() {
                 href={e.path}
                 className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25"
               >
-                {e.path.replace(/^\/empresas\//, "")}
+                {humanFacetLinkLabel(e.path, summary.companyNames)}
               </Link>
             ))}
           </div>

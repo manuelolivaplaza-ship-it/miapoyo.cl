@@ -126,10 +126,10 @@ export default async function GroupSalaryPage({ params }: { params: Promise<{ ci
     answer: `Cada región se publica solo cuando cumple el estándar de calidad estadística del INE (n >= 60, grados de libertad >= 9 y coeficiente de variación bajo). El periodo de referencia es ${note.period}.`,
   })
 
-  const dataset = groupDatasetLd(ciuo1)
+  const dataset = p50 !== null ? groupDatasetLd(ciuo1) : null
   const ldItems = [
     ...(dataset ? [dataset] : []),
-    groupOccupationLd(ciuo1, national.estimate, updated),
+    ...(p50 !== null ? [groupOccupationLd(ciuo1, national.estimate, updated)] : []),
     sueldoBreadcrumbLd([
       { name: "Sueldos", path: "/sueldos" },
       { name: `Grupo ${ciuo1}: ${name}`, path: `/sueldos/grupo/${ciuo1}` },

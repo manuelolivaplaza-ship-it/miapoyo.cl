@@ -26,10 +26,12 @@ import { publishedJobAggregates } from "@/lib/jobs/aggregate-server"
 import { getSearchCatalog } from "@/lib/jobs/catalog"
 import { contracts, modalities, schedules } from "@/lib/jobs/catalog-model"
 import { getVisibleHiringCompanies } from "@/lib/jobs/hiring-directory"
+import { resolveCompanyProfileSlug } from "@/lib/jobs/company-eligibility"
 import { programbiUrl } from "@/lib/programbi"
 import { buildMetadata } from "@/lib/seo"
-import { empleosFacetas } from "@/lib/sitemaps/segments/empleos-facetas"
-import { empresasFromOffers } from "@/lib/sitemaps/segments/empresas"
+import { humanFacetLinkLabel } from "@/lib/seo/facet-labels"
+import { empleosFacetasWithHysteresis } from "@/lib/sitemaps/segments/empleos-facetas"
+import { empresasFromOffersWithHysteresis } from "@/lib/sitemaps/segments/empresas"
 import { REMOTE_ONLY_AGGREGATOR_IDS } from "@/lib/structured-data/empleos"
 import { MobileCollapse } from "@/components/home/mobile-collapse"
 import { cn } from "@/lib/utils"
@@ -180,7 +182,13 @@ export default function EmpleosPage({ searchParams }: PageProps<"/empleos">) {
             </p>
           </div>
 
-          <Suspense fallback={<LoadingRows rows={4} label="Cargando buscador de empleos" />}>
+          <Suspense
+            fallback={
+              <div className="min-h-[100svh]">
+                <LoadingRows rows={4} label="Cargando buscador de empleos" />
+              </div>
+            }
+          >
             <SearchArea searchParams={searchParams} />
           </Suspense>
         </section>
@@ -500,8 +508,37 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
   const chileOnlyOffers = catalog.offers.filter(
     (o) => o.availability !== "closed" && !o.isInternationalRemote && !REMOTE_ONLY_AGGREGATOR_IDS.has(o.source.id),
   )
-  const indexableFacets = empleosFacetas(chileOnlyOffers)
-  const indexableEmpresas = await empresasFromOffers(chileOnlyOffers)
+  const [indexableFacets, indexableEmpresas] = await Promise.all([
+    empleosFacetasWithHysteresis(chileOnlyOffers),
+    empresasFromOffersWithHysteresis(chileOnlyOffers),
+  ])
+  const companyNames = new Map<string, string>()
+  for (const offer of chileOnlyOffers) {
+    const slug = resolveCompanyProfileSlug(offer)
+    const name = offer.company?.trim()
+    if (slug && name && !companyNames.has(slug)) {
+      companyNames.set(slug, name)
+    }
+  }
+  const seenDirectoryPaths = new Set<string>()
+  const directoryPaths: string[] = []
+  const addDirectoryPath = (p: string) => {
+    if (seenDirectoryPaths.has(p)) return
+    seenDirectoryPaths.add(p)
+    directoryPaths.push(p)
+  }
+  for (const agg of aggregation) {
+    addDirectoryPath(`/empleos/${agg.cargoSlug}/${agg.regionSlug}`)
+  }
+  for (const agg of aggregation) {
+    addDirectoryPath(`/empleos/${agg.cargoSlug}`)
+  }
+  for (const f of indexableFacets) {
+    addDirectoryPath(f.path)
+  }
+  for (const e of indexableEmpresas) {
+    addDirectoryPath(e.path)
+  }
 
   return (
     <>
@@ -530,9 +567,10 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
         totalChileCount={totalChileCount}
         totalInternacionalCount={totalInternacionalCount}
         activeCompanyPortalsCount={activeCompanyPortalsCount}
+        serverNowMs={Date.parse(catalog.checkedAt)}
       />
 
-      {(indexableFacets.length > 0 || indexableEmpresas.length > 0) && (
+      {(directoryPaths.length > 0 || indexableEmpresas.length > 0) && (
         <nav
           aria-label="Explorar empleos por faceta y empresa"
           className="mt-8 rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-4 sm:p-5"
@@ -542,36 +580,18 @@ async function SearchArea({ searchParams }: { searchParams: PageProps<"/empleos"
           </p>
           <MobileCollapse limit={12} label="Ver todos los directorios">
           <ul className="mt-3 flex flex-wrap gap-2">
-            {aggregation.map((agg) => (
-              <li key={`${agg.cargoSlug}/${agg.regionSlug}`}><Link
-                href={`/empleos/${agg.cargoSlug}/${agg.regionSlug}`}
+            <li><Link
+              href="/empresas"
+              className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25 max-md:min-h-10"
+            >
+              Directorio de empresas
+            </Link></li>
+            {directoryPaths.map((p) => (
+              <li key={p}><Link
+                href={p}
                 className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25 max-md:min-h-10"
               >
-                {agg.cargoSlug} · {agg.regionSlug}
-              </Link></li>
-            ))}
-            {Array.from(new Set(aggregation.map((agg) => agg.cargoSlug))).map((cSlug) => (
-              <li key={cSlug}><Link
-                href={`/empleos/${cSlug}`}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25 max-md:min-h-10"
-              >
-                {cSlug}
-              </Link></li>
-            ))}
-            {indexableFacets.map((f) => (
-              <li key={f.path}><Link
-                href={f.path}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25 max-md:min-h-10"
-              >
-                {f.path.replace(/^\/empleos\//, "").replace(/\//g, " · ")}
-              </Link></li>
-            ))}
-            {indexableEmpresas.map((e) => (
-              <li key={e.path}><Link
-                href={e.path}
-                className="inline-flex min-h-9 items-center rounded-full border border-black/[0.1] bg-background px-3 text-xs text-foreground hover:border-black/25 max-md:min-h-10"
-              >
-                {e.path.replace(/^\/empresas\//, "")}
+                {humanFacetLinkLabel(p, companyNames)}
               </Link></li>
             ))}
           </ul>

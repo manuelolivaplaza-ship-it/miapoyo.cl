@@ -1,9 +1,9 @@
 import { getSearchCatalog } from "@/lib/jobs/catalog"
 import { urlsetXml, xmlResponse } from "@/lib/sitemaps"
-import { empresasFromOffers } from "@/lib/sitemaps/segments/empresas"
+import { empresasFromOffersWithHysteresis } from "@/lib/sitemaps/segments/empresas"
 
 export async function GET() {
-  const { offers } = await getSearchCatalog()
-  const urls = await empresasFromOffers(offers)
+  const { offers } = await getSearchCatalog({ includeInternational: false })
+  const urls = await empresasFromOffersWithHysteresis(offers)
   return xmlResponse(urlsetXml(urls))
 }

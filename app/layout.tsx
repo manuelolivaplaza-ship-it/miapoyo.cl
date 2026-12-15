@@ -12,7 +12,7 @@ import { JsonLd } from "@/components/site/json-ld"
 import { MobileTabBar } from "@/components/site/mobile-tab-bar"
 import { SiteChrome } from "@/components/site/site-chrome"
 import { organizationSchema, websiteSchema } from "@/lib/schema"
-import { searchCareers, searchCargos, searchRegions } from "@/lib/search-cargos"
+import { searchRegions } from "@/lib/search-cargos"
 import { ogImageUrl } from "@/lib/seo"
 import { siteConfig } from "@/lib/site"
 import "./globals.css"
@@ -60,13 +60,16 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-CL" className={`${geist.variable} ${serif.variable} h-full antialiased`}>
+      <head>
+        <JsonLd data={[organizationSchema(), websiteSchema()]} />
+      </head>
       <body className="flex min-h-full flex-col">
         <Suspense>
           <SiteChrome>
             <SiteHeader />
           </SiteChrome>
         </Suspense>
-        <SearchIndexProvider cargos={searchCargos()} careers={searchCareers()} regions={searchRegions()}>
+        <SearchIndexProvider regions={searchRegions()}>
           <main id="contenido" className="flex flex-1 flex-col pt-14 md:pt-[4.5rem]">
             {children}
           </main>
@@ -78,7 +81,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </SiteChrome>
           </Suspense>
         </SearchIndexProvider>
-        <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <Analytics />
         <ConsentBanner />
         <CvRetention />

@@ -1,5 +1,5 @@
 import { publishedGuides } from "@/content/guias"
-import { cargos, careers, getSource, regions } from "@/lib/data/official"
+import { cargos, getSource, regions } from "@/lib/data/official"
 import { siteConfig } from "@/lib/site"
 
 const HUBS = [
@@ -7,11 +7,6 @@ const HUBS = [
     path: "/sueldos",
     name: "Sueldos por cargo y región",
     description: `Consulta mediana (P50), promedio y percentiles líquidos mensuales (P10 a P90) para ${cargos.length} cargos en ${regions.length} regiones de Chile, en pesos reales ajustados por IPC.`,
-  },
-  {
-    path: "/carreras",
-    name: "Carreras y salidas laborales",
-    description: `Cruce entre ${careers.length} carreras frecuentes en Chile, cargos asociados y rangos de ingresos líquidos oficiales.`,
   },
   {
     path: "/datos/desempleo",
@@ -95,10 +90,6 @@ function buildLlmsTxt(): string {
     `## Guías publicadas (${guides.length})`,
     "",
     ...guides.map((g) => `- [${g.h1}](${base}/guias/${g.slug}): ${g.description}`),
-    "",
-    `## Carreras (${careers.length})`,
-    "",
-    ...careers.map((c) => `- [${c.name}](${base}/carreras/${c.slug})`),
     "",
     "## Para empresas",
     "",

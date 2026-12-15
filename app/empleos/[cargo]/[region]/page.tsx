@@ -14,8 +14,9 @@ import { salaryLabel } from "@/lib/jobs/catalog-normalize"
 import { modalityLabels } from "@/lib/jobs/types"
 import { breadcrumbSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
+import { fullRegionName } from "@/lib/seo/facet-labels"
 import { evaluateAndPersistFacetHysteresis } from "@/lib/seo/hysteresis-store"
-import { INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
+import { computeEmployerConcentration, deindexThresholdForFacet, INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
 import { siteConfig } from "@/lib/site"
 
 type Props = { params: Promise<{ cargo: string; region: string }> }
@@ -57,27 +58,31 @@ export async function generateMetadata({ params }: Props) {
   const catalog = await getSearchCatalog()
   const matching = filterCargoRegionOffers(catalog.offers, cargo, selected)
   const count = matching.length
+  const regionLabel = fullRegionName(selected)
+  const { topShare } = computeEmployerConcentration(matching)
   const indexable = await evaluateAndPersistFacetHysteresis({
     path: `/empleos/${cargo}/${selected}`,
     activeCount: count,
     threshold: INDEXING_THRESHOLDS.minOffersCargoRegionFacet,
+    deindexThreshold: deindexThresholdForFacet("cargo_region"),
+    topEmployerShare: topShare,
   })
 
   const title =
     count > 0
       ? fitFacetTitle([
-          `${count} ${occupation.name} en ${location.name}`,
+          `${count} ${occupation.name} en ${regionLabel}`,
           `${count} ofertas de ${occupation.name}`,
-          `${occupation.name} en ${location.name}`,
+          `${occupation.name} en ${regionLabel}`,
         ])
       : fitFacetTitle([
-          `Ofertas de ${occupation.name} en ${location.name}`,
-          `${occupation.name} en ${location.name}`,
+          `Ofertas de ${occupation.name} en ${regionLabel}`,
+          `${occupation.name} en ${regionLabel}`,
         ])
 
   return buildMetadata({
     title,
-    description: `Consulta ${count > 0 ? `${count} avisos vigentes` : "ofertas laborales"}, sueldos declarados y habilidades para ${occupation.name} en ${location.name}.`,
+    description: `Consulta ${count > 0 ? `${count} avisos vigentes` : "ofertas laborales"}, sueldos declarados y habilidades para ${occupation.name} en ${regionLabel}.`,
     path: `/empleos/${cargo}/${selected}`,
     noindex: !indexable,
     ogKicker: "Empleos",
@@ -98,12 +103,13 @@ async function RegionalOffers({ params }: Props) {
   const aggregate = aggregates.find((item) => item.cargoSlug === cargo && item.regionSlug === selected)
   const path = `/empleos/${cargo}/${selected}`
   const route = `/sueldos/${cargo}`
+  const regionLabel = fullRegionName(selected)
 
   const collectionLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: `Empleos de ${occupation.name} en ${location.name}`,
-    description: `Ofertas laborales vigentes para ${occupation.name} en ${location.name}.`,
+    name: `Empleos de ${occupation.name} en ${regionLabel}`,
+    description: `Ofertas laborales vigentes para ${occupation.name} en ${regionLabel}.`,
     url: `${siteConfig.url}${path}`,
     inLanguage: "es-CL",
     mainEntity: {
@@ -127,15 +133,15 @@ async function RegionalOffers({ params }: Props) {
             { name: "Inicio", path: "/" },
             { name: "Empleos", path: "/empleos" },
             { name: occupation.name, path: `/empleos/${cargo}` },
-            { name: location.name, path },
+            { name: regionLabel, path },
           ]),
         ]}
       />
       <PageHeader
         title={
           matching.length > 0
-            ? `${matching.length} ofertas de ${occupation.name} en ${location.name}`
-            : `Ofertas de ${occupation.name} en ${location.name}`
+            ? `${matching.length} ofertas de ${occupation.name} en ${regionLabel}`
+            : `Ofertas de ${occupation.name} en ${regionLabel}`
         }
         description="Datos y avisos vigentes en fuentes autorizadas."
         crumbs={[
@@ -266,7 +272,7 @@ async function RegionalOffers({ params }: Props) {
               <p className="mt-1 text-xs text-muted-foreground">Ofertas vigentes en todas las regiones.</p>
             </Link>
             <Link href={`/empleos/region/${selected}`} className="rounded-xl border p-4 hover:bg-muted/40">
-              <p className="text-sm font-semibold">Empleos en {location.name}</p>
+              <p className="text-sm font-semibold">Empleos en {regionLabel}</p>
               <p className="mt-1 text-xs text-muted-foreground">Todos los cargos disponibles en la región.</p>
             </Link>
             <Link href="/herramientas/calculadora-sueldo-liquido" className="rounded-xl border p-4 hover:bg-muted/40">
@@ -301,7 +307,7 @@ async function RegionalOffers({ params }: Props) {
         <OtherPortalsBlock
           cargo={occupation.name}
           cargoSlug={cargo}
-          ciudad={location.name}
+          ciudad={regionLabel}
           regionSlug={selected}
           pagina={path}
         />
@@ -314,9 +320,11 @@ export default function RegionalOffersPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <p className="container-page py-8 text-sm text-muted-foreground" role="status">
-          Cargando datos regionales…
-        </p>
+        <div className="min-h-[100svh]">
+          <p className="container-page py-8 text-sm text-muted-foreground" role="status">
+            Cargando datos regionales…
+          </p>
+        </div>
       }
     >
       <RegionalOffers params={params} />

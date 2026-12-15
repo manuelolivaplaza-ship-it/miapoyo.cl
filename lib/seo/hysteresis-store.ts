@@ -57,6 +57,9 @@ export async function evaluateAndPersistFacetHysteresis(input: {
   threshold: number
   deindexThreshold?: number
   now?: Date
+  topEmployerShare?: number
+  maxEmployerShare?: number
+  forceIndex?: boolean
 }): Promise<boolean> {
   const now = input.now ?? new Date()
   const nowIso = now.toISOString()
@@ -71,16 +74,23 @@ export async function evaluateAndPersistFacetHysteresis(input: {
     previouslyIndexed: prev?.currently_indexed,
     lastMetThresholdAt: prev?.last_above_threshold_at,
     now,
+    topEmployerShare: input.topEmployerShare,
+    maxEmployerShare: input.maxEmployerShare,
+    forceIndex: input.forceIndex,
   })
 
   const db = supabaseConfig()
   if (db) {
+    const concentrated = result.reason === "employer_concentration"
     const shouldBumpLast =
-      input.activeCount >= input.threshold || (Boolean(prev?.currently_indexed) && input.activeCount >= deindexThreshold)
+      !concentrated &&
+      (Boolean(input.forceIndex) ||
+        input.activeCount >= input.threshold ||
+        (Boolean(prev?.currently_indexed) && input.activeCount >= deindexThreshold))
     const row = {
       path: input.path,
       first_above_threshold_at:
-        prev?.first_above_threshold_at ?? (input.activeCount >= input.threshold ? nowIso : null),
+        prev?.first_above_threshold_at ?? (!concentrated && input.activeCount >= input.threshold ? nowIso : null),
       last_above_threshold_at: shouldBumpLast ? nowIso : (prev?.last_above_threshold_at ?? null),
       currently_indexed: result.indexable,
       updated_at: nowIso,

@@ -166,7 +166,7 @@ async function SueldosRegionContent({ params }: Pick<PageProps<"/sueldos/region/
             { name: "Sueldos", path: "/sueldos" },
             { name: region.name, path: `/sueldos/region/${slug}` },
           ]),
-          regionalDatasetLd,
+          ...(regionHubIndexable(region.slug) ? [regionalDatasetLd] : []),
           ...(faq.length > 0 ? [sueldoFaqLd(faq)] : []),
         ]}
       />

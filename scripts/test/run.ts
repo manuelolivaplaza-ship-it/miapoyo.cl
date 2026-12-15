@@ -20,6 +20,7 @@ const suites = [
   "scripts/test/empresas.ts",
   "scripts/test/logos.ts",
   "scripts/test/v9.ts",
+  "scripts/test/v11.ts",
 ]
 
 for (const suite of suites) {

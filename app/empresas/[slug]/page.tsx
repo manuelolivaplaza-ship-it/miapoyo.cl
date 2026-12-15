@@ -14,18 +14,24 @@ import { CompanyLogo } from "@/components/jobs/company-logo"
 import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import { JsonLd } from "@/components/site/json-ld"
 import { LoadingRows } from "@/components/site/states"
-import indexacion from "@/data/config/indexacion.json"
 import { regionName } from "@/lib/data/official"
 import { publishedJobAggregates } from "@/lib/jobs/aggregate-server"
 import { getOffersByCompanySlug, getSearchCatalog } from "@/lib/jobs/catalog"
 import { toAbsoluteLogoUrl } from "@/lib/jobs/company-logo"
 import { resolveCompanyLogoBySlug } from "@/lib/jobs/company-logos"
 import type { CatalogOffer } from "@/lib/jobs/catalog-model"
-import { salaryLabel } from "@/lib/jobs/catalog-normalize"
-import { EXCLUDED_COMPANY_SLUGS, isEligibleCompanyProfileOffer } from "@/lib/jobs/company-eligibility"
+import { salaryLabel, slugifyCompany } from "@/lib/jobs/catalog-normalize"
+import {
+  EXCLUDED_COMPANY_SLUGS,
+  isEligibleCompanyProfileOffer,
+  resolveCompanyProfileSlug,
+} from "@/lib/jobs/company-eligibility"
 import { computeCompanyMetrics } from "@/lib/jobs/company-metrics"
 import { modalityLabels } from "@/lib/jobs/types"
 import { buildMetadata } from "@/lib/seo"
+import { humanFacetLinkLabel } from "@/lib/seo/facet-labels"
+import { evaluateAndPersistFacetHysteresis, loadHysteresisMap } from "@/lib/seo/hysteresis-store"
+import { INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
 import { siteConfig } from "@/lib/site"
 import { empleosFacetas } from "@/lib/sitemaps/segments/empleos-facetas"
 import { empresasFromOffers } from "@/lib/sitemaps/segments/empresas"
@@ -110,11 +116,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const companyName = offers[0].company
-  const minActive = indexacion.minCompanyActiveOffers ?? 3
   const isVerifiedDirect = offers.some(
     (o) => o.verifiedEmployer && (o.source.id === "publicacion-directa" || o.source.id === "miapoyo"),
   )
-  const indexable = isVerifiedDirect || offers.length >= minActive
+  const indexable = await evaluateAndPersistFacetHysteresis({
+    path: `/empresas/${slug}`,
+    activeCount: offers.length,
+    threshold: INDEXING_THRESHOLDS.minCompanyActiveOffers,
+    deindexThreshold: INDEXING_THRESHOLDS.deindexBelowCompany,
+    forceIndex: isVerifiedDirect && offers.length >= 1,
+  })
 
   return buildMetadata({
     title: formatCompanySeoTitle(companyName),
@@ -129,22 +140,27 @@ async function CompanyProfileContent({ params }: Props) {
   const { slug } = await params
   if (RESERVED_SLUGS.has(slug) || EXCLUDED_COMPANY_SLUGS.has(slug)) notFound()
 
-  const offers = (await getOffersByCompanySlug(slug)).filter(isEligibleCompanyProfileOffer)
+  const catalog = await getSearchCatalog({ includeInternational: false })
+  const offers = catalog.offers.filter(
+    (offer) =>
+      (offer.employerSlug ?? (offer.company ? slugifyCompany(offer.company) : undefined)) === slug &&
+      isEligibleCompanyProfileOffer(offer),
+  )
   if (offers.length === 0) notFound()
 
   const companyName = offers[0].company || slug
   const activeOffers = offers
   const isPublico = offers.some((o) => (o as CatalogOffer & { nivel?: string }).nivel === "publico")
-  const [meta, metrics, catalog, resolvedLogo] = await Promise.all([
+  const [meta, metrics, resolvedLogo, hysteresisMap] = await Promise.all([
     fetchCompanyMeta(companyName),
     computeCompanyMetrics(slug, companyName, offers),
-    getSearchCatalog({ includeInternational: false }),
     resolveCompanyLogoBySlug(slug),
+    loadHysteresisMap(),
   ])
   const chileOffers = catalog.offers.filter(
     (o) => o.availability !== "closed" && !o.isInternationalRemote && o.source.id !== "jobicy",
   )
-  const indexableFacets = empleosFacetas(chileOffers)
+  const indexableFacets = empleosFacetas(chileOffers, hysteresisMap)
   const aggs = await publishedJobAggregates()
   const seenFacets = new Set(indexableFacets.map((f) => f.path))
   for (const agg of aggs) {
@@ -155,7 +171,17 @@ async function CompanyProfileContent({ params }: Props) {
       }
     }
   }
-  const indexableEmpresas = (await empresasFromOffers(chileOffers)).filter((e) => e.path !== `/empresas/${slug}`)
+  const indexableEmpresas = (await empresasFromOffers(chileOffers, hysteresisMap)).filter(
+    (e) => e.path !== `/empresas/${slug}`,
+  )
+  const companyNames = new Map<string, string>()
+  for (const offer of chileOffers) {
+    const cSlug = resolveCompanyProfileSlug(offer)
+    const cName = offer.company?.trim()
+    if (cSlug && cName && !companyNames.has(cSlug)) {
+      companyNames.set(cSlug, cName)
+    }
+  }
   const isVerified = meta.verifiedEmployer || offers.some((o) => o.verifiedEmployer)
 
   const sameAs: string[] = []
@@ -391,11 +417,11 @@ async function CompanyProfileContent({ params }: Props) {
             )
             .map((f) => ({
               href: f.path,
-              label: f.path.replace(/^\/empleos\//, "").replace(/\//g, " · "),
+              label: humanFacetLinkLabel(f.path, companyNames),
             })),
           ...indexableEmpresas.map((e) => ({
             href: e.path,
-            label: e.path.replace(/^\/empresas\//, ""),
+            label: humanFacetLinkLabel(e.path, companyNames),
           })),
         ].map((item) => (
           <Link
@@ -415,7 +441,13 @@ async function CompanyProfileContent({ params }: Props) {
 
 export default function EmpresaPage({ params }: Props) {
   return (
-    <Suspense fallback={<LoadingRows rows={4} label="Cargando perfil de empresa" />}>
+    <Suspense
+      fallback={
+        <main className="mx-auto min-h-[100svh] w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+          <LoadingRows rows={6} label="Cargando perfil de empresa" />
+        </main>
+      }
+    >
       <CompanyProfileContent params={params} />
     </Suspense>
   )

@@ -13,7 +13,7 @@ import { modalityLabels } from "@/lib/jobs/types"
 import { breadcrumbSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 import { evaluateAndPersistFacetHysteresis } from "@/lib/seo/hysteresis-store"
-import { INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
+import { computeEmployerConcentration, deindexThresholdForFacet, INDEXING_THRESHOLDS } from "@/lib/seo/indexing"
 import { siteConfig } from "@/lib/site"
 
 type Props = { params: Promise<{ cargo: string }> }
@@ -48,10 +48,13 @@ export async function generateMetadata({ params }: Props) {
   const catalog = await getSearchCatalog()
   const matching = filterCargoOffers(catalog.offers, cargo)
   const count = matching.length
+  const { topShare } = computeEmployerConcentration(matching)
   const indexable = await evaluateAndPersistFacetHysteresis({
     path: `/empleos/${cargo}`,
     activeCount: count,
     threshold: INDEXING_THRESHOLDS.minOffersCargoFacet,
+    deindexThreshold: deindexThresholdForFacet("cargo"),
+    topEmployerShare: topShare,
   })
 
   const title =
@@ -279,9 +282,11 @@ export default function CargoOffersPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <p className="container-page py-8 text-sm text-muted-foreground" role="status">
-          Cargando ofertas del cargo…
-        </p>
+        <div className="min-h-[100svh]">
+          <p className="container-page py-8 text-sm text-muted-foreground" role="status">
+            Cargando ofertas del cargo…
+          </p>
+        </div>
       }
     >
       <CargoOffersContent params={params} />

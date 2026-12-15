@@ -721,7 +721,17 @@ export const snapshotConnector: CatalogConnector = {
         const offer = sanitizeOffer(normalized)
         if (!offer) continue
         if (isProhibitedDomain(offer.url)) continue
-        offers.push(enforceDescriptionPolicy(offer, nivel))
+        const matchedTax = offer.cargoSlug ? tax.find((c) => c.slug === offer.cargoSlug) : undefined
+        const inferred = matchedTax ?? cargoForTitle(offer.title, tax)
+        const enriched =
+          inferred && (!matchedTax || !offer.ciuoCode)
+            ? {
+                ...offer,
+                cargoSlug: inferred.slug,
+                ciuoCode: offer.ciuoCode ?? inferred.ciuoCode ?? codeForTitle(offer.title),
+              }
+            : offer
+        offers.push(enforceDescriptionPolicy(enriched, nivel))
       }
       return offers
     } catch {

@@ -136,13 +136,90 @@ export function plainText(value: string) {
 }
 
 const englishRoles: Record<string, string[]> = {
-  "analista-de-datos": ["data analyst", "analytics analyst"],
-  "analista-financiero": ["financial analyst", "fp a analyst"],
-  "analista-contable": ["accounting analyst", "accountant"],
-  "asistente-administrativo": ["administrative assistant", "executive assistant"],
-  "analista-de-recursos-humanos": ["hr analyst", "human resources analyst", "people analyst"],
-  "ejecutivo-comercial": ["account executive", "sales representative", "sales executive"],
-  "jefe-de-ventas": ["head of sales", "sales manager"],
+  "analista-de-datos": [
+    "data analyst",
+    "analytics analyst",
+    "data engineer",
+    "data scientist",
+    "analytics engineer",
+    "business intelligence",
+    "machine learning engineer",
+    "ai engineer",
+  ],
+  "analista-financiero": ["financial analyst", "fp a analyst", "finance analyst", "treasury analyst"],
+  "analista-contable": ["accounting analyst", "accountant", "general accountant", "senior accountant"],
+  "analista-de-control-de-gestion": ["controller", "business controller", "financial controller", "management control"],
+  "asistente-administrativo": ["administrative assistant", "executive assistant", "office assistant"],
+  "administrativo": ["administrative analyst", "office coordinator", "administrative coordinator"],
+  "analista-de-recursos-humanos": [
+    "hr analyst",
+    "human resources analyst",
+    "people analyst",
+    "talent acquisition",
+    "recruiter",
+    "hr business partner",
+    "hrbp",
+    "people partner",
+  ],
+  "ejecutivo-comercial": [
+    "account executive",
+    "sales representative",
+    "sales executive",
+    "account manager",
+    "key account manager",
+    "business development",
+    "sales development",
+    "sales specialist",
+  ],
+  "jefe-de-ventas": ["head of sales", "sales manager", "commercial manager", "sales lead"],
+  "desarrollador-de-software": [
+    "software engineer",
+    "software developer",
+    "full stack",
+    "fullstack",
+    "backend engineer",
+    "backend developer",
+    "frontend engineer",
+    "frontend developer",
+    "devops engineer",
+    "site reliability engineer",
+    "qa engineer",
+    "qa automation",
+    "mobile developer",
+    "ios developer",
+    "android developer",
+    "react developer",
+    "python developer",
+    "java developer",
+    "node developer",
+    "platform engineer",
+    "cloud engineer",
+  ],
+  "especialista-de-marketing": [
+    "marketing specialist",
+    "marketing manager",
+    "digital marketing",
+    "growth marketing",
+    "growth manager",
+    "performance marketing",
+    "brand manager",
+    "community manager",
+    "social media manager",
+    "paid media",
+  ],
+  "jefe-de-proyectos": [
+    "project manager",
+    "product manager",
+    "product owner",
+    "scrum master",
+    "technical project manager",
+    "delivery manager",
+  ],
+  "disenador-ux-ui": ["ux designer", "ui designer", "ux ui designer", "product designer", "graphic designer"],
+  "tecnico-de-mantenimiento": ["maintenance technician", "field service technician", "field technician"],
+  "ejecutivo-de-atencion-al-cliente": ["customer success", "customer support", "customer experience", "client support"],
+  "soporte-informatico": ["it support", "help desk", "helpdesk", "service desk", "technical support engineer"],
+  "supervisor-de-operaciones": ["operations manager", "operations analyst", "operations specialist", "operations lead"],
 }
 
 // Correspondencias de títulos explícitos con grupos primarios del CIUO-08.CL del INE.
@@ -185,11 +262,24 @@ export function codeForTitle(title: string) {
   return best?.code
 }
 
+function expandCargoNameAliases(name: string): string[] {
+  const clean = name.replace(/\/a\b/gi, "")
+  const fem = name.replace(/([a-zA-ZáéíóúñÁÉÍÓÚÑ]+)\/a\b/gi, (_, stem: string) =>
+    stem.endsWith("or") ? `${stem}a` : `${stem.slice(0, -1)}a`,
+  )
+  return Array.from(new Set([name, clean, fem]))
+}
+
 export function cargoForTitle(title: string, cargos: CargoRef[]) {
   let best: CargoRef | undefined
   let weight = 0
   for (const cargo of cargos) {
-    for (const alias of [cargo.name, ...cargo.synonyms, ...(englishRoles[cargo.slug] ?? [])]) {
+    const aliases = [
+      ...expandCargoNameAliases(cargo.name),
+      ...cargo.synonyms,
+      ...(englishRoles[cargo.slug] ?? []),
+    ]
+    for (const alias of aliases) {
       const length = normalizeText(alias).length
       if (length > weight && containsWords(title, alias)) {
         best = cargo
