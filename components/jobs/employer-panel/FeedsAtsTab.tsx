@@ -6,21 +6,81 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { track } from "@/lib/analytics"
 import type { EmployerFeedItem } from "./types"
+
+const ATS_PROVIDER_OPTIONS = [
+  { id: "greenhouse", name: "Greenhouse" },
+  { id: "lever", name: "Lever" },
+  { id: "ashby", name: "Ashby" },
+  { id: "workable", name: "Workable" },
+  { id: "smartrecruiters", name: "SmartRecruiters" },
+  { id: "teamtailor", name: "Teamtailor" },
+  { id: "bamboohr", name: "BambooHR" },
+  { id: "buk", name: "Buk" },
+] as const
+
+const ATS_AUTHORIZATION_TEXT =
+  "Autorizo expresamente a MiApoyo.cl a consultar de forma periódica las vacantes públicas publicadas en nuestro sistema de reclutamiento (ATS), mostrarlas en el catálogo de empleos con atribución a nuestra empresa, utilizar sus requisitos para cálculo de calce, alertas y adaptación de CV, y dirigir a las personas postulantes hacia nuestro portal oficial. Esta autorización puede revocarse en cualquier momento con un clic desde el panel de empresas."
 
 export function FeedsAtsTab({
   feeds,
+  preloadedAts,
   onReload,
 }: {
   feeds: EmployerFeedItem[]
+  preloadedAts?: { provider: string; slug: string }
   onReload: () => void
 }) {
+  const initialProvider =
+    preloadedAts?.provider && ATS_PROVIDER_OPTIONS.some((p) => p.id === preloadedAts.provider)
+      ? preloadedAts.provider
+      : "greenhouse"
+  const [atsProvider, setAtsProvider] = useState(initialProvider)
+  const [atsSlug, setAtsSlug] = useState(preloadedAts?.slug ?? "")
+  const [bukApiKey, setBukApiKey] = useState("")
+  const [atsAuthorized, setAtsAuthorized] = useState(false)
+  const [atsBusy, setAtsBusy] = useState(false)
+  const [atsMsg, setAtsMsg] = useState("")
+  const [atsErr, setAtsErr] = useState("")
+
   const [feedUrl, setFeedUrl] = useState("")
   const [format, setFormat] = useState<"json" | "xml">("json")
   const [rightsDeclared, setRightsDeclared] = useState(false)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState("")
   const [err, setErr] = useState("")
+
+  async function connectAts(e: React.FormEvent) {
+    e.preventDefault()
+    setAtsBusy(true)
+    setAtsMsg("")
+    setAtsErr("")
+    try {
+      const res = await fetch("/api/empresas/conectar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "connect",
+          provider: atsProvider,
+          portalSlugOrToken: atsSlug,
+          ...(atsProvider === "buk" && bukApiKey.trim() ? { apiKey: bukApiKey.trim() } : {}),
+          authorizationAccepted: atsAuthorized,
+        }),
+      })
+      const data = (await res.json().catch(() => ({}))) as { message?: string }
+      if (!res.ok) {
+        setAtsErr(data.message ?? "No pudimos conectar el ATS.")
+        return
+      }
+      track("employer_ats_connect_done", { section: atsProvider })
+      setAtsMsg(data.message ?? "Conexión ATS activada.")
+      setBukApiKey("")
+      onReload()
+    } finally {
+      setAtsBusy(false)
+    }
+  }
 
   async function addFeed(e: React.FormEvent) {
     e.preventDefault()
@@ -62,6 +122,68 @@ export function FeedsAtsTab({
 
   return (
     <div className="space-y-5">
+      <form onSubmit={connectAts} className="space-y-4 rounded-2xl border border-black/[0.09] bg-background p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-medium text-foreground">Conectar ATS en 1 clic</h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Autoriza tu tablero público de Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Teamtailor, BambooHR
+              o Buk para sincronizar tus vacantes directamente.
+            </p>
+          </div>
+          <Link
+            href="/empresas/conectar"
+            className="inline-flex min-h-9 items-center rounded-full border border-black/[0.12] px-4 text-xs font-medium hover:border-black/25"
+          >
+            Abrir asistente completo
+          </Link>
+        </div>
+
+        {atsMsg && <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-900">{atsMsg}</p>}
+        {atsErr && <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-800">{atsErr}</p>}
+
+        <div className="grid gap-3 sm:grid-cols-4">
+          <NativeSelect value={atsProvider} onChange={(e) => setAtsProvider(e.target.value)}>
+            {ATS_PROVIDER_OPTIONS.map((p) => (
+              <NativeSelectOption key={p.id} value={p.id}>
+                {p.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+          <div className="sm:col-span-2">
+            <Input
+              required
+              type="text"
+              placeholder="Identificador o subdominio ATS (ej. miempresa)"
+              value={atsSlug}
+              onChange={(e) => setAtsSlug(e.target.value)}
+            />
+          </div>
+          <Button
+            type="submit"
+            disabled={atsBusy || !atsAuthorized || !atsSlug.trim()}
+            className="rounded-full bg-[#121210] text-white"
+          >
+            {atsBusy ? "Conectando..." : "Autorizar y conectar"}
+          </Button>
+        </div>
+
+        {atsProvider === "buk" && (
+          <Input
+            required
+            type="password"
+            placeholder="API key de solo lectura (módulo Selección Buk)"
+            value={bukApiKey}
+            onChange={(e) => setBukApiKey(e.target.value)}
+          />
+        )}
+
+        <label className="flex items-start gap-2.5 text-xs text-muted-foreground">
+          <Checkbox checked={atsAuthorized} onCheckedChange={(v) => setAtsAuthorized(Boolean(v))} />
+          <span>{ATS_AUTHORIZATION_TEXT}</span>
+        </label>
+      </form>
+
       <form onSubmit={addFeed} className="space-y-4 rounded-2xl border border-black/[0.09] bg-background p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>

@@ -12,6 +12,7 @@ export interface EmployerGuide {
     heading: string
     paragraphs: string[]
   }>
+  faqs?: Array<{ question: string; answer: string }>
   links: Array<{ href: string; label: string }>
 }
 
@@ -131,6 +132,68 @@ export const EMPRESA_GUIAS: EmployerGuide[] = [
       { href: "/herramientas/calculadora-costo-empleador", label: "Calculadora de costo empleador" },
       { href: "/sueldos", label: "Sueldos por cargo y región" },
       { href: "/empresas/portales-de-empleo-chile", label: "Portales de empleo para empresas" },
+    ],
+  },
+  {
+    slug: "donde-publicar-ofertas-de-empleo-en-chile",
+    title: "Dónde publicar ofertas de empleo en Chile: opciones públicas y privadas · MiApoyo",
+    h1: "Dónde publicar ofertas de empleo en Chile: opciones gratuitas, privadas y cómo elegir",
+    description:
+      "Panorama objetivo de portales públicos y privados para publicar trabajo en Chile, requisitos habituales, cuándo conviene cada uno y cómo medir resultados.",
+    authorSlug: "manuel-oliva-plaza",
+    datePublished: "2026-12-15",
+    dateModified: "2026-12-15",
+    sections: [
+      {
+        heading: "Opciones públicas y gratuitas en Chile",
+        paragraphs: [
+          "MiApoyo es 100 % gratis para las empresas: permite publicar avisos directos, subir vacantes en lote por Excel o CSV y conectar 8 sistemas ATS sin tope de postulaciones visibles.",
+          "En el sector público existe la Bolsa Nacional de Empleo (BNE), administrada por el Estado de Chile, útil para difusión amplia y cumplimiento de programas públicos de intermediación. También operan plataformas gratuitas emergentes como Redte, Ulvior y CazVid, además de Chiletrabajos como portal gratuito de publicación.",
+        ],
+      },
+      {
+        heading: "Portales comerciales, nicho tech y redes profesionales",
+        paragraphs: [
+          "LinkedIn permite mantener un aviso gratuito activo a la vez y cobra por clic (PPC) al promocionar vacantes adicionales. Laborum y Computrabajo ofrecen planes gratuitos con límites de postulaciones o currículums visibles, además de avisos pagos.",
+          "Para perfiles tecnológicos, Get on Board trabaja con planes pagos en USD orientados al ecosistema tech, mientras Trabajando.com opera mediante pago por Webpay o planes corporativos en UF.",
+        ],
+      },
+      {
+        heading: "Requisitos habituales para publicar",
+        paragraphs: [
+          "La mayoría de los portales verificados en Chile exige acreditar identidad de empresa mediante RUT chileno válido (módulo 11) o correo corporativo con dominio propio, descripción clara del cargo, comuna o modalidad y canal formal de postulación.",
+          "En canales con moderación anti-estafa como MiApoyo, las ofertas no pueden solicitar pagos a postulantes ni usar correos personales gratuitos como contacto principal.",
+        ],
+      },
+      {
+        heading: "Cuándo conviene cada canal y cómo medir cuál funciona",
+        paragraphs: [
+          "Si buscas controlar costos sin límites de CV visibles o ya usas un ATS, conviene partir por MiApoyo.cl y la BNE. Para vacantes masivas con presupuesto asignado, puedes complementar con portales freemium o pagos; para cargos digitales especializados, los portales de nicho o redes profesionales suelen aportar mejor calce.",
+          "Para saber qué portal rinde mejor, mide tres indicadores por fuente durante 30 días: porcentaje de postulantes que cumplen los requisitos excluyentes, tiempo hasta la primera entrevista y costo total por contratación.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "¿Cuál es la diferencia entre publicar en un portal gratuito y uno freemium?",
+        answer:
+          "En un portal 100 % gratuito como MiApoyo.cl o la BNE puedes ver todas las postulaciones recibidas sin pagar por desbloquear datos de contacto. En modelos freemium el aviso inicial puede ser gratuito, pero suelen limitar la cantidad de postulantes visibles o requerir pago para acceder a más currículums.",
+      },
+      {
+        question: "¿Qué requisitos pide MiApoyo para publicar gratis?",
+        answer:
+          "Necesitas un RUT de empresa chileno válido (módulo 11) o correo corporativo verificable, aceptar los términos anti-estafa y detallar cargo, comuna o modalidad y canal de postulación.",
+      },
+      {
+        question: "¿Conviene publicar la misma vacante en más de un portal?",
+        answer:
+          "Sí, especialmente si mides cuántas postulaciones calificadas llegan desde cada canal. Conectar tu ATS o usar carga masiva evita duplicar trabajo al mantener el aviso sincronizado.",
+      },
+    ],
+    links: [
+      { href: "/empresas/publicar", label: "Publicar ofertas gratis en MiApoyo" },
+      { href: "/empresas/precios", label: "Comparativa de costos en Chile" },
+      { href: "/empresas/portales-de-empleo-chile", label: "Resumen de portales para empresas" },
     ],
   },
 ]

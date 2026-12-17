@@ -2,11 +2,9 @@ import type { Metadata, Viewport } from "next"
 import { Geist, Instrument_Serif } from "next/font/google"
 import { Suspense } from "react"
 import { Analytics } from "@/components/site/analytics"
-import { ConsentBanner } from "@/components/site/consent"
-import { CvRetention } from "@/components/site/cv-retention"
+import { DeferredGlobalWidgets, DeferredSearchDock } from "@/components/site/deferred-chrome"
 import { SiteFooter } from "@/components/site/footer"
 import { SiteHeader } from "@/components/site/header"
-import { SearchDock } from "@/components/site/search-dock"
 import { SearchIndexProvider } from "@/components/site/search-index-context"
 import { JsonLd } from "@/components/site/json-ld"
 import { MobileTabBar } from "@/components/site/mobile-tab-bar"
@@ -76,14 +74,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense>
             <SiteChrome>
               <SiteFooter />
-              <SearchDock />
+              <DeferredSearchDock />
               <MobileTabBar />
             </SiteChrome>
           </Suspense>
         </SearchIndexProvider>
         <Analytics />
-        <ConsentBanner />
-        <CvRetention />
+        <DeferredGlobalWidgets />
       </body>
     </html>
   )

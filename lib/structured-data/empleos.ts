@@ -1,6 +1,9 @@
 import "server-only"
 
 import type { CatalogOffer } from "@/lib/jobs/catalog-model"
+import { httpsUrl } from "@/lib/jobs/catalog-model"
+import { canonicalOfferUrl } from "@/lib/jobs/catalog-normalize"
+import { toAbsoluteLogoUrl } from "@/lib/jobs/company-logo"
 import { siteConfig } from "@/lib/site"
 
 type Ld = Record<string, unknown>
@@ -42,12 +45,26 @@ export function isPublicoOrGetonboard(offer: CatalogOffer): boolean {
   return nivel === "publico" || offer.source.id === "getonboard" || REMOTE_ONLY_AGGREGATOR_IDS.has(offer.source.id)
 }
 
+function officialSameAsUrl(raw?: string | null): string | null {
+  const trimmed = raw?.trim()
+  if (!trimmed) return null
+  const parsed = httpsUrl(trimmed)
+  if (!parsed) return null
+  const host = parsed.hostname.toLowerCase()
+  if (host === "miapoyo.cl" || host.endsWith(".miapoyo.cl")) return null
+  return parsed.toString()
+}
+
 /**
  * Emite JobPosting JSON-LD SOLO para ofertas directas publicadas en el panel de empresas
  * por empleadores verificados (0 JobPosting en ofertas ingestadas de ATS/portales/crawlers).
  * Incluye validThrough siempre, y baseSalary UNICAMENTE si fue declarado y showSalary !== false.
  */
-export function jobPostingLd(offer: CatalogOffer, regionLabel?: string): Ld | null {
+export function jobPostingLd(
+  offer: CatalogOffer,
+  regionLabel?: string,
+  opts?: { logoUrl?: string | null; officialWebsite?: string | null },
+): Ld | null {
   const isDirectOffer = offer.source.id === "publicacion-directa" || offer.source.id === "miapoyo"
   if (!isDirectOffer || offer.verifiedEmployer !== true) {
     return null
@@ -76,6 +93,9 @@ export function jobPostingLd(offer: CatalogOffer, regionLabel?: string): Ld | nu
     (offer.contract && EMPLOYMENT_TYPE_MAP[offer.contract]) ||
     undefined
 
+  const sameAs = officialSameAsUrl(opts?.officialWebsite ?? offer.employerWebsite)
+  const logo = toAbsoluteLogoUrl(opts?.logoUrl ?? offer.companyLogoUrl192 ?? offer.companyLogoUrl, siteConfig.url)
+
   const ld: Ld = {
     "@context": "https://schema.org",
     "@type": "JobPosting",
@@ -88,15 +108,16 @@ export function jobPostingLd(offer: CatalogOffer, regionLabel?: string): Ld | nu
     hiringOrganization: {
       "@type": "Organization",
       name: offer.company.trim(),
-      ...(offer.employerSlug ? { sameAs: `${siteConfig.url}/empresas/${offer.employerSlug}` } : {}),
+      ...(sameAs ? { sameAs } : {}),
+      ...(logo ? { logo } : {}),
     },
-    directApply: offer.applyMode !== "external",
+    directApply: offer.applyMode === "internal",
     identifier: {
       "@type": "PropertyValue",
       name: offer.source.name,
       value: offer.id,
     },
-    url: `${siteConfig.url}/empleos/aviso/${encodeURIComponent(offer.id)}`,
+    url: canonicalOfferUrl(offer.id, siteConfig.url),
   }
 
   if (offer.modality === "remoto") {

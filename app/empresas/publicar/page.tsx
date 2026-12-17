@@ -26,7 +26,7 @@ const FAQS = [
   {
     question: "¿Qué requisitos debe cumplir mi empresa para publicar?",
     answer:
-      "Debes contar con un RUT de empresa chileno válido (módulo 11) o un correo corporativo propio, además de confirmar tu correo mediante un enlace de verificación antes de la revisión anti-estafa.",
+      "Cuenta con un RUT de empresa chileno válido (módulo 11) y un correo corporativo cuyo dominio coincida con tu sitio web para verificarte automáticamente en minutos; en caso contrario pasa a revisión manual con motivo explícito.",
   },
   {
     question: "¿Qué sistemas de reclutamiento (ATS) soporta MiApoyo hoy?",
@@ -38,9 +38,9 @@ const FAQS = [
       "Cada aviso directo tiene una vigencia estándar de 30 días, con recordatorios antes del vencimiento. Desde /empresas/panel puedes renovarlo (hasta 3 veces), pausarlo o marcarlo como cubierto en cualquier momento.",
   },
   {
-    question: "¿En qué plazo se modera un aviso antes de quedar visible?",
+    question: "¿En qué plazo se verifica mi empresa y se publica un aviso?",
     answer:
-      "Las cuentas nuevas pasan por verificación automática de correo/RUT y revisión anti-estafa antes de quedar visibles en el catálogo; las cuentas verificadas con historial limpio publican de forma directa.",
+      "Cuando tu RUT válido y correo corporativo coinciden con el sitio web de la empresa, la verificación es automática en minutos; en otros casos pasa a revisión manual con motivo explícito.",
   },
   {
     question: "¿Qué ven las personas que revisan mi aviso?",
@@ -141,11 +141,12 @@ export default function EmpresasPublicarPage() {
             data-section="empresas-publicar-hero"
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#121210] px-6 text-sm font-medium text-white hover:bg-[#121210]/85"
           >
-            <span>Crear cuenta de empresa gratis</span>
+            <span>Publicar mi primer aviso</span>
             <ArrowRightIcon className="size-4" aria-hidden="true" />
           </Link>
           <Link
             href="/empresas/conectar"
+            prefetch={false}
             data-track="employer_ats_connect_click"
             data-section="empresas-publicar-hero"
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-black/[0.15] bg-background px-6 text-sm font-medium text-foreground hover:border-black/25"
@@ -154,15 +155,15 @@ export default function EmpresasPublicarPage() {
             <span>Conectar mi ATS</span>
           </Link>
           <Link
-            href="/empleos/publicar"
-            data-track="employer_publish_click"
-            data-section="empresas-publicar-hero"
+            href="/empresas/panel?vista=carga-masiva"
+            prefetch={false}
             className="inline-flex min-h-11 items-center rounded-full border border-black/[0.09] px-5 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
-            Publicar sin cuenta
+            Carga masiva Excel / CSV
           </Link>
           <Link
             href="/empresas/panel"
+            prefetch={false}
             className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
             Ya tengo cuenta
@@ -189,11 +190,13 @@ export default function EmpresasPublicarPage() {
         <h2 className="text-lg font-semibold text-foreground">Cómo funciona paso a paso</h2>
         <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
           <li>
-            <strong className="text-foreground">Qué es gratis y qué no:</strong> {miapoyoRow.publicacionGratis}.{" "}
-            {miapoyoRow.planesPagos}.
+            <strong className="text-foreground">100 % gratis para empresas:</strong> {miapoyoRow.publicacionGratis}. Todas las
+            funciones de publicación, ATS, carga masiva y gestión de postulantes son gratuitas.
           </li>
           <li>
-            <strong className="text-foreground">Requisitos:</strong> {miapoyoRow.verificacionEmpresa}.
+            <strong className="text-foreground">Verificación:</strong> Verificación automática en minutos cuando tu RUT
+            válido y correo corporativo coinciden con el sitio web de la empresa; en otros casos pasa a revisión manual
+            con motivo explícito.
           </li>
           <li>
             <strong className="text-foreground">Duración, renovación y retiro:</strong> {miapoyoRow.duracionAviso}. Puedes

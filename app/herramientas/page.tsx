@@ -18,7 +18,7 @@ import type { FaqItem } from "@/types"
 
 const TITLE = "Herramientas laborales Chile 2026"
 const DESCRIPTION =
-  "15 calculadoras laborales gratuitas para Chile 2026: sueldo líquido y bruto, finiquito, AFC, horas extra, licencia médica, costo empleador y más."
+  "18 herramientas y calculadoras laborales gratuitas para Chile 2026: sueldo líquido y bruto, finiquito, costo empleador, descripciones de cargo y rangos INE."
 const PATH = "/herramientas"
 
 export const metadata = buildMetadata({
@@ -134,6 +134,27 @@ const CALCULATORS = [
       "Calcula el ajuste salarial según variación del IPC acumulado y convierte tu remuneración a UF y UTM.",
     tag: "IPC / UF / UTM",
   },
+  {
+    href: "/herramientas/generador-descripcion-cargo",
+    title: "Generador de descripción de cargo",
+    description:
+      "Crea descripciones de cargo estructuradas con responsabilidades, requisitos y beneficios según modalidad y seniority.",
+    tag: "Empresas",
+  },
+  {
+    href: "/herramientas/plantilla-aviso-empleo",
+    title: "Plantilla de aviso de empleo",
+    description:
+      "Genera avisos listos para publicar en MiApoyo.cl u otros portales y descárgalos en .txt o Word (.docx).",
+    tag: "Empresas",
+  },
+  {
+    href: "/herramientas/cuanto-ofrecer-sueldo",
+    title: "¿Cuánto ofrecer de sueldo?",
+    description:
+      "Consulta la mediana y rangos oficiales INE ESI por cargo y región y estima el costo total empleador.",
+    tag: "Empresas · INE ESI",
+  },
 ]
 
 const COMMON_ERRORS = [
@@ -151,7 +172,7 @@ const COMMON_ERRORS = [
 
 const FAQS: FaqItem[] = [
   {
-    question: "¿Son gratuitas las 15 calculadoras laborales de MiApoyo.cl?",
+    question: "¿Son gratuitas las 18 herramientas laborales de MiApoyo.cl?",
     answer:
       "Sí. Todas las herramientas son gratuitas, no requieren registro y funcionan directamente en tu navegador con enlaces compartibles.",
   },
@@ -197,7 +218,7 @@ export default function HerramientasHubPage() {
       />
       <PageHeader
         title="Herramientas laborales"
-        description="15 calculadoras gratuitas actualizadas a la normativa laboral, previsional y tributaria vigente en Chile en 2026. Sin registro y con enlaces compartibles."
+        description="18 herramientas y calculadoras gratuitas actualizadas a la normativa laboral, previsional y tributaria vigente en Chile en 2026. Sin registro y con enlaces compartibles."
         crumbs={[{ href: "/", label: "Inicio" }]}
       >
         <p className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-xl border border-black/[0.08] bg-[#FAFAFA] px-3.5 py-2 text-xs text-foreground/80">
@@ -213,7 +234,7 @@ export default function HerramientasHubPage() {
       <div className="container-page space-y-12 py-10">
         <section aria-labelledby="grid-calculadoras">
           <h2 id="grid-calculadoras" className="sr-only">
-            Lista de 15 calculadoras laborales
+            Lista de 18 herramientas laborales
           </h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {CALCULATORS.map((calc) => (

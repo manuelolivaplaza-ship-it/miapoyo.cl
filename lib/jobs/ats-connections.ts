@@ -342,6 +342,7 @@ export async function previewAtsOffers(
 }
 
 export interface CreateAtsConnectionInput {
+  employerId?: string | null
   companyName: string
   companyRut: string
   contactName: string
@@ -351,6 +352,52 @@ export interface CreateAtsConnectionInput {
   portalSlugOrToken: string
   apiKey?: string
   ipPrefix: string
+  autoActivate?: boolean
+}
+
+export async function retireMatchingPublicSources(params: {
+  provider: AtsProviderId
+  portalSlug: string
+  companyDomain?: string | null
+}): Promise<void> {
+  const db = supabaseAdminConfig()
+  if (!db) return
+
+  const cleanSlug = sanitizePortalSlug(params.portalSlug)?.toLowerCase()
+  if (!cleanSlug) return
+
+  const cleanDomain = params.companyDomain?.trim().toLowerCase().replace(/^www\./, "")
+  const orParts = [
+    `id.eq.${params.provider}-${cleanSlug}`,
+    `and(ats.eq.${params.provider},slug.eq.${cleanSlug})`,
+  ]
+  if (cleanDomain) {
+    orParts.push(`and(ats.eq.${params.provider},dominio_empresa.eq.${cleanDomain})`)
+  }
+
+  try {
+    const endpoint = new URL(`${db.url}/rest/v1/miapoyo_job_sources`)
+    endpoint.searchParams.set("or", `(${orParts.join(",")})`)
+    endpoint.searchParams.set("estado", "neq.excluida")
+    await fetch(endpoint, {
+      method: "PATCH",
+      headers: {
+        apikey: db.key,
+        Authorization: `Bearer ${db.key}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({
+        estado: "excluida",
+        motivo_estado: "Reemplazada por conexión ATS autorizada por la empresa",
+        updated_at: new Date().toISOString(),
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    })
+  } catch {
+    // No bloquea la activación del ATS si miapoyo_job_sources no tiene coincidencias.
+  }
 }
 
 export function decryptAtsApiKey(encrypted: string | null | undefined): string | null {
@@ -366,6 +413,7 @@ export async function createAtsConnection(input: CreateAtsConnectionInput): Prom
   ok: boolean
   id?: string
   verificationToken?: string
+  status?: "active" | "pending_verification"
   error?: string
 }> {
   const db = supabaseAdminConfig()
@@ -373,14 +421,17 @@ export async function createAtsConnection(input: CreateAtsConnectionInput): Prom
     return { ok: false, error: "La base de datos de conexiones ATS no está configurada." }
   }
 
-  const rawToken = crypto.randomBytes(32).toString("base64url")
-  const tokenHash = hashToken(rawToken)
-  const expiresAt = new Date(Date.now() + 24 * 3600_000).toISOString()
+  const autoActivate = Boolean(input.autoActivate)
+  const rawToken = autoActivate ? undefined : crypto.randomBytes(32).toString("base64url")
+  const tokenHash = rawToken ? hashToken(rawToken) : null
+  const nowIso = new Date().toISOString()
+  const expiresAt = autoActivate ? null : new Date(Date.now() + 24 * 3600_000).toISOString()
   const companySlug = slugifyCompany(input.companyName)
   const encryptedApiKey =
     input.provider === "buk" && input.apiKey?.trim() ? encryptSecret(input.apiKey.trim()) : null
 
   const row = {
+    ...(input.employerId ? { employer_id: input.employerId } : {}),
     company_name: plainText(input.companyName).slice(0, 160),
     company_rut: input.companyRut,
     company_slug: companySlug,
@@ -395,7 +446,8 @@ export async function createAtsConnection(input: CreateAtsConnectionInput): Prom
     ip_prefix: input.ipPrefix,
     verification_token_hash: tokenHash,
     verification_expires_at: expiresAt,
-    status: "pending_verification",
+    verified_at: autoActivate ? nowIso : null,
+    status: autoActivate ? "active" : "pending_verification",
   }
 
   try {
@@ -417,7 +469,12 @@ export async function createAtsConnection(input: CreateAtsConnectionInput): Prom
     }
 
     const created = (await res.json()) as { id?: string }[]
-    return { ok: true, id: created[0]?.id, verificationToken: rawToken }
+    return {
+      ok: true,
+      id: created[0]?.id,
+      verificationToken: rawToken,
+      status: autoActivate ? "active" : "pending_verification",
+    }
   } catch {
     return { ok: false, error: "Error de conexión al guardar la solicitud ATS." }
   }
@@ -447,7 +504,7 @@ export async function verifyAtsConnectionToken(token: string): Promise<{
   }
 
   try {
-    const findUrl = `${db.url}/rest/v1/miapoyo_ats_connections?verification_token_hash=eq.${encodeURIComponent(tokenHash)}&select=id,company_name,provider,status,verification_expires_at&limit=1`
+    const findUrl = `${db.url}/rest/v1/miapoyo_ats_connections?verification_token_hash=eq.${encodeURIComponent(tokenHash)}&select=id,company_name,provider,portal_slug_or_token,status,verification_expires_at&limit=1`
     const findRes = await fetch(findUrl, { headers, cache: "no-store", signal: AbortSignal.timeout(5000) })
     if (!findRes.ok) {
       return { ok: false, message: "No pudimos consultar el estado de verificación ATS." }
@@ -456,7 +513,8 @@ export async function verifyAtsConnectionToken(token: string): Promise<{
     const rows = (await findRes.json()) as {
       id: string
       company_name: string
-      provider: string
+      provider: AtsProviderId
+      portal_slug_or_token: string
       status: string
       verification_expires_at: string | null
     }[]
@@ -489,6 +547,11 @@ export async function verifyAtsConnectionToken(token: string): Promise<{
     if (!patchRes.ok) {
       return { ok: false, message: "No pudimos activar la conexión ATS en este momento." }
     }
+
+    await retireMatchingPublicSources({
+      provider: record.provider,
+      portalSlug: record.portal_slug_or_token,
+    })
 
     return {
       ok: true,

@@ -17,6 +17,9 @@ const TOOL_SLUGS = [
   "/herramientas/calculadora-licencia-medica",
   "/herramientas/calculadora-impuesto-aguinaldo-bonos",
   "/herramientas/calculadora-reajuste-sueldo",
+  "/herramientas/generador-descripcion-cargo",
+  "/herramientas/plantilla-aviso-empleo",
+  "/herramientas/cuanto-ofrecer-sueldo",
 ]
 
 const paramsDate = getParamsRevisedDate()

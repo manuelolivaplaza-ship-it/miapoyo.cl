@@ -181,11 +181,22 @@ function Kpi({
   )
 }
 
+const RULE_MISSING_HINT: Record<string, string> = {
+  rut_mod11: "Qué falta: ingresar un RUT válido (dígito verificador módulo 11).",
+  corporate_email: "Qué falta: usar un correo corporativo propio de la empresa.",
+  domain_website_match: "Qué falta: que el dominio del correo coincida con el sitio web declarado.",
+  unique_domain: "Qué falta: revisión manual porque el dominio ya está asociado a otra empresa.",
+  manual_toggle: "Qué falta: revisión manual por parte del equipo de MiApoyo.",
+}
+
 function VerificationBanner({ data, liveCount }: { data: PanelData; liveCount: number }) {
   const max = data.limits.unverifiedMaxOffers
+  const employer = data.activeEmployer
+  const reason = employer?.verification_reason?.trim()
+  const missingHint = employer?.verification_rule ? RULE_MISSING_HINT[employer.verification_rule] : undefined
   const steps = [
     { label: "Correo confirmado", done: true, icon: MailCheckIcon },
-    { label: "Revisamos tu empresa", done: false, current: true, icon: HourglassIcon },
+    { label: "En revisión manual", done: false, current: true, icon: HourglassIcon },
     { label: "Verificada", done: false, icon: BadgeCheckIcon },
   ]
   return (
@@ -201,15 +212,15 @@ function VerificationBanner({ data, liveCount }: { data: PanelData; liveCount: n
         <div>
           <p className="flex items-center gap-2 text-[13px] text-white/60">
             <ShieldCheckIcon className="size-4" aria-hidden="true" />
-            Verificación de empresa
+            Verificación de empresa pendiente
           </p>
           <h2 id="verificacion-titulo" className="mt-2 text-xl font-medium tracking-[-0.01em] sm:text-2xl">
             Ya puedes publicar. Mientras verificamos, cada aviso pasa por revisión.
           </h2>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/65">
-            Revisamos el RUT y el dominio de tu empresa para proteger a quienes postulan. Suele tomar 1 a 2 días hábiles. Ya
-            verificada, tus avisos se publican al instante y sin límite.
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/80">
+            {reason || "Tu empresa quedó en revisión manual porque no cumplió las reglas de verificación automática."}
           </p>
+          {missingHint && <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-white/65">{missingHint}</p>}
           <ol className="mt-5 flex flex-wrap items-center gap-2 text-[13px]">
             {steps.map((s, i) => (
               <li key={s.label} className="flex items-center gap-2">

@@ -2,8 +2,11 @@ import { z } from "zod"
 import { acceptsMutation, privateJson } from "@/lib/account/server"
 import { clientIp, consumePersistent } from "@/lib/ai/rate-limit"
 import { requireTurnstile } from "@/lib/ai/turnstile"
+import { sendTransactionalEmail } from "@/lib/email/resend"
+import { signEmployerDigestUnsubscribe } from "@/lib/empresas/weekly-digest"
 import { getOfferById } from "@/lib/jobs/catalog"
 import { plainText, slugifyCompany } from "@/lib/jobs/catalog-normalize"
+import { siteConfig } from "@/lib/site"
 
 const applySchema = z.object({
   offerId: z.string().trim().min(3).max(160),
@@ -34,38 +37,6 @@ function escapeHtml(value: string): string {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;")
-}
-
-async function sendResendEmail(params: { to: string; subject: string; html: string; text: string }) {
-  const apiKey = process.env.RESEND_API_KEY?.trim()
-  const from = process.env.RESEND_FROM_EMAIL?.trim() || "MiApoyo <noreply@miapoyo.cl>"
-  if (!apiKey) {
-    if (process.env.NODE_ENV !== "production") {
-      console.info(`[miapoyo][direct-apply] Sin RESEND_API_KEY. Correo para ${params.to}: ${params.subject}`)
-    }
-    return false
-  }
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [params.to],
-        subject: params.subject,
-        html: params.html,
-        text: params.text,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(6000),
-    })
-    return res.ok
-  } catch {
-    return false
-  }
 }
 
 export async function POST(request: Request) {
@@ -157,28 +128,96 @@ export async function POST(request: Request) {
     }).catch(() => null)
 
     // Comprobante al postulante.
-    await sendResendEmail({
+    await sendTransactionalEmail({
       to: applicantEmail,
       subject: `Comprobante de postulación: ${offer.title} en ${companyName}`,
       html: `<p>Hola ${escapeHtml(applicantName)},</p><p>Tu postulación directa para <strong>${escapeHtml(offer.title)}</strong> en <strong>${escapeHtml(companyName)}</strong> fue enviada correctamente a través de MiApoyo.cl.</p>`,
       text: `Hola ${applicantName}, tu postulación para ${offer.title} en ${companyName} fue enviada correctamente a través de MiApoyo.cl.`,
     })
 
-    // Notificar al empleador si tiene un contacto ATS o sesión registrada.
-    const contactRes = await fetch(
-      `${db.url}/rest/v1/miapoyo_employer_sessions?company_slug=eq.${encodeURIComponent(companySlug)}&select=email&order=created_at.desc&limit=1`,
+    // Notificar al empleador: primero integrantes activos de la empresa (propietario/administrador/reclutador).
+    let employerId: string | null = null
+    const offerMetaRes = await fetch(
+      `${db.url}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(offer.id)}&select=employer_id&limit=1`,
       { headers, cache: "no-store", signal: AbortSignal.timeout(3000) },
     ).catch(() => null)
+    if (offerMetaRes?.ok) {
+      const rows = (await offerMetaRes.json()) as { employer_id?: string | null }[]
+      employerId = rows[0]?.employer_id ?? null
+    }
+    if (!employerId) {
+      const empRes = await fetch(
+        `${db.url}/rest/v1/miapoyo_employers?slug=eq.${encodeURIComponent(companySlug)}&select=id&limit=1`,
+        { headers, cache: "no-store", signal: AbortSignal.timeout(3000) },
+      ).catch(() => null)
+      if (empRes?.ok) {
+        const rows = (await empRes.json()) as { id?: string }[]
+        employerId = rows[0]?.id ?? null
+      }
+    }
 
-    if (contactRes && contactRes.ok) {
-      const contacts = (await contactRes.json()) as { email: string }[]
-      const employerEmail = contacts[0]?.email
-      if (employerEmail) {
-        await sendResendEmail({
-          to: employerEmail,
+    let handledByMembers = false
+    if (employerId) {
+      const membersRes = await fetch(
+        `${db.url}/rest/v1/miapoyo_employer_members?employer_id=eq.${encodeURIComponent(employerId)}&status=eq.active&role=in.(propietario,administrador,reclutador)&select=id,email,instant_application_email&limit=30`,
+        { headers, cache: "no-store", signal: AbortSignal.timeout(3000) },
+      ).catch(() => null)
+      if (membersRes?.ok) {
+        const members = (await membersRes.json()) as Array<{
+          id: string
+          email: string
+          instant_application_email?: boolean | null
+        }>
+        if (Array.isArray(members) && members.length > 0) {
+          handledByMembers = true
+          const recipients = members.filter((m) => m.instant_application_email !== false && Boolean(m.email))
+          await Promise.allSettled(
+            recipients.map((member) => {
+              const token = signEmployerDigestUnsubscribe(member.id)
+              const unsubUrl = `${siteConfig.url}/api/empresas/alertas/baja?token=${encodeURIComponent(token)}&tipo=inmediata`
+              return sendTransactionalEmail({
+                to: member.email,
+                subject: `Nueva postulación directa para ${offer.title}`,
+                html: `<p>Recibiste una nueva postulación directa de <strong>${escapeHtml(applicantName)}</strong> (${escapeHtml(applicantEmail)}) para <strong>${escapeHtml(offer.title)}</strong>.</p><p>Puedes revisarla en tu <a href="${siteConfig.url}/empresas/panel?vista=postulantes">Panel de empresas</a>.</p><p style="margin-top:20px;font-size:12px;color:#666">¿Prefieres recibir solo un resumen? <a href="${unsubUrl}">Desactivar avisos inmediatos</a>.</p>`,
+                text: `Recibiste una nueva postulación directa de ${applicantName} (${applicantEmail}) para ${offer.title}. Revísala en ${siteConfig.url}/empresas/panel?vista=postulantes\n\nPara desactivar avisos inmediatos: ${unsubUrl}`,
+                headers: {
+                  "List-Unsubscribe": `<${unsubUrl}>`,
+                  "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+                },
+              })
+            }),
+          )
+        }
+      }
+    }
+
+    // Respaldo heredado para avisos sin equipo registrado: sesión o conexión ATS verificada.
+    if (!handledByMembers) {
+      let fallbackEmail: string | null = null
+      const contactRes = await fetch(
+        `${db.url}/rest/v1/miapoyo_employer_sessions?company_slug=eq.${encodeURIComponent(companySlug)}&select=email&order=created_at.desc&limit=1`,
+        { headers, cache: "no-store", signal: AbortSignal.timeout(3000) },
+      ).catch(() => null)
+      if (contactRes?.ok) {
+        const contacts = (await contactRes.json()) as { email: string }[]
+        fallbackEmail = contacts[0]?.email ?? null
+      }
+      if (!fallbackEmail) {
+        const atsRes = await fetch(
+          `${db.url}/rest/v1/miapoyo_ats_connections?company_slug=eq.${encodeURIComponent(companySlug)}&status=eq.verified&select=contact_email&order=created_at.desc&limit=1`,
+          { headers, cache: "no-store", signal: AbortSignal.timeout(3000) },
+        ).catch(() => null)
+        if (atsRes?.ok) {
+          const atsRows = (await atsRes.json()) as { contact_email?: string | null }[]
+          fallbackEmail = atsRows[0]?.contact_email ?? null
+        }
+      }
+      if (fallbackEmail) {
+        await sendTransactionalEmail({
+          to: fallbackEmail,
           subject: `Nueva postulación directa para ${offer.title}`,
-          html: `<p>Recibiste una nueva postulación directa de <strong>${escapeHtml(applicantName)}</strong> (${escapeHtml(applicantEmail)}) para <strong>${escapeHtml(offer.title)}</strong>. Puedes revisarla en tu <a href="https://miapoyo.cl/empresas/panel">Panel de empresas</a>.</p>`,
-          text: `Recibiste una nueva postulación directa de ${applicantName} (${applicantEmail}) para ${offer.title}. Revísala en https://miapoyo.cl/empresas/panel`,
+          html: `<p>Recibiste una nueva postulación directa de <strong>${escapeHtml(applicantName)}</strong> (${escapeHtml(applicantEmail)}) para <strong>${escapeHtml(offer.title)}</strong>. Puedes revisarla en tu <a href="${siteConfig.url}/empresas/panel">Panel de empresas</a>.</p>`,
+          text: `Recibiste una nueva postulación directa de ${applicantName} (${applicantEmail}) para ${offer.title}. Revísala en ${siteConfig.url}/empresas/panel`,
         })
       }
     }

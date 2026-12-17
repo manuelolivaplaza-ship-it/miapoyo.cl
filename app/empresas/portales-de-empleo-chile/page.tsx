@@ -8,6 +8,7 @@ import {
   factLabel,
   getEmployerCompetitorsData,
   getLatestCompetitorsVerifiedDate,
+  getPublishedFacts,
 } from "@/lib/empresas/competitors"
 import { breadcrumbSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
@@ -63,8 +64,8 @@ export default function PortalesEmpleoChileEmpresasPage() {
           Portales de empleo en Chile para empresas: dónde publicar ofertas de trabajo ({monthYear})
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Resumen de los principales sitios para publicar ofertas de trabajo en Chile, sus condiciones gratuitas o
-          pagadas verificadas en fuentes públicas y cuándo conviene cada opción.
+          MiApoyo es 100 % gratis para las empresas. Revisa los principales sitios para publicar ofertas de trabajo en
+          Chile, sus condiciones gratuitas o pagadas verificadas en fuentes públicas y cuándo conviene cada opción.
         </p>
       </header>
 
@@ -90,19 +91,23 @@ export default function PortalesEmpleoChileEmpresasPage() {
               </td>
             </tr>
             {data.portales.map((portal) => {
+              const publishedFacts = getPublishedFacts(portal)
+              if (publishedFacts.length === 0) return null
               const gratis = factLabel(portal, "publicacionGratis")
               const detail =
                 factLabel(portal, "limitePlanGratis") ??
                 factLabel(portal, "planesPagos") ??
                 factLabel(portal, "condicionesGratis")
               const comparePath = COMPARE_PATHS[portal.id]
-              const src = gratis ?? detail
+              const uniqueSources = Array.from(
+                new Map(publishedFacts.map((f) => [`${f.fuente}::${f.verificadoEl}`, f])).values(),
+              )
 
               return (
                 <tr key={portal.id}>
                   <td className="px-4 py-3 font-medium text-foreground">{portal.nombre}</td>
-                  <td className="px-4 py-3 text-foreground">{gratis?.valor ?? "No publicado"}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{detail?.valor ?? "No publicado"}</td>
+                  <td className="px-4 py-3 text-foreground">{gratis?.valor ?? "—"}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{detail?.valor ?? "—"}</td>
                   <td className="px-4 py-3 text-xs">
                     <div className="flex flex-wrap items-center gap-3">
                       {comparePath && (
@@ -110,17 +115,20 @@ export default function PortalesEmpleoChileEmpresasPage() {
                           MiApoyo vs {portal.nombre}
                         </Link>
                       )}
-                      {src && (
+                      {uniqueSources.map((src) => (
                         <a
+                          key={`${src.fuente}-${src.verificadoEl}`}
                           href={src.fuente}
                           target="_blank"
                           rel="noopener noreferrer"
+                          data-track="competitor_source_click"
+                          data-section={`portales-${portal.id}`}
                           className="inline-flex items-center gap-1 text-muted-foreground underline underline-offset-2 hover:text-foreground"
                         >
-                          <span>{src.verificadoEl}</span>
+                          <span>Verificado {src.verificadoEl}</span>
                           <ExternalLinkIcon className="size-3" aria-hidden="true" />
                         </a>
-                      )}
+                      ))}
                     </div>
                   </td>
                 </tr>
@@ -134,15 +142,17 @@ export default function PortalesEmpleoChileEmpresasPage() {
         <div className="space-y-2 rounded-2xl border border-black/[0.09] bg-[#FAFAFA] p-5">
           <h2 className="text-base font-semibold text-foreground">Portales gratuitos y estatales</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Para publicar sin costo y sin pagar por desbloquear postulaciones, destacan MiApoyo.cl (con carga Excel/CSV,
-            conexión de 8 ATS y referencia INE) y la Bolsa Nacional de Empleo (BNE, portal público del Estado).
+            MiApoyo es 100 % gratis para las empresas (con carga Excel/CSV, conexión de 8 ATS y referencia salarial INE).
+            En el ecosistema chileno también existen la Bolsa Nacional de Empleo (BNE, portal público del Estado) y
+            portales gratuitos emergentes como Redte, Ulvior y CazVid, además de Chiletrabajos.
           </p>
         </div>
         <div className="space-y-2 rounded-2xl border border-black/[0.09] bg-background p-5">
-          <h2 className="text-base font-semibold text-foreground">Portales freemium y corporativos</h2>
+          <h2 className="text-base font-semibold text-foreground">Portales freemium, tech y corporativos</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Laborum y Computrabajo ofrecen publicaciones gratuitas con límites de CV visibles, mientras Trabajando.com
-            exige planes corporativos o pago por Webpay y Chiletrabajos cotiza servicios adicionales aparte.
+            LinkedIn, Laborum y Computrabajo ofrecen publicaciones gratuitas con límites de vacantes activas o CV
+            visibles; Get on Board se enfoca en tecnología con planes pagos, y Trabajando.com requiere pago por Webpay o
+            planes corporativos.
           </p>
         </div>
       </section>

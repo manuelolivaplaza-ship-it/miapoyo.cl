@@ -71,6 +71,27 @@ async function findSimilarOffers(offer: CatalogOffer): Promise<CatalogOffer[]> {
   }
 }
 
+async function fetchEmployerOfficialWebsite(slug: string): Promise<string | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  if (!url || !key) return null
+  try {
+    const res = await fetch(
+      `${url.replace(/\/+$/, "")}/rest/v1/miapoyo_employers?slug=eq.${encodeURIComponent(slug)}&select=website&limit=1`,
+      {
+        headers: { apikey: key, Authorization: `Bearer ${key}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(2000),
+      },
+    )
+    if (!res.ok) return null
+    const rows = (await res.json()) as Array<{ website?: string | null }>
+    return rows[0]?.website ?? null
+  } catch {
+    return null
+  }
+}
+
 function closureState(offer: NonNullable<Awaited<ReturnType<typeof getOfferByIdIncludingClosed>>>) {
   const today = new Date().toISOString().slice(0, 10)
   const isClosed = offer.availability !== "active" || Boolean(offer.validThrough && offer.validThrough < today)
@@ -119,7 +140,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     !isClosed &&
       isDirectPanel &&
       offer.verifiedEmployer === true &&
-      jobPostingLd(offer, regionLabel) !== null,
+      jobPostingLd(offer, regionLabel, {
+        logoUrl: offer.companyLogoUrl192 ?? offer.companyLogoUrl,
+        officialWebsite: offer.employerWebsite,
+      }) !== null,
   )
   const { pageTitle, fullTitle } = formatOfferSeoTitle(offer.title, offer.company)
   const meta = buildMetadata({
@@ -171,7 +195,22 @@ async function OfferDetailContent({ params }: Props) {
 
   const restrictedOffer = isPublicoOrGetonboard(offer)
   const offerDomain = extractDomain(offer.url)
-  const ld = isClosed || restrictedOffer ? null : jobPostingLd(offer, regionLabel)
+  const officialWebsite =
+    !isClosed &&
+    !restrictedOffer &&
+    isDirectOffer &&
+    offer.verifiedEmployer === true &&
+    !offer.employerWebsite &&
+    offer.employerSlug
+      ? await fetchEmployerOfficialWebsite(offer.employerSlug)
+      : offer.employerWebsite
+  const ld =
+    isClosed || restrictedOffer
+      ? null
+      : jobPostingLd(offer, regionLabel, {
+          logoUrl: offer.companyLogoUrl192 ?? offer.companyLogoUrl,
+          officialWebsite,
+        })
   const postedDaysAgoLabel = formatPostedDaysAgoEs(offer.datePosted)
 
   return (

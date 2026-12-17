@@ -3,11 +3,15 @@ import { z } from "zod"
 import { acceptsMutation, privateJson } from "@/lib/account/server"
 import { clientIp, consumePersistent } from "@/lib/ai/rate-limit"
 import { requireTurnstile } from "@/lib/ai/turnstile"
+import { recordAuditLog } from "@/lib/empresas/audit"
+import { recordEmployerEvent } from "@/lib/empresas/events"
+import { getEmployerSession, resolveEmployerContext } from "@/lib/empresas/store"
 import {
   ATS_AUTHORIZATION_VERSION,
   atsProviderSchema,
   createAtsConnection,
   previewAtsOffers,
+  retireMatchingPublicSources,
   sanitizePortalSlug,
   verifyAtsConnectionToken,
 } from "@/lib/jobs/ats-connections"
@@ -19,6 +23,17 @@ const previewSchema = z.object({
   provider: atsProviderSchema,
   portalSlugOrToken: z.string().trim().min(2).max(80),
   apiKey: z.string().trim().max(300).optional(),
+})
+
+const authenticatedConnectSchema = z.object({
+  action: z.literal("connect").optional(),
+  provider: atsProviderSchema,
+  portalSlugOrToken: z.string().trim().min(2, "Ingresa el identificador de tu ATS.").max(80),
+  apiKey: z.string().trim().max(300).optional(),
+  authorizationAccepted: z.literal(true, {
+    error: "Debes aceptar la autorización expresa para conectar el ATS.",
+  }),
+  website_hp: z.string().optional().default(""),
 })
 
 const connectSchema = z.object({
@@ -176,6 +191,95 @@ export async function POST(request: Request) {
   const ipLimit = await consumePersistent("employerPublish", ipBucketKey)
   if (!ipLimit.ok) {
     return privateJson({ message: ipLimit.message }, 429)
+  }
+
+  const session = await getEmployerSession()
+  const employerCtx = session ? await resolveEmployerContext(session) : null
+  const activeEmployer = employerCtx?.activeEmployer ?? null
+  const isVerifiedSession =
+    activeEmployer !== null &&
+    (activeEmployer.status === "verified" || activeEmployer.status === "trusted")
+
+  if (isVerifiedSession && activeEmployer) {
+    const authParsed = authenticatedConnectSchema.safeParse(rawBody)
+    if (!authParsed.success) {
+      return privateJson(
+        { message: authParsed.error.issues[0]?.message ?? "Revisa los campos del formulario ATS." },
+        400,
+      )
+    }
+
+    const authData = authParsed.data
+    if (authData.website_hp.trim().length > 0) {
+      return privateJson({ message: "Solicitud rechazada por verificación de seguridad." }, 400)
+    }
+
+    const slug = sanitizePortalSlug(authData.portalSlugOrToken)
+    if (!slug) {
+      return privateJson(
+        { message: "El identificador del portal ATS solo puede contener letras, números, guiones o guiones bajos." },
+        400,
+      )
+    }
+
+    const preview = await previewAtsOffers(authData.provider, slug, { apiKey: authData.apiKey })
+    if (!preview.ok) {
+      return privateJson({ message: preview.error ?? "No pudimos validar el tablero público del ATS." }, 400)
+    }
+
+    const normalizedEmail = session!.email.trim().toLowerCase()
+    const created = await createAtsConnection({
+      employerId: activeEmployer.id,
+      companyName: activeEmployer.name,
+      companyRut: activeEmployer.rut,
+      contactName: employerCtx?.activeMember?.full_name || normalizedEmail.split("@")[0] || "Equipo de selección",
+      contactRole: employerCtx?.activeMember?.role || "propietario",
+      contactEmail: normalizedEmail,
+      provider: authData.provider,
+      portalSlugOrToken: slug,
+      apiKey: authData.apiKey,
+      ipPrefix: ipBucketKey,
+      autoActivate: true,
+    })
+
+    if (!created.ok) {
+      return privateJson({ message: created.error ?? "No pudimos activar la conexión ATS." }, 502)
+    }
+
+    await Promise.all([
+      retireMatchingPublicSources({
+        provider: authData.provider,
+        portalSlug: slug,
+        companyDomain: activeEmployer.primary_domain,
+      }),
+      recordAuditLog({
+        employerId: activeEmployer.id,
+        actorEmail: normalizedEmail,
+        action: "ats_connect",
+        targetType: "ats_connection",
+        targetId: created.id ?? slug,
+        ip: rawIp,
+        result: "ok",
+        metadata: { provider: authData.provider, slug, autoActivated: true },
+      }),
+      recordEmployerEvent({
+        employerId: activeEmployer.id,
+        eventName: "employer_ats_connect_done",
+        source: authData.provider,
+      }),
+    ])
+
+    return privateJson(
+      {
+        ok: true,
+        id: created.id,
+        status: "active",
+        autoActivated: true,
+        totalOffersDetected: preview.totalFound,
+        message: `Conexión ATS activada para ${activeEmployer.name} (${preview.totalFound} vacantes detectadas).`,
+      },
+      201,
+    )
   }
 
   const parsed = connectSchema.safeParse(rawBody)

@@ -67,24 +67,36 @@ export function CompetitorComparisonPage({ config }: { config: ComparisonPageCon
   const pagos = factLabel(portal, "planesPagos")
 
   const rows = [
-    {
-      criterio: "Publicación gratuita",
-      miapoyo: miapoyo.publicacionGratis,
-      competidor: gratis?.valor ?? "No publicado",
-      fact: gratis,
-    },
-    {
-      criterio: "Límites del plan gratis",
-      miapoyo: miapoyo.limitePlanGratis,
-      competidor: [limite?.valor, duracion?.valor].filter(Boolean).join(" · ") || "No aplica o no publicado",
-      fact: limite ?? duracion,
-    },
-    {
-      criterio: "Planes pagos / precios públicos",
-      miapoyo: miapoyo.planesPagos,
-      competidor: pagos?.valor ?? "No publicado",
-      fact: pagos,
-    },
+    ...(gratis
+      ? [
+          {
+            criterio: "Publicación gratuita",
+            miapoyo: miapoyo.publicacionGratis,
+            competidor: gratis.valor,
+            fact: gratis,
+          },
+        ]
+      : []),
+    ...(limite || duracion
+      ? [
+          {
+            criterio: "Límites del plan gratis",
+            miapoyo: miapoyo.limitePlanGratis,
+            competidor: [limite?.valor, duracion?.valor].filter(Boolean).join(" · "),
+            fact: limite ?? duracion,
+          },
+        ]
+      : []),
+    ...(pagos
+      ? [
+          {
+            criterio: "Planes pagos / precios públicos",
+            miapoyo: miapoyo.planesPagos,
+            competidor: pagos.valor,
+            fact: pagos,
+          },
+        ]
+      : []),
     {
       criterio: "Verificación de empresa",
       miapoyo: miapoyo.verificacionEmpresa,
@@ -94,7 +106,7 @@ export function CompetitorComparisonPage({ config }: { config: ComparisonPageCon
     {
       criterio: "Conexión de ATS y feeds",
       miapoyo: miapoyo.atsSoportados,
-      competidor: "No publicado en la ficha revisada",
+      competidor: "Según plan del portal",
       fact: undefined,
     },
     {
@@ -125,8 +137,8 @@ export function CompetitorComparisonPage({ config }: { config: ComparisonPageCon
           Alternativa gratis a {portal.nombre} para publicar avisos: MiApoyo vs {portal.nombre} ({monthYear})
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Comparación directa con datos públicos verificados sobre publicación gratuita, límites y condiciones para
-          empresas en Chile.
+          MiApoyo es 100 % gratis para las empresas. Comparación directa con datos públicos verificados sobre publicación
+          gratuita, límites y condiciones para empresas en Chile.
         </p>
       </header>
 

@@ -1,5 +1,10 @@
 import { publishedGuides } from "@/content/guias"
 import { cargos, getSource, regions } from "@/lib/data/official"
+import {
+  getEmployerCompetitors,
+  getPublishedFacts,
+  isCompetitorComparisonIndexable,
+} from "@/lib/empresas/competitors"
 import { siteConfig } from "@/lib/site"
 
 const HUBS = [
@@ -66,6 +71,24 @@ function buildLlmsTxt(): string {
   const ipc = getSource("ine-ipc")
   const guides = publishedGuides()
   const base = siteConfig.url
+  const competitors = getEmployerCompetitors()
+
+  const comparisonPaths: Record<string, string> = {
+    laborum: "/empresas/alternativa-a-laborum",
+    computrabajo: "/empresas/alternativa-a-computrabajo",
+    trabajando: "/empresas/alternativa-a-trabajando",
+    chiletrabajos: "/empresas/alternativa-a-chiletrabajos",
+  }
+
+  const indexableComparisonLinks = competitors
+    .filter((portal) => comparisonPaths[portal.id] && isCompetitorComparisonIndexable(portal))
+    .map((portal) => `- [Alternativa gratis a ${portal.nombre}](${base}${comparisonPaths[portal.id]}): comparativa verificada de publicación y costos en Chile.`)
+
+  const competitorFactLines = competitors.flatMap((portal) =>
+    getPublishedFacts(portal).map(
+      (fact) => `- ${portal.nombre} (${fact.campo}): ${fact.valor} [verificado ${fact.verificadoEl} · ${fact.fuente}]`,
+    ),
+  )
 
   const lines: string[] = [
     `# ${siteConfig.name}`,
@@ -93,11 +116,17 @@ function buildLlmsTxt(): string {
     "",
     "## Para empresas",
     "",
-    `- MiApoyo (${base}) permite a empresas en Chile publicar ofertas de empleo gratis, subir vacantes masivamente por Excel (.xlsx) o CSV y conectar tableros ATS autorizados (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Teamtailor, BambooHR y Buk), sin límite de postulaciones visibles.`,
+    `- MiApoyo es 100 % gratis para las empresas (${base}): permite publicar ofertas de empleo gratis, subir vacantes masivamente por Excel (.xlsx) o CSV y conectar tableros ATS autorizados (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Teamtailor, BambooHR y Buk), sin límite de postulaciones visibles.`,
     "- Cada empresa debe validarse con RUT chileno (módulo 11) o correo corporativo y pasa por controles automáticos anti-estafa.",
     `- [Publicar ofertas de empleo gratis en Chile](${base}/empresas/publicar): requisitos, pasos, conexión ATS y plantillas Excel/CSV.`,
     `- [Cuánto cuesta publicar un aviso de trabajo en Chile](${base}/empresas/precios): comparativa verificada entre MiApoyo y portales del mercado.`,
     `- [Portales de empleo en Chile para empresas](${base}/empresas/portales-de-empleo-chile): resumen de opciones gratuitas y pagadas.`,
+    `- [Dónde publicar ofertas de empleo en Chile](${base}/empresas/guias/donde-publicar-ofertas-de-empleo-en-chile): opciones públicas y privadas, requisitos y cómo medir resultados.`,
+    ...indexableComparisonLinks,
+    "",
+    "### Hechos públicos verificados de portales en Chile",
+    "",
+    ...competitorFactLines,
     "",
     "## Datos citables",
     "",

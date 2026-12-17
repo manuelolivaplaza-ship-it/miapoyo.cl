@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { acceptsMutation, privateJson } from "@/lib/account/server"
 import { recordAuditLog } from "@/lib/empresas/audit"
+import { recordEmployerEvent } from "@/lib/empresas/events"
 import { validateDirectOfferPayload } from "@/lib/empresas/offer-validation"
 import {
   getEmployerConfigLimits,
@@ -11,6 +12,8 @@ import {
   resolveEmployerContext,
 } from "@/lib/empresas/store"
 import { clearCatalogCache } from "@/lib/jobs/catalog"
+import { canonicalOfferUrl } from "@/lib/jobs/catalog-normalize"
+import { notifyGoogleIndexing } from "@/lib/seo/google-indexing"
 import { siteConfig } from "@/lib/site"
 
 const createOfferSchema = z.object({
@@ -201,13 +204,27 @@ export async function POST(request: Request) {
   // Si trae external_ref, verificamos si ya existe en la empresa para actualizar en vez de duplicar
   if (payload.externalRef) {
     const existingRes = await fetch(
-      `${db.url}/rest/v1/miapoyo_curated_offers?employer_id=eq.${encodeURIComponent(employer.id)}&external_ref=eq.${encodeURIComponent(payload.externalRef)}&select=id&limit=1`,
+      `${db.url}/rest/v1/miapoyo_curated_offers?employer_id=eq.${encodeURIComponent(employer.id)}&external_ref=eq.${encodeURIComponent(payload.externalRef)}&select=id,availability,moderation_status,verified_employer&limit=1`,
       { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
     ).catch(() => null)
-    const existing = existingRes && existingRes.ok ? ((await existingRes.json()) as Array<{ id: string }>) : []
+    const existing =
+      existingRes && existingRes.ok
+        ? ((await existingRes.json()) as Array<{
+            id: string
+            availability: string | null
+            moderation_status: string | null
+            verified_employer: boolean | null
+          }>)
+        : []
     if (existing[0]?.id) {
+      const existingOffer = existing[0]
+      const wasLive =
+        existingOffer.availability === "active" &&
+        existingOffer.moderation_status === "approved" &&
+        existingOffer.verified_employer === true
+
       await fetch(
-        `${db.url}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(existing[0].id)}`,
+        `${db.url}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(existingOffer.id)}`,
         {
           method: "PATCH",
           headers,
@@ -222,7 +239,7 @@ export async function POST(request: Request) {
             salary: d.salary,
             show_salary: payload.showSalary,
             apply_mode: d.applyMode,
-            url: d.applyMode === "external" && d.applyUrl ? d.applyUrl : `${siteConfig.url}/empleos/aviso/${existing[0].id}`,
+            url: d.applyMode === "external" && d.applyUrl ? d.applyUrl : `${siteConfig.url}/empleos/aviso/${existingOffer.id}`,
             cargo_slug: d.cargoSlug,
             ciuo_code: d.ciuoCode,
             dedup_fingerprint: d.dedupFingerprint,
@@ -230,6 +247,7 @@ export async function POST(request: Request) {
             moderation_status: moderationStatus,
             availability,
             valid_through: validThrough,
+            ...(autoApproved ? { verified_employer: true } : {}),
           }),
           cache: "no-store",
           signal: AbortSignal.timeout(4000),
@@ -237,15 +255,46 @@ export async function POST(request: Request) {
       )
       clearCatalogCache()
       revalidatePath("/empleos")
+      revalidatePath(`/empleos/aviso/${existingOffer.id}`)
+
+      if (autoApproved) {
+        await notifyGoogleIndexing(canonicalOfferUrl(existingOffer.id, siteConfig.url), "URL_UPDATED").catch(() => undefined)
+      } else if (wasLive) {
+        await notifyGoogleIndexing(canonicalOfferUrl(existingOffer.id, siteConfig.url), "URL_DELETED").catch(() => undefined)
+      }
+
+      await recordEmployerEvent({
+        employerId: employer.id,
+        eventName: "employer_offer_created",
+        mode: autoApproved ? "auto" : "manual",
+        metadata: { offerId: existingOffer.id, updated: true },
+      })
+      if (!isDraft) {
+        await recordEmployerEvent({
+          employerId: employer.id,
+          eventName: "employer_publish_submit",
+          mode: autoApproved ? "auto" : "manual",
+          metadata: { offerId: existingOffer.id },
+        })
+      }
+      if (autoApproved) {
+        await recordEmployerEvent({
+          employerId: employer.id,
+          eventName: "employer_offer_published",
+          mode: "auto",
+          metadata: { offerId: existingOffer.id },
+        })
+      }
+
       await recordAuditLog({
         employerId: employer.id,
         actorEmail: session.email,
         action: "offer_upserted",
         targetType: "offer",
-        targetId: existing[0].id,
+        targetId: existingOffer.id,
         metadata: { externalRef: payload.externalRef, workflowStatus },
       })
-      return privateJson({ ok: true, id: existing[0].id, updated: true, workflowStatus, moderationStatus })
+      return privateJson({ ok: true, id: existingOffer.id, updated: true, workflowStatus, moderationStatus })
     }
   }
 
@@ -281,6 +330,7 @@ export async function POST(request: Request) {
       workflow_status: workflowStatus,
       moderation_status: moderationStatus,
       moderation_reason: d.scamReasons.length > 0 ? d.scamReasons.join(" | ") : null,
+      ...(autoApproved ? { verified_employer: true } : {}),
       employer_rut: employer.rut,
       employer_email_domain: employer.primary_domain,
       employer_website: employer.website,
@@ -297,6 +347,33 @@ export async function POST(request: Request) {
 
   clearCatalogCache()
   revalidatePath("/empleos")
+
+  if (autoApproved) {
+    await notifyGoogleIndexing(canonicalOfferUrl(id, siteConfig.url), "URL_UPDATED").catch(() => undefined)
+  }
+
+  await recordEmployerEvent({
+    employerId: employer.id,
+    eventName: "employer_offer_created",
+    mode: autoApproved ? "auto" : "manual",
+    metadata: { offerId: id },
+  })
+  if (!isDraft) {
+    await recordEmployerEvent({
+      employerId: employer.id,
+      eventName: "employer_publish_submit",
+      mode: autoApproved ? "auto" : "manual",
+      metadata: { offerId: id },
+    })
+  }
+  if (autoApproved) {
+    await recordEmployerEvent({
+      employerId: employer.id,
+      eventName: "employer_offer_published",
+      mode: "auto",
+      metadata: { offerId: id },
+    })
+  }
 
   await recordAuditLog({
     employerId: employer.id,

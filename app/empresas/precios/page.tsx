@@ -8,13 +8,14 @@ import {
   factLabel,
   getEmployerCompetitorsData,
   getLatestCompetitorsVerifiedDate,
+  getPublishedFacts,
 } from "@/lib/empresas/competitors"
 import { breadcrumbSchema, faqSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 
 const PAGE_TITLE = "Cuánto cuesta publicar un aviso de trabajo en Chile"
 const PAGE_DESC =
-  "Compara gratis vs planes pagos para publicar empleo en Chile: MiApoyo, Laborum, Computrabajo, Trabajando.com, Chiletrabajos y BNE con fuentes públicas."
+  "Compara opciones gratuitas y pagadas para publicar empleo en Chile: MiApoyo, LinkedIn, Get on Board, Laborum, Computrabajo, Trabajando.com, Chiletrabajos, Redte, Ulvior, CazVid y BNE."
 
 const baseMeta = buildMetadata({
   title: PAGE_TITLE,
@@ -40,12 +41,12 @@ const FAQS = [
   {
     question: "¿Qué portales permiten publicar avisos de trabajo gratis en Chile?",
     answer:
-      "MiApoyo.cl, la Bolsa Nacional de Empleo (BNE) y Chiletrabajos permiten publicar gratis; Laborum y Computrabajo ofrecen planes gratuitos con límites en cantidad de avisos o CV visibles, mientras que Trabajando.com requiere contratar un servicio por Webpay o plan corporativo.",
+      "MiApoyo.cl (100 % gratis para las empresas), la Bolsa Nacional de Empleo (BNE), Chiletrabajos, Redte, Ulvior y CazVid permiten publicar avisos sin costo; LinkedIn, Laborum y Computrabajo ofrecen publicaciones gratuitas con límites de avisos o postulaciones visibles, mientras que Trabajando.com y Get on Board operan con planes pagos.",
   },
   {
     question: "¿Por qué MiApoyo no cobra por ver postulaciones ni por publicar?",
     answer:
-      "MiApoyo es una plataforma gratuita orientada a transparencia laboral. Las empresas verificadas publican directamente o conectan su ATS sin tope de postulaciones visibles.",
+      "MiApoyo es 100 % gratis para las empresas y está orientado a la transparencia laboral en Chile. Las empresas verificadas publican directamente, cargan planillas o conectan su ATS sin tope de postulaciones visibles.",
   },
   {
     question: "¿De dónde salen los precios y condiciones de los otros portales?",
@@ -82,8 +83,8 @@ export default function EmpresasPreciosPage() {
           Cuánto cuesta publicar un aviso de trabajo en Chile ({monthYear})
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Comparativa basada únicamente en páginas públicas de cada portal: qué ofrece el plan gratuito, qué límites
-          aplica y qué se sabe de sus planes pagos.
+          MiApoyo es 100 % gratis para las empresas. Revisa la comparativa basada únicamente en páginas públicas de cada
+          portal: qué ofrece el plan gratuito, qué límites aplica y qué precios públicos informa.
         </p>
       </header>
 
@@ -111,36 +112,41 @@ export default function EmpresasPreciosPage() {
               </td>
             </tr>
             {data.portales.map((portal) => {
+              const publishedFacts = getPublishedFacts(portal)
+              if (publishedFacts.length === 0) return null
               const gratis = factLabel(portal, "publicacionGratis")
               const limite = factLabel(portal, "limitePlanGratis") ?? factLabel(portal, "condicionesGratis")
               const duracion = factLabel(portal, "duracionGratis")
               const pago = factLabel(portal, "planesPagos")
-              const firstSource = gratis ?? pago ?? portal.hechos[0]
+              const uniqueSources = Array.from(
+                new Map(publishedFacts.map((f) => [`${f.fuente}::${f.verificadoEl}`, f])).values(),
+              )
 
               return (
                 <tr key={portal.id}>
                   <td className="px-4 py-3 font-medium text-foreground">{portal.nombre}</td>
-                  <td className="px-4 py-3 text-foreground">{gratis?.valor ?? "No publicado"}</td>
+                  <td className="px-4 py-3 text-foreground">{gratis?.valor ?? "—"}</td>
                   <td className="px-4 py-3 text-muted-foreground">
-                    {[limite?.valor, duracion?.valor].filter(Boolean).join(" · ") || "No publicado"}
+                    {[limite?.valor, duracion?.valor].filter(Boolean).join(" · ") || "—"}
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">{pago?.valor ?? "No publicado"}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{pago?.valor ?? "—"}</td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">
-                    {firstSource ? (
-                      <a
-                        href={firstSource.fuente}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-track="competitor_source_click"
-                        data-section={`precios-${portal.id}`}
-                        className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
-                      >
-                        <span>Verificado {firstSource.verificadoEl}</span>
-                        <ExternalLinkIcon className="size-3" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      "Sin enlace"
-                    )}
+                    <div className="flex flex-col gap-1">
+                      {uniqueSources.map((src) => (
+                        <a
+                          key={`${src.fuente}-${src.verificadoEl}`}
+                          href={src.fuente}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-track="competitor_source_click"
+                          data-section={`precios-${portal.id}`}
+                          className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
+                        >
+                          <span>Verificado {src.verificadoEl}</span>
+                          <ExternalLinkIcon className="size-3" aria-hidden="true" />
+                        </a>
+                      ))}
+                    </div>
                   </td>
                 </tr>
               )

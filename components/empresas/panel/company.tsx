@@ -1,8 +1,21 @@
 "use client"
 
-import { BadgeCheckIcon, ExternalLinkIcon, GlobeIcon, HourglassIcon, ImagePlusIcon, MailCheckIcon, ShieldAlertIcon, Trash2Icon } from "lucide-react"
-import { useRef, useState } from "react"
+import {
+  BadgeCheckIcon,
+  CopyIcon,
+  DownloadIcon,
+  ExternalLinkIcon,
+  GlobeIcon,
+  HourglassIcon,
+  ImagePlusIcon,
+  MailCheckIcon,
+  ShieldAlertIcon,
+  Trash2Icon,
+} from "lucide-react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { CompanyLogo } from "@/components/jobs/company-logo"
+import { track } from "@/lib/analytics"
+import { generateQrSvg } from "@/lib/qr"
 import { cn } from "@/lib/utils"
 import { EMPLOYER_STATUS_META, type PanelData } from "./model"
 import { BTN_PRIMARY, BTN_SOFT, Card, CardTitle, CompanyMark, TEXTAREA, TonePill } from "./ui"
@@ -12,12 +25,68 @@ export function CompanyView({ data, actions }: { data: PanelData; actions: Panel
   const [note, setNote] = useState(data.companyNote)
   const [busy, setBusy] = useState(false)
   const [logoBusy, setLogoBusy] = useState(false)
+  const [notifMode, setNotifMode] = useState<"inmediata" | "diaria">("inmediata")
+  const [notifBusy, setNotifBusy] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const employer = data.activeEmployer
   const canEdit = actions.can("manage_company")
   const isVerified = employer?.status === "verified" || employer?.status === "trusted"
   const status = employer ? EMPLOYER_STATUS_META[employer.status] : null
   const dirty = note.trim() !== data.companyNote.trim()
+  const shareSlug = employer?.slug || data.companySlug || null
+  const shortUrl = shareSlug ? `https://miapoyo.cl/e/${shareSlug}` : null
+  const embedSnippet = shareSlug
+    ? `<iframe src="https://miapoyo.cl/embed/empresas/${shareSlug}" width="100%" height="420" style="border:1px solid #e5e5e5;border-radius:12px" loading="lazy" title="Empleos en ${data.companyName.replaceAll('"', "")}"></iframe>`
+    : null
+  const qrSvg = useMemo(() => (shortUrl ? generateQrSvg(shortUrl, { size: 156, margin: 2 }) : ""), [shortUrl])
+
+  useEffect(() => {
+    if (actions.isDemo || !data.myRole) return
+    let active = true
+    fetch("/api/empresas/panel", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json: { notificationPrefs?: { instantApplicationEmail?: boolean } } | null) => {
+        if (!active || !json?.notificationPrefs) return
+        setNotifMode(json.notificationPrefs.instantApplicationEmail === false ? "diaria" : "inmediata")
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [actions.isDemo, data.myRole])
+
+  async function updateNotifMode(mode: "inmediata" | "diaria") {
+    if (notifMode === mode) return
+    setNotifMode(mode)
+    if (actions.isDemo) {
+      actions.notify("Preferencia actualizada (modo demo).", "info")
+      return
+    }
+    setNotifBusy(true)
+    try {
+      const res = await fetch("/api/empresas/panel", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_notification_prefs",
+          instantApplicationEmail: mode === "inmediata",
+          dailyApplicationsDigest: mode === "diaria",
+        }),
+      })
+      if (!res.ok) {
+        actions.notify("No pudimos guardar tu preferencia de notificación.", "error")
+        return
+      }
+      actions.notify(
+        mode === "inmediata" ? "Recibirás un correo inmediato por cada postulación." : "Recibirás un resumen diario de postulaciones.",
+        "success",
+      )
+    } catch {
+      actions.notify("Sin conexión al guardar la preferencia.", "error")
+    } finally {
+      setNotifBusy(false)
+    }
+  }
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
@@ -215,7 +284,119 @@ export function CompanyView({ data, actions }: { data: PanelData; actions: Panel
           <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
             Entras sin contraseña: cada vez te enviamos un enlace de un solo uso a tu correo. La sesión dura 7 días en este equipo.
           </p>
+          {data.myRole && (
+            <div className="mt-5 border-t border-black/[0.06] pt-4">
+              <p className="text-xs font-medium text-foreground">Notificación de postulaciones</p>
+              <div className="mt-2 inline-flex rounded-full bg-[#f4f5f7] p-1">
+                <button
+                  type="button"
+                  disabled={notifBusy}
+                  onClick={() => void updateNotifMode("inmediata")}
+                  className={cn(
+                    "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                    notifMode === "inmediata" ? "bg-white text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  Inmediata
+                </button>
+                <button
+                  type="button"
+                  disabled={notifBusy}
+                  onClick={() => void updateNotifMode("diaria")}
+                  className={cn(
+                    "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                    notifMode === "diaria" ? "bg-white text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  Resumen diario
+                </button>
+              </div>
+            </div>
+          )}
         </Card>
+
+        {shareSlug && shortUrl && embedSnippet && (
+          <Card className="p-6 sm:p-7">
+            <CardTitle
+              title="Página de empleos para compartir"
+              hint="Comparte tu enlace corto, código QR o inserta tus vacantes activas en tu sitio web."
+            />
+            <div className="mt-5 space-y-4">
+              <div>
+                <p className="text-xs text-muted-foreground">Enlace corto</p>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <code className="min-w-0 flex-1 truncate rounded-xl bg-[#f4f5f7] px-3 py-2 text-xs text-foreground">{shortUrl}</code>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(shortUrl)
+                        actions.notify("Enlace corto copiado.", "success")
+                      } catch {
+                        actions.notify("No pudimos copiar el enlace.", "error")
+                      }
+                    }}
+                    className={cn(BTN_SOFT, "min-h-9 shrink-0 px-3 text-xs")}
+                  >
+                    <CopyIcon className="size-3.5" aria-hidden="true" />
+                    Copiar
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 border-t border-black/[0.06] pt-4">
+                <div
+                  className="overflow-hidden rounded-xl border border-black/[0.08] bg-white p-2"
+                  dangerouslySetInnerHTML={{ __html: qrSvg }}
+                />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <p className="text-xs text-muted-foreground">Código QR directo a tu ficha de empleos (ideal para locales o ferias).</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const blob = new Blob([qrSvg], { type: "image/svg+xml;charset=utf-8" })
+                      const url = URL.createObjectURL(blob)
+                      const a = document.createElement("a")
+                      a.href = url
+                      a.download = `${shareSlug}-qr.svg`
+                      a.click()
+                      URL.revokeObjectURL(url)
+                    }}
+                    className={cn(BTN_SOFT, "min-h-9 px-3 text-xs")}
+                  >
+                    <DownloadIcon className="size-3.5" aria-hidden="true" />
+                    Descargar QR (SVG)
+                  </button>
+                </div>
+              </div>
+
+              <div className="border-t border-black/[0.06] pt-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs text-muted-foreground">Insertar en tu sitio (iframe)</p>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(embedSnippet)
+                        track("embed_copy", { section: "empresas-panel" })
+                        actions.notify("Código para insertar copiado.", "success")
+                      } catch {
+                        actions.notify("No pudimos copiar el código.", "error")
+                      }
+                    }}
+                    className={cn(BTN_SOFT, "min-h-8 px-3 text-xs")}
+                  >
+                    <CopyIcon className="size-3.5" aria-hidden="true" />
+                    Copiar código
+                  </button>
+                </div>
+                <pre className="mt-2 overflow-x-auto rounded-xl bg-[#f4f5f7] p-3 text-[11px] leading-relaxed text-foreground">
+                  <code>{embedSnippet}</code>
+                </pre>
+              </div>
+            </div>
+          </Card>
+        )}
       </div>
     </div>
   )

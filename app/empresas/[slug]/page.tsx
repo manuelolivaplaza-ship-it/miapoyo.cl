@@ -58,39 +58,79 @@ interface CompanyProfileMeta {
   verifiedEmployer: boolean
 }
 
-async function fetchCompanyMeta(companyName: string): Promise<CompanyProfileMeta> {
+async function fetchCompanyMeta(companyName: string, slug: string): Promise<CompanyProfileMeta> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
   if (!url || !key || !companyName) return { verifiedEmployer: false }
 
-  try {
-    const endpoint = new URL(`${url.replace(/\/$/, "")}/rest/v1/miapoyo_curated_offers`)
-    endpoint.searchParams.set("availability", "eq.active")
-    endpoint.searchParams.set("company", `eq.${companyName}`)
-    endpoint.searchParams.set("select", "employer_industry,employer_size,employer_website,verified_employer")
-    endpoint.searchParams.set("limit", "1")
-    const res = await fetch(endpoint, {
+  const base = url.replace(/\/$/, "")
+  const headers = { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" }
+
+  const curatedEndpoint = new URL(`${base}/rest/v1/miapoyo_curated_offers`)
+  curatedEndpoint.searchParams.set("availability", "eq.active")
+  curatedEndpoint.searchParams.set("company", `eq.${companyName}`)
+  curatedEndpoint.searchParams.set("select", "employer_industry,employer_size,employer_website,verified_employer")
+  curatedEndpoint.searchParams.set("limit", "1")
+
+  const employerEndpoint = new URL(`${base}/rest/v1/miapoyo_employers`)
+  employerEndpoint.searchParams.set("slug", `eq.${slug}`)
+  employerEndpoint.searchParams.set("status", "in.(verified,trusted)")
+  employerEndpoint.searchParams.set("select", "status,website")
+  employerEndpoint.searchParams.set("limit", "1")
+
+  const [curatedRes, employerRes] = await Promise.all([
+    fetch(curatedEndpoint, {
       cache: "no-store",
       signal: AbortSignal.timeout(3000),
-      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" },
-    })
-    if (!res.ok) return { verifiedEmployer: false }
-    const rows = (await res.json()) as {
+      headers,
+    }).catch(() => null),
+    fetch(employerEndpoint, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+      headers,
+    }).catch(() => null),
+  ])
+
+  let industry: string | null | undefined
+  let size: string | null | undefined
+  let website: string | null | undefined
+  let verifiedEmployer = false
+
+  if (curatedRes?.ok) {
+    const rows = (await curatedRes.json().catch(() => [])) as {
       employer_industry?: string | null
       employer_size?: string | null
       employer_website?: string | null
       verified_employer?: boolean | null
     }[]
     const row = rows[0]
-    if (!row) return { verifiedEmployer: false }
-    return {
-      industry: row.employer_industry,
-      size: row.employer_size,
-      website: row.employer_website,
-      verifiedEmployer: Boolean(row.verified_employer),
+    if (row) {
+      industry = row.employer_industry
+      size = row.employer_size
+      website = row.employer_website
+      verifiedEmployer = Boolean(row.verified_employer)
     }
-  } catch {
-    return { verifiedEmployer: false }
+  }
+
+  if (employerRes?.ok) {
+    const empRows = (await employerRes.json().catch(() => [])) as {
+      status?: string | null
+      website?: string | null
+    }[]
+    const emp = empRows[0]
+    if (emp && (emp.status === "verified" || emp.status === "trusted")) {
+      verifiedEmployer = true
+      if (!website && emp.website) {
+        website = emp.website
+      }
+    }
+  }
+
+  return {
+    industry,
+    size,
+    website,
+    verifiedEmployer,
   }
 }
 
@@ -152,7 +192,7 @@ async function CompanyProfileContent({ params }: Props) {
   const activeOffers = offers
   const isPublico = offers.some((o) => (o as CatalogOffer & { nivel?: string }).nivel === "publico")
   const [meta, metrics, resolvedLogo, hysteresisMap] = await Promise.all([
-    fetchCompanyMeta(companyName),
+    fetchCompanyMeta(companyName, slug),
     computeCompanyMetrics(slug, companyName, offers),
     resolveCompanyLogoBySlug(slug),
     loadHysteresisMap(),
@@ -183,6 +223,18 @@ async function CompanyProfileContent({ params }: Props) {
     }
   }
   const isVerified = meta.verifiedEmployer || offers.some((o) => o.verifiedEmployer)
+  const hasDirectOffers = activeOffers.some(
+    (o) => o.source.id === "publicacion-directa" || o.source.id === "miapoyo",
+  )
+  const hasAuthorizedAtsOffers = activeOffers.some((o) => o.source.id.startsWith("ats-"))
+  const allDirectOffers =
+    hasDirectOffers &&
+    activeOffers.every((o) => o.source.id === "publicacion-directa" || o.source.id === "miapoyo")
+  const verifiedOriginLabel = allDirectOffers
+    ? "Avisos publicados directamente por la empresa"
+    : hasAuthorizedAtsOffers && !hasDirectOffers
+      ? "Conectados desde su ATS autorizado"
+      : "Avisos directos y fuentes públicas"
 
   const sameAs: string[] = []
   if (meta.website) sameAs.push(meta.website)
@@ -221,7 +273,7 @@ async function CompanyProfileContent({ params }: Props) {
           {isVerified && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#121210] px-3 py-1 text-xs font-medium text-white">
               <ShieldCheckIcon className="size-3.5" aria-hidden="true" />
-              Perfil verificado por la empresa
+              Empresa verificada
             </span>
           )}
         </div>
@@ -256,19 +308,26 @@ async function CompanyProfileContent({ params }: Props) {
         </div>
 
         <p className="text-xs text-muted-foreground">
-          {isPublico
-            ? `Datos provenientes de convocatorias públicas oficiales (${offers[0].source.name}).`
-            : `Datos provenientes de publicaciones directas o fuentes autorizadas (${offers[0].source.name}).`}
+          {isVerified
+            ? verifiedOriginLabel
+            : isPublico
+              ? `Datos provenientes de convocatorias públicas oficiales (${offers[0].source.name}).`
+              : `Datos provenientes de publicaciones directas o fuentes autorizadas (${offers[0].source.name}).`}
         </p>
 
         {!isVerified && (
           <div className="pt-1">
             <Link
               href={`/empresas/registro?reclamar=${encodeURIComponent(slug)}`}
+              data-track="employer_claim_click"
+              data-section={slug}
               className="inline-flex min-h-9 items-center rounded-full border border-black/[0.14] bg-[#FAFAFA] px-4 text-xs font-medium text-foreground hover:border-black/25"
             >
-              ¿Trabajas aquí en selección? Reclama esta ficha
+              Reclama esta ficha gratis
             </Link>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Publica directo, aparece en Google for Jobs y administra tus avisos
+            </p>
           </div>
         )}
       </header>

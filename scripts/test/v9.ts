@@ -38,6 +38,7 @@ async function run() {
     "app/empleos/page.tsx",
     "app/empleos/verificar/page.tsx",
     "app/empleos/confirmar-borrador/page.tsx",
+    "app/empresas/publicar/page.tsx",
     "components/empresas/panel/workspace.tsx",
   ]
   for (const rel of filesToCheck) {

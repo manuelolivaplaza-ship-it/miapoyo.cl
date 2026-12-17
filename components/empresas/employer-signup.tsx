@@ -15,6 +15,7 @@ import {
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { getTurnstileToken, turnstileSiteKey } from "@/lib/ai/turnstile-client"
+import { track, trackOncePerSession } from "@/lib/analytics"
 import { extractEmailDomain, isCorporateEmailDomain, validateChileanRut } from "@/lib/jobs/scam-filter"
 import { cn } from "@/lib/utils"
 import { EmployerAuthLayout } from "./auth-layout"
@@ -32,15 +33,23 @@ export function EmployerSignup({
   claimSlug,
   claimName,
   initialEmail,
+  initialWebsite = "",
+  detectedAtsProvider,
+  detectedAtsSlug,
+  detectedOfferCount = 0,
 }: {
   claimSlug?: string | null
   claimName?: string | null
   initialEmail?: string | null
+  initialWebsite?: string
+  detectedAtsProvider?: string
+  detectedAtsSlug?: string
+  detectedOfferCount?: number
 }) {
   const [step, setStep] = useState<Step>(1)
   const [name, setName] = useState(claimName ?? "")
   const [rut, setRut] = useState("")
-  const [website, setWebsite] = useState("")
+  const [website, setWebsite] = useState(initialWebsite)
   const [fullName, setFullName] = useState("")
   const [email, setEmail] = useState(initialEmail ?? "")
   const [terms, setTerms] = useState(false)
@@ -48,14 +57,25 @@ export function EmployerSignup({
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
-  const [done, setDone] = useState<{ email: string; previewUrl?: string; manual: boolean } | null>(null)
+  const [done, setDone] = useState<{
+    email: string
+    previewUrl?: string
+    status: "verified" | "pending_review"
+    verificationReason?: string
+  } | null>(null)
   const startedAt = useRef(0)
   const botRef = useRef<HTMLDivElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     startedAt.current = Date.now()
-  }, [])
+    if (claimSlug) {
+      trackOncePerSession(`claim_prefilled:${claimSlug}`, "employer_signup_step", {
+        step: "claim_prefilled",
+        has_ats: Boolean(detectedAtsProvider),
+      })
+    }
+  }, [claimSlug, detectedAtsProvider])
 
   const rutCheck = rut.trim() ? validateChileanRut(rut) : null
   const domain = extractEmailDomain(email.trim())
@@ -112,18 +132,38 @@ export function EmployerSignup({
           email: email.trim().toLowerCase(),
           fullName: fullName.trim(),
           claimSlug: claimSlug || undefined,
+          detectedAtsProvider: detectedAtsProvider || undefined,
+          detectedAtsSlug: detectedAtsSlug || undefined,
           termsAccepted: true,
           website_hp: honeypot,
           startedAt: startedAt.current,
           turnstileToken,
         }),
       })
-      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; previewUrl?: string; needsManualReview?: boolean }
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean
+        message?: string
+        previewUrl?: string
+        status?: "verified" | "pending_review"
+        verificationReason?: string
+        needsManualReview?: boolean
+      }
       if (!res.ok || !json.ok) {
         setError(json.message ?? "No pudimos registrar la empresa. Intenta de nuevo.")
         return
       }
-      setDone({ email: email.trim().toLowerCase(), previewUrl: json.previewUrl, manual: Boolean(json.needsManualReview) })
+      const resolvedStatus: "verified" | "pending_review" =
+        json.status === "verified" || (!json.status && !json.needsManualReview) ? "verified" : "pending_review"
+      track(claimSlug ? "employer_claim_submit" : "employer_signup_submit", {
+        status: resolvedStatus,
+        has_ats: Boolean(detectedAtsProvider),
+      })
+      setDone({
+        email: email.trim().toLowerCase(),
+        previewUrl: json.previewUrl,
+        status: resolvedStatus,
+        verificationReason: json.verificationReason,
+      })
     } catch {
       setError("Sin conexión. Revisa tu internet e intenta de nuevo.")
     } finally {
@@ -159,10 +199,11 @@ export function EmployerSignup({
               { icon: SendIcon, title: "Publica tu primer aviso", body: "Desde el panel, en unos minutos." },
               {
                 icon: HourglassIcon,
-                title: "Verificamos tu empresa",
-                body: done.manual
-                  ? "Tu dominio ya está asociado a otra empresa: lo revisamos a mano."
-                  : "Revisamos RUT y dominio en 1 a 2 días hábiles. Mientras, tus avisos pasan por una revisión breve.",
+                title: done.status === "verified" ? "Empresa verificada automáticamente" : "Revisión manual de tu empresa",
+                body:
+                  done.status === "verified"
+                    ? "Tu empresa quedó verificada automáticamente. Al confirmar el correo podrás publicar de inmediato."
+                    : done.verificationReason || "Revisaremos tu solicitud manualmente. Mientras, tus avisos pasan por una revisión breve.",
               },
             ].map((s, i) => (
               <li key={s.title} className="flex gap-3">
@@ -193,7 +234,17 @@ export function EmployerSignup({
 
   return (
     <EmployerAuthLayout aside={aside}>
-      <form onSubmit={submit} noValidate className="mx-auto w-full max-w-[26rem]">
+      <form
+        onSubmit={submit}
+        onFocus={() =>
+          trackOncePerSession("signup_form_start", "employer_signup_step", {
+            step: "form_start",
+            is_claim: Boolean(claimSlug),
+          })
+        }
+        noValidate
+        className="mx-auto w-full max-w-[26rem]"
+      >
         <ol aria-label="Pasos del registro" className="flex items-center gap-2">
           {STEPS.map((s, i) => (
             <li key={s.n} className="flex flex-1 items-center gap-2">
@@ -219,6 +270,12 @@ export function EmployerSignup({
           <p className="mt-4 rounded-2xl bg-[var(--app-sky-soft)] p-4 text-[13px] leading-relaxed text-[#0c6aa8]">
             Estás reclamando la ficha de <span className="font-medium">{claimName || claimSlug}</span>. Usa un correo del dominio
             de la empresa para que la asociemos sin revisión manual.
+          </p>
+        )}
+        {detectedAtsProvider && step === 1 && (
+          <p className="mt-3 rounded-2xl bg-[var(--app-mint-soft)] p-4 text-[13px] leading-relaxed text-[#0b7a57]">
+            Detectamos avisos publicados vía <span className="font-medium capitalize">{detectedAtsProvider}</span>
+            {detectedOfferCount > 0 ? ` (${detectedOfferCount} activos)` : ""}; tras confirmar tu correo podrás conectar ese ATS en 1 clic.
           </p>
         )}
 

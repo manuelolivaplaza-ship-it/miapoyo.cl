@@ -3,6 +3,7 @@
 import {
   ArchiveIcon,
   BriefcaseBusinessIcon,
+  CopyIcon,
   EllipsisIcon,
   ExternalLinkIcon,
   EyeIcon,
@@ -18,6 +19,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import {
+  CONTRACT_LABEL,
   daysUntil,
   fmtDate,
   fmtNumber,
@@ -38,6 +40,41 @@ import {
 import { OfferFields, type RegionOption } from "./offer-form"
 import { BTN_PRIMARY, BTN_SOFT, Card, EmptyState, ICON_BTN, INPUT, Segmented, Sheet, StagePill } from "./ui"
 import type { PanelActions } from "./workspace"
+
+function formatOfferForPortals(offer: PanelOffer, regions: RegionOption[]): string {
+  const regionName = regions.find((r) => r.slug === offer.region_slug)?.name ?? offer.region_slug
+  const location =
+    offer.modality === "remoto"
+      ? "Remoto"
+      : [offer.comuna?.trim(), regionName].filter(Boolean).join(", ") || "Chile"
+  const salary = offer.show_salary !== false ? fmtSalary(offer.salary) : null
+  const modalityLabel = offer.modality ? (MODALITY_LABEL[offer.modality] ?? offer.modality) : null
+  const scheduleLabel =
+    offer.schedule && offer.schedule in SCHEDULE_LABEL
+      ? SCHEDULE_LABEL[offer.schedule as keyof typeof SCHEDULE_LABEL]
+      : offer.schedule
+  const contractLabel =
+    offer.contract && offer.contract in CONTRACT_LABEL
+      ? CONTRACT_LABEL[offer.contract as keyof typeof CONTRACT_LABEL]
+      : offer.contract
+
+  const lines = [
+    offer.title.trim(),
+    `Empresa: ${offer.company}`,
+    `Ubicación: ${location}`,
+    ...(modalityLabel ? [`Modalidad: ${modalityLabel}`] : []),
+    ...(scheduleLabel ? [`Jornada: ${scheduleLabel}`] : []),
+    ...(contractLabel ? [`Contrato: ${contractLabel}`] : []),
+    ...(salary ? [`Sueldo: ${salary}`] : []),
+    "",
+    offer.description.trim(),
+  ]
+  if (offer.skills && offer.skills.length > 0) {
+    lines.push("", `Habilidades: ${offer.skills.join(", ")}`)
+  }
+  lines.push("", `Postula aquí: https://miapoyo.cl/empleos/aviso/${encodeURIComponent(offer.id)}`)
+  return lines.join("\n")
+}
 
 export function OffersView({
   data,
@@ -136,6 +173,14 @@ export function OffersView({
                 onApplicants={() => actions.go("postulantes", { offerId: offer.id })}
                 onEdit={() => setEditing(offer)}
                 onAction={(a) => actions.offerAction(offer, a)}
+                onCopyForPortals={async () => {
+                  try {
+                    await navigator.clipboard.writeText(formatOfferForPortals(offer, regions))
+                    actions.notify("Texto copiado para pegar en otros portales.", "success")
+                  } catch {
+                    actions.notify("No pudimos copiar al portapapeles.", "error")
+                  }
+                }}
               />
             ))}
           </ul>
@@ -168,6 +213,7 @@ function OfferRow({
   onApplicants,
   onEdit,
   onAction,
+  onCopyForPortals,
 }: {
   offer: PanelOffer
   stage: ReturnType<typeof offerStage>
@@ -179,6 +225,7 @@ function OfferRow({
   onApplicants: () => void
   onEdit: () => void
   onAction: (a: OfferAction) => Promise<boolean>
+  onCopyForPortals: () => void
 }) {
   const ref = useRef<HTMLLIElement>(null)
   useEffect(() => {
@@ -193,6 +240,7 @@ function OfferRow({
   const renewalsLeft = managed ? Math.max(0, maxRenewals - (offer.renewal_count ?? 0)) : null
 
   const menu: Array<{ key: string; label: string; icon: typeof PencilIcon; run: () => void; danger?: boolean }> = []
+  menu.push({ key: "copy-portals", label: "Copiar para otros portales", icon: CopyIcon, run: onCopyForPortals })
   if (canManage) {
     menu.push({ key: "edit", label: "Editar aviso", icon: PencilIcon, run: onEdit })
     if (stage === "live" || stage === "expired") {

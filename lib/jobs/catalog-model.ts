@@ -108,6 +108,7 @@ export const offerSchema = z.object({
   alsoPublishedOn: z.array(alsoPublishedSchema).max(10).optional(),
   scamFlags: z.array(scamFlagSchema).max(10).optional(),
   employerSlug: z.string().regex(/^[a-z0-9-]+$/).optional(),
+  employerWebsite: z.string().max(400).optional(),
   companyLogoUrl: z.string().max(400).optional(),
   companyLogoUrl192: z.string().max(400).optional(),
 })

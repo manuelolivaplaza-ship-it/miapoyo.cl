@@ -1,7 +1,9 @@
 import "server-only"
 import iaConfig from "@/data/config/ia.json"
+import iaEmpleadoresConfig from "@/data/config/ia-empleadores.json"
 
 export const ia = iaConfig
+export const iaEmpleadores = iaEmpleadoresConfig
 
 export type ReasoningEffort = "low" | "medium" | "max"
 
@@ -30,6 +32,7 @@ export interface AiRuntimeConfig {
     guestDailyUsd: number
     userDailyUsd: number
     usersGlobalDailyUsd: number
+    companyDailyUsd: number
   }
 }
 
@@ -58,6 +61,7 @@ export function getAiConfig(): AiRuntimeConfig {
       guestDailyUsd: readNumberEnv("AI_GUEST_DAILY_BUDGET_USD", 0.5),
       userDailyUsd: readNumberEnv("AI_USER_DAILY_BUDGET_USD", 0.5),
       usersGlobalDailyUsd: readNumberEnv("AI_USERS_GLOBAL_DAILY_BUDGET_USD", 5.0),
+      companyDailyUsd: readNumberEnv("AI_COMPANY_DAILY_BUDGET_USD", iaEmpleadoresConfig.dailyBudgetUsdPerCompany ?? 0.5),
     },
   }
 }

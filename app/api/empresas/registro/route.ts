@@ -4,17 +4,20 @@ import { clientIp, consumePersistent } from "@/lib/ai/rate-limit"
 import { requireTurnstile } from "@/lib/ai/turnstile"
 import { sendTransactionalEmail } from "@/lib/email/resend"
 import { recordAuditLog } from "@/lib/empresas/audit"
+import { recordEmployerEvent } from "@/lib/empresas/events"
 import { registerOrClaimEmployer } from "@/lib/empresas/store"
 import { httpsUrl } from "@/lib/jobs/catalog-model"
 import { siteConfig } from "@/lib/site"
 
 const registerSchema = z.object({
-  name: z.string().trim().min(2, "Ingresa el nombre de la empresa.").max(160),
-  rut: z.string().trim().min(7, "Ingresa el RUT de la empresa.").max(20),
+  name: z.string().trim().min(1, "Ingresa el nombre de la empresa.").max(160),
+  rut: z.string().trim().min(1, "Ingresa el RUT de la empresa.").max(20),
   website: z.string().trim().max(300).optional(),
-  email: z.string().trim().email("Ingresa un correo corporativo válido.").max(160),
+  email: z.string().trim().email("Ingresa un correo válido.").max(160),
   fullName: z.string().trim().min(2).max(120).optional(),
   claimSlug: z.string().trim().max(120).optional(),
+  detectedAtsProvider: z.string().trim().max(60).optional(),
+  detectedAtsSlug: z.string().trim().max(120).optional(),
   termsAccepted: z.literal(true, { error: "Debes aceptar los términos para empleadores." }),
   website_hp: z.string().optional().default(""),
   startedAt: z.number().finite().optional(),
@@ -68,7 +71,15 @@ export async function POST(request: Request) {
   }
 
   const origin = new URL(request.url).origin || siteConfig.url
-  const verifyUrl = `${origin}/empresas/panel?token=${encodeURIComponent(res.verificationToken)}`
+  const panelUrl = new URL("/empresas/panel", origin)
+  panelUrl.searchParams.set("token", res.verificationToken)
+  panelUrl.searchParams.set("vista", "publicar")
+  panelUrl.searchParams.set("nuevo", "1")
+  if (data.detectedAtsProvider && data.detectedAtsSlug) {
+    panelUrl.searchParams.set("ats", data.detectedAtsProvider)
+    panelUrl.searchParams.set("atsSlug", data.detectedAtsSlug)
+  }
+  const verifyUrl = panelUrl.toString()
   const mail = await sendTransactionalEmail({
     to: data.email.toLowerCase(),
     subject: `Confirma tu empresa en MiApoyo.cl · ${data.name}`,
@@ -83,14 +94,54 @@ export async function POST(request: Request) {
     targetType: "employer",
     targetId: res.employerId,
     ip: rawIp,
-    metadata: { needsManualReview: res.needsManualReview },
+    metadata: {
+      rule: res.verificationRule ?? null,
+      reason: res.verificationReason ?? null,
+      status: res.status ?? null,
+      mode: res.verifiedMode ?? null,
+    },
   })
+
+  if (res.status === "verified") {
+    await recordAuditLog({
+      employerId: res.employerId,
+      actorEmail: data.email,
+      action: "employer.auto_verified",
+      targetType: "employer",
+      targetId: res.employerId,
+      ip: rawIp,
+      metadata: { rule: res.verificationRule ?? null },
+    })
+  }
+
+  await recordEmployerEvent({
+    employerId: res.employerId,
+    eventName: data.claimSlug ? "employer_claim_submit" : "employer_signup_submit",
+    mode: res.verifiedMode ?? "manual",
+    metadata: {
+      status: res.status ?? "pending_review",
+      rule: res.verificationRule ?? null,
+    },
+  })
+
+  if (res.status === "verified") {
+    await recordEmployerEvent({
+      employerId: res.employerId,
+      eventName: "employer_verified",
+      mode: "auto",
+      metadata: { rule: res.verificationRule ?? null },
+    })
+  }
 
   return privateJson(
     {
       ok: true,
       employerId: res.employerId,
       slug: res.slug,
+      status: res.status,
+      verificationReason: res.verificationReason,
+      verificationRule: res.verificationRule,
+      verifiedMode: res.verifiedMode,
       needsManualReview: res.needsManualReview,
       emailSent: mail.sent,
       ...(process.env.NODE_ENV !== "production" && !mail.sent ? { previewUrl: verifyUrl } : {}),

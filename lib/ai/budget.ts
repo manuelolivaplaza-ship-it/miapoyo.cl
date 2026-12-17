@@ -10,7 +10,7 @@ import {
 import { hasGuestSigningSecret } from "./guest-identity"
 
 export interface ReserveAiBudgetInput {
-  actorType: "guest" | "user"
+  actorType: "guest" | "user" | "company"
   actorId: string
   route: string
   estimatedUsd?: number
@@ -25,7 +25,7 @@ export type ReserveAiBudgetResult =
   | {
       ok: false
       status: 429 | 503
-      error: "guest_budget_exhausted" | "user_budget_exhausted" | "global_budget_exhausted" | "ai_budget_unavailable"
+      error: "guest_budget_exhausted" | "user_budget_exhausted" | "company_budget_exhausted" | "global_budget_exhausted" | "ai_budget_unavailable"
       message: string
     }
 
@@ -86,7 +86,7 @@ async function callReserveRpc(
     scope: string
     limitUsd: number
     estimateUsd: number
-    actorType: "guest" | "user"
+    actorType: "guest" | "user" | "company"
     actorId: string
     route: string
     provider: string
@@ -209,6 +209,36 @@ export async function reserveAiBudget({
         }
       }
       return { ok: true, logIds: [guestRow.log_id] }
+    }
+
+    if (actorType === "company") {
+      const companyRow = await callReserveRpc(creds, {
+        budgetDay,
+        scope: `company:${actorId}`,
+        limitUsd: cfg.budgets.companyDailyUsd,
+        estimateUsd: safeEstimate,
+        actorType,
+        actorId,
+        route,
+        provider: cfg.provider,
+        model: cfg.model || "unknown",
+      })
+      if (!companyRow) {
+        if (!isProd) {
+          console.warn("[ai-budget] RPC reserve_miapoyo_ai_budget company falló en desarrollo; permitiendo paso.")
+          return { ok: true, logIds: [], bypass: true }
+        }
+        return { ok: false, status: 503, error: "ai_budget_unavailable", message: AI_UNAVAILABLE_MESSAGE }
+      }
+      if (!companyRow.allowed || !companyRow.log_id) {
+        return {
+          ok: false,
+          status: 429,
+          error: "company_budget_exhausted",
+          message: "Alcanzaste el tope diario de ayuda con IA para tu empresa. Puedes completar el formulario manualmente y volverá a estar disponible mañana.",
+        }
+      }
+      return { ok: true, logIds: [companyRow.log_id] }
     }
 
     // Usuario autenticado: verifica cupo individual y cupo global de usuarios.

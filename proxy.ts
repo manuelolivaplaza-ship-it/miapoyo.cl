@@ -154,6 +154,19 @@ export async function proxy(request: NextRequest) {
     if (!EMPRESAS_STATIC_SEGMENTS.has(slug) && !(await companyProfileExists(slug))) {
       return notFoundRewrite()
     }
+  } else if (segments[0] === "sueldos" && segments.length >= 2) {
+    const seg1 = segments[1]
+    if (seg1 === "region") {
+      if (segments[2] && !isValidRegionSlug(segments[2])) {
+        return notFoundRewrite()
+      }
+    } else if (seg1 === "grupo") {
+      if (segments[2] && !/^(?:[1-9]|10)$/.test(segments[2])) {
+        return notFoundRewrite()
+      }
+    } else if (!isValidCargoSlug(seg1) || (segments[2] && !isValidRegionSlug(segments[2]))) {
+      return notFoundRewrite()
+    }
   }
 
   if (!REMOVED.has(pathname)) return withPreviewHeaders(NextResponse.next(), isPreview)

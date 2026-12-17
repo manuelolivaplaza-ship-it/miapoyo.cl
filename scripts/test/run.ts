@@ -21,6 +21,8 @@ const suites = [
   "scripts/test/logos.ts",
   "scripts/test/v9.ts",
   "scripts/test/v11.ts",
+  "scripts/test/job-posting-validate.ts",
+  "scripts/test/v12.ts",
 ]
 
 for (const suite of suites) {

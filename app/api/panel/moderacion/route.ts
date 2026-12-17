@@ -3,8 +3,10 @@ import { z } from "zod"
 import { requireAdmin } from "@/lib/account/admin"
 import { acceptsMutation, privateJson } from "@/lib/account/server"
 import { recordAuditLog } from "@/lib/empresas/audit"
+import { recordEmployerEvent } from "@/lib/empresas/events"
 import { getEmployerConfigLimits } from "@/lib/empresas/store"
 import { clearCatalogCache } from "@/lib/jobs/catalog"
+import { canonicalOfferUrl } from "@/lib/jobs/catalog-normalize"
 import { detectScamSignals } from "@/lib/jobs/moderation"
 import { notifyGoogleIndexing } from "@/lib/seo/google-indexing"
 import { siteConfig } from "@/lib/site"
@@ -215,9 +217,16 @@ export async function POST(request: Request) {
     const isSuspend = action === "suspend_employer"
     const empPatch = isSuspend
       ? { status: "suspended", suspended_at: nowIso }
-      : { status: "verified", suspended_at: null }
+      : {
+          status: "verified",
+          suspended_at: null,
+          verified_mode: "manual",
+          verified_at: nowIso,
+          verification_rule: "admin_manual",
+          verification_reason: "Aprobada manualmente por moderación",
+        }
 
-    const empRes = await fetch(`${sb.base}/rest/v1/miapoyo_employers?id=eq.${encodeURIComponent(id)}`, {
+    let empRes = await fetch(`${sb.base}/rest/v1/miapoyo_employers?id=eq.${encodeURIComponent(id)}`, {
       method: "PATCH",
       headers: {
         apikey: sb.key,
@@ -228,6 +237,20 @@ export async function POST(request: Request) {
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     })
+
+    if (!empRes.ok && !isSuspend) {
+      empRes = await fetch(`${sb.base}/rest/v1/miapoyo_employers?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: {
+          apikey: sb.key,
+          Authorization: `Bearer ${sb.key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status: "verified", suspended_at: null }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      })
+    }
 
     if (!empRes.ok) {
       return privateJson({ message: "No pudimos actualizar el estado de la empresa." }, 502)
@@ -258,9 +281,7 @@ export async function POST(request: Request) {
       }).catch(() => undefined)
 
       for (const offer of activeOffers.slice(0, 50)) {
-        await notifyGoogleIndexing(`${siteConfig.url}/empleos/aviso/${encodeURIComponent(offer.id)}`, "URL_DELETED").catch(
-          () => undefined,
-        )
+        await notifyGoogleIndexing(canonicalOfferUrl(offer.id, siteConfig.url), "URL_DELETED").catch(() => undefined)
       }
       clearCatalogCache()
       revalidatePath("/empleos")
@@ -272,8 +293,16 @@ export async function POST(request: Request) {
       action: isSuspend ? "admin_employer_suspended" : "admin_employer_verified",
       targetType: "employer",
       targetId: id,
-      metadata: { reason: reason || null },
+      metadata: isSuspend ? { reason: reason || null } : { reason: reason || null, rule: "admin_manual" },
     })
+
+    if (!isSuspend) {
+      await recordEmployerEvent({
+        employerId: id,
+        eventName: "employer_verified",
+        mode: "manual",
+      })
+    }
 
     return privateJson({ ok: true, id, moderation_status: empPatch.status })
   }
@@ -308,6 +337,24 @@ export async function POST(request: Request) {
           }
 
   try {
+    const prevMetaRes = await fetch(
+      `${sb.base}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(id)}&select=employer_id,source_id,availability,moderation_status&limit=1`,
+      {
+        headers: { apikey: sb.key, Authorization: `Bearer ${sb.key}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(3000),
+      },
+    ).catch(() => null)
+    const offerMeta =
+      prevMetaRes && prevMetaRes.ok
+        ? ((await prevMetaRes.json()) as Array<{
+            employer_id: string | null
+            source_id: string | null
+            availability: string | null
+            moderation_status: string | null
+          }>)[0]
+        : null
+
     const patchUrl = `${sb.base}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(id)}`
     const res = await fetch(patchUrl, {
       method: "PATCH",
@@ -326,22 +373,12 @@ export async function POST(request: Request) {
       return privateJson({ message: "No pudimos actualizar el estado del aviso." }, 502)
     }
 
-    const offerUrl = `${siteConfig.url}/empleos/aviso/${encodeURIComponent(id)}`
+    const offerUrl = canonicalOfferUrl(id, siteConfig.url)
     let indexingResult: { ok: boolean; skipped: boolean } = { ok: false, skipped: true }
 
-    const offerMetaRes = await fetch(
-      `${sb.base}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(id)}&select=employer_id,source_id&limit=1`,
-      {
-        headers: { apikey: sb.key, Authorization: `Bearer ${sb.key}` },
-        cache: "no-store",
-        signal: AbortSignal.timeout(3000),
-      },
-    ).catch(() => null)
-    const offerMeta = offerMetaRes && offerMetaRes.ok
-      ? ((await offerMetaRes.json()) as Array<{ employer_id: string | null; source_id: string | null }>)[0]
-      : null
     const isDirectPanelOffer =
       offerMeta?.source_id === "publicacion-directa" || offerMeta?.source_id === "miapoyo"
+    const wasLive = offerMeta?.availability === "active" && offerMeta?.moderation_status === "approved"
 
     if (action === "approve") {
       // Auto-promoción de trust_tier si supera el umbral de avisos aprobados
@@ -390,6 +427,13 @@ export async function POST(request: Request) {
         indexingResult = await notifyGoogleIndexing(offerUrl, "URL_DELETED")
       }
       revalidatePath("/empleos")
+    } else if (action === "request_changes") {
+      clearCatalogCache()
+      if (isDirectPanelOffer && wasLive) {
+        indexingResult = await notifyGoogleIndexing(offerUrl, "URL_DELETED")
+      }
+      revalidatePath("/empleos")
+      revalidatePath(`/empleos/aviso/${id}`)
     }
 
     return privateJson({

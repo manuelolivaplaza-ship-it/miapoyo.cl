@@ -46,10 +46,20 @@ export type AnalyticsEvent =
   | "sign_up"
   // Empresas
   | "employer_publish_view"
+  | "employer_signup_step"
   | "employer_signup_click"
+  | "employer_signup_submit"
+  | "employer_email_confirmed"
+  | "employer_verified"
+  | "employer_offer_created"
+  | "employer_offer_published"
   | "employer_publish_click"
   | "employer_publish_submit"
+  | "employer_claim_click"
+  | "employer_claim_submit"
   | "employer_ats_connect_click"
+  | "employer_ats_connect_done"
+  | "employer_bulk_upload"
   | "competitor_source_click"
   | "login"
   | "profile_level"
@@ -180,4 +190,17 @@ export function track(event: AnalyticsEvent, params: AnalyticsParams = {}) {
   } else if (process.env.NODE_ENV === "development") {
     console.info("[analytics]", event, withPage)
   }
+}
+
+/** Dispara el evento una sola vez por sesión de navegador para evitar duplicados al recargar. */
+export function trackOncePerSession(dedupKey: string, event: AnalyticsEvent, params: AnalyticsParams = {}) {
+  if (typeof window === "undefined") return
+  const storageKey = `miapoyo:ev:${dedupKey}`
+  try {
+    if (window.sessionStorage.getItem(storageKey) === "1") return
+    window.sessionStorage.setItem(storageKey, "1")
+  } catch {
+    // sessionStorage deshabilitado: continúa con el envío normal
+  }
+  track(event, params)
 }

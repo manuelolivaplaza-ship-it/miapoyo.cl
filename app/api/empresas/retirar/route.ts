@@ -3,7 +3,9 @@ import dns from "node:dns/promises"
 import { revalidatePath, revalidateTag } from "next/cache"
 import { z } from "zod"
 import { clearCatalogCache } from "@/lib/jobs/catalog"
+import { canonicalOfferUrl } from "@/lib/jobs/catalog-normalize"
 import { extractEmailDomain, isCorporateEmailDomain } from "@/lib/jobs/scam-filter"
+import { notifyGoogleIndexing } from "@/lib/seo/google-indexing"
 import { siteConfig } from "@/lib/site"
 
 const domainSchema = z
@@ -177,6 +179,54 @@ async function markLogoExcluded(config: { url: string; key: string }, domain: st
     })
   } catch {
     // columnas opcionales
+  }
+}
+
+async function closeDirectOffersAndNotify(config: { url: string; key: string }, domain: string) {
+  try {
+    const queryUrl = new URL(`${config.url}/rest/v1/miapoyo_curated_offers`)
+    queryUrl.searchParams.set("availability", "eq.active")
+    queryUrl.searchParams.set("verified_employer", "eq.true")
+    queryUrl.searchParams.set("source_id", "in.(publicacion-directa,miapoyo)")
+    queryUrl.searchParams.set("or", `(employer_email_domain.eq.${domain},employer_website.ilike.*${domain}*)`)
+    queryUrl.searchParams.set("select", "id")
+    queryUrl.searchParams.set("limit", "200")
+
+    const res = await fetch(queryUrl, {
+      headers: {
+        apikey: config.key,
+        Authorization: `Bearer ${config.key}`,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    })
+    if (!res.ok) return
+    const rows = (await res.json()) as Array<{ id: string }>
+    if (!Array.isArray(rows) || rows.length === 0) return
+
+    const idsFilter = rows.map((r) => `"${r.id}"`).join(",")
+    await fetch(`${config.url}/rest/v1/miapoyo_curated_offers?id=in.(${idsFilter})`, {
+      method: "PATCH",
+      headers: {
+        apikey: config.key,
+        Authorization: `Bearer ${config.key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        availability: "closed",
+        workflow_status: "closed",
+        closed_reason: "retiro_empresa",
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    }).catch(() => undefined)
+
+    for (const row of rows.slice(0, 100)) {
+      await notifyGoogleIndexing(canonicalOfferUrl(row.id, siteConfig.url), "URL_DELETED").catch(() => undefined)
+    }
+  } catch {
+    // No bloquea la confirmación del retiro.
   }
 }
 
@@ -509,6 +559,7 @@ export async function GET(request: Request) {
 
   if (scope === "all") {
     await markSourceRetired(config, domain)
+    await closeDirectOffersAndNotify(config, domain)
   }
   await markLogoExcluded(config, domain)
   invalidateCatalog()

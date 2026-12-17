@@ -162,7 +162,11 @@ export async function GET() {
     const resolvedName = activeEmployer?.name ?? offers[0]?.company ?? resolvedSlug ?? "Tu empresa"
     const appScope = can(access, "view_applications") ? applicationsScope(slugs, offerIds) : null
 
-    const [metricsRes, appsRes, atsRes, noteRes, feedsRes, batchesRes, auditLogs] = await Promise.allSettled([
+    const atsQuery = activeEmployer?.id
+      ? `or=${encodeURIComponent(`(employer_id.eq.${activeEmployer.id},contact_email.eq."${session.email}")`)}`
+      : `contact_email=eq.${encodeURIComponent(session.email)}`
+
+    const [metricsRes, appsRes, atsRes, noteRes, feedsRes, batchesRes, auditLogs, memberPrefsRes] = await Promise.allSettled([
       offerIds.length > 0
         ? fetch(
             `${db.url}/rest/v1/miapoyo_offer_metrics?offer_id=in.(${encodeURIComponent(quoteList(offerIds))})&select=offer_id,views,apply_clicks,impressions,saves`,
@@ -176,7 +180,7 @@ export async function GET() {
           )
         : Promise.resolve(null),
       fetch(
-        `${db.url}/rest/v1/miapoyo_ats_connections?contact_email=eq.${encodeURIComponent(session.email)}&select=id,company_name,company_slug,provider,portal_slug_or_token,status,verified_at,revoked_at,created_at&order=created_at.desc&limit=20`,
+        `${db.url}/rest/v1/miapoyo_ats_connections?${atsQuery}&select=id,company_name,company_slug,provider,portal_slug_or_token,status,verified_at,revoked_at,created_at&order=created_at.desc&limit=20`,
         { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
       ),
       resolvedSlug
@@ -200,6 +204,12 @@ export async function GET() {
       activeEmployer && myRole === "propietario"
         ? listEmployerAuditLogs(activeEmployer.id, 60)
         : Promise.resolve([]),
+      ctx.activeMember
+        ? fetch(
+            `${db.url}/rest/v1/miapoyo_employer_members?id=eq.${encodeURIComponent(ctx.activeMember.id)}&select=instant_application_email,daily_applications_digest&limit=1`,
+            { headers, cache: "no-store", signal: AbortSignal.timeout(3000) },
+          )
+        : Promise.resolve(null),
     ])
 
     const metricsMap = new Map<string, { views: number; apply_clicks: number }>()
@@ -259,6 +269,23 @@ export async function GET() {
     const resolvedAuditLogs = auditLogs.status === "fulfilled" ? auditLogs.value : []
     const limits = getEmployerConfigLimits()
 
+    let notificationPrefs = {
+      instantApplicationEmail: true,
+      dailyApplicationsDigest: ctx.activeMember?.daily_applications_digest ?? true,
+    }
+    if (memberPrefsRes.status === "fulfilled" && memberPrefsRes.value && memberPrefsRes.value.ok) {
+      const mRows = (await memberPrefsRes.value.json()) as Array<{
+        instant_application_email?: boolean | null
+        daily_applications_digest?: boolean | null
+      }>
+      if (mRows[0]) {
+        notificationPrefs = {
+          instantApplicationEmail: mRows[0].instant_application_email !== false,
+          dailyApplicationsDigest: mRows[0].daily_applications_digest !== false,
+        }
+      }
+    }
+
     return privateJson({
       ok: true,
       session: { email: session.email, companySlug: resolvedSlug, companyName: resolvedName },
@@ -266,6 +293,7 @@ export async function GET() {
       companies: ctx.companies,
       myRole,
       permissions: access.permissions,
+      notificationPrefs,
       limits: {
         offerTtlDays: limits.offerTtlDays,
         maxRenewals: limits.maxRenewals,
@@ -314,6 +342,11 @@ const actionSchema = z.discriminatedUnion("action", [
     comment: z.string().trim().max(1200),
     companyName: z.string().trim().min(1).max(160).optional(),
   }),
+  z.object({
+    action: z.literal("update_notification_prefs"),
+    instantApplicationEmail: z.boolean().optional(),
+    dailyApplicationsDigest: z.boolean().optional(),
+  }),
 ])
 
 const ACTION_PERMISSION: Record<z.infer<typeof actionSchema>["action"], EmployerPermission | null> = {
@@ -323,6 +356,7 @@ const ACTION_PERMISSION: Record<z.infer<typeof actionSchema>["action"], Employer
   update_application_status: "update_applications",
   revoke_ats: null,
   save_company_note: "manage_company",
+  update_notification_prefs: null,
 }
 
 async function handleAction(request: Request) {
@@ -507,6 +541,32 @@ async function handleAction(request: Request) {
 
     if (!res.ok) return privateJson({ message: "No pudimos guardar el comentario de la empresa." }, 502)
     return privateJson({ ok: true, message: "Presentación pública de la empresa guardada." })
+  }
+
+  if (data.action === "update_notification_prefs") {
+    const member = access.ctx.activeMember
+    if (!member) {
+      return privateJson({ message: "Necesitas estar registrado en el equipo de la empresa para cambiar esta preferencia." }, 403)
+    }
+    const patchBody: Record<string, boolean> = {}
+    if (typeof data.instantApplicationEmail === "boolean") {
+      patchBody.instant_application_email = data.instantApplicationEmail
+    }
+    if (typeof data.dailyApplicationsDigest === "boolean") {
+      patchBody.daily_applications_digest = data.dailyApplicationsDigest
+    }
+    if (Object.keys(patchBody).length === 0) {
+      return privateJson({ ok: true, message: "Sin cambios en preferencias." })
+    }
+    const res = await fetch(`${db.url}/rest/v1/miapoyo_employer_members?id=eq.${encodeURIComponent(member.id)}`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify(patchBody),
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    })
+    if (!res.ok) return privateJson({ message: "No pudimos actualizar tus preferencias de notificación." }, 502)
+    return privateJson({ ok: true, message: "Preferencias de notificación actualizadas." })
   }
 
   return privateJson({ message: "Acción no soportada." }, 400)

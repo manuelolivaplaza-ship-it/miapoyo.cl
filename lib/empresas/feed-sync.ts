@@ -2,7 +2,9 @@ import "server-only"
 
 import { revalidatePath } from "next/cache"
 import { clearCatalogCache } from "@/lib/jobs/catalog"
+import { canonicalOfferUrl } from "@/lib/jobs/catalog-normalize"
 import { safeFetchPublicHttps } from "@/lib/security/ssrf"
+import { notifyGoogleIndexing } from "@/lib/seo/google-indexing"
 import { siteConfig } from "@/lib/site"
 import { recordAuditLog } from "./audit"
 import { validateDirectOfferPayload } from "./offer-validation"
@@ -182,7 +184,7 @@ export async function syncEmployerFeed(params: {
       const existing = existingRes && existingRes.ok ? ((await existingRes.json()) as Array<{ id: string }>) : []
 
       if (existing[0]?.id) {
-        await fetch(`${db.url}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(existing[0].id)}`, {
+        const patchRes = await fetch(`${db.url}/rest/v1/miapoyo_curated_offers?id=eq.${encodeURIComponent(existing[0].id)}`, {
           method: "PATCH",
           headers,
           body: JSON.stringify({
@@ -205,13 +207,17 @@ export async function syncEmployerFeed(params: {
             workflow_status: autoApproved ? "published" : "pending_review",
             moderation_status: autoApproved ? "approved" : "pending_review",
             availability: autoApproved ? "active" : "closed",
+            ...(autoApproved ? { verified_employer: true } : {}),
           }),
           cache: "no-store",
           signal: AbortSignal.timeout(4000),
         })
+        if (autoApproved && patchRes.ok) {
+          await notifyGoogleIndexing(canonicalOfferUrl(existing[0].id, siteConfig.url), "URL_UPDATED").catch(() => undefined)
+        }
       } else {
         const id = `feed_${Date.now().toString(36)}_${i}_${Math.random().toString(36).slice(2, 6)}`
-        await fetch(`${db.url}/rest/v1/miapoyo_curated_offers`, {
+        const insertRes = await fetch(`${db.url}/rest/v1/miapoyo_curated_offers`, {
           method: "POST",
           headers,
           body: JSON.stringify({
@@ -241,6 +247,7 @@ export async function syncEmployerFeed(params: {
             workflow_status: autoApproved ? "published" : "pending_review",
             moderation_status: autoApproved ? "approved" : "pending_review",
             availability: autoApproved ? "active" : "closed",
+            ...(autoApproved ? { verified_employer: true } : {}),
             employer_rut: params.employer.rut,
             employer_email_domain: params.employer.primary_domain,
             employer_website: params.employer.website,
@@ -250,6 +257,9 @@ export async function syncEmployerFeed(params: {
           cache: "no-store",
           signal: AbortSignal.timeout(4000),
         })
+        if (autoApproved && insertRes.ok) {
+          await notifyGoogleIndexing(canonicalOfferUrl(id, siteConfig.url), "URL_UPDATED").catch(() => undefined)
+        }
       }
       syncedCount++
     }
@@ -278,7 +288,10 @@ export async function syncEmployerFeed(params: {
         cache: "no-store",
         signal: AbortSignal.timeout(4000),
       }).catch(() => undefined)
-      if (shouldClose) closedCount++
+      if (shouldClose) {
+        closedCount++
+        await notifyGoogleIndexing(canonicalOfferUrl(row.id, siteConfig.url), "URL_DELETED").catch(() => undefined)
+      }
     }
 
     await fetch(`${db.url}/rest/v1/miapoyo_employer_feeds?id=eq.${encodeURIComponent(params.feed.id)}`, {

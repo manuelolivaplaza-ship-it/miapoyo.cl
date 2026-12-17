@@ -9,6 +9,13 @@ import type {
 
 export type { AuditLogItem, EmployerCompanySummary, EmployerFeedItem, EmployerRole, ImportBatchItem }
 
+export interface EmployerProfile extends EmployerCompanySummary {
+  verification_reason?: string | null
+  verification_rule?: string | null
+  verified_mode?: "auto" | "manual" | null
+  verified_at?: string | null
+}
+
 export type PanelView =
   | "resumen"
   | "avisos"
@@ -78,8 +85,8 @@ export interface PanelData {
   email: string
   companyName: string
   companySlug: string | null
-  activeEmployer: EmployerCompanySummary | null
-  companies: Array<{ employer: EmployerCompanySummary; role: EmployerRole }>
+  activeEmployer: EmployerProfile | null
+  companies: Array<{ employer: EmployerProfile; role: EmployerRole }>
   myRole: EmployerRole | null
   permissions: EmployerPermission[]
   limits: { offerTtlDays: number; maxRenewals: number; unverifiedMaxOffers: number }

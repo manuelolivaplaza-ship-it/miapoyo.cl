@@ -25,6 +25,7 @@ import { BulkUploadTab } from "@/components/jobs/employer-panel/BulkUploadTab"
 import { FeedsAtsTab } from "@/components/jobs/employer-panel/FeedsAtsTab"
 import { StatsAuditTab } from "@/components/jobs/employer-panel/StatsAuditTab"
 import { TalentSearchTab } from "@/components/jobs/employer-panel/TalentSearchTab"
+import { trackOncePerSession } from "@/lib/analytics"
 import type { EmployerPermission } from "@/lib/empresas/roles"
 import { cn } from "@/lib/utils"
 import { ApplicantsView } from "./applicants"
@@ -83,6 +84,8 @@ interface Props {
   inviteToken?: string | null
   demo?: boolean
   initialView?: string | null
+  autoOpenNew?: boolean
+  preloadedAts?: { provider: string; slug: string }
   regions: RegionOption[]
 }
 
@@ -104,6 +107,8 @@ const VIEW_COPY: Record<PanelView, { title: string; subtitle: string }> = {
 }
 
 function toView(v: string | null | undefined): PanelView {
+  if (v === "carga-masiva") return "carga"
+  if (v === "feeds") return "integraciones"
   return v && (VIEWS as string[]).includes(v) ? (v as PanelView) : "resumen"
 }
 
@@ -148,19 +153,32 @@ function greeting() {
   return h < 12 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches"
 }
 
-export function EmployerWorkspace({ initialSession, magicToken, inviteToken, demo = false, initialView, regions }: Props) {
+export function EmployerWorkspace({
+  initialSession,
+  magicToken,
+  inviteToken,
+  demo = false,
+  initialView,
+  autoOpenNew = false,
+  preloadedAts,
+  regions,
+}: Props) {
   const [phase, setPhase] = useState<Phase>(() =>
     demo ? "ready" : inviteToken || magicToken ? "validating" : initialSession ? "loading" : "login",
   )
   const [data, setData] = useState<PanelData | null>(() => (demo ? buildDemoPanelData() : null))
   const [loginError, setLoginError] = useState("")
   const [errorMsg, setErrorMsg] = useState("")
-  const [view, setView] = useState<PanelView>(() => toView(initialView))
+  const [view, setView] = useState<PanelView>(() =>
+    preloadedAts ? "integraciones" : autoOpenNew ? "publicar" : toView(initialView),
+  )
   const [focus, setFocus] = useState<GoOptions>({})
   const [navKey, setNavKey] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [toast, setToast] = useState<{ message: string; tone: ToastTone; id: number } | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
+  const initialAutoHandled = useRef(false)
+  const arrivedWithMagicToken = useRef(Boolean(magicToken))
   const router = useRouter()
 
   const notify = useCallback((message: string, tone: ToastTone = "success") => {
@@ -187,13 +205,32 @@ export function EmployerWorkspace({ initialSession, magicToken, inviteToken, dem
         setPhase("error")
         return
       }
-      setData(normalize(json))
+      const normalized = normalize(json)
+      setData(normalized)
       setPhase("ready")
+      if (normalized.activeEmployer?.id) {
+        if (arrivedWithMagicToken.current) {
+          trackOncePerSession(`email_confirmed:${normalized.activeEmployer.id}`, "employer_email_confirmed")
+        }
+        if (normalized.activeEmployer.status === "verified") {
+          trackOncePerSession(`verified:${normalized.activeEmployer.id}`, "employer_verified", {
+            mode: normalized.activeEmployer.verified_mode ?? "auto",
+          })
+        }
+      }
+      if (!initialAutoHandled.current) {
+        initialAutoHandled.current = true
+        if (preloadedAts) {
+          setView("integraciones")
+        } else if (autoOpenNew || initialView === "publicar" || (!initialView && normalized.offers.length === 0)) {
+          setView("publicar")
+        }
+      }
     } catch {
       setErrorMsg("Sin conexión. Revisa tu internet e intenta de nuevo.")
       setPhase("error")
     }
-  }, [demo])
+  }, [demo, autoOpenNew, initialView, preloadedAts])
 
   // Arranque: invitación de equipo, enlace de acceso o sesión guardada.
   useEffect(() => {
@@ -748,7 +785,7 @@ export function EmployerWorkspace({ initialSession, magicToken, inviteToken, dem
             <HeaderActions view={current} actions={actions} data={data} />
           </header>
 
-          <ViewSwitch key={`${current}-${navKey}`} view={current} data={data} actions={actions} regions={regions} focus={focus} />
+          <ViewSwitch key={`${current}-${navKey}`} view={current} data={data} actions={actions} regions={regions} focus={focus} preloadedAts={preloadedAts} />
         </div>
       </div>
 
@@ -900,12 +937,14 @@ function ViewSwitch({
   actions,
   regions,
   focus,
+  preloadedAts,
 }: {
   view: PanelView
   data: PanelData
   actions: PanelActions
   regions: RegionOption[]
   focus: GoOptions
+  preloadedAts?: { provider: string; slug: string }
 }) {
   switch (view) {
     case "avisos":
@@ -935,7 +974,7 @@ function ViewSwitch({
         </Legacy>
       )
     case "integraciones":
-      return <IntegrationsView data={data} actions={actions} />
+      return <IntegrationsView data={data} actions={actions} preloadedAts={preloadedAts} />
     case "actividad":
       return (
         <Legacy>
@@ -997,9 +1036,38 @@ const ATS_STATUS: Record<string, { label: string; tone: "live" | "wait" | "muted
   error: { label: "Con error", tone: "alert" },
 }
 
-function IntegrationsView({ data, actions }: { data: PanelData; actions: PanelActions }) {
+function IntegrationsView({
+  data,
+  actions,
+  preloadedAts,
+}: {
+  data: PanelData
+  actions: PanelActions
+  preloadedAts?: { provider: string; slug: string }
+}) {
   return (
     <div className="space-y-5">
+      {preloadedAts && (
+        <Card className="border border-emerald-500/30 bg-[var(--app-mint-soft)] p-6 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-[#0b7a57]">
+                Detectamos tu ATS ({preloadedAts.provider}) listo para conectar
+              </p>
+              <p className="text-xs text-[#0b7a57]/85">
+                Conecta tu tablero <span className="font-medium">{preloadedAts.slug}</span> en 1 clic para sincronizar tus vacantes automáticamente.
+              </p>
+            </div>
+            <Link
+              href={`/empresas/conectar?provider=${encodeURIComponent(preloadedAts.provider)}&slug=${encodeURIComponent(preloadedAts.slug)}`}
+              className={cn(BTN_PRIMARY, "min-h-10 shrink-0 text-xs")}
+            >
+              Conectar {preloadedAts.provider} en 1 clic
+              <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </Card>
+      )}
       <Card className="p-6 sm:p-7">
         <CardTitle
           title="Sistemas de reclutamiento (ATS)"

@@ -1,0 +1,6 @@
+{
+  "dailyBudgetUsdPerCompany": 0.5,
+  "maxPdfBytes": 5242880,
+  "maxTextChars": 15000,
+  "rateLimitPerHour": 15
+}

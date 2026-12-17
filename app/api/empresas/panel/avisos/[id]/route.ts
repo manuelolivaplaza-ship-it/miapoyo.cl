@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { acceptsMutation, privateJson } from "@/lib/account/server"
 import { recordAuditLog } from "@/lib/empresas/audit"
+import { recordEmployerEvent } from "@/lib/empresas/events"
 import { validateDirectOfferPayload } from "@/lib/empresas/offer-validation"
 import {
   getEmployerConfigLimits,
@@ -11,6 +12,7 @@ import {
   resolveEmployerContext,
 } from "@/lib/empresas/store"
 import { clearCatalogCache } from "@/lib/jobs/catalog"
+import { canonicalOfferUrl } from "@/lib/jobs/catalog-normalize"
 import { notifyGoogleIndexing } from "@/lib/seo/google-indexing"
 import { siteConfig } from "@/lib/site"
 
@@ -49,6 +51,15 @@ interface ExistingOfferRow {
   valid_through: string | null
   source_id: string | null
   verified_employer: boolean | null
+}
+
+function hadPublishedJobPosting(offer: ExistingOfferRow): boolean {
+  return (
+    offer.availability === "active" &&
+    offer.moderation_status === "approved" &&
+    offer.verified_employer === true &&
+    (offer.source_id === "publicacion-directa" || offer.source_id === "miapoyo")
+  )
 }
 
 async function fetchOwnedOffer(
@@ -110,23 +121,21 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   let updatePayload: Record<string, unknown> = {}
   const action = body.data.action
+  const hadJobPosting = hadPublishedJobPosting(offer)
+  let indexingAction: "URL_UPDATED" | "URL_DELETED" | null = null
+  let publishedNow = false
 
   if (action === "pause") {
     updatePayload = { workflow_status: "paused", availability: "closed" }
+    if (hadJobPosting) indexingAction = "URL_DELETED"
   } else if (action === "close_filled") {
     updatePayload = { workflow_status: "closed", availability: "closed", closed_reason: "filled" }
-    const hadJobPosting =
-      offer.availability === "active" &&
-      offer.moderation_status === "approved" &&
-      offer.verified_employer === true &&
-      (offer.source_id === "publicacion-directa" || offer.source_id === "miapoyo")
-    if (hadJobPosting) {
-      await notifyGoogleIndexing(`${siteConfig.url}/empleos/aviso/${id}`, "URL_DELETED").catch(() => undefined)
-    }
+    if (hadJobPosting) indexingAction = "URL_DELETED"
   } else if (action === "publish") {
     // Empresa verificada con aviso aprobado: vuelve a estar visible. En otro caso, el aviso pasa a revisión.
     // Un borrador de una empresa verificada pasa el mismo filtro anti-estafa que un aviso nuevo.
-    const trustedEmployer = check.employer.status === "verified" || check.employer.status === "trusted"
+    const trustedEmployer =
+      check.employer.status === "verified" || check.employer.status === "trusted" || check.employer.trust_tier === "trusted"
     const draftPassesFilter =
       trustedEmployer &&
       offer.workflow_status === "draft" &&
@@ -148,10 +157,14 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       })()
     const canGoLive = trustedEmployer && (offer.moderation_status === "approved" || draftPassesFilter)
     updatePayload = canGoLive && draftPassesFilter
-      ? { workflow_status: "published", moderation_status: "approved", availability: "active" }
+      ? { workflow_status: "published", moderation_status: "approved", availability: "active", verified_employer: true }
       : canGoLive
-      ? { workflow_status: "published", availability: "active" }
+      ? { workflow_status: "published", availability: "active", verified_employer: true }
       : { workflow_status: "pending_review", moderation_status: "pending_review", availability: "closed" }
+    if (canGoLive) {
+      indexingAction = "URL_UPDATED"
+      publishedNow = true
+    }
   } else if (action === "renew") {
     const currentCount = offer.renewal_count ?? 0
     if (currentCount >= limits.maxRenewals) {
@@ -165,6 +178,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       reminder_2d_sent_at: null,
       workflow_status: offer.moderation_status === "approved" ? "published" : offer.workflow_status,
       availability: offer.moderation_status === "approved" ? "active" : offer.availability,
+    }
+    if (offer.moderation_status === "approved" && (offer.verified_employer === true || check.employer.status === "verified" || check.employer.status === "trusted")) {
+      indexingAction = "URL_UPDATED"
     }
   } else if (action === "edit") {
     const validation = validateDirectOfferPayload({
@@ -217,6 +233,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
         availability: "closed",
         moderation_reason: d.scamReasons.length > 0 ? d.scamReasons.join(" | ") : null,
       }
+      if (hadJobPosting) indexingAction = "URL_DELETED"
+    } else if (wasLive && trustedEmployer && d.scamDecision === "approve" && offer.moderation_status === "approved") {
+      indexingAction = "URL_UPDATED"
     }
   }
 
@@ -238,6 +257,18 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   clearCatalogCache()
   revalidatePath("/empleos")
   revalidatePath(`/empleos/aviso/${id}`)
+
+  if (indexingAction) {
+    await notifyGoogleIndexing(canonicalOfferUrl(id, siteConfig.url), indexingAction).catch(() => undefined)
+  }
+  if (publishedNow) {
+    await recordEmployerEvent({
+      employerId: check.employer.id,
+      eventName: "employer_offer_published",
+      mode: "auto",
+      metadata: { offerId: id },
+    })
+  }
 
   await recordAuditLog({
     employerId: check.employer.id,
@@ -300,13 +331,9 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   clearCatalogCache()
   revalidatePath("/empleos")
   revalidatePath(`/empleos/aviso/${id}`)
-  const hadJobPosting =
-    offer.availability === "active" &&
-    offer.moderation_status === "approved" &&
-    offer.verified_employer === true &&
-    (offer.source_id === "publicacion-directa" || offer.source_id === "miapoyo")
-  if (hadJobPosting) {
-    await notifyGoogleIndexing(`${siteConfig.url}/empleos/aviso/${id}`, "URL_DELETED").catch(() => undefined)
+
+  if (hadPublishedJobPosting(offer)) {
+    await notifyGoogleIndexing(canonicalOfferUrl(id, siteConfig.url), "URL_DELETED").catch(() => undefined)
   }
 
   await recordAuditLog({

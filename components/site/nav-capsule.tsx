@@ -170,6 +170,7 @@ export function NavCapsule({
                 <li key={item.href} className="relative">
                   <Link
                     href={item.href}
+                    prefetch={false}
                     aria-current={item.active ? "page" : undefined}
                     className={cn(
                       "flex flex-col items-center justify-center rounded-full px-1 text-[0.6875rem] transition-[color,min-height,gap] duration-[220ms] motion-reduce:transition-none",

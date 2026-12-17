@@ -47,6 +47,15 @@ export function getLatestCompetitorsVerifiedDate(): string {
   return latest
 }
 
+export function isPublishedFact(fact: CompetitorFact | undefined): fact is CompetitorFact {
+  if (!fact?.valor) return false
+  return fact.valor.trim().length > 0 && fact.valor.trim().toLowerCase() !== "no publicado"
+}
+
+export function getPublishedFacts(portal: EmployerCompetitor): CompetitorFact[] {
+  return portal.hechos.filter(isPublishedFact)
+}
+
 /**
  * Regla de indexación v9 §2.1:
  * Una página «alternativa a <X>» se indexa SOLO si su competidor tiene
@@ -55,8 +64,7 @@ export function getLatestCompetitorsVerifiedDate(): string {
 export function isCompetitorComparisonIndexable(portal: EmployerCompetitor, now = new Date()): boolean {
   const maxAgeMs = 90 * 86_400_000
   const nowMs = now.getTime()
-  const freshVerified = portal.hechos.filter((h) => {
-    if (!h.valor || h.valor.trim().toLowerCase() === "no publicado") return false
+  const freshVerified = getPublishedFacts(portal).filter((h) => {
     const ts = Date.parse(`${h.verificadoEl}T12:00:00Z`)
     return Number.isFinite(ts) && nowMs - ts >= 0 && nowMs - ts <= maxAgeMs
   })
@@ -71,10 +79,11 @@ export function buildMiApoyoComparisonRow() {
   const atsNames = ATS_PROVIDERS.map((a) => a.name).join(", ")
   return {
     nombre: "MiApoyo.cl",
-    publicacionGratis: "Sí, 100 % gratis (publicación directa, carga masiva Excel/CSV y conexión ATS)",
+    publicacionGratis:
+      "MiApoyo es 100 % gratis para las empresas (publicación directa, carga masiva Excel/CSV y conexión ATS)",
     limitePlanGratis: `Sin límite de postulaciones visibles. Empresas en verificación: hasta ${limits.unverifiedMaxOffers} avisos activos simultáneos; verificadas: sin tope configurado`,
     duracionAviso: `${limits.offerTtlDays} días por aviso, renovable hasta ${limits.maxRenewals} veces desde el panel`,
-    planesPagos: "Sin planes pagos ni comisiones por postulación",
+    planesPagos: "MiApoyo es 100 % gratis para las empresas, sin cobros por aviso ni por postulación",
     atsSoportados: `${ATS_PROVIDERS.length} ATS (${atsNames}) y feeds JSON/XML propios`,
     referenciaSalarial: "Muestra mediana salarial oficial del INE junto a cada aviso para orientar al postulante",
     verificacionEmpresa: "RUT empresa chileno (módulo 11) o dominio corporativo + moderación anti-estafa",
@@ -82,5 +91,6 @@ export function buildMiApoyoComparisonRow() {
 }
 
 export function factLabel(portal: EmployerCompetitor, campo: string): CompetitorFact | undefined {
-  return portal.hechos.find((h) => h.campo === campo)
+  const fact = portal.hechos.find((h) => h.campo === campo)
+  return isPublishedFact(fact) ? fact : undefined
 }

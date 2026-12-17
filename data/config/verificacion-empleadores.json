@@ -1,0 +1,9 @@
+{
+  "autoVerify": true,
+  "rules": {
+    "requireValidRutMod11": true,
+    "requireCorporateEmail": true,
+    "requireDomainMatchWebsite": true,
+    "requireUniqueDomain": true
+  }
+}

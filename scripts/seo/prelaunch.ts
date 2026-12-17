@@ -254,8 +254,13 @@ async function main() {
   check(llmsRes.status === 200, "/llms.txt HTTP 200", `recibido ${llmsRes.status}`)
   check(llmsRes.body.includes("https://miapoyo.cl") && llmsRes.body.includes("## Para empresas"), "/llms.txt incluye host canónico y Para empresas")
 
-  const formPubRes = await fetchText("/empleos/publicar")
-  check(formPubRes.status === 200 && /noindex/i.test(extractRobots(formPubRes.body)), "/empleos/publicar responde 200 con noindex")
+  const formPubRes = await fetch(`${base}/empleos/publicar`, { redirect: "manual" })
+  const formPubLocation = formPubRes.headers.get("location") ?? ""
+  check(
+    (formPubRes.status === 307 || formPubRes.status === 308) && formPubLocation.includes("/empresas/registro"),
+    "/empleos/publicar redirige (307/308) a /empresas/registro",
+    `recibido ${formPubRes.status} (${formPubLocation || "sin location"})`,
+  )
 
   const empGuiasSmRes = await fetchText("/sitemap-empresas-guias.xml")
   check(empGuiasSmRes.status === 200, "/sitemap-empresas-guias.xml HTTP 200", `recibido ${empGuiasSmRes.status}`)

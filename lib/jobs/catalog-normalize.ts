@@ -423,3 +423,11 @@ export function salaryLabel(salary: CatalogOffer["salary"]) {
   const start = !min ? "Hasta " : !max ? "Desde " : ""
   return start + prefix + clp.format(first) + range + " " + periods[period] + (basis ? " · " + (basis === "liquido" ? "líquido" : "bruto") : "")
 }
+
+export function canonicalOfferId(id: string): string {
+  return id.includes(":") ? id : `miapoyo:${id}`
+}
+
+export function canonicalOfferUrl(id: string, baseUrl = "https://miapoyo.cl"): string {
+  return `${baseUrl.replace(/\/+$/, "")}/empleos/aviso/${encodeURIComponent(canonicalOfferId(id))}`
+}

@@ -4,8 +4,11 @@ import { parse as parseCsvSync } from "csv-parse/sync"
 import { revalidatePath } from "next/cache"
 import { normalizeText } from "@/lib/jobs/match"
 import { clearCatalogCache } from "@/lib/jobs/catalog"
+import { canonicalOfferUrl } from "@/lib/jobs/catalog-normalize"
+import { notifyGoogleIndexing } from "@/lib/seo/google-indexing"
 import { siteConfig } from "@/lib/site"
 import { recordAuditLog } from "./audit"
+import { recordEmployerEvent } from "./events"
 import { hasDangerousFormulaPrefix, toSafeCsv } from "./formula-safe"
 import { validateDirectOfferPayload } from "./offer-validation"
 import { getEmployerConfigLimits, getSupabaseAdminConfig, type EmployerRecord } from "./store"
@@ -519,6 +522,7 @@ export async function publishImportBatch(params: {
       workflow_status: canAutoApprove ? "published" : "pending_review",
       moderation_status: canAutoApprove ? "approved" : "pending_review",
       availability: canAutoApprove ? "active" : "closed",
+      ...(canAutoApprove ? { verified_employer: true } : {}),
     }),
     cache: "no-store",
     signal: AbortSignal.timeout(5000),
@@ -543,6 +547,19 @@ export async function publishImportBatch(params: {
 
   clearCatalogCache()
   revalidatePath("/empleos")
+
+  if (canAutoApprove && updated.length > 0) {
+    for (const row of updated.slice(0, 100)) {
+      await notifyGoogleIndexing(canonicalOfferUrl(row.id, siteConfig.url), "URL_UPDATED").catch(() => undefined)
+    }
+  }
+
+  await recordEmployerEvent({
+    employerId: params.employer.id,
+    eventName: "employer_bulk_upload",
+    mode: canAutoApprove ? "auto" : "manual",
+    metadata: { count: updated.length },
+  })
 
   await recordAuditLog({
     employerId: params.employer.id,
@@ -587,6 +604,16 @@ export async function undoImportBatch(params: {
     return { ok: false, message: "La ventana de 24 horas para deshacer este lote ya expiró." }
   }
 
+  const liveRes = await fetch(
+    `${db.url}/rest/v1/miapoyo_curated_offers?import_batch_id=eq.${encodeURIComponent(params.batchId)}&employer_id=eq.${encodeURIComponent(params.employer.id)}&availability=eq.active&verified_employer=eq.true&select=id`,
+    {
+      headers: { apikey: db.key, Authorization: `Bearer ${db.key}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    },
+  ).catch(() => null)
+  const liveRows = liveRes && liveRes.ok ? ((await liveRes.json()) as Array<{ id: string }>) : []
+
   await fetch(
     `${db.url}/rest/v1/miapoyo_curated_offers?import_batch_id=eq.${encodeURIComponent(params.batchId)}&employer_id=eq.${encodeURIComponent(params.employer.id)}`,
     {
@@ -601,6 +628,10 @@ export async function undoImportBatch(params: {
       signal: AbortSignal.timeout(5000),
     },
   )
+
+  for (const row of liveRows.slice(0, 100)) {
+    await notifyGoogleIndexing(canonicalOfferUrl(row.id, siteConfig.url), "URL_DELETED").catch(() => undefined)
+  }
 
   await fetch(
     `${db.url}/rest/v1/miapoyo_import_batches?id=eq.${encodeURIComponent(params.batchId)}&employer_id=eq.${encodeURIComponent(params.employer.id)}`,

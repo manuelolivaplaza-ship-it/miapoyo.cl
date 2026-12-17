@@ -1,5 +1,5 @@
 import "server-only"
-import { ia } from "./config"
+import { ia, iaEmpleadores } from "./config"
 
 // Control de tasa por cubeta de fichas:
 // - En producción con SUPABASE_SERVICE_ROLE_KEY usa la función atómica
@@ -16,6 +16,7 @@ export type LimitKind =
   | "jobs"
   | "jobStatus"
   | "employerPublish"
+  | "employerDraft"
   | "offerReport"
 
 interface Bucket {
@@ -32,6 +33,7 @@ const CONFIG: Record<LimitKind, { capacity: number; windowMs: number; label: str
   jobs: { capacity: ia.limits.messagesPerHour, windowMs: 3600_000, label: "explicaciones de calce por hora" },
   jobStatus: { capacity: 30, windowMs: 3600_000, label: "consultas de vigencia por hora" },
   employerPublish: { capacity: 5, windowMs: 24 * 3600_000, label: "publicaciones de avisos por día" },
+  employerDraft: { capacity: iaEmpleadores.rateLimitPerHour, windowMs: 3600_000, label: "borradores con IA por hora" },
   offerReport: { capacity: 10, windowMs: 3600_000, label: "reportes de aviso por hora" },
 }
 

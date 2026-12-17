@@ -1,6 +1,50 @@
 {
-  "avisoMarcas": "Laborum, Computrabajo, Trabajando.com, Chiletrabajos y BNE son marcas de sus respectivos dueños. MiApoyo no está afiliado a ellas. Datos públicos verificados en la fecha indicada.",
+  "avisoMarcas": "LinkedIn, Get on Board, Laborum, Computrabajo, Trabajando.com, Chiletrabajos, Redte, Ulvior, CazVid y BNE son marcas de sus respectivos dueños. MiApoyo no está afiliado a ellas. Datos públicos verificados en la fecha indicada.",
   "portales": [
+    {
+      "id": "linkedin",
+      "nombre": "LinkedIn",
+      "urlEmpresas": "https://business.linkedin.com/es/es/hire/jobs-101/pricing",
+      "hechos": [
+        {
+          "campo": "publicacionGratis",
+          "valor": "Sí: permite mantener 1 empleo gratuito activo a la vez",
+          "fuente": "https://www.linkedin.com/help/linkedin/answer/a517777",
+          "verificadoEl": "2026-12-15"
+        },
+        {
+          "campo": "limitePlanGratis",
+          "valor": "Máximo 1 aviso gratuito activo simultáneamente; vacantes adicionales o mayor alcance requieren promoción paga",
+          "fuente": "https://www.linkedin.com/help/linkedin/answer/a517777",
+          "verificadoEl": "2026-12-15"
+        },
+        {
+          "campo": "planesPagos",
+          "valor": "Modelo de pago por clic (PPC) con presupuesto diario configurable al promocionar un empleo",
+          "fuente": "https://business.linkedin.com/es/es/hire/jobs-101/pricing",
+          "verificadoEl": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "getonboard",
+      "nombre": "Get on Board",
+      "urlEmpresas": "https://www.getonbrd.com/pricing",
+      "hechos": [
+        {
+          "campo": "publicacionGratis",
+          "valor": "No: publicaciones de empleo enfocadas en tecnología operan bajo planes pagos",
+          "fuente": "https://www.getonbrd.com/pricing",
+          "verificadoEl": "2026-12-15"
+        },
+        {
+          "campo": "planesPagos",
+          "valor": "Planes pagos por publicación individual y suscripciones mensuales en USD según volumen y herramientas de selección",
+          "fuente": "https://www.getonbrd.com/pricing",
+          "verificadoEl": "2026-12-15"
+        }
+      ]
+    },
     {
       "id": "laborum",
       "nombre": "Laborum",
@@ -35,7 +79,7 @@
     {
       "id": "computrabajo",
       "nombre": "Computrabajo",
-      "urlEmpresas": "https://cl.computrabajo.com/",
+      "urlEmpresas": "https://empresa.cl.computrabajo.com/Home/ProductsAndServices",
       "hechos": [
         {
           "campo": "publicacionGratis",
@@ -57,9 +101,9 @@
         },
         {
           "campo": "planesPagos",
-          "valor": "Packs de ofertas (Essential, Pro, Premium) y membresías; precio para Chile no publicado en lo revisado",
-          "fuente": "https://cl.computrabajo.com/avisolegal/",
-          "verificadoEl": "2026-12-08"
+          "valor": "$26.145 + IVA por oferta, 60 días",
+          "fuente": "https://empresa.cl.computrabajo.com/Home/ProductsAndServices",
+          "verificadoEl": "2026-12-15"
         }
       ]
     },
@@ -102,6 +146,63 @@
       ]
     },
     {
+      "id": "redte",
+      "nombre": "Redte",
+      "urlEmpresas": "https://cl.redte.com/enterprises",
+      "hechos": [
+        {
+          "campo": "publicacionGratis",
+          "valor": "Sí: publicación gratuita de avisos para empresas en su portal para empleadores",
+          "fuente": "https://cl.redte.com/enterprises",
+          "verificadoEl": "2026-12-15"
+        },
+        {
+          "campo": "planesPagos",
+          "valor": "no publicado",
+          "fuente": "https://cl.redte.com/enterprises",
+          "verificadoEl": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "ulvior",
+      "nombre": "Ulvior",
+      "urlEmpresas": "https://ulvior.cl/publicar-ofertas-de-trabajo-gratis",
+      "hechos": [
+        {
+          "campo": "publicacionGratis",
+          "valor": "Sí: permite publicar ofertas de trabajo gratis en Chile",
+          "fuente": "https://ulvior.cl/publicar-ofertas-de-trabajo-gratis",
+          "verificadoEl": "2026-12-15"
+        },
+        {
+          "campo": "planesPagos",
+          "valor": "no publicado",
+          "fuente": "https://ulvior.cl/publicar-ofertas-de-trabajo-gratis",
+          "verificadoEl": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "cazvid",
+      "nombre": "CazVid",
+      "urlEmpresas": "https://cazvid.com/es/publica-tu-empleo-gratis-en-chile",
+      "hechos": [
+        {
+          "campo": "publicacionGratis",
+          "valor": "Sí: publicación gratuita de ofertas de empleo en Chile con formato orientado a video",
+          "fuente": "https://cazvid.com/es/publica-tu-empleo-gratis-en-chile",
+          "verificadoEl": "2026-12-15"
+        },
+        {
+          "campo": "planesPagos",
+          "valor": "no publicado",
+          "fuente": "https://cazvid.com/es/publica-tu-empleo-gratis-en-chile",
+          "verificadoEl": "2026-12-15"
+        }
+      ]
+    },
+    {
       "id": "bne",
       "nombre": "Bolsa Nacional de Empleo (BNE)",
       "urlEmpresas": "https://www.bne.cl/empleadores",
@@ -110,7 +211,7 @@
           "campo": "publicacionGratis",
           "valor": "Sí: portal público y gratuito del Estado de Chile",
           "fuente": "https://www.subtrab.gob.cl/division-politicas-de-empleo/bne/",
-          "verificadoEl": "2026-12-08"
+          "verificadoEl": "2026-12-15"
         }
       ]
     }

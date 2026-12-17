@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { EmployerSignup } from "@/components/empresas/employer-signup"
+import { getClaimPreload } from "@/lib/empresas/claim-preload"
 import { buildMetadata } from "@/lib/seo"
 
 export const metadata: Metadata = buildMetadata({
@@ -29,7 +30,18 @@ async function SignupContent({ searchParams }: Props) {
   const params = await searchParams
   const claimSlug = params.reclamar && /^[a-z0-9-]{2,120}$/.test(params.reclamar) ? params.reclamar : null
   const email = params.correo && params.correo.length <= 160 ? params.correo : null
-  return <EmployerSignup claimSlug={claimSlug} claimName={claimSlug ? nameFromSlug(claimSlug) : null} initialEmail={email} />
+  const preload = claimSlug ? await getClaimPreload(claimSlug).catch(() => null) : null
+  return (
+    <EmployerSignup
+      claimSlug={claimSlug}
+      claimName={preload?.name ?? (claimSlug ? nameFromSlug(claimSlug) : null)}
+      initialEmail={email}
+      initialWebsite={preload?.website ?? ""}
+      detectedAtsProvider={preload?.atsProvider ?? undefined}
+      detectedAtsSlug={preload?.atsSlug ?? undefined}
+      detectedOfferCount={preload?.activeCount ?? 0}
+    />
+  )
 }
 
 export default function EmpresasRegistroPage({ searchParams }: Props) {

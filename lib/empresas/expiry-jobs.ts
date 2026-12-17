@@ -1,6 +1,8 @@
 import "server-only"
 
 import { sendTransactionalEmail } from "@/lib/email/resend"
+import { canonicalOfferUrl } from "@/lib/jobs/catalog-normalize"
+import { notifyGoogleIndexing } from "@/lib/seo/google-indexing"
 import { siteConfig } from "@/lib/site"
 import { getSupabaseAdminConfig } from "./store"
 
@@ -33,11 +35,15 @@ export async function runEmployerLifecycleJobs(now: Date = new Date()): Promise<
   try {
     // 1) Cerrar avisos vencidos (valid_through < today)
     const expRes = await fetch(
-      `${db.url}/rest/v1/miapoyo_curated_offers?availability=eq.active&valid_through=lt.${todayIso}&select=id`,
+      `${db.url}/rest/v1/miapoyo_curated_offers?availability=eq.active&valid_through=lt.${todayIso}&select=id,source_id,verified_employer`,
       { headers, cache: "no-store", signal: AbortSignal.timeout(5000) },
     )
     if (expRes.ok) {
-      const rows = (await expRes.json()) as Array<{ id: string }>
+      const rows = (await expRes.json()) as Array<{
+        id: string
+        source_id?: string | null
+        verified_employer?: boolean | null
+      }>
       if (Array.isArray(rows) && rows.length > 0) {
         expiredClosed = rows.length
         await fetch(
@@ -53,6 +59,15 @@ export async function runEmployerLifecycleJobs(now: Date = new Date()): Promise<
             cache: "no-store",
           },
         ).catch(() => undefined)
+
+        for (const row of rows) {
+          const isDirectVerified =
+            row.verified_employer === true &&
+            (row.source_id === "publicacion-directa" || row.source_id === "miapoyo")
+          if (isDirectVerified) {
+            await notifyGoogleIndexing(canonicalOfferUrl(row.id, siteConfig.url), "URL_DELETED").catch(() => undefined)
+          }
+        }
       }
     }
 

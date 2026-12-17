@@ -504,6 +504,7 @@ const curatedRowSchema = z.object({
   aggregates: z.boolean().nullable().optional(),
   employer_rut: z.string().nullable().optional(),
   employer_email_domain: z.string().nullable().optional(),
+  employer_website: z.string().nullable().optional(),
   verified_employer: z.boolean().nullable().optional(),
   weekly_hours: z.number().int().nullable().optional(),
   inclusion_ley_21015: z.boolean().nullable().optional(),
@@ -597,6 +598,7 @@ export const curatedOffersConnector: CatalogConnector = {
           verifiedEmployer: Boolean(row.verified_employer),
           fullDescriptionAllowed: row.full_description_allowed ?? true,
           employerSlug: slugifyCompany(company),
+          employerWebsite: row.employer_website ? (httpsUrl(row.employer_website)?.href ?? undefined) : undefined,
           source: {
             id: isDirect ? "publicacion-directa" : curatedSource.id,
             name: row.source_name?.trim() || curatedSource.name,

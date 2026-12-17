@@ -5,7 +5,7 @@ import { ContextualLinksBar } from "@/components/site/contextual-links-bar"
 import { JsonLd } from "@/components/site/json-ld"
 import { getAuthor } from "@/content/autores"
 import { EMPRESA_GUIAS, getEmpresaGuia } from "@/content/empresas-guias"
-import { breadcrumbSchema } from "@/lib/schema"
+import { breadcrumbSchema, faqSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 import { siteConfig } from "@/lib/site"
 
@@ -68,11 +68,13 @@ export default async function EmpresaGuiaPage({ params }: Props) {
     { name: "Empresas", path: "/empresas" },
     { name: guide.h1, path: `/empresas/guias/${guide.slug}` },
   ])
+  const faqLd = guide.faqs && guide.faqs.length > 0 ? faqSchema(guide.faqs) : null
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <JsonLd data={articleLd} />
       <JsonLd data={breadcrumbLd} />
+      {faqLd && <JsonLd data={faqLd} />}
 
       <header className="space-y-4 border-b border-black/[0.08] pb-7">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -105,6 +107,20 @@ export default async function EmpresaGuiaPage({ params }: Props) {
           </section>
         ))}
       </article>
+
+      {guide.faqs && guide.faqs.length > 0 && (
+        <section className="mt-10 space-y-4">
+          <h2 className="text-lg font-semibold text-foreground">Preguntas frecuentes</h2>
+          <div className="divide-y divide-black/[0.08] rounded-2xl border border-black/[0.09] bg-background">
+            {guide.faqs.map((item) => (
+              <div key={item.question} className="space-y-1.5 p-5">
+                <h3 className="text-sm font-semibold text-foreground sm:text-base">{item.question}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="mt-10 flex flex-wrap gap-3 rounded-2xl border border-black/[0.09] bg-[#FAFAFA] p-5">
         {guide.links.map((l) => (

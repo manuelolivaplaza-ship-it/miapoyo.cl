@@ -20,6 +20,7 @@ export function NavLinks() {
           <li key={item.href}>
             <Link
               href={item.href}
+              prefetch={false}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "inline-flex h-9 items-center rounded-full px-4 text-sm text-foreground/75 transition-colors hover:bg-foreground/8 hover:text-foreground",

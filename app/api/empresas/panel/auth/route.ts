@@ -3,6 +3,7 @@ import { cookies } from "next/headers"
 import { z } from "zod"
 import { acceptsMutation, privateJson } from "@/lib/account/server"
 import { clientIp, consumePersistent } from "@/lib/ai/rate-limit"
+import { recordEmployerEvent } from "@/lib/empresas/events"
 import {
   consumeEmployerMagicLinkToken,
   EMPLOYER_SESSION_COOKIE,
@@ -173,6 +174,24 @@ export async function POST(request: Request) {
       path: "/",
       maxAge: 7 * 86_400,
     })
+
+    const db = supabaseAdminConfig()
+    let employerId: string | null = null
+    if (db) {
+      try {
+        const headers = { apikey: db.key, Authorization: `Bearer ${db.key}`, Accept: "application/json" }
+        const memberRes = await fetch(
+          `${db.url}/rest/v1/miapoyo_employer_members?email=eq.${encodeURIComponent(result.email.toLowerCase())}&status=eq.active&select=employer_id&limit=1`,
+          { headers, cache: "no-store", signal: AbortSignal.timeout(2500) },
+        )
+        const rows = memberRes.ok ? ((await memberRes.json()) as Array<{ employer_id: string }>) : []
+        employerId = rows[0]?.employer_id ?? null
+      } catch {
+        employerId = null
+      }
+    }
+    await recordEmployerEvent({ employerId, eventName: "employer_email_confirmed" })
+
     return privateJson({ ok: true, email: result.email, companySlug: result.companySlug ?? null })
   }
 

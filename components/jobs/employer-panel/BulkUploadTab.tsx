@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { DownloadIcon, UploadCloudIcon, Undo2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { track } from "@/lib/analytics"
 import type { ImportBatchItem } from "./types"
 
 interface UploadPreview {
@@ -68,6 +69,7 @@ export function BulkUploadTab({
         setError(data.message ?? "No pudimos publicar el lote.")
         return
       }
+      track("employer_bulk_upload", { section: "bulk-upload" })
       setFeedback(data.message ?? "Lote publicado.")
       onReload()
     } finally {

@@ -8,8 +8,9 @@ import {
   type EmployerSessionPayload,
 } from "@/lib/jobs/ats-connections"
 import { plainText, slugifyCompany } from "@/lib/jobs/catalog-normalize"
-import { extractEmailDomain, isCorporateEmailDomain, validateChileanRut } from "@/lib/jobs/scam-filter"
+import { extractEmailDomain, validateChileanRut } from "@/lib/jobs/scam-filter"
 import { canRole, type EmployerPermission, type EmployerRole } from "./roles"
+import { evaluateEmployerAutoVerification } from "./verification-policy"
 
 export const EMPLOYER_TERMS_VERSION = "2026-12-v2"
 
@@ -30,6 +31,10 @@ export interface EmployerRecord {
   logo_url?: string | null
   logo_url_192?: string | null
   logo_updated_at?: string | null
+  verification_reason?: string | null
+  verification_rule?: string | null
+  verified_mode?: "auto" | "manual" | null
+  verified_at?: string | null
 }
 
 export interface EmployerMemberRecord {
@@ -96,7 +101,7 @@ export async function resolveEmployerContext(
     const baseCols =
       "id,name,slug,rut,rut_valid,website,primary_domain,status,trust_tier,approved_offers_count,claimed_at,suspended_at,talent_paused_until"
     let empRes = await fetch(
-      `${db.url}/rest/v1/miapoyo_employers?id=in.(${empIds.map((id) => `"${id}"`).join(",")})&select=${baseCols},logo_url,logo_url_192,logo_updated_at`,
+      `${db.url}/rest/v1/miapoyo_employers?id=in.(${empIds.map((id) => `"${id}"`).join(",")})&select=${baseCols},logo_url,logo_url_192,logo_updated_at,verification_reason,verification_rule,verified_mode,verified_at`,
       { headers, cache: "no-store", signal: AbortSignal.timeout(4000) },
     )
     if (!empRes.ok) {
@@ -163,7 +168,10 @@ export async function registerOrClaimEmployer(input: {
   ok: boolean
   employerId?: string
   slug?: string
-  status?: string
+  status?: "verified" | "pending_review"
+  verificationReason?: string
+  verificationRule?: string
+  verifiedMode?: "auto" | "manual" | null
   verificationToken?: string
   needsManualReview?: boolean
   message: string
@@ -171,17 +179,13 @@ export async function registerOrClaimEmployer(input: {
   const db = getSupabaseAdminConfig()
   if (!db) return { ok: false, message: "Base de datos no configurada." }
 
-  const rutCheck = validateChileanRut(input.rut)
-  if (!rutCheck.valid) {
-    return { ok: false, message: "El RUT de la empresa no es válido." }
-  }
-
   const email = input.email.trim().toLowerCase()
   const domain = extractEmailDomain(email)
-  if (!domain || !isCorporateEmailDomain(domain)) {
-    return { ok: false, message: "Usa un correo corporativo (no correos personales como Gmail o Hotmail)." }
+  if (!domain) {
+    return { ok: false, message: "Ingresa un correo electrónico válido." }
   }
 
+  const rutCheck = validateChileanRut(input.rut)
   const headers = {
     apikey: db.key,
     Authorization: `Bearer ${db.key}`,
@@ -199,40 +203,66 @@ export async function registerOrClaimEmployer(input: {
     : []
 
   const slug = slugifyCompany(input.claimSlug || input.name) || `empresa-${Date.now()}`
-  const needsManualReview = existingDomains.length > 0
+  const policy = evaluateEmployerAutoVerification({
+    rut: input.rut,
+    email,
+    website: input.website,
+    domainAlreadyUsed: existingDomains.length > 0,
+  })
+  const status = policy.status
+  const needsManualReview = status !== "verified"
+  const verifiedMode: "auto" | null = status === "verified" ? "auto" : null
+  const nowIso = new Date().toISOString()
 
-  // Verificar si el correo coincide con el dominio de la ficha reclamada
-  let domainMatchesClaim = true
-  if (input.claimSlug && input.website) {
-    try {
-      const siteHost = new URL(input.website).hostname.toLowerCase().replace(/^www\./, "")
-      domainMatchesClaim = siteHost === domain || siteHost.endsWith(`.${domain}`)
-    } catch {
-      domainMatchesClaim = false
-    }
+  const basePayload = {
+    name: plainText(input.name).slice(0, 160),
+    slug,
+    rut: rutCheck.formatted || plainText(input.rut).slice(0, 20),
+    rut_valid: rutCheck.valid,
+    website: input.website?.trim() || null,
+    primary_domain: domain,
+    status,
+    trust_tier: "new",
+    terms_version: EMPLOYER_TERMS_VERSION,
+    terms_accepted_at: nowIso,
+    ...(input.claimSlug && policy.domainMatchesWebsite && existingDomains.length === 0 ? { claimed_at: nowIso } : {}),
   }
 
-  const status = !needsManualReview && domainMatchesClaim ? "pending_review" : "pending_review"
+  const extendedPayload = {
+    ...basePayload,
+    verification_reason: policy.reasonLabel,
+    verification_rule: policy.rule,
+    verified_mode: verifiedMode,
+    verified_at: status === "verified" ? nowIso : null,
+  }
 
-  const empRes = await fetch(`${db.url}/rest/v1/miapoyo_employers`, {
+  let empRes = await fetch(`${db.url}/rest/v1/miapoyo_employers`, {
     method: "POST",
     headers: { ...headers, Prefer: "return=representation" },
-    body: JSON.stringify({
-      name: plainText(input.name).slice(0, 160),
-      slug,
-      rut: rutCheck.formatted,
-      rut_valid: true,
-      website: input.website?.trim() || null,
-      primary_domain: domain,
-      status,
-      trust_tier: "new",
-      terms_version: EMPLOYER_TERMS_VERSION,
-      terms_accepted_at: new Date().toISOString(),
-      ...(input.claimSlug && domainMatchesClaim && !needsManualReview ? { claimed_at: new Date().toISOString() } : {}),
-    }),
+    body: JSON.stringify(extendedPayload),
     cache: "no-store",
     signal: AbortSignal.timeout(5000),
   })
+
+  if (!empRes.ok && empRes.status === 400) {
+    const errText = await empRes.clone().text().catch(() => "")
+    if (
+      errText.includes("verification_reason") ||
+      errText.includes("verification_rule") ||
+      errText.includes("verified_mode") ||
+      errText.includes("verified_at") ||
+      errText.includes("PGRST204") ||
+      errText.includes("column")
+    ) {
+      empRes = await fetch(`${db.url}/rest/v1/miapoyo_employers`, {
+        method: "POST",
+        headers: { ...headers, Prefer: "return=representation" },
+        body: JSON.stringify(basePayload),
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      })
+    }
+  }
 
   if (!empRes.ok) {
     const errText = await empRes.text().catch(() => "")
@@ -255,8 +285,8 @@ export async function registerOrClaimEmployer(input: {
     body: JSON.stringify({
       employer_id: employer.id,
       domain,
-      status: needsManualReview ? "pending_review" : "verified",
-      verified_at: needsManualReview ? null : new Date().toISOString(),
+      status: status === "verified" ? "verified" : "pending_review",
+      verified_at: status === "verified" ? nowIso : null,
     }),
     cache: "no-store",
   }).catch(() => undefined)
@@ -294,10 +324,14 @@ export async function registerOrClaimEmployer(input: {
     employerId: employer.id,
     slug: employer.slug,
     status,
+    verificationReason: policy.reasonLabel,
+    verificationRule: policy.rule,
+    verifiedMode,
     verificationToken: rawToken,
     needsManualReview,
-    message: needsManualReview
-      ? "Registro recibido. Como el dominio ya está asociado a otra empresa, pasó a revisión manual."
-      : "Empresa registrada. Enviamos un enlace de verificación a tu correo corporativo para ingresar al panel.",
+    message:
+      status === "verified"
+        ? "Empresa registrada y verificada automáticamente. Enviamos un enlace a tu correo para ingresar al panel."
+        : `Registro recibido en revisión manual: ${policy.reasonLabel}`,
   }
 }

@@ -109,6 +109,7 @@ export function SiteFooter() {
                     <li key={link.href}>
                       <Link
                         href={link.href}
+                        prefetch={false}
                         className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground"
                       >
                         {link.label}
@@ -128,6 +129,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    prefetch={false}
                     className="inline-flex min-h-9 items-center text-sm text-muted-foreground hover:text-foreground"
                   >
                     {link.label}

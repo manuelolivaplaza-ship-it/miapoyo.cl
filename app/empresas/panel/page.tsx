@@ -17,7 +17,16 @@ export const metadata: Metadata = buildMetadata({
 })
 
 type Props = {
-  searchParams: Promise<{ token?: string; invitacion?: string; reclamar?: string; demo?: string; vista?: string }>
+  searchParams: Promise<{
+    token?: string
+    invitacion?: string
+    reclamar?: string
+    demo?: string
+    vista?: string
+    nuevo?: string
+    ats?: string
+    atsSlug?: string
+  }>
 }
 
 async function PanelContent({ searchParams }: Props) {
@@ -29,6 +38,11 @@ async function PanelContent({ searchParams }: Props) {
   // Datos ficticios para revisar el diseño en desarrollo; nunca en producción.
   const demo = process.env.NODE_ENV !== "production" && params.demo === "1"
 
+  const preloadedAts =
+    params.ats && params.atsSlug
+      ? { provider: params.ats, slug: params.atsSlug }
+      : undefined
+
   return (
     <EmployerWorkspace
       // Clave distinta para que salir de la demostración monte el panel desde cero.
@@ -38,6 +52,8 @@ async function PanelContent({ searchParams }: Props) {
       inviteToken={params.invitacion ?? null}
       demo={demo}
       initialView={params.vista ?? null}
+      autoOpenNew={params.nuevo === "1"}
+      preloadedAts={preloadedAts}
       regions={regionOptions()}
     />
   )
