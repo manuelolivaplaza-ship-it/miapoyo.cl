@@ -1,7 +1,15 @@
-import { ArrowDownIcon, ArrowUpRightIcon, BookOpenIcon, CompassIcon, ScaleIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpRightIcon, AwardIcon, BookOpenIcon, CompassIcon, ScaleIcon } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { careerCargos, careerPath, careerTips, GROUP_CODES } from "@/components/careers/career-data"
+import {
+  cargoPrimarySueldoHref,
+  careerCargos,
+  careerPath,
+  careerTips,
+  GROUP_CODES,
+  siesAreaToId,
+  siesSourceNote,
+} from "@/components/careers/career-data"
 import {
   CareerHeadToHead,
   CareersInteractiveCatalog,
@@ -14,18 +22,24 @@ import { CvFrame, Reveal, sectionTitle } from "@/components/site/editorial-frame
 import { JsonLd } from "@/components/site/json-ld"
 import { SourceNote } from "@/components/site/source-note"
 import { Button } from "@/components/ui/button"
-import { cargos, careers, groupName, isPublishable, regions } from "@/lib/data/official"
+import {
+  computeCareerRankings,
+  evaluateAllCareersA4,
+  isCarrerasHubIndexable,
+} from "@/lib/data/carreras-sies"
+import { cargos, careers, groupName, isPublishable, lastUpdated, longDate, regions, siesDataset } from "@/lib/data/official"
 import { employedFor, employedSourceNote } from "@/lib/data/views"
+import { formatCLPShort, formatNumber, formatRate } from "@/lib/format"
 import { searchCareers } from "@/lib/search-cargos"
 import { buildMetadata } from "@/lib/seo"
 import { carrerasHubLd } from "@/lib/structured-data/carreras"
 
 export const metadata = buildMetadata({
-  title: "Carreras y en qué se trabaja en Chile",
+  title: "Carreras en Chile: empleabilidad y cargos",
   description:
-    "Explora en qué cargos trabajan los titulados en Chile, compara salidas laborales y revisa la ocupación por grupo y región según el INE.",
+    "Explora 35 carreras en Chile con cifras oficiales SIES 2026-2027: empleabilidad, ingresos al 4.º año, aranceles, cargos reales y ocupación INE.",
   path: "/carreras",
-  noindex: true,
+  noindex: !isCarrerasHubIndexable(),
   ogKicker: "Carreras",
 })
 
@@ -41,22 +55,16 @@ const SHORT_GROUP_NAMES: Record<string, string> = {
   "9": "Ocupaciones elementales",
 }
 
-function classifyCareerArea(slug: string): { area: HubCareerItem["area"]; areaLabel: string } {
-  if (slug.includes("medicina") || slug.includes("enfermeria")) {
-    return { area: "salud", areaLabel: "Salud" }
-  }
-  if (slug.includes("comercial") || slug.includes("contador")) {
-    return { area: "negocios", areaLabel: "Negocios y finanzas" }
-  }
-  if (slug.includes("industrial") || slug.includes("computacion") || slug.includes("informatica")) {
-    return { area: "ingenieria", areaLabel: "Ingeniería y datos" }
-  }
-  return { area: "sociales", areaLabel: "Leyes y psicología" }
-}
-
 export default function CarrerasPage() {
   const employmentNote = employedSourceNote()
+  const siesNote = siesSourceNote()
+  const updated = lastUpdated(["/carreras"]) ?? siesDataset.downloadedAt
   const aliases = new Map(searchCareers().map((career) => [career.slug, career.synonyms]))
+
+  const evaluations = evaluateAllCareersA4(careers)
+  const evalBySlug = new Map(evaluations.map((ev) => [ev.slug, ev]))
+  const rankings = computeCareerRankings(careers).filter((r) => r.indexable)
+  const indexableCareersCount = evaluations.filter((ev) => ev.indexable).length
 
   const regionOptions = [
     { slug: "nacional", name: "Todo Chile" },
@@ -68,7 +76,11 @@ export default function CarrerasPage() {
     const sampleCargos = cargos
       .filter((c) => c.dataGroup.code === code)
       .slice(0, 4)
-      .map((c) => ({ slug: c.slug, name: c.name }))
+      .map((c) => ({
+        slug: c.slug,
+        name: c.name,
+        sueldoHref: cargoPrimarySueldoHref(c).href,
+      }))
 
     const tipObj = careerTips([{ code, name: fullGroupName, cargos: [] }])[0]
     const careerNames = careers
@@ -100,7 +112,10 @@ export default function CarrerasPage() {
 
   const hubCareers: HubCareerItem[] = careers
     .map((career) => {
-      const { area, areaLabel } = classifyCareerArea(career.slug)
+      const ev = evalBySlug.get(career.slug)
+      const summary = ev?.summary ?? null
+      const area = siesAreaToId(career.siesArea)
+      const areaLabel = career.siesArea ?? "Otras áreas"
       const mappedCargos = careerCargos(career)
       const path = careerPath(career)
       return {
@@ -108,6 +123,12 @@ export default function CarrerasPage() {
         name: career.name,
         area,
         areaLabel,
+        indexable: ev?.indexable ?? false,
+        employability1yPct: summary?.employability1yPct ?? null,
+        income4yClp: summary?.income4yClp ?? null,
+        tuitionMedian2026Clp: summary?.tuitionMedian2026Clp ?? null,
+        activeJobsCount: ev?.activeJobsCount ?? 0,
+        institutionTypes: summary?.institutionTypes ?? [],
         programbiSlug: career.programbiSlug,
         synonyms: aliases.get(career.slug) ?? [],
         cargos: mappedCargos.map((cg) => ({
@@ -116,22 +137,32 @@ export default function CarrerasPage() {
           synonyms: cg.synonyms,
           groupCode: cg.dataGroup.code,
           groupShortName: SHORT_GROUP_NAMES[cg.dataGroup.code] ?? cg.dataGroup.name,
+          sueldoHref: cargoPrimarySueldoHref(cg).href,
         })),
         progression: path
           ? {
               fromSlug: path.from.cargo.slug,
               fromName: path.from.cargo.name,
+              fromHref: cargoPrimarySueldoHref(path.from.cargo).href,
               toSlug: path.to.cargo.slug,
               toName: path.to.cargo.name,
+              toHref: cargoPrimarySueldoHref(path.to.cargo).href,
             }
           : null,
       }
     })
-    .sort((a, b) => a.name.localeCompare(b.name, "es"))
+    .sort((a, b) => Number(b.indexable) - Number(a.indexable) || a.name.localeCompare(b.name, "es"))
 
   return (
     <>
-      <JsonLd data={carrerasHubLd()} />
+      <JsonLd
+        data={carrerasHubLd({
+          careersCount: careers.length,
+          dateModified: updated,
+          siesEdition: siesDataset.edition,
+          sourceUrl: siesNote.sourceUrl,
+        })}
+      />
 
       {/* HERO INTACTO TAL COMO PIDIÓ EL USUARIO */}
       <section aria-labelledby="carreras-titulo" data-cta-anchor className="border-b bg-linear-to-b from-background to-muted/70">
@@ -173,21 +204,106 @@ export default function CarrerasPage() {
           <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="space-y-2">
               <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Explorador interactivo de salidas laborales
+                Explorador interactivo de salidas laborales · SIES {siesDataset.edition}
               </p>
               <h2 id="catalogo-titulo" className={sectionTitle}>
                 De lo que estudias a los <em className="italic">puestos reales</em>.
               </h2>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Selecciona cualquier carrera para inspeccionar en qué cargos ejercen sus titulados, cómo progresan y los grupos ocupacionales asociados.
-            </p>
+            <div className="max-w-md space-y-1.5 text-sm leading-relaxed text-muted-foreground">
+              <p>
+                {careers.length} carreras analizadas ({indexableCareersCount} fichas completas verificadas) con cifras SIES {siesDataset.edition}, aranceles {siesDataset.tuitionEdition} y cargos activos en MiApoyo.
+              </p>
+              <p className="text-xs">
+                Datos SIES revisados el {longDate(siesDataset.downloadedAt)} (pesos de {siesDataset.pricesMonthLabel}).
+              </p>
+            </div>
           </Reveal>
 
           <Reveal delay={0.06}>
             <CareersInteractiveCatalog careers={hubCareers} groups={hubGroups} regions={regionOptions} />
           </Reveal>
+
+          <div className="mt-5">
+            <SourceNote note={siesNote} />
+          </div>
         </section>
+
+        {/* RANKINGS A5 DE CARRERAS EN CHILE */}
+        {rankings.length > 0 && (
+          <section id="rankings" aria-labelledby="rankings-titulo" className="scroll-mt-20 p-4 py-12 md:p-8 md:py-16 xl:py-20">
+            <Reveal className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Rankings de educación superior y demanda laboral
+                </p>
+                <h2 id="rankings-titulo" className={sectionTitle}>
+                  Comparativas por <em className="italic">retorno y empleo</em>.
+                </h2>
+              </div>
+              <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+                Cinco rankings construidos con cifras SIES {siesDataset.edition} y avisos laborales activos en Chile de MiApoyo.
+              </p>
+            </Reveal>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {rankings.map((ranking) => (
+                <article
+                  key={ranking.slug}
+                  className="flex flex-col justify-between rounded-2xl border border-black/[0.09] bg-background p-5 transition-colors hover:border-foreground/45 hover:bg-[#FAFAFA]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex size-8 items-center justify-center rounded-xl border border-black/[0.08] bg-[#FAFAFA]">
+                        <AwardIcon className="size-4 text-foreground" aria-hidden="true" />
+                      </span>
+                      <span className="rounded-full border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground tabular-nums">
+                        {ranking.careersCount} carreras
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-base font-semibold tracking-tight text-foreground">
+                      <Link href={`/carreras/rankings/${ranking.slug}`} className="underline-offset-4 hover:underline">
+                        {ranking.title}
+                      </Link>
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                      {ranking.description}
+                    </p>
+                    <ol className="mt-4 space-y-1.5 border-t border-black/[0.06] pt-3 text-xs tabular-nums">
+                      {ranking.items.slice(0, 3).map((item) => (
+                        <li key={item.slug} className="flex items-center justify-between gap-2">
+                          <span className="truncate text-foreground">
+                            <span className="mr-1.5 font-semibold text-muted-foreground">#{item.rank}</span>
+                            {item.name}
+                          </span>
+                          <span className="shrink-0 font-semibold text-foreground">
+                            {ranking.slug === "mayor-empleabilidad" && item.employability1yPct != null
+                              ? formatRate(item.employability1yPct)
+                              : ranking.slug === "mas-avisos-activos"
+                                ? `${formatNumber(item.activeJobsCount)} avisos`
+                                : item.income4yClp != null
+                                  ? formatCLPShort(item.income4yClp)
+                                  : ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-black/[0.06] pt-3 text-xs">
+                    <Link
+                      href={`/carreras/rankings/${ranking.slug}`}
+                      className="font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                    >
+                      Ver ranking completo
+                    </Link>
+                    <ArrowUpRightIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* ETAPA 2: COMPARADOR DE SALIDAS LABORALES Y VERSATILIDAD DE CARGOS */}
         <section id="comparador-carreras" aria-labelledby="duelo-carreras-titulo" className="scroll-mt-20 p-4 py-12 md:p-8 md:py-16 xl:py-20">
@@ -201,7 +317,7 @@ export default function CarrerasPage() {
               </h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Contrasta cuántos oficios distintos habilita cada formación, qué cargos puente comparten y el volumen de personas ocupadas en tu región.
+              Contrasta cuántos oficios distintos habilita cada formación, sus cifras SIES 2026-2027 y el volumen de personas ocupadas en tu región.
             </p>
           </Reveal>
 
@@ -264,10 +380,10 @@ export default function CarrerasPage() {
                 <ScaleIcon className="size-4 text-foreground" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-base font-semibold tracking-tight text-foreground">
-                Cifras oficiales de educación superior
+                Cifras oficiales SIES {siesDataset.edition} y ENE
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                El INE no publica ingresos por carrera, sino por gran grupo ocupacional. Los indicadores de empleabilidad e ingreso por institución viven en Mi Futuro y en las fichas de ProgramBI.
+                Integramos empleabilidad, ingresos brutos en pesos de {siesDataset.pricesMonthLabel}, duración y aranceles {siesDataset.tuitionEdition} del SIES (mifuturo.cl) con ocupación por grupo CIUO del INE.
               </p>
             </article>
 

@@ -17,7 +17,7 @@ import {
 import Link from "next/link"
 import { Popover as PopoverPrimitive } from "radix-ui"
 import { useId, useMemo, useRef, useState } from "react"
-import { formatNumber } from "@/lib/format"
+import { formatCLPShort, formatNumber, formatRate } from "@/lib/format"
 import { normalizeText } from "@/lib/jobs/match"
 import { cn } from "@/lib/utils"
 
@@ -35,7 +35,7 @@ export interface HubGroupInfo {
   name: string
   shortName: string
   tip: string | null
-  sampleCargos: { slug: string; name: string }[]
+  sampleCargos: { slug: string; name: string; sueldoHref: string }[]
   careerNames: string[]
   byRegion: Record<string, HubGroupMetrics>
 }
@@ -46,25 +46,55 @@ export interface HubCareerCargo {
   synonyms: string[]
   groupCode: string
   groupShortName: string
+  sueldoHref: string
 }
+
+export type HubCareerArea =
+  | "administracion-y-comercio"
+  | "tecnologia"
+  | "salud"
+  | "ciencias-sociales"
+  | "derecho"
+  | "arte-y-arquitectura"
 
 export interface HubCareerItem {
   slug: string
   name: string
-  area: "salud" | "negocios" | "ingenieria" | "sociales"
+  area: HubCareerArea
   areaLabel: string
+  indexable: boolean
+  employability1yPct: number | null
+  income4yClp: number | null
+  tuitionMedian2026Clp: number | null
+  activeJobsCount: number
+  institutionTypes: ("cft" | "ip" | "universidad")[]
   programbiSlug?: string | null
   synonyms: string[]
   cargos: HubCareerCargo[]
-  progression: { fromSlug: string; fromName: string; toSlug: string; toName: string } | null
+  progression: {
+    fromSlug: string
+    fromName: string
+    fromHref: string
+    toSlug: string
+    toName: string
+    toHref: string
+  } | null
+}
+
+const INSTITUTION_LABELS: Record<"cft" | "ip" | "universidad", string> = {
+  universidad: "Univ.",
+  ip: "IP",
+  cft: "CFT",
 }
 
 const AREA_FILTERS = [
   { id: "todas", label: "Todas las áreas" },
-  { id: "ingenieria", label: "Ingeniería y datos" },
-  { id: "negocios", label: "Negocios y finanzas" },
+  { id: "administracion-y-comercio", label: "Administración y Comercio" },
+  { id: "tecnologia", label: "Tecnología" },
   { id: "salud", label: "Salud" },
-  { id: "sociales", label: "Leyes y psicología" },
+  { id: "ciencias-sociales", label: "Ciencias Sociales" },
+  { id: "derecho", label: "Derecho" },
+  { id: "arte-y-arquitectura", label: "Arte y Arquitectura" },
 ] as const
 
 /** Selector desplegable flotante con buscador para regiones (sin <select> nativo). */
@@ -298,7 +328,9 @@ export function CareersInteractiveCatalog({
   const [query, setQuery] = useState("")
   const [area, setArea] = useState<(typeof AREA_FILTERS)[number]["id"]>("todas")
   const [region, setRegion] = useState("nacional")
-  const [selectedSlug, setSelectedSlug] = useState<string>(careers[0]?.slug ?? "ingenieria-comercial")
+  const [selectedSlug, setSelectedSlug] = useState<string>(
+    careers.find((c) => c.indexable)?.slug ?? careers[0]?.slug ?? "ingenieria-comercial",
+  )
 
   const groupsMap = useMemo(() => new Map(groups.map((g) => [g.code, g])), [groups])
   const normalized = normalizeText(query)
@@ -440,26 +472,47 @@ export function CareersInteractiveCatalog({
                 >
                   <div className="flex flex-col gap-3 p-4 sm:p-5">
                     <div className="flex items-start justify-between gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedSlug(car.slug)}
-                        className="min-w-0 flex-1 text-left"
-                      >
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-md border border-black/[0.07] bg-background px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground">
-                            {car.areaLabel}
-                          </span>
-                          <span className="text-[0.6875rem] text-muted-foreground">
-                            {car.cargos.length} {car.cargos.length === 1 ? "salida laboral" : "salidas laborales"}
-                          </span>
-                        </div>
-                        <h3 className="mt-1.5 text-base font-semibold tracking-tight text-foreground sm:text-lg">
-                          {car.name}
-                        </h3>
-                      </button>
+                      <div className="min-w-0 flex-1 text-left">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedSlug(car.slug)}
+                          className="w-full text-left"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-md border border-black/[0.07] bg-background px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground">
+                              {car.areaLabel}
+                            </span>
+                            {car.institutionTypes.map((type) => (
+                              <span
+                                key={type}
+                                className="rounded-md bg-black/[0.04] px-1.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground"
+                              >
+                                {INSTITUTION_LABELS[type]}
+                              </span>
+                            ))}
+                            <span className="text-[0.6875rem] text-muted-foreground">
+                              {car.cargos.length} {car.cargos.length === 1 ? "salida" : "salidas"}
+                            </span>
+                          </div>
+                          <h3 className="mt-1.5 text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                            {car.name}
+                          </h3>
+                        </button>
+                      </div>
 
                       <div className="text-right tabular-nums">
-                        {stats.totalEmployed !== null ? (
+                        {car.income4yClp != null ? (
+                          <>
+                            <p className="text-sm font-bold text-foreground sm:text-base">
+                              {formatCLPShort(car.income4yClp)}
+                            </p>
+                            <p className="text-[0.6875rem] text-muted-foreground">
+                              {car.employability1yPct != null
+                                ? `${formatRate(car.employability1yPct)} emp. 1.er año`
+                                : "Ingreso 4.º año SIES"}
+                            </p>
+                          </>
+                        ) : stats.totalEmployed !== null ? (
                           <>
                             <p className="text-sm font-bold text-foreground sm:text-base">
                               {formatNumber(Math.round(stats.totalEmployed))}
@@ -467,7 +520,7 @@ export function CareersInteractiveCatalog({
                             <p className="text-[0.6875rem] text-muted-foreground">Ocupados en sus grupos</p>
                           </>
                         ) : (
-                          <span className="text-xs text-muted-foreground">Ver detalle</span>
+                          <span className="text-xs text-muted-foreground">Sin dato SIES</span>
                         )}
                       </div>
                     </div>
@@ -500,13 +553,19 @@ export function CareersInteractiveCatalog({
                         >
                           Ver radiografía
                         </button>
-                        <Link
-                          href={`/carreras/${car.slug}`}
-                          className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-black/[0.09] bg-background px-2.5 text-xs font-semibold text-foreground transition-colors hover:border-black/25"
-                        >
-                          Abrir ficha
-                          <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
-                        </Link>
+                        {car.indexable ? (
+                          <Link
+                            href={`/carreras/${car.slug}`}
+                            className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-black/[0.09] bg-background px-2.5 text-xs font-semibold text-foreground transition-colors hover:border-black/25"
+                          >
+                            Abrir ficha
+                            <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                          </Link>
+                        ) : (
+                          <span className="inline-flex min-h-8 items-center rounded-lg border border-dashed border-black/[0.1] px-2.5 text-[0.6875rem] text-muted-foreground">
+                            Datos parciales
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -542,6 +601,32 @@ export function CareersInteractiveCatalog({
                       </strong>
                     </p>
                   )}
+                  <dl className="mt-4 grid grid-cols-2 gap-2.5 text-xs tabular-nums">
+                    <div className="rounded-xl border border-black/[0.07] bg-[#FAFAFA] p-2.5">
+                      <dt className="text-[0.6875rem] text-muted-foreground">Empleabilidad 1.er año</dt>
+                      <dd className="mt-0.5 font-semibold text-foreground">
+                        {activeCareer.employability1yPct != null ? formatRate(activeCareer.employability1yPct) : "Sin dato SIES"}
+                      </dd>
+                    </div>
+                    <div className="rounded-xl border border-black/[0.07] bg-[#FAFAFA] p-2.5">
+                      <dt className="text-[0.6875rem] text-muted-foreground">Ingreso bruto 4.º año</dt>
+                      <dd className="mt-0.5 font-semibold text-foreground">
+                        {activeCareer.income4yClp != null ? formatCLPShort(activeCareer.income4yClp) : "Sin dato SIES"}
+                      </dd>
+                    </div>
+                    <div className="rounded-xl border border-black/[0.07] bg-[#FAFAFA] p-2.5">
+                      <dt className="text-[0.6875rem] text-muted-foreground">Arancel anual mediano</dt>
+                      <dd className="mt-0.5 font-semibold text-foreground">
+                        {activeCareer.tuitionMedian2026Clp != null ? formatCLPShort(activeCareer.tuitionMedian2026Clp) : "Sin dato"}
+                      </dd>
+                    </div>
+                    <div className="rounded-xl border border-black/[0.07] bg-[#FAFAFA] p-2.5">
+                      <dt className="text-[0.6875rem] text-muted-foreground">Avisos activos Chile</dt>
+                      <dd className="mt-0.5 font-semibold text-foreground">
+                        {formatNumber(activeCareer.activeJobsCount)}
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
 
                 {/* Cargos donde ejercen sus titulados */}
@@ -553,7 +638,7 @@ export function CareersInteractiveCatalog({
                     {activeCareer.cargos.map((cg) => (
                       <li key={cg.slug}>
                         <Link
-                          href={`/sueldos/${cg.slug}`}
+                          href={cg.sueldoHref}
                           className="group flex items-center justify-between gap-3 rounded-xl border border-black/[0.08] bg-[#FAFAFA] px-3.5 py-2.5 transition-colors hover:border-foreground/35 hover:bg-background"
                         >
                           <div className="min-w-0">
@@ -565,7 +650,7 @@ export function CareersInteractiveCatalog({
                             </p>
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground group-hover:text-foreground">
-                            <span>Ver cargo</span>
+                            <span>Ver grupo</span>
                             <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
                           </div>
                         </Link>
@@ -594,11 +679,11 @@ export function CareersInteractiveCatalog({
                       Progresión habitual de carrera
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-foreground">
-                      <Link href={`/sueldos/${activeCareer.progression.fromSlug}`} className="rounded-lg border bg-background px-2.5 py-1 hover:border-black/25">
+                      <Link href={activeCareer.progression.fromHref} className="rounded-lg border bg-background px-2.5 py-1 hover:border-black/25">
                         {activeCareer.progression.fromName}
                       </Link>
                       <ArrowRightIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                      <Link href={`/sueldos/${activeCareer.progression.toSlug}`} className="rounded-lg bg-foreground px-2.5 py-1 text-background hover:bg-foreground/85">
+                      <Link href={activeCareer.progression.toHref} className="rounded-lg bg-foreground px-2.5 py-1 text-background hover:bg-foreground/85">
                         {activeCareer.progression.toName}
                       </Link>
                     </div>
@@ -615,15 +700,21 @@ export function CareersInteractiveCatalog({
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-black/[0.07] pt-4">
+                {activeCareer.indexable ? (
+                  <Link
+                    href={`/carreras/${activeCareer.slug}`}
+                    className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-semibold text-background transition-colors hover:bg-foreground/85"
+                  >
+                    Ver ficha completa de {activeCareer.name}
+                    <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <span className="inline-flex min-h-10 flex-1 items-center justify-center rounded-full border border-dashed border-black/15 px-4 text-xs text-muted-foreground">
+                    Ficha en revisión (SIES parcial)
+                  </span>
+                )}
                 <Link
-                  href={`/carreras/${activeCareer.slug}`}
-                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-semibold text-background transition-colors hover:bg-foreground/85"
-                >
-                  Ver ficha completa de {activeCareer.name}
-                  <ArrowRightIcon className="size-3.5" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/registro?seguir=%2Fapp%2Fempleos"
+                  href="/empleos"
                   className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-black/[0.12] bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:border-black/25"
                 >
                   <BriefcaseBusinessIcon className="size-3.5" aria-hidden="true" />
@@ -685,16 +776,34 @@ export function CareerHeadToHead({
                 </span>
                 <h3 className="mt-0.5 text-xl font-bold tracking-tight text-foreground">{car.name}</h3>
               </div>
-              <Link
-                href={`/carreras/${car.slug}`}
-                className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-black/[0.09] px-2.5 text-xs font-medium hover:border-black/25"
-              >
-                Ficha
-                <ArrowUpRightIcon className="size-3" aria-hidden="true" />
-              </Link>
+              {car.indexable ? (
+                <Link
+                  href={`/carreras/${car.slug}`}
+                  className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-black/[0.09] px-2.5 text-xs font-medium hover:border-black/25"
+                >
+                  Ficha
+                  <ArrowUpRightIcon className="size-3" aria-hidden="true" />
+                </Link>
+              ) : (
+                <span className="inline-flex min-h-8 items-center rounded-lg border border-dashed border-black/[0.1] px-2.5 text-[0.6875rem] text-muted-foreground">
+                  SIES parcial
+                </span>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="rounded-xl border border-black/[0.07] bg-[#FAFAFA] p-3">
+                <p className="text-muted-foreground">Empleabilidad 1.er año</p>
+                <p className="mt-1 text-lg font-bold text-foreground tabular-nums">
+                  {car.employability1yPct != null ? formatRate(car.employability1yPct) : "Sin dato"}
+                </p>
+              </div>
+              <div className="rounded-xl border border-black/[0.07] bg-[#FAFAFA] p-3">
+                <p className="text-muted-foreground">Ingreso bruto 4.º año</p>
+                <p className="mt-1 text-lg font-bold text-foreground tabular-nums">
+                  {car.income4yClp != null ? formatCLPShort(car.income4yClp) : "Sin dato"}
+                </p>
+              </div>
               <div className="rounded-xl border border-black/[0.07] bg-[#FAFAFA] p-3">
                 <p className="text-muted-foreground">Cargos mapeados</p>
                 <p className="mt-1 text-lg font-bold text-foreground tabular-nums">{car.cargos.length}</p>
@@ -713,7 +822,7 @@ export function CareerHeadToHead({
                 {car.cargos.map((cg) => (
                   <Link
                     key={cg.slug}
-                    href={`/sueldos/${cg.slug}`}
+                    href={cg.sueldoHref}
                     className="rounded-lg border border-black/[0.08] bg-[#FAFAFA] px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-black/25"
                   >
                     {cg.name}
@@ -844,7 +953,7 @@ export function RegionalDemandMatrix({
                     {row.sampleCargos.map((cg) => (
                       <Link
                         key={cg.slug}
-                        href={`/sueldos/${cg.slug}`}
+                        href={cg.sueldoHref}
                         className="rounded border border-black/[0.07] bg-[#F5F5F3] px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:border-black/25 hover:text-foreground"
                       >
                         {cg.name}
