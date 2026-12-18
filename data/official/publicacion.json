@@ -7541,102 +7541,330 @@
   },
   {
     "path": "/carreras",
-    "publicable": false,
-    "reason": "Carreras sin cifras propias en MiApoyo (enlazadas a ProgramBI).",
-    "threshold": "n ≥ 60, gdl ≥ 9, CV ≤ 15 % (estándar INE)",
-    "warnings": [
-      "Enlace externo a programbi.com/datos/carreras/{slug}."
-    ],
-    "updatedAt": "2026-11-29"
+    "publicable": true,
+    "reason": "30 de 35 carreras cumplen A4 (mínimo 10).",
+    "threshold": ">= 10 carreras indexables A4 y frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
   },
   {
     "path": "/carreras/medicina",
     "publicable": true,
-    "reason": "2 cargos con sueldo publicable (2 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
-    "threshold": "Al menos 2 cargos con datos publicables",
-    "warnings": [
-      "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
-    ],
-    "updatedAt": "2026-11-29"
+    "reason": "Cumple A4: 4/5 bloques, 417 palabras, SIES emp1y + ing4y y 0 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
   },
   {
     "path": "/carreras/enfermeria",
     "publicable": true,
-    "reason": "2 cargos con sueldo publicable (2 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
-    "threshold": "Al menos 2 cargos con datos publicables",
-    "warnings": [
-      "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
-    ],
-    "updatedAt": "2026-11-29"
+    "reason": "Cumple A4: 4/5 bloques, 367 palabras, SIES emp1y + ing4y y 1 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
   },
   {
     "path": "/carreras/psicologia",
     "publicable": true,
-    "reason": "2 cargos con sueldo publicable (1 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
-    "threshold": "Al menos 2 cargos con datos publicables",
-    "warnings": [
-      "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
-    ],
-    "updatedAt": "2026-11-29"
+    "reason": "Cumple A4: 4/5 bloques, 340 palabras, SIES emp1y + ing4y y 1 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
   },
   {
     "path": "/carreras/derecho",
     "publicable": true,
-    "reason": "2 cargos con sueldo publicable (2 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
-    "threshold": "Al menos 2 cargos con datos publicables",
-    "warnings": [
-      "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
-    ],
-    "updatedAt": "2026-11-29"
+    "reason": "Cumple A4: 4/5 bloques, 362 palabras, SIES emp1y + ing4y y 1 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
   },
   {
     "path": "/carreras/ingenieria-comercial",
     "publicable": true,
-    "reason": "6 cargos con sueldo publicable (3 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
-    "threshold": "Al menos 2 cargos con datos publicables",
-    "warnings": [
-      "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
-    ],
-    "updatedAt": "2026-11-29"
+    "reason": "Cumple A4: 5/5 bloques, 343 palabras, SIES emp1y + ing4y y 156 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
   },
   {
     "path": "/carreras/contador-auditor",
     "publicable": true,
-    "reason": "3 cargos con sueldo publicable (2 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
-    "threshold": "Al menos 2 cargos con datos publicables",
-    "warnings": [
-      "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
-    ],
-    "updatedAt": "2026-11-29"
+    "reason": "Cumple A4: 5/5 bloques, 347 palabras, SIES emp1y + ing4y y 8 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
   },
   {
     "path": "/carreras/ingenieria-civil-industrial",
     "publicable": true,
-    "reason": "3 cargos con sueldo publicable (2 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
-    "threshold": "Al menos 2 cargos con datos publicables",
-    "warnings": [
-      "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
-    ],
-    "updatedAt": "2026-11-29"
+    "reason": "Cumple A4: 5/5 bloques, 347 palabras, SIES emp1y + ing4y y 88 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
   },
   {
     "path": "/carreras/ingenieria-en-computacion-e-informatica",
     "publicable": true,
-    "reason": "3 cargos con sueldo publicable (2 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
-    "threshold": "Al menos 2 cargos con datos publicables",
-    "warnings": [
-      "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
-    ],
-    "updatedAt": "2026-11-29"
+    "reason": "Cumple A4: 5/5 bloques, 345 palabras, SIES emp1y + ing4y y 139 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
   },
   {
     "path": "/carreras/tecnico-en-enfermeria",
     "publicable": true,
-    "reason": "2 cargos con sueldo publicable (2 grupo(s) CIUO distinto(s)). Umbral: 2 cargos.",
-    "threshold": "Al menos 2 cargos con datos publicables",
-    "warnings": [
-      "Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."
-    ],
-    "updatedAt": "2026-11-29"
+    "reason": "Cumple A4: 3/5 bloques, 376 palabras, SIES emp1y + ing4y y 2 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/ingenieria-civil-en-computacion-e-informatica",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 363 palabras, SIES emp1y + ing4y y 165 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/administracion-de-empresas-e-ing-asociadas",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 380 palabras, SIES emp1y + ing4y y 89 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/ingenieria-industrial",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 354 palabras, SIES emp1y + ing4y y 88 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/ingenieria-en-control-de-gestion",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 344 palabras, SIES emp1y + ing4y y 49 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/ingenieria-en-logistica",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 346 palabras, SIES emp1y + ing4y y 11 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/ingenieria-en-recursos-humanos",
+    "publicable": true,
+    "reason": "Cumple A4: 4/5 bloques, 366 palabras, SIES emp1y + ing4y y 1 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/ingenieria-en-comercio-exterior",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 410 palabras, SIES emp1y + ing4y y 54 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/ingenieria-en-conectividad-y-redes",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 395 palabras, SIES emp1y + ing4y y 96 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/ingenieria-en-electricidad",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 386 palabras, SIES emp1y + ing4y y 44 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/ingenieria-mecanica",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 370 palabras, SIES emp1y + ing4y y 44 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/ingenieria-civil-electrica",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 382 palabras, SIES emp1y + ing4y y 40 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/administracion-publica",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 382 palabras, SIES emp1y + ing4y y 15 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/publicidad",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 396 palabras, SIES emp1y + ing4y y 65 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/diseno-grafico",
+    "publicable": true,
+    "reason": "Cumple A4: 4/5 bloques, 361 palabras, SIES emp1y + ing4y y 7 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/tecnico-en-administracion-de-empresas",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 397 palabras, SIES emp1y + ing4y y 14 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/tecnico-en-contabilidad-general",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 385 palabras, SIES emp1y + ing4y y 7 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/tecnico-en-computacion-e-informatica",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 365 palabras, SIES emp1y + ing4y y 96 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/tecnico-en-logistica",
+    "publicable": true,
+    "reason": "Cumple A4: 4/5 bloques, 405 palabras, SIES emp1y + ing4y y 1 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/tecnico-en-administracion-de-recursos-humanos-y-personal",
+    "publicable": true,
+    "reason": "Cumple A4: 5/5 bloques, 391 palabras, SIES emp1y + ing4y y 9 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/tecnico-en-administracion-financiera-y-finanzas",
+    "publicable": true,
+    "reason": "Cumple A4: 4/5 bloques, 368 palabras, SIES emp1y + ing4y y 1 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/tecnico-en-mantenimiento-industrial",
+    "publicable": true,
+    "reason": "Cumple A4: 3/5 bloques, 379 palabras, SIES emp1y + ing4y y 4 avisos activos.",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/tecnico-en-administracion-en-marketing",
+    "publicable": false,
+    "reason": "Sin dato SIES de empleabilidad al 1.er año. Sin dato SIES de ingreso al 4.º año. Análisis editorial con 101 palabras (mínimo 300).",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/tecnico-en-produccion-desarrollo-y-diseno-web",
+    "publicable": false,
+    "reason": "Sin dato SIES de empleabilidad al 1.er año. Sin dato SIES de ingreso al 4.º año. Análisis editorial con 103 palabras (mínimo 300).",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/tecnico-en-refrigeracion-y-climatizacion",
+    "publicable": false,
+    "reason": "Análisis editorial con 99 palabras (mínimo 300). 2 de 5 bloques disponibles (mínimo 3).",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/tecnico-en-electronica-y-electronica-industrial",
+    "publicable": false,
+    "reason": "Análisis editorial con 100 palabras (mínimo 300). 2 de 5 bloques disponibles (mínimo 3).",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/secretariado-bilingue",
+    "publicable": false,
+    "reason": "Análisis editorial con 109 palabras (mínimo 300).",
+    "threshold": "SIES emp1y + ing4y, >= 1 cargo, >= 300 palabras, >= 3/5 bloques, frescura SIES <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/rankings/mejor-pagadas",
+    "publicable": true,
+    "reason": "33 carreras cumplen el criterio (mínimo 10).",
+    "threshold": ">= 10 carreras con ingreso al 4.º año en SIES y frescura <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/rankings/mayor-empleabilidad",
+    "publicable": true,
+    "reason": "33 carreras cumplen el criterio (mínimo 10).",
+    "threshold": ">= 10 carreras con empleabilidad al 1.er año en SIES y frescura <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/rankings/tecnicas-mejor-pagadas",
+    "publicable": true,
+    "reason": "24 carreras cumplen el criterio en CFT/IP (mínimo 10).",
+    "threshold": ">= 10 carreras con filas IP o CFT en SIES y frescura <= 450 días",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/rankings/mejor-pagadas-alta-empleabilidad",
+    "publicable": true,
+    "reason": "20 carreras cumplen el criterio con empleabilidad >= 75 % (mínimo 10).",
+    "threshold": ">= 10 carreras con empleabilidad >= 75 % e ingreso al 4.º año en SIES",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "path": "/carreras/rankings/mas-avisos-activos",
+    "publicable": true,
+    "reason": "34 carreras tienen avisos activos en Chile (mínimo 10).",
+    "threshold": ">= 10 carreras con avisos activos en el snapshot de MiApoyo",
+    "warnings": [],
+    "updatedAt": "2026-12-18"
   }
 ]

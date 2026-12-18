@@ -16,5 +16,8 @@
   "minOffersForIndiceSection": 1000,
   "minSourcesForIndiceSection": 3,
   "paramsWarnAgeDays": 35,
-  "paramsFailAgeDays": 60
+  "paramsFailAgeDays": 60,
+  "siesWarnAgeDays": 400,
+  "siesFailAgeDays": 450,
+  "siesMaxAgeDays": 450
 }

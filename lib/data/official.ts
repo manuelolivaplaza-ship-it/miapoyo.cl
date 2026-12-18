@@ -11,7 +11,9 @@ import ipcJson from "@/data/official/ipc.json"
 import ocupadosJson from "@/data/official/ocupados.json"
 import publicacionJson from "@/data/official/publicacion.json"
 import regionesJson from "@/data/official/regiones.json"
+import siesCarrerasJson from "@/data/official/sies-carreras.json"
 import sueldosJson from "@/data/official/sueldos.json"
+import indexacionJson from "@/data/config/indexacion.json"
 import umbralesJson from "@/data/config/umbrales.json"
 import { majorGroups } from "@/scripts/data/taxonomy/cargos.source"
 import {
@@ -20,11 +22,13 @@ import {
   changelogSchema,
   datasetFileSchema,
   employedSchema,
+  indexingConfigSchema,
   informalitySchema,
   ipcSchema,
   publicationSchema,
   regionSchema,
   salaryEstimateSchema,
+  siesDatasetSchema,
   sourceSchema,
   thresholdsSchema,
   unemploymentSchema,
@@ -47,6 +51,8 @@ export const employed = z.array(employedSchema).parse(ocupadosJson)
 export const ipc = z.array(ipcSchema).parse(ipcJson)
 export const publication = z.array(publicationSchema).parse(publicacionJson)
 export const thresholds = thresholdsSchema.parse(umbralesJson)
+export const indexingConfig = indexingConfigSchema.parse(indexacionJson)
+export const siesDataset = siesDatasetSchema.parse(siesCarrerasJson)
 export const changelog = z.array(changelogSchema).parse(cambiosJson)
 export const datasets = z.array(datasetFileSchema).parse(datasetsJson)
 
@@ -62,6 +68,9 @@ export const getSource = (id: SourceId) => {
 }
 export const getCargo = (slug: string) => cargos.find((c) => c.slug === slug)
 export const getCareer = (slug: string) => careers.find((c) => c.slug === slug)
+export const getSiesCareer = (slug: string) => siesDataset.careers.find((c) => c.slug === slug)
+export const getCareerSies = (career: { siesSlug?: string | null; slug: string }) =>
+  getSiesCareer(career.siesSlug ?? career.slug)
 export const getRegion = (slug: string) => regions.find((r) => r.slug === slug)
 export const regionName = (slug: string) => (slug === "nacional" ? "Chile" : (getRegion(slug)?.name ?? slug))
 export const groupName = (code: string) => (code === "total" ? "Total de personas ocupadas" : (majorGroups[code] ?? code))

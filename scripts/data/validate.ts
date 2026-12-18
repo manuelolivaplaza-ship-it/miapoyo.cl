@@ -6,17 +6,26 @@ import fs from "node:fs"
 import path from "node:path"
 import { z } from "zod"
 import {
+  CAREER_RANKING_SLUGS,
+  computeSiesFreshness,
+  countAnalysisWords,
+  jaccardSimilarity,
+  shingleSet,
+} from "../../lib/data/carreras-sies"
+import {
   cargoSchema,
   careerSchema,
   changelogSchema,
   datasetFileSchema,
   employedSchema,
+  indexingConfigSchema,
   informalitySchema,
   ipcSchema,
   laborParamsSchema,
   publicationSchema,
   regionSchema,
   salaryEstimateSchema,
+  siesDatasetSchema,
   sourceSchema,
   thresholdsSchema,
   unemploymentSchema,
@@ -28,6 +37,7 @@ const files: [string, z.ZodType][] = [
   ["regiones.json", z.array(regionSchema)],
   ["cargos.json", z.array(cargoSchema)],
   ["carreras.json", z.array(careerSchema)],
+  ["sies-carreras.json", siesDatasetSchema],
   ["sueldos.json", z.array(salaryEstimateSchema)],
   ["desempleo.json", z.array(unemploymentSchema)],
   ["informalidad.json", z.array(informalitySchema)],
@@ -51,6 +61,15 @@ for (const [file, schema] of files) {
 const thresholds = thresholdsSchema.parse(
   JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/config/umbrales.json"), "utf8")),
 )
+const indexingConfigParsed = indexingConfigSchema.safeParse(
+  JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/config/indexacion.json"), "utf8")),
+)
+if (indexingConfigParsed.success) {
+  console.log("ok  data/config/indexacion.json")
+} else {
+  failed = true
+  console.error(`ERROR data/config/indexacion.json\n${z.prettifyError(indexingConfigParsed.error)}`)
+}
 
 // Validar parametros-laborales.json y verificar antigüedad de revisadoEl / consultadoEl.
 const rawLaborParams = JSON.parse(fs.readFileSync(path.join(dir, "parametros-laborales.json"), "utf8"))
@@ -88,6 +107,101 @@ const sources = z.array(sourceSchema).parse(JSON.parse(fs.readFileSync(path.join
 const used = new Set<string>()
 for (const file of ["sueldos.json", "desempleo.json", "informalidad.json", "ocupados.json", "ipc.json"]) {
   for (const row of JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"))) used.add(row.provenance.sourceId)
+}
+const carrerasParsed = z.array(careerSchema).safeParse(JSON.parse(fs.readFileSync(path.join(dir, "carreras.json"), "utf8")))
+if (carrerasParsed.success) {
+  for (const c of carrerasParsed.data) {
+    for (const ind of c.indicators) used.add(ind.provenance.sourceId)
+  }
+}
+const siesParsed = siesDatasetSchema.safeParse(JSON.parse(fs.readFileSync(path.join(dir, "sies-carreras.json"), "utf8")))
+if (siesParsed.success) {
+  used.add(siesParsed.data.sourceId)
+  const freshness = computeSiesFreshness(siesParsed.data.downloadedAt, thresholds)
+  if (freshness.isFail) {
+    failed = true
+    console.error(
+      `ERROR sies-carreras.json: downloadedAt (${siesParsed.data.downloadedAt}) tiene ${freshness.ageDays} días (máximo permitido: ${freshness.failAgeDays}).`,
+    )
+  } else if (freshness.isWarning) {
+    console.warn(
+      `ADVERTENCIA sies-carreras.json: downloadedAt (${siesParsed.data.downloadedAt}) tiene ${freshness.ageDays} días (umbral de aviso: ${freshness.warnAgeDays}).`,
+    )
+  }
+}
+
+// Validar carreras expandidas, textos A4 (>=300 palabras en indexables), guiones y similitud Jaccard <= 0.30.
+const pubParsed = z.array(publicationSchema).safeParse(JSON.parse(fs.readFileSync(path.join(dir, "publicacion.json"), "utf8")))
+const cargosParsed = z.array(cargoSchema).safeParse(JSON.parse(fs.readFileSync(path.join(dir, "cargos.json"), "utf8")))
+if (carrerasParsed.success && siesParsed.success && pubParsed.success && cargosParsed.success && indexingConfigParsed.success) {
+  const siesSlugs = new Set(siesParsed.data.careers.map((c) => c.slug))
+  const cargoSlugsSet = new Set(cargosParsed.data.map((c) => c.slug))
+  const pubMap = new Map(pubParsed.data.map((p) => [p.path, p]))
+  const cfg = indexingConfigParsed.data
+
+  if (!pubMap.has("/carreras")) {
+    failed = true
+    console.error("ERROR publicacion.json: falta entrada para /carreras")
+  }
+  for (const rSlug of CAREER_RANKING_SLUGS) {
+    if (!pubMap.has(`/carreras/rankings/${rSlug}`)) {
+      failed = true
+      console.error(`ERROR publicacion.json: falta entrada para /carreras/rankings/${rSlug}`)
+    }
+  }
+
+  const indexableShingles: { slug: string; set: Set<string> }[] = []
+  for (const c of carrerasParsed.data) {
+    if (c.siesSlug && !siesSlugs.has(c.siesSlug)) {
+      failed = true
+      console.error(`ERROR carreras.json (${c.slug}): siesSlug "${c.siesSlug}" no existe en sies-carreras.json`)
+    }
+    for (const cs of c.cargoSlugs) {
+      if (!cargoSlugsSet.has(cs)) {
+        failed = true
+        console.error(`ERROR carreras.json (${c.slug}): cargoSlug "${cs}" no existe en cargos.json`)
+      }
+    }
+    if (/[—–]/.test(c.analysisText)) {
+      failed = true
+      console.error(`ERROR carreras.json (${c.slug}): analysisText contiene guion largo/medio (— o –).`)
+    }
+
+    const pubEntry = pubMap.get(`/carreras/${c.slug}`)
+    if (!pubEntry) {
+      failed = true
+      console.error(`ERROR publicacion.json: falta entrada para /carreras/${c.slug}`)
+      continue
+    }
+    if (pubEntry.publicable) {
+      const words = countAnalysisWords(c.analysisText)
+      if (words < cfg.minAnalysisWords) {
+        failed = true
+        console.error(`ERROR carreras.json (${c.slug}): indexable con ${words} palabras (mínimo ${cfg.minAnalysisWords}).`)
+      }
+      indexableShingles.push({ slug: c.slug, set: shingleSet(c.analysisText, 5) })
+    }
+  }
+
+  const SIMILARITY_MAX = 0.3
+  let maxPair = { a: "", b: "", score: 0 }
+  for (let i = 0; i < indexableShingles.length; i++) {
+    for (let j = i + 1; j < indexableShingles.length; j++) {
+      const score = jaccardSimilarity(indexableShingles[i].set, indexableShingles[j].set)
+      if (score > maxPair.score) {
+        maxPair = { a: indexableShingles[i].slug, b: indexableShingles[j].slug, score }
+      }
+      if (score > SIMILARITY_MAX) {
+        failed = true
+        console.error(
+          `ERROR similitud de texto entre carreras indexables ${indexableShingles[i].slug} y ${indexableShingles[j].slug}: ${score.toFixed(3)} (> ${SIMILARITY_MAX})`,
+        )
+      }
+    }
+  }
+  console.log(
+    `ok  similitud carreras indexables (${indexableShingles.length}): máx Jaccard 5-shingle = ${maxPair.score.toFixed(3)} (${maxPair.a} vs ${maxPair.b})`,
+  )
 }
 for (const id of used) {
   const s = sources.find((x) => x.id === id)

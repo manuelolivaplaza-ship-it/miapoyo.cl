@@ -12,5 +12,13 @@
   "minOffersComunaFacet": 10,
   "minCompanyActiveOffers": 3,
   "minCompaniesForHub": 10,
-  "maxEmployerShare": 0.8
+  "maxEmployerShare": 0.8,
+  "minBlocks": 3,
+  "minInstitutionDetailForBlock": 3,
+  "minActiveJobsForBlock": 5,
+  "minAnalysisWords": 300,
+  "minIndexableCareersForHub": 10,
+  "minCareersForRanking": 10,
+  "highEmployabilityMinPct": 75,
+  "careerHysteresisDays": 14
 }

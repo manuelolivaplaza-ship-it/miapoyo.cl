@@ -14,5 +14,18 @@
       "/datos/descargas",
       "/metodologia"
     ]
+  },
+  {
+    "date": "2026-12-18",
+    "sourceIds": [
+      "mifuturo-sies"
+    ],
+    "summary": "Integración SIES 2026-2027 (mifuturo.cl): 189 carreras genéricas, expansión del catálogo a 35 carreras mapeadas a cargos CIUO, evaluación A4 con histéresis y 5 rankings A5.",
+    "affectedPaths": [
+      "/carreras",
+      "/carreras/rankings",
+      "/fuentes",
+      "/metodologia"
+    ]
   }
 ]

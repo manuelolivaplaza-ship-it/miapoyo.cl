@@ -226,7 +226,7 @@ export const ipcSchema = z.object({
 export const careerSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string(),
-  /** Correspondencia propia carrera → cargos, documentada en /metodologia#carreras. */
+  /** Correspondencia propia carrera → cargos, documentada en /metodologia#carreras y docs/mapeo-carreras-cargos.md. */
   cargoSlugs: z.array(z.string()),
   /** Indicadores mifuturo/SIES. Vacío mientras no haya permiso de reutilización. */
   indicators: z.array(
@@ -239,6 +239,18 @@ export const careerSchema = z.object({
   ),
   /** Ficha equivalente en programbi.com/datos/carreras/{slug}, para el control de diferenciación. */
   programbiSlug: z.string().nullable(),
+  /** Slug de la carrera genérica oficial en data/official/sies-carreras.json. */
+  siesSlug: z.string().regex(/^[a-z0-9-]+$/).nullable().default(null),
+  /** Nombre oficial de la carrera genérica en SIES (mifuturo.cl). */
+  siesName: z.string().min(2).nullable().default(null),
+  /** Área del conocimiento SIES. */
+  siesArea: z.string().min(2).nullable().default(null),
+  /** Confianza editorial de la correspondencia carrera -> cargos. */
+  mappingConfidence: z.enum(["alta", "media", "baja"]).default("media"),
+  /** Nota sobre criterios, excepciones o cobertura de la correspondencia. */
+  mappingNote: z.string().nullable().default(null),
+  /** Análisis interpretativo original de cifras SIES, duración, arancel y campo laboral. */
+  analysisText: z.string().min(1),
 })
 export type Career = z.infer<typeof careerSchema>
 
@@ -263,8 +275,184 @@ export const thresholdsSchema = z.object({
   notes: z.string(),
   paramsWarnAgeDays: z.number().int().positive().default(35),
   paramsFailAgeDays: z.number().int().positive().default(60),
+  siesWarnAgeDays: z.number().int().positive().default(400),
+  siesFailAgeDays: z.number().int().positive().default(450),
+  siesMaxAgeDays: z.number().int().positive().default(450),
 })
 export type Thresholds = z.infer<typeof thresholdsSchema>
+
+export const indexingConfigSchema = z.object({
+  forceIndexCargos: z.array(z.string()),
+  minCargosRegionHub: z.number().int().positive(),
+  minRegionalBlocks: z.number().int().positive(),
+  hysteresisDays: z.number().int().positive(),
+  deindexBelowOffers: z.number().int().nonnegative(),
+  deindexBelowRegion: z.number().int().nonnegative(),
+  deindexBelowCompany: z.number().int().nonnegative(),
+  minOffersRegionFacet: z.number().int().positive(),
+  minOffersCargoFacet: z.number().int().positive(),
+  minOffersCargoRegionFacet: z.number().int().positive(),
+  minOffersComunaFacet: z.number().int().positive(),
+  minCompanyActiveOffers: z.number().int().positive(),
+  minCompaniesForHub: z.number().int().positive(),
+  maxEmployerShare: z.number().positive().max(1),
+  minBlocks: z.number().int().positive(),
+  minInstitutionDetailForBlock: z.number().int().positive(),
+  minActiveJobsForBlock: z.number().int().positive(),
+  minAnalysisWords: z.number().int().positive(),
+  minIndexableCareersForHub: z.number().int().positive(),
+  minCareersForRanking: z.number().int().positive(),
+  highEmployabilityMinPct: z.number().positive().max(100),
+  careerHysteresisDays: z.number().int().positive(),
+})
+export type IndexingConfig = z.infer<typeof indexingConfigSchema>
+
+export const siesInstitutionTypeSchema = z.enum(["cft", "ip", "universidad"])
+export type SiesInstitutionType = z.infer<typeof siesInstitutionTypeSchema>
+
+export const siesSourceFileMetaSchema = z.object({
+  key: z.enum(["empleabilidad_ingresos", "estadisticas_carreras", "instituciones", "buscador_carreras"]),
+  sourceId: z.literal("mifuturo-sies"),
+  file: z.string().min(1),
+  url: z.url(),
+  page: z.url(),
+  edition: z.string().min(1),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  downloadedAt: isoDate,
+  rowCount: z.number().int().nonnegative(),
+  genericCareerCount: z.number().int().nonnegative().nullable(),
+})
+export type SiesSourceFileMeta = z.infer<typeof siesSourceFileMetaSchema>
+
+export const siesTuitionStatsSchema = z.object({
+  edition: z.literal("2025-2026"),
+  year: z.literal(2026),
+  currency: z.literal("CLP"),
+  ufReferenciaClp: z.number().positive(),
+  ufConvertedCount: z.number().int().nonnegative(),
+  sampleCount: z.number().int().nonnegative(),
+  medianClp: z.number().nonnegative().nullable(),
+  minClp: z.number().nonnegative().nullable(),
+  maxClp: z.number().nonnegative().nullable(),
+})
+export type SiesTuitionStats = z.infer<typeof siesTuitionStatsSchema>
+
+export const siesIncomeByYearSchema = z.object({
+  year1: z.number().nonnegative().nullable(),
+  year2: z.number().nonnegative().nullable(),
+  year3: z.number().nonnegative().nullable(),
+  year4: z.number().nonnegative().nullable(),
+  year5: z.number().nonnegative().nullable(),
+})
+export type SiesIncomeByYear = z.infer<typeof siesIncomeByYearSchema>
+
+export const siesIncomePercentilesSchema = z.object({
+  p10: z.number().nonnegative().nullable(),
+  p25: z.number().nonnegative().nullable(),
+  p50: z.number().nonnegative().nullable(),
+  p75: z.number().nonnegative().nullable(),
+  p90: z.number().nonnegative().nullable(),
+})
+export type SiesIncomePercentiles = z.infer<typeof siesIncomePercentilesSchema>
+
+const siesCountBreakdownSchema = z.object({
+  women: z.number().int().nonnegative().nullable(),
+  men: z.number().int().nonnegative().nullable(),
+  total: z.number().int().nonnegative().nullable(),
+})
+
+export const siesStatRowSchema = z.object({
+  siesId: z.number().int().positive().nullable(),
+  institutionType: siesInstitutionTypeSchema,
+  institutionTypeLabel: z.string().min(1),
+  area: z.string().min(1),
+  incomeAvgGrossMonthlyClp: siesIncomeByYearSchema,
+  incomePricesMonth: isoMonth,
+  incomeBasis: z.literal("bruto"),
+  incomePercentiles1y: siesIncomePercentilesSchema,
+  incomePercentiles5y: siesIncomePercentilesSchema,
+  employability1y: z.number().min(0).max(1).nullable(),
+  employability2y: z.number().min(0).max(1).nullable(),
+  graduates2025: siesCountBreakdownSchema,
+  formalDurationSemesters: z.number().nonnegative().nullable(),
+  realDurationSemesters: z.number().nonnegative().nullable(),
+  enrollment1y2026: siesCountBreakdownSchema,
+  enrollmentTotal2026: siesCountBreakdownSchema,
+  retention1yCohort2024: z.number().min(0).max(1).nullable(),
+  retention2yCohort2024: z.number().min(0).max(1).nullable(),
+  tuition2026: siesTuitionStatsSchema.nullable(),
+})
+export type SiesStatRow = z.infer<typeof siesStatRowSchema>
+
+export const siesIncomeBracketSchema = z.object({
+  label: z.string().min(1),
+  minClp: z.number().nonnegative().nullable(),
+  maxClp: z.number().nonnegative().nullable(),
+  midpointClp: z.number().nonnegative().nullable(),
+})
+export type SiesIncomeBracket = z.infer<typeof siesIncomeBracketSchema>
+
+export const siesInstitutionDetailSchema = z.object({
+  institutionCode: z.string().min(1),
+  institutionType: siesInstitutionTypeSchema,
+  institutionTypeLabel: z.string().min(1),
+  institutionName: z.string().min(1),
+  accreditation: z.string().nullable(),
+  accreditationYears: z.number().int().nonnegative().nullable(),
+  accreditationStatus: z.string().nullable(),
+  autonomy: z.string().nullable(),
+  website: z.string().nullable(),
+  area: z.string().min(1),
+  programTitle: z.string().min(1),
+  continuityOfStudiesPct: z.number().min(0).max(1).nullable(),
+  retention1y: z.number().min(0).max(1).nullable(),
+  realDurationSemesters: z.number().nonnegative().nullable(),
+  employability1y: z.number().min(0).max(1).nullable(),
+  employability2y: z.number().min(0).max(1).nullable(),
+  income4yBracket: siesIncomeBracketSchema.nullable(),
+  institutionMetrics2026: z
+    .object({
+      undergradEnrollment2026: z.number().int().nonnegative().nullable(),
+      retention1yHistorical: z.number().min(0).max(1).nullable(),
+      graduates2025: z.number().int().nonnegative().nullable(),
+      formalDurationSemesters: z.number().nonnegative().nullable(),
+      realDurationSemesters: z.number().nonnegative().nullable(),
+    })
+    .nullable(),
+})
+export type SiesInstitutionDetail = z.infer<typeof siesInstitutionDetailSchema>
+
+export const siesGenericCareerSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1),
+  area: z.string().min(1),
+  miapoyoSlug: z.string().regex(/^[a-z0-9-]+$/).nullable(),
+  edition: z.literal("2026-2027"),
+  pricesMonth: isoMonth,
+  byInstitutionType: z.array(siesStatRowSchema),
+  tuition2026: siesTuitionStatsSchema.nullable(),
+  institutions: z.array(siesInstitutionDetailSchema),
+})
+export type SiesGenericCareer = z.infer<typeof siesGenericCareerSchema>
+
+export const siesDatasetSchema = z.object({
+  sourceId: z.literal("mifuturo-sies"),
+  edition: z.literal("2026-2027"),
+  tuitionEdition: z.literal("2025-2026"),
+  pricesMonth: isoMonth,
+  pricesMonthLabel: z.string().min(1),
+  downloadedAt: isoDate,
+  files: z.array(siesSourceFileMetaSchema),
+  summary: z.object({
+    genericCareersCount: z.number().int().nonnegative(),
+    statRowsCount: z.number().int().nonnegative(),
+    institutionDetailRowsCount: z.number().int().nonnegative(),
+    institutionsMasterCount: z.number().int().nonnegative(),
+    careerOfferingsRowsCount: z.number().int().nonnegative(),
+  }),
+  careers: z.array(siesGenericCareerSchema),
+})
+export type SiesDataset = z.infer<typeof siesDatasetSchema>
 
 export const laborParamDetailSchema = z.object({
   valor: z.number(),

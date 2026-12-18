@@ -25,7 +25,10 @@
     "relatedCareers": [
       "ingenieria-en-computacion-e-informatica",
       "ingenieria-civil-industrial",
-      "ingenieria-comercial"
+      "ingenieria-comercial",
+      "ingenieria-civil-en-computacion-e-informatica",
+      "ingenieria-industrial",
+      "ingenieria-en-control-de-gestion"
     ],
     "courses": [
       "excel",
@@ -166,7 +169,9 @@
     },
     "relatedCareers": [
       "ingenieria-comercial",
-      "contador-auditor"
+      "contador-auditor",
+      "ingenieria-en-control-de-gestion",
+      "tecnico-en-administracion-financiera-y-finanzas"
     ],
     "courses": [
       "excel",
@@ -199,7 +204,11 @@
     },
     "relatedCareers": [
       "ingenieria-comercial",
-      "ingenieria-civil-industrial"
+      "ingenieria-civil-industrial",
+      "administracion-de-empresas-e-ing-asociadas",
+      "ingenieria-industrial",
+      "ingenieria-en-control-de-gestion",
+      "administracion-publica"
     ],
     "courses": [
       "excel",
@@ -233,7 +242,8 @@
       "level": 1
     },
     "relatedCareers": [
-      "contador-auditor"
+      "contador-auditor",
+      "tecnico-en-contabilidad-general"
     ],
     "courses": [
       "excel",
@@ -262,7 +272,10 @@
       "level": 1
     },
     "relatedCareers": [
-      "contador-auditor"
+      "contador-auditor",
+      "tecnico-en-administracion-de-empresas",
+      "tecnico-en-contabilidad-general",
+      "tecnico-en-administracion-financiera-y-finanzas"
     ],
     "courses": [
       "excel"
@@ -291,7 +304,12 @@
       "name": "Personal de apoyo administrativo",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "administracion-de-empresas-e-ing-asociadas",
+      "administracion-publica",
+      "tecnico-en-administracion-de-empresas",
+      "tecnico-en-administracion-de-recursos-humanos-y-personal"
+    ],
     "courses": [
       "excel"
     ],
@@ -317,7 +335,10 @@
       "name": "Personal de apoyo administrativo",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "tecnico-en-administracion-de-empresas",
+      "secretariado-bilingue"
+    ],
     "courses": [
       "excel"
     ],
@@ -343,7 +364,10 @@
       "name": "Personal de apoyo administrativo",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "tecnico-en-administracion-de-empresas",
+      "secretariado-bilingue"
+    ],
     "courses": [
       "excel"
     ],
@@ -368,7 +392,9 @@
       "name": "Personal de apoyo administrativo",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "secretariado-bilingue"
+    ],
     "courses": [],
     "pilot": true,
     "mappingConfidence": "alta",
@@ -392,7 +418,11 @@
       "name": "Personal de apoyo administrativo",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "ingenieria-en-recursos-humanos",
+      "tecnico-en-contabilidad-general",
+      "tecnico-en-administracion-de-recursos-humanos-y-personal"
+    ],
     "courses": [
       "excel"
     ],
@@ -417,7 +447,10 @@
       "name": "Personal de apoyo administrativo",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "ingenieria-en-recursos-humanos",
+      "tecnico-en-administracion-de-recursos-humanos-y-personal"
+    ],
     "courses": [
       "excel"
     ],
@@ -451,7 +484,9 @@
     },
     "relatedCareers": [
       "psicologia",
-      "ingenieria-comercial"
+      "ingenieria-comercial",
+      "ingenieria-en-recursos-humanos",
+      "administracion-publica"
     ],
     "courses": [
       "excel",
@@ -479,7 +514,10 @@
       "level": 1
     },
     "relatedCareers": [
-      "ingenieria-comercial"
+      "ingenieria-comercial",
+      "administracion-de-empresas-e-ing-asociadas",
+      "ingenieria-en-logistica",
+      "ingenieria-en-comercio-exterior"
     ],
     "courses": [
       "excel"
@@ -506,7 +544,11 @@
       "name": "Técnicos y profesionales de nivel medio",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "administracion-de-empresas-e-ing-asociadas",
+      "ingenieria-en-logistica",
+      "ingenieria-en-comercio-exterior"
+    ],
     "courses": [
       "excel"
     ],
@@ -531,7 +573,10 @@
       "name": "Personal de apoyo administrativo",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "ingenieria-en-logistica",
+      "tecnico-en-logistica"
+    ],
     "courses": [
       "excel",
       "power-bi"
@@ -562,7 +607,10 @@
       "level": 1
     },
     "relatedCareers": [
-      "ingenieria-comercial"
+      "ingenieria-comercial",
+      "administracion-de-empresas-e-ing-asociadas",
+      "ingenieria-en-comercio-exterior",
+      "publicidad"
     ],
     "courses": [
       "excel",
@@ -591,7 +639,10 @@
       "name": "Técnicos y profesionales de nivel medio",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "ingenieria-comercial",
+      "tecnico-en-administracion-de-empresas"
+    ],
     "courses": [
       "excel",
       "analisis-de-datos"
@@ -622,7 +673,8 @@
       "level": 1
     },
     "relatedCareers": [
-      "ingenieria-comercial"
+      "ingenieria-comercial",
+      "administracion-de-empresas-e-ing-asociadas"
     ],
     "courses": [
       "excel",
@@ -653,7 +705,10 @@
       "name": "Trabajadores de los servicios y vendedores de comercios y mercados",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "tecnico-en-administracion-de-empresas",
+      "tecnico-en-administracion-en-marketing"
+    ],
     "courses": [
       "excel"
     ],
@@ -678,7 +733,9 @@
       "name": "Trabajadores de los servicios y vendedores de comercios y mercados",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "tecnico-en-administracion-financiera-y-finanzas"
+    ],
     "courses": [],
     "pilot": true,
     "mappingConfidence": "alta",
@@ -756,7 +813,13 @@
       "level": 1
     },
     "relatedCareers": [
-      "ingenieria-civil-industrial"
+      "ingenieria-civil-industrial",
+      "administracion-de-empresas-e-ing-asociadas",
+      "ingenieria-industrial",
+      "ingenieria-en-logistica",
+      "ingenieria-en-electricidad",
+      "ingenieria-mecanica",
+      "ingenieria-civil-electrica"
     ],
     "courses": [
       "excel",
@@ -784,7 +847,10 @@
       "name": "Directores, gerentes y administradores",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "ingenieria-en-logistica",
+      "tecnico-en-logistica"
+    ],
     "courses": [
       "excel",
       "power-bi"
@@ -811,7 +877,9 @@
       "name": "Personal de apoyo administrativo",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "tecnico-en-logistica"
+    ],
     "courses": [
       "excel"
     ],
@@ -836,7 +904,10 @@
       "name": "Personal de apoyo administrativo",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "ingenieria-en-logistica",
+      "tecnico-en-logistica"
+    ],
     "courses": [
       "excel"
     ],
@@ -932,7 +1003,9 @@
       "name": "Personal de apoyo administrativo",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "tecnico-en-computacion-e-informatica"
+    ],
     "courses": [
       "excel"
     ],
@@ -993,7 +1066,11 @@
       "level": 1
     },
     "relatedCareers": [
-      "ingenieria-en-computacion-e-informatica"
+      "ingenieria-en-computacion-e-informatica",
+      "ingenieria-civil-en-computacion-e-informatica",
+      "ingenieria-en-conectividad-y-redes",
+      "tecnico-en-computacion-e-informatica",
+      "tecnico-en-produccion-desarrollo-y-diseno-web"
     ],
     "courses": [
       "python",
@@ -1025,7 +1102,9 @@
       "level": 1
     },
     "relatedCareers": [
-      "ingenieria-en-computacion-e-informatica"
+      "ingenieria-en-computacion-e-informatica",
+      "ingenieria-en-conectividad-y-redes",
+      "tecnico-en-computacion-e-informatica"
     ],
     "courses": [
       "excel",
@@ -1144,7 +1223,9 @@
       "level": 1
     },
     "relatedCareers": [
-      "ingenieria-comercial"
+      "ingenieria-comercial",
+      "publicidad",
+      "tecnico-en-administracion-en-marketing"
     ],
     "courses": [
       "excel",
@@ -1178,7 +1259,12 @@
     },
     "relatedCareers": [
       "ingenieria-civil-industrial",
-      "ingenieria-comercial"
+      "ingenieria-comercial",
+      "ingenieria-civil-en-computacion-e-informatica",
+      "ingenieria-industrial",
+      "ingenieria-en-electricidad",
+      "ingenieria-mecanica",
+      "ingenieria-civil-electrica"
     ],
     "courses": [
       "excel",
@@ -1210,7 +1296,13 @@
       "name": "Artesanos y operarios de oficios",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "ingenieria-en-electricidad",
+      "ingenieria-mecanica",
+      "tecnico-en-mantenimiento-industrial",
+      "tecnico-en-refrigeracion-y-climatizacion",
+      "tecnico-en-electronica-y-electronica-industrial"
+    ],
     "courses": [],
     "pilot": true,
     "mappingConfidence": "media",
@@ -1238,7 +1330,10 @@
       "name": "Profesionales, científicos e intelectuales",
       "level": 1
     },
-    "relatedCareers": [],
+    "relatedCareers": [
+      "diseno-grafico",
+      "tecnico-en-produccion-desarrollo-y-diseno-web"
+    ],
     "courses": [],
     "pilot": true,
     "mappingConfidence": "alta",

@@ -13,16 +13,24 @@ import fs from "node:fs"
 import path from "node:path"
 import { z } from "zod"
 import {
+  buildCarrerasPublicationEntries,
+  filterActiveChileSnapshotOffers,
+  matchCareerToSies,
+  summarizeCareerSies,
+} from "../../lib/data/carreras-sies"
+import {
   cargoSchema,
   careerSchema,
   changelogSchema,
   datasetFileSchema,
   employedSchema,
+  indexingConfigSchema,
   informalitySchema,
   ipcSchema,
   publicationSchema,
   regionSchema,
   salaryEstimateSchema,
+  siesDatasetSchema,
   sourceSchema,
   thresholdsSchema,
   unemploymentSchema,
@@ -48,9 +56,20 @@ const writeJson = (file: string, data: unknown) => {
 
 // ---------- Entradas ----------
 const thresholds = readJson(path.join(ROOT, "data/config/umbrales.json"), thresholdsSchema)
+const indexingConfig = readJson(path.join(ROOT, "data/config/indexacion.json"), indexingConfigSchema)
 const regions = readJson(path.join(OFFICIAL, "regiones.json"), z.array(regionSchema))
 const ipc = readJson(path.join(OFFICIAL, "ipc.json"), z.array(ipcSchema))
 const sources = readJson(path.join(OFFICIAL, "fuentes.json"), z.array(sourceSchema))
+const siesDataset = readJson(path.join(OFFICIAL, "sies-carreras.json"), siesDatasetSchema)
+const careerTexts = z.record(z.string(), z.string()).parse(
+  JSON.parse(fs.readFileSync(path.join(ROOT, "scripts/data/taxonomy/carreras-textos.json"), "utf8")),
+)
+const jobsSnapshotRaw = JSON.parse(fs.readFileSync(path.join(ROOT, "data/generated/jobs-snapshot.json"), "utf8"))
+const activeChileOffers = filterActiveChileSnapshotOffers(jobsSnapshotRaw)
+const publicacionFile = path.join(OFFICIAL, "publicacion.json")
+const previousPublicacion: Publication[] = fs.existsSync(publicacionFile)
+  ? z.array(publicationSchema).safeParse(JSON.parse(fs.readFileSync(publicacionFile, "utf8"))).data ?? []
+  : []
 
 const esi = JSON.parse(fs.readFileSync(path.join(OFFICIAL, "generated/esi-2025-estimates.json"), "utf8"))
 const ene = JSON.parse(fs.readFileSync(path.join(OFFICIAL, "generated/ene-estimates.json"), "utf8"))
@@ -203,8 +222,49 @@ const ocupados = (ene.employed as Record<string, unknown>[])
   )
 
 // ---------- Taxonomía ----------
-const cargos = z.array(cargoSchema).parse(buildCargos())
-const carreras = z.array(careerSchema).parse(careerSources.map((c) => ({ ...c, indicators: [] })))
+const rawCargos = buildCargos().map((k) => {
+  const mapped = careerSources.filter((c) => c.cargoSlugs.includes(k.slug)).map((c) => c.slug)
+  return { ...k, relatedCareers: [...new Set([...k.relatedCareers, ...mapped])] }
+})
+const cargos = z.array(cargoSchema).parse(rawCargos)
+const siesProvenanceBase = {
+  sourceId: "mifuturo-sies" as const,
+  series: `Buscadores SIES ${siesDataset.edition} (mifuturo.cl), pesos de ${siesDataset.pricesMonthLabel}`,
+  referencePeriod: siesDataset.edition,
+  downloadedAt: siesDataset.downloadedAt,
+  methodAnchor: "carreras",
+  nivel: "grupo-ciuo1" as const,
+}
+const carreras = z.array(careerSchema).parse(
+  careerSources.map((c) => {
+    const text = careerTexts[c.slug]
+    if (!text) throw new Error(`Falta texto interpretativo para carrera ${c.slug} en carreras-textos.json`)
+    const siesMatch = matchCareerToSies(c, siesDataset)
+    const summary = summarizeCareerSies(siesMatch)
+    const indicators = []
+    if (summary?.employability1yPct != null) {
+      indicators.push({
+        indicator: "empleabilidad_1er_anio" as const,
+        value: summary.employability1yPct,
+        unit: "%",
+        provenance: siesProvenanceBase,
+      })
+    }
+    if (summary?.income4yClp != null) {
+      indicators.push({
+        indicator: "ingreso_4to_anio" as const,
+        value: summary.income4yClp,
+        unit: "CLP",
+        provenance: siesProvenanceBase,
+      })
+    }
+    return {
+      ...c,
+      indicators,
+      analysisText: text,
+    }
+  }),
+)
 
 for (const c of carreras) {
   for (const s of c.cargoSlugs) if (!cargos.some((k) => k.slug === s)) throw new Error(`Carrera ${c.slug}: cargo ${s} no existe`)
@@ -280,19 +340,17 @@ for (const code of ["1", "2", "3", "4", "5", "6", "7", "8", "9"]) {
     warnings: [],
   })
 }
-pub({ path: "/carreras", publicable: false, reason: "Carreras sin cifras propias en MiApoyo (enlazadas a ProgramBI).", warnings: ["Enlace externo a programbi.com/datos/carreras/{slug}."] })
-
-for (const career of carreras) {
-  const withData = career.cargoSlugs.filter((s) => publicacion.find((p) => p.path === `/sueldos/${s}`)?.publicable)
-  const distinctGroups = new Set(withData.map((s) => cargos.find((c) => c.slug === s)!.dataGroup.code))
-  pub({
-    path: `/carreras/${career.slug}`,
-    publicable: withData.length >= 2,
-    reason: `${withData.length} cargos con sueldo publicable (${distinctGroups.size} grupo(s) CIUO distinto(s)). Umbral: 2 cargos.`,
-    threshold: "Al menos 2 cargos con datos publicables",
-    warnings: ["Indicadores mifuturo/SIES: sin dato hasta tener permiso de reutilización."],
-  })
-}
+const carrerasPub = buildCarrerasPublicationEntries(carreras, {
+  siesDataset,
+  cargos,
+  employed: ocupados,
+  activeChileOffers,
+  thresholds,
+  indexingConfig,
+  previousPublicacion,
+  updatedAt: siesDataset.downloadedAt,
+})
+publicacion.push(...carrerasPub.entries)
 
 // ---------- Fuentes: estado tras esta actualización ----------
 const updatedSources = sources.map((s) => {
@@ -433,6 +491,13 @@ const changelog = z.array(changelogSchema).parse([
       "Primera carga de datos oficiales: sueldos ESI 2025 por gran grupo ocupacional y región (pesos de octubre 2026), desempleo, ocupados e informalidad ENE agosto-octubre 2026.",
     affectedPaths: ["/sueldos", "/datos/desempleo", "/carreras", "/datos/descargas", "/metodologia"],
   },
+  {
+    date: siesDataset.downloadedAt,
+    sourceIds: ["mifuturo-sies"],
+    summary:
+      `Integración SIES ${siesDataset.edition} (mifuturo.cl): 189 carreras genéricas, expansión del catálogo a ${carreras.length} carreras mapeadas a cargos CIUO, evaluación A4 con histéresis y 5 rankings A5.`,
+    affectedPaths: ["/carreras", "/carreras/rankings", "/fuentes", "/metodologia"],
+  },
 ])
 
 // ---------- Escritura ----------
@@ -454,6 +519,7 @@ console.log(`Deflactor IPC ${ipcBase.month} → ${ipcTarget.month}: ${deflator.t
 console.log(`Sueldos: ${sueldos.length} dominios`)
 console.log(`Cargos publicables: ${cargoPages.filter((p) => p.publicable).length}/${cargoPages.length}`)
 console.log(`Cargo × región publicables: ${regionPages.filter((p) => p.publicable).length}/${regionPages.length}`)
-console.log(`Carreras publicables: ${publicacion.filter((p) => p.path.startsWith("/carreras/") && p.publicable).length}/${carreras.length}`)
+console.log(`Carreras publicables: ${carrerasPub.evaluations.filter((e) => e.indexable).length}/${carreras.length} (hub /carreras: ${carrerasPub.hubIndexable ? "indexable" : "noindex"})`)
+console.log(`Rankings A5 indexables: ${carrerasPub.rankings.filter((r) => r.indexable).length}/${carrerasPub.rankings.length}`)
 console.log(`Desempleo fiable: ${desempleoOk.length}/17`)
 for (const d of datasets) console.log(`CSV ${d.file}: ${d.rows} filas`)
