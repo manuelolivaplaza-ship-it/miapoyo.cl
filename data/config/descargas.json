@@ -46,5 +46,29 @@
     "file": "ciuo-08-cl.pdf",
     "url": "https://www.ine.gob.cl/docs/default-source/buenas-practicas/clasificaciones/ciuo/clasificador/ciuo-08-cl.pdf",
     "page": "https://www.ine.gob.cl/calidad-estadistica/clasificaciones"
+  },
+  {
+    "sourceId": "mifuturo-sies",
+    "file": "Buscador_Empleabilidad_Ingresos_2026_2027_SIES.xlsx",
+    "url": "https://www.mifuturo.cl/wp-content/uploads/2026/11/Buscador_Empleabilidad_Ingresos_2026_2027_SIES.xlsx",
+    "page": "https://www.mifuturo.cl/buscador-de-empleabilidad-e-ingresos/"
+  },
+  {
+    "sourceId": "mifuturo-sies",
+    "file": "Buscador_Estadisticas_Carreras_2026_2027_SIES.xlsx",
+    "url": "https://www.mifuturo.cl/wp-content/uploads/2026/11/Buscador_Estad%C3%ADsticas_Carreras_2026_2027_SIES.xlsx",
+    "page": "https://www.mifuturo.cl/buscador-de-estadisticas-por-carrera/"
+  },
+  {
+    "sourceId": "mifuturo-sies",
+    "file": "Buscador_Instituciones_2026_2027_SIES.xlsx",
+    "url": "https://www.mifuturo.cl/wp-content/uploads/2026/11/Buscador_Instituciones_2026_2027_SIES.xlsx",
+    "page": "https://www.mifuturo.cl/buscador-de-instituciones/"
+  },
+  {
+    "sourceId": "mifuturo-sies",
+    "file": "Buscador_de_Carreras_2025_2026_SIES.xlsx",
+    "url": "https://www.mifuturo.cl/wp-content/uploads/2026/11/Buscador_de_Carreras_2025_2026_SIES.xlsx",
+    "page": "https://www.mifuturo.cl/buscador-de-carreras/"
   }
 ]

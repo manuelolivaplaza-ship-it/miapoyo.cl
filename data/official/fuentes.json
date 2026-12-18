@@ -106,24 +106,24 @@
   },
   {
     "id": "mifuturo-sies",
-    "name": "Buscador de Empleabilidad e Ingresos",
+    "name": "Buscadores SIES (Empleabilidad, Ingresos, Estadísticas de Carreras e Instituciones)",
     "publisher": "Servicio de Información de Educación Superior (SIES), Mineduc",
     "url": "https://www.mifuturo.cl/buscador-de-empleabilidad-e-ingresos/",
     "termsUrl": "https://www.mifuturo.cl/buscador-de-empleabilidad-e-ingresos/",
     "license": {
-      "name": "Sin licencia publicada",
+      "name": "Datos públicos oficiales (uso con atribución y edición)",
       "url": null,
-      "reuseAllowed": false,
+      "reuseAllowed": true,
       "attribution": "Fuente: mifuturo.cl, SIES, Mineduc",
-      "conditions": "La descarga exige registro. No se encontró licencia de reutilización.",
+      "conditions": "Datos públicos oficiales descargables sin registro desde mifuturo.cl. Decisión editorial del 2026-12-17: reutilización permitida citando fuente, archivo y edición.",
       "relicensable": false
     },
     "cadence": "Anual",
-    "lastDownload": null,
+    "lastDownload": "2026-12-18",
     "latestPeriod": "2026-2027",
     "nextExpectedRelease": null,
-    "status": "pendiente",
-    "notes": "Edición 2026-2027: cohortes 2019 a 2024, pesos de septiembre de 2026."
+    "status": "activa",
+    "notes": "Edición 2026-2027 (cohortes 2019 a 2024, pesos de septiembre de 2026) y arancel anual 2026 (edición 2025-2026)."
   },
   {
     "id": "empleos-publicos",

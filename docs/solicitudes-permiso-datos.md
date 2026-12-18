@@ -1,6 +1,6 @@
 # Solicitudes de permiso de reutilización de datos
 
-MiApoyo no usa datos sin licencia o permiso explícito. SENCE SABE y mifuturo.cl no publican una licencia de reutilización, así que sus secciones muestran «sin dato» hasta tener respuesta. Abajo van dos borradores para que los envíe Manu. Completa lo que está entre corchetes antes de enviar.
+MiApoyo no usa datos sin licencia o permiso explícito. SENCE SABE no publica una licencia de reutilización, así que sus secciones muestran «sin dato» hasta tener respuesta. Respecto de mifuturo.cl (SIES, Mineduc), por decisión de Manu del 2026-12-17 se autorizó la reutilización de sus planillas públicas oficiales citando fuente y edición. Abajo quedan los borradores y el registro de estado.
 
 ## 1. SENCE, sistema SABE
 
@@ -23,7 +23,12 @@ Saludos,
 [Nombre, cargo]
 [ProgramBI / MiApoyo.cl, teléfono]
 
-## 2. Mineduc, SIES (mifuturo.cl)
+## 2. Mineduc, SIES (mifuturo.cl) — Resuelto (2026-12-17)
+
+**Estado:** Reutilización aprobada por decisión de Manu el 2026-12-17 (`status: "activa"`, `reuseAllowed: true` en `data/official/fuentes.json`).
+**Criterio:** Los buscadores de empleabilidad, ingresos, estadísticas de carreras, instituciones y carreras de `mifuturo.cl` son datos públicos oficiales descargables directamente sin registro. Se reutilizan citando explícitamente al SIES (Subsecretaría de Educación Superior, Mineduc), el archivo oficial y la edición correspondiente (`2026-2027` para empleabilidad, ingresos, estadísticas e instituciones; `2025-2026` para arancel anual 2026).
+
+Borrador histórico conservado como referencia en caso de requerirse aclaración formal:
 
 **Para:** [correo de contacto del SIES o de mifuturo.cl]
 **Asunto:** Solicitud de autorización para reutilizar datos del Buscador de Empleabilidad e Ingresos

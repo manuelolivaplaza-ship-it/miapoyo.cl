@@ -9,6 +9,7 @@
     "lint": "eslint",
     "data:esi": "tsx scripts/data/esi.ts",
     "data:ene": "tsx scripts/data/ene.ts",
+    "data:sies": "tsx scripts/data/sies.ts",
     "data:build": "tsx scripts/data/build.ts",
     "data:all": "npm run data:esi && npm run data:ene && npm run data:build",
     "data:validate": "tsx scripts/data/validate.ts",
