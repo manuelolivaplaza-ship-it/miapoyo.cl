@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { Geist, Instrument_Serif } from "next/font/google"
 import { Suspense } from "react"
 import { Analytics } from "@/components/site/analytics"
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next"
 import { DeferredGlobalWidgets, DeferredSearchDock } from "@/components/site/deferred-chrome"
 import { SiteFooter } from "@/components/site/footer"
 import { SiteHeader } from "@/components/site/header"
@@ -80,6 +81,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         </SearchIndexProvider>
         <Analytics />
+        <VercelAnalytics />
         <DeferredGlobalWidgets />
       </body>
     </html>
