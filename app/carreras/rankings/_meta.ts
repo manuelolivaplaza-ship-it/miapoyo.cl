@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache"
 import {
   CAREER_RANKING_SLUGS,
   type CareerRanking,
@@ -144,6 +145,7 @@ export interface CachedRankingsData {
  */
 export async function loadCachedRankings(): Promise<CachedRankingsData> {
   "use cache"
+  cacheLife("days")
   const now = new Date()
   const rankings = computeCareerRankings(undefined, { now })
   const rankingIndexableBySlug = Object.fromEntries(

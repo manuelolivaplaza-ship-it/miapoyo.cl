@@ -22,11 +22,7 @@ import { CvFrame, Reveal, sectionTitle } from "@/components/site/editorial-frame
 import { JsonLd } from "@/components/site/json-ld"
 import { SourceNote } from "@/components/site/source-note"
 import { Button } from "@/components/ui/button"
-import {
-  computeCareerRankings,
-  evaluateAllCareersA4,
-  isCarrerasHubIndexable,
-} from "@/lib/data/carreras-sies"
+import { loadCachedCarrerasState } from "./_cache"
 import { cargos, careers, groupName, isPublishable, lastUpdated, longDate, regions, siesDataset } from "@/lib/data/official"
 import { employedFor, employedSourceNote } from "@/lib/data/views"
 import { formatCLPShort, formatNumber, formatRate } from "@/lib/format"
@@ -34,14 +30,17 @@ import { searchCareers } from "@/lib/search-cargos"
 import { buildMetadata } from "@/lib/seo"
 import { carrerasHubLd } from "@/lib/structured-data/carreras"
 
-export const metadata = buildMetadata({
-  title: "Carreras en Chile: empleabilidad y cargos",
-  description:
-    "Explora 35 carreras en Chile con cifras oficiales SIES 2026-2027: empleabilidad, ingresos al 4.º año, aranceles, cargos reales y ocupación INE.",
-  path: "/carreras",
-  noindex: !isCarrerasHubIndexable(),
-  ogKicker: "Carreras",
-})
+export async function generateMetadata() {
+  const { hubIndexable } = await loadCachedCarrerasState()
+  return buildMetadata({
+    title: "Carreras en Chile: empleabilidad y cargos",
+    description:
+      "Explora 35 carreras en Chile con cifras oficiales SIES 2026-2027: empleabilidad, ingresos al 4.º año, aranceles, cargos reales y ocupación INE.",
+    path: "/carreras",
+    noindex: !hubIndexable,
+    ogKicker: "Carreras",
+  })
+}
 
 const SHORT_GROUP_NAMES: Record<string, string> = {
   "1": "Dirección y gerencia",
@@ -55,15 +54,15 @@ const SHORT_GROUP_NAMES: Record<string, string> = {
   "9": "Ocupaciones elementales",
 }
 
-export default function CarrerasPage() {
+export default async function CarrerasPage() {
   const employmentNote = employedSourceNote()
   const siesNote = siesSourceNote()
   const updated = lastUpdated(["/carreras"]) ?? siesDataset.downloadedAt
   const aliases = new Map(searchCareers().map((career) => [career.slug, career.synonyms]))
 
-  const evaluations = evaluateAllCareersA4(careers)
+  const { evaluations, rankings: allRankings } = await loadCachedCarrerasState()
   const evalBySlug = new Map(evaluations.map((ev) => [ev.slug, ev]))
-  const rankings = computeCareerRankings(careers).filter((r) => r.indexable)
+  const rankings = allRankings.filter((r) => r.indexable)
   const indexableCareersCount = evaluations.filter((ev) => ev.indexable).length
 
   const regionOptions = [

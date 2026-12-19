@@ -307,7 +307,7 @@
       "slug": "administracion-de-empresas-e-ing-asociadas",
       "name": "Administración de Empresas e Ing. Asociadas",
       "area": "Administración y Comercio",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "administracion-de-empresas-e-ing-asociadas",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -1477,7 +1477,7 @@
       "slug": "administracion-publica",
       "name": "Administración Pública",
       "area": "Ciencias Sociales",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "administracion-publica",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -9334,7 +9334,7 @@
       "slug": "diseno-grafico",
       "name": "Diseño Gráfico",
       "area": "Arte y Arquitectura",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "diseno-grafico",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -13401,7 +13401,7 @@
       "slug": "ingenieria-civil-electrica",
       "name": "Ingeniería Civil Eléctrica",
       "area": "Tecnología",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "ingenieria-civil-electrica",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -14276,7 +14276,7 @@
       "slug": "ingenieria-civil-en-computacion-e-informatica",
       "name": "Ingeniería Civil en Computación e Informática",
       "area": "Tecnología",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "ingenieria-civil-en-computacion-e-informatica",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -20663,7 +20663,7 @@
       "slug": "ingenieria-en-comercio-exterior",
       "name": "Ingeniería en Comercio Exterior",
       "area": "Administración y Comercio",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "ingenieria-en-comercio-exterior",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -21688,7 +21688,7 @@
       "slug": "ingenieria-en-conectividad-y-redes",
       "name": "Ingeniería en Conectividad y Redes",
       "area": "Tecnología",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "ingenieria-en-conectividad-y-redes",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -22548,7 +22548,7 @@
       "slug": "ingenieria-en-control-de-gestion",
       "name": "Ingeniería en Control de Gestión",
       "area": "Administración y Comercio",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "ingenieria-en-control-de-gestion",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -22917,7 +22917,7 @@
       "slug": "ingenieria-en-electricidad",
       "name": "Ingeniería en Electricidad",
       "area": "Tecnología",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "ingenieria-en-electricidad",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -24142,7 +24142,7 @@
       "slug": "ingenieria-en-logistica",
       "name": "Ingeniería en Logística",
       "area": "Administración y Comercio",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "ingenieria-en-logistica",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -26547,7 +26547,7 @@
       "slug": "ingenieria-en-recursos-humanos",
       "name": "Ingeniería en Recursos Humanos",
       "area": "Administración y Comercio",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "ingenieria-en-recursos-humanos",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -27819,7 +27819,7 @@
       "slug": "ingenieria-industrial",
       "name": "Ingeniería Industrial",
       "area": "Tecnología",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "ingenieria-industrial",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -28452,7 +28452,7 @@
       "slug": "ingenieria-mecanica",
       "name": "Ingeniería Mecánica",
       "area": "Tecnología",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "ingenieria-mecanica",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -44445,7 +44445,7 @@
       "slug": "publicidad",
       "name": "Publicidad",
       "area": "Ciencias Sociales",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "publicidad",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -46047,7 +46047,7 @@
       "slug": "secretariado-bilingue",
       "name": "Secretariado Bilingüe",
       "area": "Administración y Comercio",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "secretariado-bilingue",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -49106,7 +49106,7 @@
       "slug": "tecnico-en-administracion-de-empresas",
       "name": "Técnico en Administración de Empresas",
       "area": "Administración y Comercio",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "tecnico-en-administracion-de-empresas",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -50205,7 +50205,7 @@
       "slug": "tecnico-en-administracion-de-recursos-humanos-y-personal",
       "name": "Técnico en Administración de Recursos Humanos y Personal",
       "area": "Administración y Comercio",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "tecnico-en-administracion-de-recursos-humanos-y-personal",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -50836,7 +50836,7 @@
       "slug": "tecnico-en-administracion-en-marketing",
       "name": "Técnico en Administración en Marketing",
       "area": "Administración y Comercio",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "tecnico-en-administracion-en-marketing",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [],
@@ -50936,7 +50936,7 @@
       "slug": "tecnico-en-administracion-financiera-y-finanzas",
       "name": "Técnico en Administración Financiera y Finanzas",
       "area": "Administración y Comercio",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "tecnico-en-administracion-financiera-y-finanzas",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -52076,7 +52076,7 @@
       "slug": "tecnico-en-computacion-e-informatica",
       "name": "Técnico en Computación e Informática",
       "area": "Tecnología",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "tecnico-en-computacion-e-informatica",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -53600,7 +53600,7 @@
       "slug": "tecnico-en-contabilidad-general",
       "name": "Técnico en Contabilidad General",
       "area": "Administración y Comercio",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "tecnico-en-contabilidad-general",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -55906,7 +55906,7 @@
       "slug": "tecnico-en-electronica-y-electronica-industrial",
       "name": "Técnico en Electrónica y Electrónica Industrial",
       "area": "Tecnología",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "tecnico-en-electronica-y-electronica-industrial",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -59116,7 +59116,7 @@
       "slug": "tecnico-en-logistica",
       "name": "Técnico en Logística",
       "area": "Administración y Comercio",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "tecnico-en-logistica",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -59720,7 +59720,7 @@
       "slug": "tecnico-en-mantenimiento-industrial",
       "name": "Técnico en Mantenimiento Industrial",
       "area": "Tecnología",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "tecnico-en-mantenimiento-industrial",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [
@@ -63000,7 +63000,7 @@
       "slug": "tecnico-en-produccion-desarrollo-y-diseno-web",
       "name": "Técnico en Producción, Desarrollo y Diseño Web",
       "area": "Tecnología",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "tecnico-en-produccion-desarrollo-y-diseno-web",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [],
@@ -63669,7 +63669,7 @@
       "slug": "tecnico-en-refrigeracion-y-climatizacion",
       "name": "Técnico en Refrigeración y Climatización",
       "area": "Tecnología",
-      "miapoyoSlug": null,
+      "miapoyoSlug": "tecnico-en-refrigeracion-y-climatizacion",
       "edition": "2026-2027",
       "pricesMonth": "2026-09",
       "byInstitutionType": [

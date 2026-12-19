@@ -34,9 +34,8 @@ import { CourseLink } from "@/components/site/course-link"
 import { CvFrame } from "@/components/site/editorial-frame"
 import { JsonLd } from "@/components/site/json-ld"
 import { NoData, SourceNote } from "@/components/site/source-note"
+import { loadCachedCarrerasState } from "../_cache"
 import {
-  computeCareerRankings,
-  isCareerIndexable,
   matchCareerActiveJobs,
   matchCareerCourses,
   matchCareerEneOccupied,
@@ -72,11 +71,12 @@ export async function generateMetadata({ params }: PageProps<"/carreras/[slug]">
   const cargoItems = careerCargos(career)
   const siesCareer = matchCareerToSies(career)
   const summary = summarizeCareerSies(siesCareer)
+  const { careerIndexableBySlug } = await loadCachedCarrerasState()
   return buildMetadata({
     title: careerTitle(career),
     description: careerDescription(cargoItems, career, summary),
     path: `/carreras/${career.slug}`,
-    noindex: !isCareerIndexable(career.slug),
+    noindex: !careerIndexableBySlug[career.slug],
     ogKicker: "Carreras",
   })
 }
@@ -106,9 +106,14 @@ export default async function CareerPage({ params }: PageProps<"/carreras/[slug]
   const matchedCourses = matchCareerCourses(career)
   const eneMatch = matchCareerEneOccupied(career)
   const topRegion = careerTopDemandRegion(groups)
-  const rankings = computeCareerRankings(careers)
+  const { rankings, careerIndexableBySlug } = await loadCachedCarrerasState()
   const careerRankings = careerRankingsFor(career.slug, rankings)
-  const relatedCareers = relatedIndexableCareers(career, careers, 4)
+  const relatedCareers = relatedIndexableCareers(
+    career,
+    careers,
+    4,
+    (cSlug) => Boolean(careerIndexableBySlug[cSlug]),
+  )
 
   const faq = careerFaq(career, cargoItems, summary, activeJobs.count)
   const updated = lastUpdated(["/carreras"]) ?? siesDataset.downloadedAt

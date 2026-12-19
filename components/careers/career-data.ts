@@ -411,10 +411,15 @@ export function careerRankingsFor(slug: string, rankings: CareerRanking[]) {
     })
 }
 
-export function relatedIndexableCareers(career: Career, allCareers: Career[], limit = 4): Career[] {
+export function relatedIndexableCareers(
+  career: Career,
+  allCareers: Career[],
+  limit = 4,
+  isIndexableSlug: (slug: string) => boolean = (slug) => isCareerIndexable(slug),
+): Career[] {
   const ownCargos = new Set(career.cargoSlugs)
   return allCareers
-    .filter((c) => c.slug !== career.slug && isCareerIndexable(c.slug))
+    .filter((c) => c.slug !== career.slug && isIndexableSlug(c.slug))
     .map((c) => {
       const sharedCargos = c.cargoSlugs.filter((s) => ownCargos.has(s)).length
       const sameArea = career.siesArea && c.siesArea === career.siesArea ? 1 : 0
