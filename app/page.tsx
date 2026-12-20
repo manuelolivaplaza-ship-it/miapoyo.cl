@@ -5,11 +5,9 @@ import { ChileStrip } from "@/components/home/chile-strip"
 import { CvTemplatesMobile } from "@/components/home/cv-templates-mobile"
 import { GroupRanges } from "@/components/home/group-ranges"
 import { HomeHero } from "@/components/home/home-landing"
-import { MobileHomeSearch } from "@/components/home/mobile-home-search"
+import { HomeSearch } from "@/components/home/home-search"
 import { MobileCollapse } from "@/components/home/mobile-collapse"
 import { HomeDirectoryGroup, RadarHomeShowcase } from "@/components/home/radar-home-showcase"
-import { SalarySearch } from "@/components/home/salary-search"
-import { Section2ScrollReveal } from "@/components/home/section-parallax-props"
 import type { ShowcaseCargo } from "@/components/home/tools-showcase"
 import {
   CvFaq,
@@ -50,7 +48,7 @@ const linkClass =
 const cleanName = (name: string) => name.replace(" (TENS)", "")
 
 export default function HomePage() {
-  preload("/media/hero-v2-papers-falling.webp", { as: "image", fetchPriority: "high", media: "(min-width: 48rem)" })
+  preload("/media/hero-v2-desk-clean.webp", { as: "image", fetchPriority: "high" })
   const searchItems = searchCargos()
   const national = salaryCells("total")
   const nationalUnemployment = unemploymentFor("nacional")
@@ -114,31 +112,20 @@ export default function HomePage() {
       <JsonLd data={faqSchema(homeFaq)} />
 
       {/* ACTO 0: PORTADA + BUSCADOR DIRECTO */}
-      <HomeHero
-        search={
-          <>
-            <MobileHomeSearch cargos={searchItems} careers={searchCareers()} featured={FEATURED} />
-            <div className="hidden md:block">
-              <SalarySearch variant="glass" cargos={searchItems} featured={FEATURED} />
-            </div>
-          </>
-        }
-      />
+      <HomeHero search={<HomeSearch cargos={searchItems} careers={searchCareers()} featured={FEATURED} />} />
 
-      <CvFrame className="max-md:px-0! max-md:[&>div]:border-x-0 max-md:[&>div>section]:px-5 max-md:[&>div>section]:py-7">
+      <CvFrame className="max-md:px-0! [&>div]:border-x-0 max-md:[&>div>section]:px-5 max-md:[&>div>section]:py-7">
         {/* ACTO 1: RADAR AUTOMÁTICO DE EMPLEO Y ALERTAS */}
         <section
           id="herramientas"
           aria-labelledby="herramientas-titulo"
-          className="p-4 pt-6 pb-10 sm:pt-8 sm:pb-14 md:p-8 md:pt-10 xl:pt-12 xl:pb-20"
+          className="p-4 pt-6 pb-10 sm:pt-8 sm:pb-14 md:p-8 md:pt-6 md:pb-14 xl:pt-8 xl:pb-16"
         >
-          <Section2ScrollReveal>
-            <RadarHomeShowcase
-              featuredCargos={featuredCargos}
-              cargosCount={cargos.length}
-              regionsCount={regions.length}
-            />
-          </Section2ScrollReveal>
+          <RadarHomeShowcase
+            featuredCargos={featuredCargos}
+            cargosCount={cargos.length}
+            regionsCount={regions.length}
+          />
         </section>
 
         {/* ACTO 2: CURRÍCULUM CONECTADO Y 14 PLANTILLAS */}

@@ -614,19 +614,17 @@ body:has([data-app-workspace]:not([style*="display: none"]):not([style*="display
   padding-top: 0;
 }
 
-/* En la portada móvil el título ya tiene fondo claro y su propio buscador. */
-@media (width < 48rem) {
-  body:has(#contenido [data-fullbleed-hero]:not([style*="display: none"] *)) header[data-site-chrome][data-at-top] {
-    .glass {
-      background: transparent;
-      border-color: transparent;
-      box-shadow: none;
-      backdrop-filter: none;
-    }
-    .glass::before { display: none; }
-    .container-page > a { padding-inline: 0; }
-    [data-mobile-search] { display: none; }
+/* El fondo claro de la portada permite mostrar el menú sin las cápsulas de vidrio. */
+body:has(#contenido [data-fullbleed-hero]:not([style*="display: none"] *)) header[data-site-chrome][data-at-top] {
+  .glass {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
   }
+  .glass::before { display: none; }
+  .container-page > a { padding-inline: 0; }
+  [data-mobile-search] { display: none; }
 }
 
 /* Selector nativo con ícono propio: oculta flecha nativa y picker-icon en todos los motores. */
@@ -754,37 +752,4 @@ select[data-slot="native-select"]::picker-icon {
   .text-\[0\.6875rem\] {
     font-size: 0.75rem;
   }
-}
-
-/* Loops continuos en GPU para el hero de 2 actos (pausados automáticamente con prefers-reduced-motion). */
-@keyframes hero-papers-cascade {
-  from {
-    transform: translate3d(0, -100%, 0);
-  }
-  to {
-    transform: translate3d(0, 100%, 0);
-  }
-}
-
-@keyframes hero-clouds-drift {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.hero-papers-cascade-a {
-  animation: hero-papers-cascade 36s linear infinite;
-  animation-delay: -9s;
-}
-
-.hero-papers-cascade-b {
-  animation: hero-papers-cascade 36s linear infinite;
-  animation-delay: -27s;
-}
-
-.hero-clouds-drift {
-  animation: hero-clouds-drift 150s linear infinite;
 }
