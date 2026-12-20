@@ -1,12 +1,12 @@
 import { ArrowRightIcon, ArrowUpRightIcon, MessagesSquareIcon } from "lucide-react"
-import dynamic from "next/dynamic"
 import Link from "next/link"
 import { preload } from "react-dom"
 import { ChileStrip } from "@/components/home/chile-strip"
+import { CvTemplatesMobile } from "@/components/home/cv-templates-mobile"
 import { GroupRanges } from "@/components/home/group-ranges"
 import { HomeHero } from "@/components/home/home-landing"
 import { MobileCollapse } from "@/components/home/mobile-collapse"
-import { HomeDirectoryGroup } from "@/components/home/radar-home-showcase"
+import { HomeDirectoryGroup, RadarHomeShowcase } from "@/components/home/radar-home-showcase"
 import { SalarySearch } from "@/components/home/salary-search"
 import { Section2ScrollReveal } from "@/components/home/section-parallax-props"
 import type { ShowcaseCargo } from "@/components/home/tools-showcase"
@@ -14,22 +14,10 @@ import {
   CvFaq,
   CvFrame,
   CvStats,
+  CvTemplates,
   Reveal,
   sectionTitle,
 } from "@/components/site/editorial-frame"
-
-const RadarHomeShowcase = dynamic(
-  () => import("@/components/home/radar-home-showcase").then((m) => m.RadarHomeShowcase),
-  { ssr: true },
-)
-const CvTemplates = dynamic(
-  () => import("@/components/site/editorial-frame").then((m) => m.CvTemplates),
-  { ssr: true },
-)
-const CvTemplatesMobile = dynamic(
-  () => import("@/components/home/cv-templates-mobile").then((m) => m.CvTemplatesMobile),
-  { ssr: true },
-)
 import { CourseLink } from "@/components/site/course-link"
 import { JsonLd } from "@/components/site/json-ld"
 import { SourceNote } from "@/components/site/source-note"
@@ -42,7 +30,7 @@ import { formatCLP } from "@/lib/format"
 import { faqSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 import { isRegionalPair } from "@/lib/seo/publicacion"
-import { FEATURED_CARGOS as FEATURED } from "@/lib/search-cargos"
+import { FEATURED_CARGOS as FEATURED, searchCargos } from "@/lib/search-cargos"
 import { siteConfig } from "@/lib/site"
 import { templateSchema } from "@reactive-resume/schema/templates"
 import type { CourseId } from "@/types"
@@ -61,7 +49,7 @@ const linkClass =
 const cleanName = (name: string) => name.replace(" (TENS)", "")
 
 export default function HomePage() {
-  preload("/media/hero-v2-papers-falling.webp", { as: "image", fetchPriority: "high" })
+  preload("/media/hero-v2-papers-falling.webp", { as: "image", fetchPriority: "high", media: "(min-width: 48rem)" })
   const national = salaryCells("total")
   const nationalUnemployment = unemploymentFor("nacional")
 
@@ -125,10 +113,10 @@ export default function HomePage() {
 
       {/* ACTO 0: PORTADA + BUSCADOR DIRECTO */}
       <HomeHero
-        search={<SalarySearch variant="glass" featured={FEATURED} />}
+        search={<SalarySearch variant="glass" cargos={searchCargos()} featured={FEATURED} />}
       />
 
-      <CvFrame>
+      <CvFrame className="max-md:px-0! max-md:[&>div]:border-x-0 max-md:[&>div>section]:px-5 max-md:[&>div>section]:py-7">
         {/* ACTO 1: RADAR AUTOMÁTICO DE EMPLEO Y ALERTAS */}
         <section
           id="herramientas"
@@ -152,21 +140,22 @@ export default function HomePage() {
           />
         </div>
         <CvTemplatesMobile
-          title="Tu currículum, listo en 14 plantillas"
-          text="Ármalo desde cero, importa tu PDF actual o rellénalo desde tu perfil. Descarga en PDF o Word sin marcas de agua."
+          title="Plantillas de currículum"
+          text="Crea tu CV o importa el que ya tienes. Descárgalo en PDF o Word."
         />
 
         {/* ACTO 3: DATOS OFICIALES POR REGIÓN (COMPACTO EN CELULAR) */}
         <section
           aria-labelledby="pais-titulo"
-          className="grid items-start gap-7 p-4 py-10 sm:py-14 md:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12 xl:py-16"
+          className="grid items-start gap-5 md:gap-7 p-4 py-10 sm:py-14 md:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12 xl:py-16"
         >
           <Reveal className="lg:sticky lg:top-28">
-            <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <p className="mb-2 hidden text-xs font-semibold tracking-wide text-muted-foreground uppercase md:block">
               Territorio y mercado laboral
             </p>
             <h2 id="pais-titulo" className={sectionTitle}>
-              Donde vives también cambia <em className="italic">el sueldo</em>.
+              <span className="md:hidden">Sueldos por <em>región</em></span>
+              <span className="hidden md:inline">Donde vives también cambia <em className="italic">el sueldo</em>.</span>
             </h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:text-base">
               Compara la mediana líquida y la desocupación de las {regions.length} regiones frente al promedio de Chile.
@@ -186,7 +175,7 @@ export default function HomePage() {
               </Link>
             </div>
           </Reveal>
-          <Reveal delay={0.06}>
+          <Reveal delay={0.06} className="max-md:[&>section]:border-0 max-md:[&>section]:p-0 max-md:[&>section]:shadow-none">
             <ChileStrip />
           </Reveal>
         </section>
@@ -221,7 +210,7 @@ export default function HomePage() {
             </MobileCollapse>
           </div>
 
-          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             {national && <SourceNote note={salarySourceNote(national.estimate, false)} className="max-w-2xl" />}
             <div className="flex flex-wrap items-center gap-2">
               <Link
@@ -246,12 +235,14 @@ export default function HomePage() {
           </div>
         </section>
 
-        <CvStats stats={stats} />
+        <div className="max-md:hidden">
+          <CvStats stats={stats} />
+        </div>
 
         {/* ACTO 5: ASISTENTE DE ENTREVISTAS + HABILIDADES QUE SUBEN TU TRAMO */}
         <section
           aria-labelledby="orientacion-titulo"
-          className="grid gap-8 p-4 py-10 sm:py-14 md:p-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-12 xl:py-16"
+          className="grid gap-7 md:gap-8 p-4 py-10 sm:py-14 md:p-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-12 xl:py-16"
         >
           {/* Tarjeta visual concisa del Asistente Laboral */}
           <Reveal className="flex flex-col justify-between rounded-2xl border border-neutral-800 bg-[#121210] p-5 text-white sm:p-6">
@@ -267,7 +258,7 @@ export default function HomePage() {
                 Ensaya preguntas reales para tu cargo una por una o resuelve dudas de sueldos y derechos laborales sin cifras inventadas.
               </p>
 
-              <div className="mt-5 space-y-2.5 rounded-xl border border-white/12 bg-white/[0.04] p-3.5 text-xs">
+              <div className="mt-5 hidden space-y-2.5 rounded-xl md:block border border-white/12 bg-white/[0.04] p-3.5 text-xs">
                 <p className="ml-auto w-fit rounded-lg rounded-br-xs bg-white px-3 py-1.5 font-medium text-[#121210]">
                   ¿Cuánto pedir para {sampleAnalyst?.name.toLowerCase() ?? "analista de datos"}?
                 </p>
@@ -314,7 +305,7 @@ export default function HomePage() {
               {courses.map((course) => (
                 <li
                   key={course.id}
-                  className="flex flex-col justify-between gap-2 py-3.5 sm:flex-row sm:items-center sm:gap-4 max-md:w-[72%] max-md:shrink-0 max-md:snap-start max-md:flex-col! max-md:items-stretch! max-md:gap-3 max-md:rounded-2xl max-md:border max-md:border-black/[0.09] max-md:p-4"
+                  className="flex flex-col justify-between gap-2 py-3.5 sm:flex-row sm:items-center sm:gap-4 max-md:w-[72%] max-md:shrink-0 max-md:snap-start max-md:flex-col! max-md:items-stretch! max-md:gap-3 max-md:border-l max-md:pl-4 max-md:first:border-l-0 max-md:first:pl-0"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-foreground">{course.skill}</p>

@@ -118,7 +118,7 @@ export function SalarySearch({
       const visibleTop = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? 0)
       const spaceAbove = top - visibleTop - 8
       const spaceBelow = viewportBottom - bottom - 8
-      const opensUp = spaceAbove >= 160 || spaceAbove >= spaceBelow
+      const opensUp = spaceAbove >= spaceBelow || (window.matchMedia("(min-width: 48rem)").matches && spaceAbove >= 160)
       const maxHeight = Math.max(0, Math.min(352, Math.floor(opensUp ? spaceAbove : spaceBelow)))
       setHeroPanel((current) => current.opensUp === opensUp && current.maxHeight === maxHeight
         ? current
@@ -209,11 +209,11 @@ export function SalarySearch({
           variant === "default" &&
             "rounded-2xl border border-input bg-background shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-12px_rgb(0_0_0/0.18)] focus-within:border-foreground dark:shadow-none",
           variant === "glass" &&
-            "rounded-2xl border border-black/12 bg-white/90 backdrop-blur-xl shadow-[0_24px_60px_-24px_rgb(0_0_0/0.22)] focus-within:border-foreground focus-within:bg-white",
+            "max-md:grid max-md:grid-cols-[minmax(0,1fr)_minmax(7.5rem,0.91fr)] max-md:gap-[9px] max-md:p-0 md:rounded-2xl md:border md:border-black/12 md:bg-white/90 md:backdrop-blur-xl md:shadow-[0_24px_60px_-24px_rgb(0_0_0/0.22)] md:focus-within:border-foreground md:focus-within:bg-white",
           dock && "glass glass-dense rounded-full focus-within:border-foreground/30",
         )}
       >
-        <div className="relative flex min-w-0 flex-1 items-center">
+        <div className={cn("relative flex min-w-0 flex-1 items-center", hero && "max-md:col-span-2 max-md:rounded-xl max-md:border max-md:border-[#cccac5]")}>
           <SearchIcon
             className={cn("pointer-events-none absolute size-5 text-muted-foreground", dock ? "left-2.5 sm:left-3.5" : "left-4")}
             aria-hidden="true"
@@ -249,6 +249,7 @@ export function SalarySearch({
               "w-full bg-transparent focus-visible:-outline-offset-2",
               variant === "glass" ? "placeholder:text-[#525252]" : "placeholder:text-muted-foreground",
               dock ? "h-11 rounded-full pr-1 pl-9 text-sm sm:pr-3 sm:pl-11 sm:text-base" : "h-12 rounded-xl pr-4 pl-12 text-base sm:h-14 sm:text-lg xl:pr-12",
+              hero && "max-md:h-12! max-md:text-base!",
             )}
           />
           {shortcut && (
@@ -259,23 +260,23 @@ export function SalarySearch({
         </div>
 
         <div
-          className={cn("bg-border", dock ? "my-2 w-px" : "mx-3 h-px sm:mx-0 sm:my-2.5 sm:h-auto sm:w-px")}
+          className={cn("bg-border", hero && "max-md:hidden", dock ? "my-2 w-px" : "mx-3 h-px sm:mx-0 sm:my-2.5 sm:h-auto sm:w-px")}
           aria-hidden="true"
         />
 
-        {dock ? (
-          <SearchRegionMenu regions={regions} value={region} onChange={setRegion} />
-        ) : (
-          <>
-            <input type="hidden" name="region" value={region} />
-            <SearchRegionMenu variant="hero" regions={regions} value={region} onChange={setRegion} />
-          </>
-        )}
+        <SearchRegionMenu
+          variant={dock ? "dock" : "hero"}
+          compact={hero}
+          regions={regions}
+          value={region}
+          onChange={setRegion}
+        />
 
         <button
           type="submit"
           className={cn(
             "inline-flex shrink-0 cursor-pointer items-center justify-center bg-primary font-medium text-primary-foreground transition-colors hover:bg-primary/85 active:translate-y-px",
+            hero && "max-md:mt-0 max-md:h-12! max-md:px-2",
             dock ? "h-11 gap-2 rounded-full px-3.5 text-sm sm:px-5" : "mt-1.5 h-12 rounded-xl px-7 text-base sm:mt-0 sm:h-14",
           )}
         >

@@ -47,7 +47,7 @@ export function CvTemplatesMobile({ title, text }: { title: string; text: string
       <div
         role="group"
         aria-label="Filtrar estilo de plantilla"
-        className="no-scrollbar relative -mx-4 mt-5 flex gap-2 overflow-x-auto px-4"
+        className="no-scrollbar relative -mx-5 mt-5 flex gap-2 overflow-x-auto px-5"
       >
         {FILTERS.map(([id, label]) => {
           const active = filter === id
@@ -70,13 +70,13 @@ export function CvTemplatesMobile({ title, text }: { title: string; text: string
         })}
       </div>
 
-      <ul className="no-scrollbar relative -mx-4 mt-5 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
+      <ul className="no-scrollbar relative -mx-5 mt-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1">
         {items.map((t) => (
-          <li key={t.id} className="w-[78%] shrink-0 snap-start">
+          <li key={t.id} className="w-[66%] max-w-64 shrink-0 snap-start">
             <Link
               href={`/app/cv/editor?modo=manual&plantilla=${t.id}`}
               prefetch={false}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-black/[0.09] bg-background p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              className="group flex h-full flex-col overflow-hidden rounded-xl bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               <div className="aspect-page overflow-hidden rounded-xl border border-black/[0.06] bg-muted">
                 <Image
@@ -84,12 +84,12 @@ export function CvTemplatesMobile({ title, text }: { title: string; text: string
                   alt={`Vista previa de la plantilla ${t.name} con un CV de ejemplo`}
                   width={510}
                   height={720}
-                  sizes="78vw"
+                  sizes="(max-width: 400px) 66vw, 256px"
                   loading="lazy"
                   className="size-full object-cover"
                 />
               </div>
-              <div className="flex flex-1 flex-col justify-between px-1.5 pt-3 pb-1">
+              <div className="flex flex-1 flex-col justify-between pt-3">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-foreground">{t.name}</h3>
@@ -99,7 +99,7 @@ export function CvTemplatesMobile({ title, text }: { title: string; text: string
                   </div>
                   <p className="mt-1 text-xs leading-snug text-muted-foreground">{t.ideal}</p>
                 </div>
-                <span className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-foreground">
+                <span className="mt-1 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-foreground">
                   Elegir {t.name}
                   <ArrowRightIcon className="size-3.5" aria-hidden="true" />
                 </span>

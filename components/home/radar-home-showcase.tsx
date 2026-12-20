@@ -61,6 +61,7 @@ export function RadarHomeShowcase({
   regionsCount,
 }: RadarHomeShowcaseProps) {
   const roles = useMemo(() => featuredCargos.slice(0, 4), [featuredCargos])
+  const [demoOpen, setDemoOpen] = useState(false)
   const [roleIdx, setRoleIdx] = useState(0)
   const [step, setStep] = useState<StepId>("radar")
 
@@ -83,28 +84,46 @@ export function RadarHomeShowcase({
 
   return (
     <div className="grid gap-7 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-center lg:gap-12">
-        {/* Columna izquierda: concisa en celular, con pasos interactivos en vez de párrafos largos */}
-        <div className="space-y-6">
+        <div className="space-y-4 md:space-y-6">
           <div className="space-y-3">
-            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <p className="hidden text-xs font-semibold tracking-wide text-muted-foreground uppercase md:block">
               Búsqueda automática y alertas
             </p>
             <h2
               id="herramientas-titulo"
               className="display text-[clamp(2.2rem,6.5vw,3.85rem)] leading-[0.97] tracking-[-0.025em] text-foreground"
             >
-              Deja de buscar el mismo aviso <em className="italic">todos los días</em>.
+              <span className="md:hidden">Radar de <em>empleos</em></span>
+              <span className="hidden md:inline">Deja de buscar el mismo aviso <em className="italic">todos los días</em>.</span>
             </h2>
-            <p className="max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="text-sm leading-relaxed text-muted-foreground md:hidden">
+              Encuentra avisos que coincidan con tu cargo, región y sueldo mínimo.
+            </p>
+            <p className="hidden max-w-lg leading-relaxed text-muted-foreground md:block">
               Configuras una sola vez tus cargos objetivos, tu región y tu sueldo mínimo. Tu Radar filtra avisos compatibles y les suma la referencia salarial del INE.
             </p>
           </div>
 
-          {/* Selector de etapa: compacto en móvil (píldoras horizontales), tarjetas en escritorio */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm font-medium md:hidden">
+            <Link href="/empleos" className="inline-flex min-h-11 items-center gap-2">
+              Ver empleos <ArrowRightIcon className="size-4" aria-hidden="true" />
+            </Link>
+            <button
+              type="button"
+              aria-expanded={demoOpen}
+              aria-controls="radar-pasos radar-ejemplo"
+              onClick={() => setDemoOpen(!demoOpen)}
+              className="inline-flex min-h-11 items-center gap-1.5 text-muted-foreground"
+            >
+              {demoOpen ? "Cerrar ejemplo" : "Probar Radar"}
+              <ChevronDownIcon className={cn("size-4", demoOpen && "rotate-180")} aria-hidden="true" />
+            </button>
+          </div>
           <div
+            id="radar-pasos"
             role="tablist"
             aria-label="Cómo funciona el Radar de empleos"
-            className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1"
+            className={cn("grid gap-2 sm:grid-cols-3 lg:grid-cols-1", !demoOpen && "max-md:hidden")}
           >
             {RADAR_STEPS.map((item) => {
               const selected = item.id === step
@@ -142,11 +161,11 @@ export function RadarHomeShowcase({
           </div>
 
           {/* Frase corta contextual solo en móvil/tablet para no saturar */}
-          <p className="text-xs leading-relaxed text-muted-foreground lg:hidden">
+          <p className={cn("text-xs leading-relaxed text-muted-foreground lg:hidden", !demoOpen && "max-md:hidden")}>
             {activeStepMeta.caption}
           </p>
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <div className="hidden flex-wrap items-center gap-2.5 pt-1 md:flex">
             <Link
               href="/empleos"
               className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
@@ -167,7 +186,13 @@ export function RadarHomeShowcase({
         </div>
 
         {/* Columna derecha: Instrumento animado en vivo */}
-        <div className="overflow-hidden rounded-[1.6rem] border border-neutral-800 bg-[#121210] text-white shadow-[0_28px_65px_-28px_rgb(0_0_0/0.55)]">
+        <div
+          id="radar-ejemplo"
+          className={cn(
+            "overflow-hidden rounded-2xl bg-[#121210] text-white md:rounded-[1.6rem] md:border md:border-neutral-800 md:shadow-[0_28px_65px_-28px_rgb(0_0_0/0.55)]",
+            !demoOpen && "max-md:hidden",
+          )}
+        >
           {/* Barra superior de selección de cargo de prueba */}
           <div className="border-b border-white/12 px-4 py-3.5 sm:px-6 sm:py-4">
             <div className="flex items-center justify-between gap-2">

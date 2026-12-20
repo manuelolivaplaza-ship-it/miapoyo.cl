@@ -106,23 +106,33 @@ export function HeroParallaxLayers() {
       if (!rafId) rafId = window.requestAnimationFrame(update)
     }
 
-    update()
-    window.addEventListener("scroll", schedule, { passive: true })
-    window.addEventListener("resize", schedule, { passive: true })
-    mqReduce.addEventListener("change", schedule)
-
-    return () => {
+    const desktop = window.matchMedia("(min-width: 48rem)")
+    const stop = () => {
       if (rafId) window.cancelAnimationFrame(rafId)
       window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", schedule)
       mqReduce.removeEventListener("change", schedule)
+      rafId = 0
+    }
+    const sync = () => {
+      if (!desktop.matches) return stop()
+      update()
+      window.addEventListener("scroll", schedule, { passive: true })
+      window.addEventListener("resize", schedule, { passive: true })
+      mqReduce.addEventListener("change", schedule)
+    }
+    sync()
+    desktop.addEventListener("change", sync)
+    return () => {
+      desktop.removeEventListener("change", sync)
+      stop()
     }
   }, [])
 
   return (
     <div
       ref={rootRef}
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-[#22201C]"
+      className="pointer-events-none absolute inset-0 hidden overflow-hidden bg-[#22201C] md:block"
     >
       {/* ===================== ACTO 1: FONDO DE ESTUDIO OSCURO + GRANO ===================== */}
       <div
@@ -165,6 +175,7 @@ export function HeroParallaxLayers() {
         <div className="hero-papers-cascade-a absolute inset-x-0 top-0 will-change-transform">
           <img
             src="/media/hero-v2-papers-falling.webp"
+            loading="lazy"
             alt=""
             width={720}
             height={1130}
@@ -176,6 +187,7 @@ export function HeroParallaxLayers() {
         <div className="hero-papers-cascade-b absolute inset-x-0 top-0 will-change-transform">
           <img
             src="/media/hero-v2-papers-falling.webp"
+            loading="lazy"
             alt=""
             width={720}
             height={1130}
@@ -200,6 +212,7 @@ export function HeroParallaxLayers() {
         >
           <img
             src="/media/hero-v2-desk-buried.webp"
+            loading="lazy"
             alt=""
             width={960}
             height={729}
@@ -299,6 +312,7 @@ export function HeroParallaxLayers() {
       >
         <img
           src="/media/hero-v2-pile-front.webp"
+          loading="lazy"
           alt=""
           width={1920}
           height={1080}

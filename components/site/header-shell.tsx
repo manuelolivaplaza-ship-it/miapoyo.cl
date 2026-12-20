@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 // - se esconde al bajar y reaparece al subir;
 // - sobre una sección marcada con data-header-tone="dark" usa los tokens oscuros (clase `dark`).
 export function HeaderShell({ children }: { children: React.ReactNode }) {
+  const [atTop, setAtTop] = useState(true)
   const [hidden, setHidden] = useState(false)
   const [onDark, setOnDark] = useState(false)
   const lastY = useRef(0)
@@ -17,6 +18,7 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
     function update() {
       frame = 0
       const y = window.scrollY
+      setAtTop(y < 8)
       const delta = y - lastY.current
       if (Math.abs(delta) > 6) {
         setHidden(delta > 0 && y > 160)
@@ -45,6 +47,7 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
   return (
     <header
       data-site-chrome
+      data-at-top={atTop || undefined}
       onFocusCapture={() => setHidden(false)}
       className={cn(
         // pointer-events-none: entre píldoras, los clics llegan al contenido de abajo.

@@ -10,11 +10,13 @@ export function SearchRegionMenu({
   value,
   onChange,
   variant = "dock",
+  compact = false,
 }: {
   regions: SearchRegion[]
   value: string
   onChange: (value: string) => void
   variant?: "dock" | "hero"
+  compact?: boolean
 }) {
   const selectId = useId()
   const name = regions.find(({ slug }) => slug === value)?.name ?? "Todo Chile"
@@ -24,6 +26,7 @@ export function SearchRegionMenu({
     <div
       className={cn(
         "group relative flex shrink-0 items-center gap-2 transition-colors focus-within:ring-2 focus-within:ring-ring",
+        compact && "max-md:min-w-0 max-md:w-full! max-md:h-12! max-md:gap-1 max-md:px-2 max-md:text-[15px]",
         hero
           ? "h-12 w-full justify-between rounded-xl px-4 text-left text-base font-normal text-foreground hover:bg-black/5 sm:h-14 sm:w-48"
           : "h-11 w-11 justify-center rounded-full text-sm font-medium hover:bg-foreground/5 sm:w-44 sm:justify-start sm:px-3",

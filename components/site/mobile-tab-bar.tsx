@@ -105,6 +105,7 @@ export function MobileSearchButton() {
     <button
       type="button"
       onClick={openSearch}
+      data-mobile-search
       aria-label="Buscar empleos"
       className="glass pointer-events-auto inline-flex size-11 items-center justify-center rounded-full md:hidden"
     >

@@ -13,7 +13,7 @@ export function Section2ScrollReveal({ children }: { children: ReactNode }) {
     const el = ref.current
     if (!el) return
 
-    const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce), (width < 48rem)")
     let rafId = 0
 
     const update = () => {
@@ -34,19 +34,19 @@ export function Section2ScrollReveal({ children }: { children: ReactNode }) {
     }
 
     const schedule = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(update)
+      if (!mqReduce.matches && !rafId) rafId = window.requestAnimationFrame(update)
     }
 
     update()
     window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", schedule, { passive: true })
-    mqReduce.addEventListener("change", schedule)
+    mqReduce.addEventListener("change", update)
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId)
       window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", schedule)
-      mqReduce.removeEventListener("change", schedule)
+      mqReduce.removeEventListener("change", update)
     }
   }, [])
 

@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import type { ReactNode } from "react"
+import { cn } from "@/lib/utils"
 
 export { CvFaq } from "./cv-faq"
 export { CvTemplates } from "./cv-templates"
@@ -17,9 +18,9 @@ export { CvTemplates } from "./cv-templates"
 export const sectionTitle = "display text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[0.98] tracking-[-0.025em]"
 
 /** Marco editorial de la página: líneas verticales a los lados y divisores limpios entre bloques. */
-export function CvFrame({ children }: { children: ReactNode }) {
+export function CvFrame({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className="mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-12">
+    <div className={cn("mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-12", className)}>
       <div className="border-x [&>section]:border-t [&>section:first-child]:border-t-0">{children}</div>
     </div>
   )

@@ -614,6 +614,21 @@ body:has([data-app-workspace]:not([style*="display: none"]):not([style*="display
   padding-top: 0;
 }
 
+/* En la portada móvil el título ya tiene fondo claro y su propio buscador. */
+@media (width < 48rem) {
+  body:has(#contenido [data-fullbleed-hero]:not([style*="display: none"] *)) header[data-site-chrome][data-at-top] {
+    .glass {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+    .glass::before { display: none; }
+    .container-page > a { padding-inline: 0; }
+    [data-mobile-search] { display: none; }
+  }
+}
+
 /* Selector nativo con ícono propio: oculta flecha nativa y picker-icon en todos los motores. */
 select[data-slot="native-select"] {
   -webkit-appearance: none !important;
