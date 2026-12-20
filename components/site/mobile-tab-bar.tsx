@@ -96,6 +96,11 @@ export function MobileSearchButton() {
   const router = useRouter()
 
   function openSearch() {
+    const homeSearch = document.getElementById("abrir-busqueda-inicio")
+    if (homeSearch?.getClientRects().length) {
+      homeSearch.click()
+      return
+    }
     const detail: OpenSearchDetail = { handled: false }
     window.dispatchEvent(new CustomEvent<OpenSearchDetail>(OPEN_SEARCH_EVENT, { detail }))
     if (!detail.handled) router.push("/empleos#buscar")

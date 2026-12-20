@@ -5,6 +5,7 @@ import { ChileStrip } from "@/components/home/chile-strip"
 import { CvTemplatesMobile } from "@/components/home/cv-templates-mobile"
 import { GroupRanges } from "@/components/home/group-ranges"
 import { HomeHero } from "@/components/home/home-landing"
+import { MobileHomeSearch } from "@/components/home/mobile-home-search"
 import { MobileCollapse } from "@/components/home/mobile-collapse"
 import { HomeDirectoryGroup, RadarHomeShowcase } from "@/components/home/radar-home-showcase"
 import { SalarySearch } from "@/components/home/salary-search"
@@ -30,7 +31,7 @@ import { formatCLP } from "@/lib/format"
 import { faqSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 import { isRegionalPair } from "@/lib/seo/publicacion"
-import { FEATURED_CARGOS as FEATURED, searchCargos } from "@/lib/search-cargos"
+import { FEATURED_CARGOS as FEATURED, searchCareers, searchCargos } from "@/lib/search-cargos"
 import { siteConfig } from "@/lib/site"
 import { templateSchema } from "@reactive-resume/schema/templates"
 import type { CourseId } from "@/types"
@@ -50,6 +51,7 @@ const cleanName = (name: string) => name.replace(" (TENS)", "")
 
 export default function HomePage() {
   preload("/media/hero-v2-papers-falling.webp", { as: "image", fetchPriority: "high", media: "(min-width: 48rem)" })
+  const searchItems = searchCargos()
   const national = salaryCells("total")
   const nationalUnemployment = unemploymentFor("nacional")
 
@@ -113,7 +115,14 @@ export default function HomePage() {
 
       {/* ACTO 0: PORTADA + BUSCADOR DIRECTO */}
       <HomeHero
-        search={<SalarySearch variant="glass" cargos={searchCargos()} featured={FEATURED} />}
+        search={
+          <>
+            <MobileHomeSearch cargos={searchItems} careers={searchCareers()} featured={FEATURED} />
+            <div className="hidden md:block">
+              <SalarySearch variant="glass" cargos={searchItems} featured={FEATURED} />
+            </div>
+          </>
+        }
       />
 
       <CvFrame className="max-md:px-0! max-md:[&>div]:border-x-0 max-md:[&>div>section]:px-5 max-md:[&>div>section]:py-7">
