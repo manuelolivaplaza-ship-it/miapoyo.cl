@@ -1,0 +1,31 @@
+{
+  "fecha": "2027-01-01",
+  "generatedAt": "2027-01-01T12:10:37.868Z",
+  "maxMinutes": 10,
+  "maxRequests": 2000,
+  "autoActivate": false,
+  "requests": 1260,
+  "hits": 2,
+  "nuevos": 0,
+  "porSemilla": {},
+  "descartadosCount": 4,
+  "descartadosConMotivo": [
+    {
+      "target": "https://itsmart.recruitee.com/api/offers/",
+      "motivo": "robots_disallow"
+    },
+    {
+      "target": "https://boards-api.greenhouse.io/v1/boards/checkr/jobs",
+      "motivo": "sin_avisos_chile"
+    },
+    {
+      "target": "https://checkr.teamtailor.com/jobs.rss",
+      "motivo": "robots_disallow"
+    },
+    {
+      "target": "https://merapar.breezy.hr/json",
+      "motivo": "sin_avisos_chile"
+    }
+  ],
+  "propuestas": []
+}
